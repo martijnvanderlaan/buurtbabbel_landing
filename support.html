@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Hulp en contact voor BuurtBabbel – veelgestelde vragen en support." />
+  <title>Hulp &amp; contact · BuurtBabbel</title>
+
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="apple-touch-icon" href="favicon.svg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'system-ui', 'sans-serif'],
+            body: ['Nunito', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            ink: '#17241C',
+            paper: '#F6F3EC',
+            primary: { DEFAULT: '#39B874', dark: '#2A9560', light: '#5FD293', tint: '#E4F6EC' },
+            secondary: { DEFAULT: '#7D3BC4', dark: '#5E2B95', light: '#A96FDD', tint: '#EFE6FA' },
+            tertiary: { DEFAULT: '#FF6FBC', dark: '#C74E90', light: '#FF9BD1', tint: '#FFE6F3' },
+            line: '#E7E1D4',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    html { -webkit-tap-highlight-color: transparent; overflow-x: hidden; }
+    body { background-color: #F6F3EC; font-family: 'Nunito', system-ui, sans-serif; color: #17241C; }
+    .prose p { line-height: 1.75; margin-bottom: 1rem; color: #17241C; opacity: 0.85; }
+    .prose ul { list-style: disc; padding-left: 1.5rem; margin-bottom: 1rem; }
+    .prose ul li { line-height: 1.75; color: #17241C; opacity: 0.85; margin-bottom: 0.25rem; }
+    .prose a { color: #2A9560; text-decoration: underline; text-underline-offset: 3px; }
+    .prose a:hover { color: #17241C; }
+    .prose strong { font-weight: 700; color: #17241C; }
+    .section-divider { border-color: #E7E1D4; }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- Navigatie -->
+  <header class="sticky top-0 z-50 bg-paper/90 backdrop-blur border-b border-line">
+    <div class="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2.5">
+        <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-primary-light to-primary-dark grid place-items-center">
+          <span class="font-display font-bold text-white text-[11px] leading-none">bb</span>
+        </span>
+        <span class="font-display font-semibold text-base text-ink">Buurt<span class="text-primary-dark">Babbel</span></span>
+      </a>
+      <a href="index.html" class="text-sm text-ink/60 hover:text-primary-dark transition-colors">&larr; Terug</a>
+    </div>
+  </header>
+
+  <!-- Inhoud -->
+  <main class="max-w-3xl mx-auto px-4 py-14 pb-24">
+
+    <!-- Koptekst -->
+    <div class="mb-10">
+      <p class="font-body text-xs text-primary-dark font-extrabold tracking-widest uppercase mb-3">Support</p>
+      <h1 class="font-display font-semibold text-3xl sm:text-4xl text-ink leading-tight mb-4">Hulp &amp; contact</h1>
+      <p class="text-ink/60 text-sm leading-relaxed max-w-xl">
+        Heb je een vraag over BuurtBabbel, loop je ergens tegenaan in de app, of wil je iets melden? Op deze pagina vind je antwoorden op veelgestelde vragen en de manier om contact met ons op te nemen.
+      </p>
+    </div>
+
+    <hr class="section-divider mb-10" />
+
+    <!-- Contact -->
+    <section class="mb-12">
+      <h2 class="font-display font-semibold text-xl text-ink mb-4">Contact opnemen</h2>
+      <div class="rounded-2xl bg-primary-tint border border-primary/20 p-5 mb-6">
+        <p class="font-semibold text-ink text-sm mb-2">Algemene vragen &amp; support</p>
+        <p class="text-sm text-ink/75 leading-relaxed mb-3">
+          Stuur een e-mail naar <a href="mailto:contact@buurtbabbel.nl" class="text-primary-dark underline underline-offset-2 font-semibold">contact@buurtbabbel.nl</a>. We reageren doorgaans binnen enkele werkdagen.
+        </p>
+        <p class="text-xs text-ink/55">Vermeld bij technische problemen je apparaat (iOS/Android) en wat je precies probeerde te doen.</p>
+      </div>
+      <div class="prose text-sm">
+        <p>Voor specifieke onderwerpen kun je ook rechtstreeks mailen:</p>
+        <ul>
+          <li><strong>Privacy &amp; gegevens:</strong> <a href="mailto:privacy@buurtbabbel.nl">privacy@buurtbabbel.nl</a></li>
+          <li><strong>Kindveiligheid:</strong> <a href="mailto:veiligheid@buurtbabbel.nl">veiligheid@buurtbabbel.nl</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="mb-12">
+      <h2 class="font-display font-semibold text-xl text-ink mb-6">Veelgestelde vragen</h2>
+      <div class="space-y-8 prose">
+
+        <div>
+          <h2 class="font-display font-semibold text-lg text-ink mb-2 opacity-100">Wat kost BuurtBabbel?</h2>
+          <p>Niets. Het buurtnieuws en de reacties zijn gratis. Mocht dat ooit veranderen, dan blijft de basis gratis.</p>
+        </div>
+
+        <div>
+          <h2 class="font-display font-semibold text-lg text-ink mb-2 opacity-100">Waar komt het nieuws vandaan?</h2>
+          <p>Uit openbare bronnen: officiële bekendmakingen, verkeersinformatie en lokale media, gesorteerd op jouw buurt. We schrijven zelf niets.</p>
+        </div>
+
+        <div>
+          <h2 class="font-display font-semibold text-lg text-ink mb-2 opacity-100">Moet ik een account met naam of e-mail aanmaken?</h2>
+          <p>Nee. De app maakt automatisch een anoniem account aan voor je voorkeuren en reacties. Geen naam, foto of e-mailadres, en geen openbaar profiel.</p>
+        </div>
+
+        <div>
+          <h2 class="font-display font-semibold text-lg text-ink mb-2 opacity-100">Mijn buurt staat er nog niet bij, wat nu?</h2>
+          <p>Elke buurt in Nederland werkt. Ben je de eerste in jouw buurt, dan zoeken we automatisch de lokale bronnen erbij, meestal binnen een halfuur.</p>
+        </div>
+
+        <div>
+          <h2 class="font-display font-semibold text-lg text-ink mb-2 opacity-100">Kan ik meerdere buurten volgen?</h2>
+          <p>Ja. Voeg bijvoorbeeld ook de buurt van je ouders of je oude buurt toe, en wissel er met één tik tussen.</p>
+        </div>
+
+        <div>
+          <h2 class="font-display font-semibold text-lg text-ink mb-2 opacity-100">Wat doen jullie met mijn gegevens?</h2>
+          <p>
+            We bewaren een anoniem account-id, je gekozen buurt(en) en je meldings- en weergavevoorkeuren. Meer is er niet: geen naam, geen e-mailadres, en we verkopen niets door. Lees alles in ons <a href="privacy.html">privacybeleid</a>.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Account & gegevens -->
+    <section class="mb-12">
+      <h2 class="font-display font-semibold text-xl text-ink mb-4">Account &amp; gegevens</h2>
+      <div class="prose">
+        <p>
+          Je kunt je anonieme account op elk moment verwijderen via de app. Stap-voor-stap uitleg vind je op onze pagina <a href="account-verwijderen.html">Account verwijderen</a>.
+        </p>
+        <p>
+          Meer over welke gegevens we verzamelen en hoe je jouw rechten uitoefent, lees je in ons <a href="privacy.html">privacybeleid</a>.
+        </p>
+      </div>
+    </section>
+
+    <!-- Veiligheid -->
+    <section class="mb-12">
+      <h2 class="font-display font-semibold text-xl text-ink mb-4">Veiligheid</h2>
+      <div class="prose">
+        <p>
+          BuurtBabbel is uitsluitend bedoeld voor gebruikers van 16 jaar en ouder. Onze kindveiligheidsnormen en meldingsprocedure staan beschreven op de pagina <a href="kindveiligheid.html">Kindveiligheid</a>.
+        </p>
+        <p>
+          Zie je iets dat in strijd is met onze veiligheidsregels? Meld dit direct via <a href="mailto:veiligheid@buurtbabbel.nl">veiligheid@buurtbabbel.nl</a>.
+        </p>
+      </div>
+    </section>
+
+    <!-- Over BuurtBabbel -->
+    <section>
+      <h2 class="font-display font-semibold text-xl text-ink mb-4">Over BuurtBabbel</h2>
+      <div class="prose">
+        <p>
+          BuurtBabbel &nbsp;&middot;&nbsp; Nederland &nbsp;&middot;&nbsp; <a href="https://buurtbabbel.app/">buurtbabbel.app</a>
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-ink text-white/70">
+    <div class="max-w-3xl mx-auto px-4 py-10">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-sm">
+        <a href="index.html" class="flex items-center gap-2">
+          <span class="font-display font-semibold text-white">Buurt<span class="text-primary-light">Babbel</span></span>
+        </a>
+        <p>&copy; 2026 BuurtBabbel &nbsp;&middot;&nbsp; <span class="text-white/50">Met aandacht gemaakt in Nederland</span></p>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
