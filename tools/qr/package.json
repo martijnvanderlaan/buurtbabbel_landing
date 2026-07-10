@@ -1,0 +1,12 @@
+{
+  "name": "buurtbabbel-qr",
+  "private": true,
+  "type": "module",
+  "description": "Genereert de gestylede QR-code voor de BuurtBabbel download-folder.",
+  "scripts": {
+    "generate": "node generate.mjs"
+  },
+  "dependencies": {
+    "@loskir/styled-qr-code-node": "^1.5.2"
+  }
+}
