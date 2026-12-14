@@ -1,0 +1,15 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["GP99J93RB7.app.buurtbabbel.buurtbabbel"],
+        "components": [
+          { "/": "/e/*", "comment": "Gedeeld event" },
+          { "/": "/n/*", "comment": "Gedeeld nieuws" },
+          { "/": "/download", "comment": "Uitnodiging" },
+          { "/": "/download/*", "comment": "Uitnodiging" }
+        ]
+      }
+    ]
+  }
+}

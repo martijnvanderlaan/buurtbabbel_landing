@@ -1,6 +1,41 @@
 RewriteEngine On
 RewriteBase /
 
+# --- Deellinks ---------------------------------------------------------------
+# Koppelbestanden voor iOS (Universal Links) en Android (App Links): altijd
+# JSON, nooit doorsturen, ook niet op open.buurtbabbel.app.
+<Files "apple-app-site-association">
+  ForceType application/json
+</Files>
+<IfModule mod_headers.c>
+  <FilesMatch "^(apple-app-site-association|assetlinks\.json)$">
+    Header set Content-Type "application/json"
+    Header set Cache-Control "public, max-age=3600"
+  </FilesMatch>
+</IfModule>
+RewriteRule ^\.well-known/ - [L]
+<Files "README.md">
+  Require all denied
+</Files>
+
+# open.buurtbabbel.app is alleen voor de knop "Bekijk in de app" (iOS opent
+# een link naar hetzelfde domein in de browser, dus de knop wijst naar dit
+# subdomein). Alles behalve links en hun bestanden gaat naar buurtbabbel.app.
+<IfModule mod_setenvif.c>
+  SetEnvIfNoCase Host "^open\.buurtbabbel\.app$" BB_OPEN_HOST
+</IfModule>
+<IfModule mod_headers.c>
+  Header always set X-Robots-Tag "noindex" env=BB_OPEN_HOST
+</IfModule>
+RewriteCond %{HTTP_HOST} ^open\.buurtbabbel\.app$ [NC]
+RewriteCond %{REQUEST_URI} !^/(e/|n/|download|item\.php$|assets/|favicon)
+RewriteRule ^ https://buurtbabbel.app%{REQUEST_URI} [R=301,L]
+
+# Gedeelde events (/e/<code>) en nieuws (/n/<code>): de deelpagina.
+RewriteRule ^(e|n)/([^/]*)/?$ item.php?k=$1&c=$2 [QSA,L]
+RewriteRule ^(e|n)/?$ / [R=302,L]
+# -----------------------------------------------------------------------------
+
 # /index.html en /index -> homepage
 RewriteCond %{THE_REQUEST} \s/+index\.html[\s?] [NC]
 RewriteRule ^index\.html$ / [R=301,L]
