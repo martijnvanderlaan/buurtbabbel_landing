@@ -45,6 +45,9 @@ $path = $gone
     : '/' . $segment . '/' . $code . ($shareId === '' ? '' : '?s=' . $shareId);
 $canonical = $code === '' ? BB_SITE . '/download' : bb_item_url($segment, $code);
 $shareUrl = $code === '' ? $canonical : bb_item_url($segment, $code, $shareId);
+// Wat iOS aan de app geeft na "Open" in de Smart App Banner; via=banner laat
+// de app zien dat de link via deze pagina kwam.
+$bannerUrl = $shareUrl . (str_contains($shareUrl, '?') ? '&' : '?') . 'via=banner';
 $openUrl = 'https://' . BB_OPEN_HOST . $path;
 $appStoreUrl = bb_app_store_url('delen');
 $playUrl = bb_play_url('share', 'delen', $path);
@@ -117,7 +120,7 @@ $pageTitle = $found ? $title . ' · BuurtBabbel' : ($gone ? 'Niet meer beschikba
 <link rel="icon" href="/assets/share/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/share/icon-180.png">
 <?php if (!$isOpenHost && $found): ?>
-<meta name="apple-itunes-app" content="app-id=<?= BB_APP_STORE_ID ?>, app-argument=<?= bb_h($shareUrl) ?>">
+<meta name="apple-itunes-app" content="app-id=<?= BB_APP_STORE_ID ?>, app-argument=<?= bb_h($bannerUrl) ?>">
 <?php endif; ?>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BuurtBabbel">
