@@ -1,12 +1,12 @@
 # buurtbabbel.app
 
-De website van BuurtBabbel. Hostinger zet elke push naar `main` binnen ongeveer een minuut live (Git-deploy van deze repo naar `public_html`). Er is geen build-stap: wat hier staat, staat online.
+De website van BuurtBabbel. Hostinger zet elke push naar `main` binnen ongeveer een minuut live (Git-deploy van deze repo naar `public_html`). Hostinger bouwt niets: de bouwstap draait vooraf (zie [Bouwen](#bouwen)) en de uitvoer staat in git. Wat hier staat, staat dus online.
 
 ## Pagina's
 
 | Pad | Bestand | Wat |
 |---|---|---|
-| `/` | `index.html` | Homepage |
+| `/` | `index.html` | Homepage "Het Middelpunt" (zie [Homepage](#homepage)) |
 | `/download` | `download/index.html` | Stuurt telefoons naar hun store. Geeft deel-id (`s`), buurt (`b`) en campagne door: App Store-campagnelink (`pt=122156765`, `ct`) en Play `referrer` met `bb_link`, zodat de app na installatie weet waar iemand vandaan kwam |
 | `/e/<code>`, `/n/<code>` | `item.php` | Deelpagina van een gedeeld event of nieuwsbericht (zie hieronder) |
 | `/privacy`, `/support`, ... | `*.html` | Vaste pagina's; `.htaccess` haalt `.html` uit de URL |
@@ -21,28 +21,75 @@ Een gedeeld item is `https://buurtbabbel.app/e/<code>` (event) of `/n/<code>` (n
 - **Smart App Banner** (iPhone, Safari): de balk bovenaan geeft de app de deellink mee met `via=banner` erachter, zodat de app ziet dat de link via deze pagina kwam.
 - Alle deelpagina's hebben `noindex`.
 
+## Homepage
+
+Eén verhaal op scroll: heel Nederland in stippen, inzoomen op Rotterdam, de dag breekt aan bij je pin in Middelland, ringen op 250 m, 500 m en 1 km met vier bekendmakingen uit de app, dan de app zelf, reageren, delen, privacy, reviews, vragen en het logo dat het app-icoon wordt.
+
+- **Bestanden:** `index.html` (alle tekst staat in de HTML, ook zonder JavaScript leesbaar), `assets/home/home.css` (tokens uit de app, geen Tailwind), `assets/home/home.js` (Canvas 2D, geen bibliotheken), `assets/home/data/` (de stippen).
+- **Alles is echt en gedateerd.** De stippen zijn de 11.921 bekendmakingen uit het Gemeenteblad van 7 tot en met 13 december 2026. Middelland, de vier bekendmakingen, de telefoon en de weekendtips komen uit de app van dinsdag 15 december 2026; afstanden tot postcode 3021 CA, adressen zonder huisnummer. De reviews en het gemiddelde (5,0 uit 9) komen uit de Nederlandse App Store van 15 december.
+- **Beweging uit:** de knop in de balk en onderaan (en de systeeminstelling "minder beweging") maken van het verhaal stilstaande scènes met een korte overgang. De keuze wordt niet bewaard: de privacytekst zegt dat de site niets op je toestel zet.
+- **Zuinig:** zonder scrollen tekent de pagina 30 keer per seconde, met Beweging uit alleen als er iets verandert.
+- **Opnemen:** met `?rec=1` start de lus niet en zet de pagina `window.__bb` klaar (`story(p, T)`, `finale(q, T)`, `phone()`, `chrome(...)`), zodat een video beeld voor beeld kan worden gemaakt. Met `?rec` wordt er ook niets gemeten.
+
+### De stippen vernieuwen
+
+```sh
+python3 tools/data/koop_week.py 2026-12-07   # maandag van de week; schrijft assets/home/data/week.json
+python3 tools/data/kaart.py                  # stadskaart en de vier bekendmakingen; schrijft assets/home/data/stad.json
+cd tools/site && npm run build               # nieuwe versienummers
+```
+
+`koop_week.py` haalt de week op via de open SRU-zoekdienst van overheid.nl (Gemeenteblad, CC-0) en slaat alleen afgeronde punten op (100 m). `kaart.py` haalt gebouwen en water uit BRT TOP10NL van PDOK (© Kadaster, CC-BY 4.0). Pas na een nieuwe week ook de getallen en datums in `index.html` aan (teller, bijschriften, `data-count`).
+
 ## Meten
 
 `assets/share/share.js` stuurt `$pageview` en `web_cta_clicked` (welke knop) naar PostHog (EU, project 213008), met `share_id`, `item_kind`, `platform` en `page` (`share_item`, `open_fallback`, `download`). Zonder cookies en zonder local storage: elke paginaweergave krijgt een eigen willekeurig id en er ontstaat geen persoonsprofiel. De sleutel in de pagina is de publieke projectsleutel, dezelfde als in de app.
+
+De homepage (`assets/home/home.js`) meet op dezelfde manier, met `page: home`: `$pageview`, `web_cta_clicked` (`cta`: `bar`, `hero`, `float`, `finale`, `finale_qr`, `share_example`; `store`), `scene_viewed` (`hero`, `zoom`, `om_de_hoek`, `app_vandaag`, `app_om_de_hoek`, `app_weekend`, `reageren`, `delen`, `anoniem`, `reviews`, `vragen`, `download`), `motion_toggled` en `web_demo_tapped` (`ik_ga`, `reaction`). Er wordt alleen gemeten op buurtbabbel.app zelf, dus niet op een preview of lokaal. De storeknoppen hebben eigen campagnes (`ct=home-hero`, `home-float`, `home-finale` en `utm_campaign` voor Play), en de QR-code op de computer gaat naar `/download?utm_source=website&utm_medium=qr&utm_campaign=home-qr`.
 
 ## Huisstijl
 
 Hoofdkleur is zeegroen diep `#0B7670`, gelijk aan de app (sinds 15 december 2026). Vlakken met witte tekst gebruiken `#0B7670` (5,5:1), links en tekst op licht `#04615C`, het beeldmerk op donker `#31BFB6`. Tekst is `#0C1819` op papier `#F2F5F5`. Letters: Gabarito voor koppen en het woordmerk, Figtree voor tekst.
 
-- De kleuren staan in de Tailwind-config bovenin elke `.html` en in de variabelen bovenin `assets/share/share.css` (met een donkere variant).
+- De kleuren staan in `tools/site/tailwind.config.cjs` (losse pagina's), in de variabelen bovenin `assets/home/home.css` (homepage) en in `assets/share/share.css` (deelpagina's, met een donkere variant).
 - `og-image.png` (voorbeeld bij een gedeelde link naar de homepage) is een schermafbeelding van de hero op 1440 px breed zonder menubalk, verkleind naar 1200×630.
 
-## Lokaal bekijken
+## Bouwen
 
 ```sh
-BB_API_BASE=https://api.buurtbabbel.app php -S 127.0.0.1:8090 -t .
-# open http://127.0.0.1:8090/item.php?k=e&c=<code>
+cd tools/site
+npm ci
+npm run build   # Tailwind voor de losse pagina's, QR-code, versienummers (?v=) op CSS, JS en data
+npm run check   # hetzelfde, en faalt als iets niet gebouwd is of een pagina naar een ontbrekend bestand wijst
 ```
 
-De ingebouwde PHP-server leest `.htaccess` niet, dus gebruik `item.php?k=e&c=<code>` in plaats van `/e/<code>`.
+Commit de uitvoer (`assets/css/tailwind.css`, `assets/home/qr-download.svg` en de versienummers in de pagina's). Hostinger serveert de repo zoals hij is. Er laadt geen enkele pagina meer iets van een CDN of Google Fonts; `npm run check` bewaakt dat.
+
+## Lokaal bekijken en controleren
+
+```sh
+BB_API_BASE=https://api.buurtbabbel.app php -S 127.0.0.1:8123 -t . tools/site/router.php
+# open http://127.0.0.1:8123/ of http://127.0.0.1:8123/e/<code>
+
+cd tools/site && CHROME_PATH=/usr/bin/google-chrome node qa.mjs
+```
+
+`router.php` doet lokaal wat `.htaccess` op Hostinger doet. `qa.mjs` draait axe (WCAG 2.2 AA) op alle pagina's, op computer- en telefoonbreedte, met en zonder Beweging uit, en faalt ook op fouten in de console. De teksten in het verhaal worden getoetst op het moment dat ze in beeld staan. De GitHub Action `Site` draait `npm run check` en `qa.mjs` bij elke pull request.
+
+## Live zetten van de nieuwe homepage
+
+De nieuwe homepage gaat live samen met app 0.5, na akkoord van Martijn. Dan:
+
+1. In `privacy.html` de datum bij "Versie 2.2 · Ingegaan" op de echte datum zetten.
+2. `npm run check` en `qa.mjs` groen, dan de pull request mergen (merge-commit). Hostinger zet `main` binnen een minuut live.
+3. Op buurtbabbel.app kijken: homepage, `/download`, een deellink, en in PostHog of `$pageview` met `page: home` binnenkomt.
 
 ## Herkomst van bestanden
 
-- `assets/fonts/`: Gabarito en Figtree (SIL Open Font License, zie de OFL-bestanden), als woff2 met alleen Latijnse tekens.
+- `assets/fonts/`: Gabarito en Figtree (SIL Open Font License, zie de OFL-bestanden), als woff2 met alleen Latijnse tekens. De gewichten die de site gebruikt, maak je opnieuw met `python3 tools/fonts/subset.py <map met de TTF's uit de app>` (zelfde tekenset als de bestaande bestanden).
 - `assets/share/qrcode.min.js`: QR Code Generator van Kazuhiko Arase (MIT), voor de QR-code op de computer.
 - `assets/share/uitnodiging.png`: de voorbeeldkaart van `/download`, gemaakt met dezelfde tekencode als de kaarten van de backend.
+- `assets/home/data/week.json`: bekendmakingen uit het Gemeenteblad via overheid.nl (CC-0), alleen een afgerond punt per bekendmaking.
+- `assets/home/data/stad.json`: gebouwen en water rond Middelland uit BRT TOP10NL (PDOK, © Kadaster, CC-BY 4.0); de bron staat ook onderaan de homepage.
+- `assets/home/img/deelkaart-kerstborrel.webp`: de echte deelkaart van de backend voor "Kerstborrel bij de buurtboom".
+- Iconen op de homepage: Lucide (ISC), als inline SVG.
