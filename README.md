@@ -76,13 +76,11 @@ cd tools/site && CHROME_PATH=/usr/bin/google-chrome node qa.mjs
 
 `router.php` doet lokaal wat `.htaccess` op Hostinger doet. `qa.mjs` draait axe (WCAG 2.2 AA) op alle pagina's, op computer- en telefoonbreedte, met en zonder Beweging uit, en faalt ook op fouten in de console. De teksten in het verhaal worden getoetst op het moment dat ze in beeld staan. De GitHub Action `Site` draait `npm run check` en `qa.mjs` bij elke pull request. Elke pull request krijgt ook een preview op Vercel (achter de Vercel-login van het team); `vercel.json` zorgt daar voor dezelfde nette adressen als `.htaccess`. Deellinks (`/e/`, `/n/`, PHP) werken alleen op Hostinger.
 
-## Live zetten van de nieuwe homepage
+## Live zetten
 
-De nieuwe homepage gaat live samen met app 0.5, na akkoord van Martijn. Dan:
+Hostinger zet `main` binnen een minuut live. Werk daarom op een branch en merge met een merge-commit als `npm run check`, `qa.mjs` en de GitHub Action groen zijn. Kijk daarna op buurtbabbel.app naar de homepage, `/download` en een deellink, en in PostHog of `$pageview` met `page: home` binnenkomt.
 
-1. In `privacy.html` de datum bij "Versie 2.2 · Ingegaan" op de echte datum zetten.
-2. `npm run check` en `qa.mjs` groen, dan de pull request mergen (merge-commit). Hostinger zet `main` binnen een minuut live.
-3. Op buurtbabbel.app kijken: homepage, `/download`, een deellink, en in PostHog of `$pageview` met `page: home` binnenkomt.
+De homepage "Het Middelpunt" staat live sinds 15 december 2026 (privacytekst 2.2 gaat op dezelfde dag in). Terug naar de vorige versie: `git revert -m 1 <merge-commit>` op `main` en pushen.
 
 ## Herkomst van bestanden
 
