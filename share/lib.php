@@ -204,11 +204,11 @@ function bb_mark_svg(string $fill, int $width): string
         . '<path d="M10.6066 10.6066A15 15 0 1 0 -10.6066 10.6066L0 21.2132Z"/></g></svg>';
 }
 
-/** Het app-icoon: witte Middelpunt op zeegroen. */
+/** Het app-icoon: witte Middelpunt op zeegroen diep. */
 function bb_icon_svg(int $size): string
 {
     return '<svg class="icon" width="' . $size . '" height="' . $size . '" viewBox="0 0 1024 1024" aria-hidden="true" focusable="false">'
-        . '<rect width="1024" height="1024" rx="230" fill="#26C7BC"/>'
+        . '<rect width="1024" height="1024" rx="230" fill="#0B7670"/>'
         . '<g transform="translate(512 490.7923) scale(6.826667)" fill="#fff"><circle cx="-37.5" cy="0" r="15"/><circle cx="37.5" cy="0" r="15"/>'
         . '<path d="M10.6066 10.6066A15 15 0 1 0 -10.6066 10.6066L0 21.2132Z"/></g></svg>';
 }

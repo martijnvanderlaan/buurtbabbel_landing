@@ -78,7 +78,7 @@ if ($found) {
     $imageAlt = trim($title . ($lead !== '' ? ', ' . $lead : ''));
 } else {
     $description = 'Alle events en nieuws uit je buurt op één plek. Gratis, zonder account.';
-    $image = BB_SITE . '/assets/share/uitnodiging.png';
+    $image = BB_SITE . '/assets/share/uitnodiging.png?v=2';
     $imageAlt = 'BuurtBabbel: weet wat er speelt in je buurt';
 }
 
@@ -115,7 +115,7 @@ $pageTitle = $found ? $title . ' · BuurtBabbel' : ($gone ? 'Niet meer beschikba
 <title><?= bb_h($pageTitle) ?></title>
 <meta name="description" content="<?= bb_h($description) ?>">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0A6C66">
+<meta name="theme-color" content="#0B7670">
 <link rel="canonical" href="<?= bb_h($canonical) ?>">
 <link rel="icon" href="/assets/share/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/share/icon-180.png">
@@ -136,7 +136,7 @@ $pageTitle = $found ? $title . ' · BuurtBabbel' : ($gone ? 'Niet meer beschikba
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/share/share.css?v=1">
+<link rel="stylesheet" href="/assets/share/share.css?v=2">
 <script src="/assets/share/share.js?v=1" defer></script>
 </head>
 <body data-page="<?= $isOpenHost ? 'open_fallback' : 'share_item' ?>">
@@ -236,7 +236,7 @@ $pageTitle = $found ? $title . ' · BuurtBabbel' : ($gone ? 'Niet meer beschikba
     </div>
   </section>
 <?php endif; ?>
-  <p class="about"><?= bb_mark_svg('#26C7BC', 34) ?><span>BuurtBabbel: alle events en nieuws uit je buurt op één plek. Gratis, zonder account.</span></p>
+  <p class="about"><?= bb_mark_svg('#0B7670', 34) ?><span>BuurtBabbel: alle events en nieuws uit je buurt op één plek. Gratis, zonder account.</span></p>
 </main>
 <footer class="foot">
   <a href="/">buurtbabbel.app</a><span aria-hidden="true"> · </span><a href="/privacy">Privacy</a>
