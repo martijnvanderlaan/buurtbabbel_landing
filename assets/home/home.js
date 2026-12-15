@@ -557,7 +557,8 @@ function finaleLayout() {
   const { W, H } = f;
   f.mobile = isMobile(W, H);
   f.S = f.mobile ? Math.min(W * 0.36, 150) : Math.min(H * 0.22, 190);
-  f.icx = W / 2; f.icy = f.mobile ? H * 0.27 : H * 0.3;
+  // icoon en tekst samen ongeveer in het midden van het scherm
+  f.icx = W / 2; f.icy = f.mobile ? H * 0.3 : H * 0.36;
   const lw = f.mobile ? Math.min(W * 0.8, 360) : Math.min(W * 0.46, 600), k = lw / 105, g = f.mobile ? 7.4 : 10;
   f.LG = { k, g, cx: W / 2, oy: f.icy - 3.1 * k };
   f.logo = logoMatrix(f.LG.cx, f.LG.oy, k, g);
