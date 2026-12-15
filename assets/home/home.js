@@ -677,6 +677,7 @@ for (const el of $$("section.band[data-scene]")) io.observe(el);
 
 // ---------------------------------------------------------------- balk, zwevende knop, lus
 const bar = $(".bar");
+const appSection = $(".app");
 let lastY = scrollY;
 function sectionProgress(el) {
   const r = el.getBoundingClientRect(), max = el.offsetHeight - innerHeight;
@@ -692,7 +693,11 @@ function chrome(storyP, storyVisible, finaleVisible) {
   bar.classList.toggle("is-solid", !overStory);
   bar.dataset.tone = overStory ? story.tone || "dark" : "light";
   if (float) {
-    const show = platform !== "desktop" && !finaleVisible && (!storyVisible || storyP > 0.1);
+    // Niet over de app-uitleg heen: daar schuiven de kaarten onder de telefoon door en
+    // zou de knop de laatste regels afdekken.
+    const ar = appSection ? appSection.getBoundingClientRect() : null;
+    const overApp = ar && ar.top < innerHeight - 96 && ar.bottom > innerHeight - 24;
+    const show = platform !== "desktop" && !finaleVisible && !overApp && (!storyVisible || storyP > 0.1);
     float.hidden = false;
     float.classList.toggle("is-away", !show);
     float.tabIndex = show ? 0 : -1;
