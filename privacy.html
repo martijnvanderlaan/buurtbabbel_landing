@@ -11,31 +11,8 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="apple-touch-icon" href="app-icon.png" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;600;700;800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            display: ['Gabarito', 'system-ui', 'sans-serif'],
-            body: ['Figtree', 'system-ui', 'sans-serif'],
-          },
-          colors: {
-            ink: '#0C1819',
-            paper: '#F2F5F5',
-            primary: { DEFAULT: '#0B7670', dark: '#04615C', light: '#31BFB6', tint: '#D5F6F2' },
-            secondary: { DEFAULT: '#9377ED', dark: '#674AB3', light: '#BFB2FC', tint: '#F0EEFF' },
-            tertiary: { DEFAULT: '#D95C9A', dark: '#A12F6B', light: '#F89DC6', tint: '#FFEAF2' },
-            line: '#E2E6E6',
-          },
-        },
-      },
-    };
-  </script>
+  <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/assets/css/tailwind.css?v=8020694184" />
 
   <style>
     html { -webkit-tap-highlight-color: transparent; overflow-x: hidden; }
@@ -72,7 +49,7 @@
     <div class="mb-10">
       <p class="font-body text-xs text-primary-dark font-extrabold tracking-widest uppercase mb-3">Juridisch</p>
       <h1 class="font-display font-semibold text-3xl sm:text-4xl text-ink leading-tight mb-4">Privacybeleid</h1>
-      <p class="text-ink/60 text-sm">Versie 2.1 &nbsp;&middot;&nbsp; Ingegaan: 14 december 2026</p>
+      <p class="text-ink/60 text-sm">Versie 2.2 &nbsp;&middot;&nbsp; Ingegaan: 15 december 2026</p>
     </div>
 
     <hr class="section-divider mb-10" />
@@ -152,7 +129,7 @@
 
       <h3>2.7 De website</h3>
       <p>
-        De deelpagina&rsquo;s en de downloadpagina op buurtbabbel.app gebruiken geen cookies en bewaren niets op je toestel. We tellen een paginaweergave en tikken op de knoppen, met het deel-id uit de link, het soort toestel (iPhone, Android of computer), of de pagina opende in de browser van een app zoals WhatsApp, en de website waar je vandaan kwam. Elke paginaweergave krijgt een eigen willekeurig nummer, zodat er geen profiel van jou ontstaat. Deze gegevens gaan naar PostHog, op servers in de EU; PostHog bewaart daarbij geen IP-adres.
+        De homepage, de deelpagina&rsquo;s en de downloadpagina op buurtbabbel.app gebruiken geen cookies en bewaren niets op je toestel. We tellen een paginaweergave en tikken op de knoppen, met het deel-id uit de link, het soort toestel (iPhone, Android of computer), of de pagina opende in de browser van een app zoals WhatsApp, en de website waar je vandaan kwam. Op de homepage tellen we ook tot welk deel je komt (bijvoorbeeld tot aan de vragen), zodat we zien of het verhaal werkt. Elke paginaweergave krijgt een eigen willekeurig nummer, zodat er geen profiel van jou ontstaat. Deze gegevens gaan naar PostHog, op servers in de EU; PostHog bewaart daarbij geen IP-adres.
       </p>
 
       <!-- 3 -->

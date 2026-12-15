@@ -1,0 +1,16 @@
+/* Bron van assets/css/tailwind.css. Niet de uitvoer aanpassen: npm run build. */
+
+/* Eigen fonts (SIL OFL), geen Google Fonts meer: sneller en geen verzoek naar Google. */
+@font-face { font-family: "Figtree"; font-style: normal; font-weight: 400; font-display: swap; src: url("/assets/fonts/Figtree-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-style: normal; font-weight: 500; font-display: swap; src: url("/assets/fonts/Figtree-Medium.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-style: normal; font-weight: 600; font-display: swap; src: url("/assets/fonts/Figtree-SemiBold.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-style: normal; font-weight: 700; font-display: swap; src: url("/assets/fonts/Figtree-Bold.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-style: normal; font-weight: 800; font-display: swap; src: url("/assets/fonts/Figtree-ExtraBold.woff2") format("woff2"); }
+@font-face { font-family: "Gabarito"; font-style: normal; font-weight: 500; font-display: swap; src: url("/assets/fonts/Gabarito-Medium.woff2") format("woff2"); }
+@font-face { font-family: "Gabarito"; font-style: normal; font-weight: 600; font-display: swap; src: url("/assets/fonts/Gabarito-SemiBold.woff2") format("woff2"); }
+@font-face { font-family: "Gabarito"; font-style: normal; font-weight: 700; font-display: swap; src: url("/assets/fonts/Gabarito-Bold.woff2") format("woff2"); }
+@font-face { font-family: "Gabarito"; font-style: normal; font-weight: 800; font-display: swap; src: url("/assets/fonts/Gabarito-ExtraBold.woff2") format("woff2"); }
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

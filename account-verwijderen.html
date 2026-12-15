@@ -11,31 +11,8 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="apple-touch-icon" href="app-icon.png" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;600;700;800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            display: ['Gabarito', 'system-ui', 'sans-serif'],
-            body: ['Figtree', 'system-ui', 'sans-serif'],
-          },
-          colors: {
-            ink: '#0C1819',
-            paper: '#F2F5F5',
-            primary: { DEFAULT: '#0B7670', dark: '#04615C', light: '#31BFB6', tint: '#D5F6F2' },
-            secondary: { DEFAULT: '#9377ED', dark: '#674AB3', light: '#BFB2FC', tint: '#F0EEFF' },
-            tertiary: { DEFAULT: '#D95C9A', dark: '#A12F6B', light: '#F89DC6', tint: '#FFEAF2' },
-            line: '#E2E6E6',
-          },
-        },
-      },
-    };
-  </script>
+  <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/assets/css/tailwind.css?v=8020694184" />
 
   <style>
     html { -webkit-tap-highlight-color: transparent; overflow-x: hidden; }
