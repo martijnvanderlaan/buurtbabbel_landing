@@ -21,7 +21,7 @@
     />
     <meta
       name="theme-color"
-      content="#39B874"
+      content="#0B7670"
     />
 
     <link
@@ -110,7 +110,7 @@
       crossorigin
     />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;600;700;800&family=Figtree:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
 
@@ -120,21 +120,21 @@
         theme: {
           extend: {
             fontFamily: {
-              display: ["Fredoka", "system-ui", "sans-serif"],
-              body: ["Nunito", "system-ui", "sans-serif"],
+              display: ["Gabarito", "system-ui", "sans-serif"],
+              body: ["Figtree", "system-ui", "sans-serif"],
             },
             colors: {
-              ink: "#17241C",
-              paper: "#F6F3EC",
-              primary: { DEFAULT: "#39B874", dark: "#2A9560", light: "#5FD293", tint: "#E4F6EC" },
-              secondary: { DEFAULT: "#7D3BC4", dark: "#5E2B95", light: "#A96FDD", tint: "#EFE6FA" },
-              tertiary: { DEFAULT: "#FF6FBC", dark: "#C74E90", light: "#FF9BD1", tint: "#FFE6F3" },
-              line: "#E7E1D4",
+              ink: "#0C1819",
+              paper: "#F2F5F5",
+              primary: { DEFAULT: "#0B7670", dark: "#04615C", light: "#31BFB6", tint: "#D5F6F2" },
+              secondary: { DEFAULT: "#9377ED", dark: "#674AB3", light: "#BFB2FC", tint: "#F0EEFF" },
+              tertiary: { DEFAULT: "#D95C9A", dark: "#A12F6B", light: "#F89DC6", tint: "#FFEAF2" },
+              line: "#E2E6E6",
             },
             boxShadow: {
-              soft: "0 1px 2px rgba(23,36,28,0.05)",
-              card: "0 1px 2px rgba(23,36,28,0.03), 0 10px 24px -18px rgba(23,36,28,0.12)",
-              lift: "0 22px 50px -22px rgba(42,149,96,0.32)",
+              soft: "0 1px 2px rgba(12,24,25,0.05)",
+              card: "0 1px 2px rgba(12,24,25,0.03), 0 10px 24px -18px rgba(12,24,25,0.12)",
+              lift: "0 22px 50px -22px rgba(11,118,112,0.32)",
             },
             animation: {
               drift: "drift 20s ease-in-out infinite",
@@ -162,7 +162,7 @@
         max-width: 100%;
       }
       body {
-        background-color: #f6f3ec;
+        background-color: #f2f5f5;
       }
 
       /* Site-brede ambient achtergrond (vloeiend door alle secties) */
@@ -172,18 +172,18 @@
 
       /* Subtiel stratenraster: lichte verwijzing naar 'jouw buurt' */
       .map-grid {
-        background-image: linear-gradient(rgba(42, 149, 96, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(42, 149, 96, 0.05) 1px, transparent 1px);
+        background-image: linear-gradient(rgba(11, 118, 112, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(11, 118, 112, 0.05) 1px, transparent 1px);
         background-size: 32px 32px;
       }
 
       .eyebrow {
-        font-family: "Nunito", system-ui, sans-serif;
+        font-family: "Figtree", system-ui, sans-serif;
         font-weight: 800;
         letter-spacing: 0.03em;
       }
 
       .glass {
-        background: rgba(246, 243, 236, 0.82);
+        background: rgba(242, 245, 245, 0.82);
         backdrop-filter: blur(14px);
         -webkit-backdrop-filter: blur(14px);
       }
@@ -208,31 +208,31 @@
         transition-duration: 0.08s;
       }
       .btn-primary {
-        background-color: #39b874;
-        background-image: linear-gradient(135deg, #43c47f, #2fa163);
+        background-color: #0b7670;
+        background-image: linear-gradient(135deg, #0b7670, #04615c);
         color: #fff;
       }
       .btn-primary:hover {
-        background-image: linear-gradient(135deg, #39b874, #2a9560);
-        box-shadow: 0 16px 34px -12px rgba(42, 149, 96, 0.5);
+        background-image: linear-gradient(135deg, #04615c, #024d49);
+        box-shadow: 0 16px 34px -12px rgba(11, 118, 112, 0.5);
       }
       .btn-ghost {
         background-color: #fff;
-        color: #17241c;
-        border: 1px solid #e7e1d4;
+        color: #0c1819;
+        border: 1px solid #e2e6e6;
       }
       .btn-ghost:hover {
-        border-color: #39b874;
-        color: #2a9560;
-        box-shadow: 0 12px 28px -16px rgba(23, 36, 28, 0.3);
+        border-color: #0b7670;
+        color: #04615c;
+        box-shadow: 0 12px 28px -16px rgba(12, 24, 25, 0.3);
       }
       .btn-store {
-        background-color: #17241c;
+        background-color: #0c1819;
         color: #fff;
       }
       .btn-store:hover {
-        background-color: #0d140f;
-        box-shadow: 0 16px 30px -14px rgba(23, 36, 28, 0.55);
+        background-color: #050d0d;
+        box-shadow: 0 16px 30px -14px rgba(12, 24, 25, 0.55);
       }
 
       /* Scroll-reveal: subtiele rise + scale, met richtingsvarianten.
@@ -309,7 +309,7 @@
       }
       .faq-open .faq-icon {
         transform: rotate(135deg);
-        background-color: #39b874;
+        background-color: #0b7670;
         color: #fff;
       }
 
@@ -321,8 +321,8 @@
           padding 0.35s var(--ease-soft);
       }
       header nav.nav-scrolled {
-        box-shadow: 0 10px 30px -16px rgba(23, 36, 28, 0.28);
-        background: rgba(246, 243, 236, 0.92);
+        box-shadow: 0 10px 30px -16px rgba(12, 24, 25, 0.28);
+        background: rgba(242, 245, 245, 0.92);
       }
 
       .nav-link {
@@ -371,12 +371,12 @@
       }
       .pp-tab {
         position: relative;
-        color: rgba(23, 36, 28, 0.45);
+        color: rgba(12, 24, 25, 0.45);
         font-weight: 600;
         transition: color 0.2s ease;
       }
       .pp-tab[aria-selected="true"] {
-        color: #17241c;
+        color: #0c1819;
         font-weight: 700;
       }
       .pp-tab[aria-selected="true"]::after {
@@ -387,7 +387,7 @@
         bottom: -1px;
         height: 2.5px;
         border-radius: 2px 2px 0 0;
-        background: #39b874;
+        background: #0b7670;
       }
       .pp-reaction-chip {
         transition:
@@ -412,9 +412,9 @@
       }
       .reaction-chip:hover {
         transform: translateY(-5px) scale(1.1) rotate(0deg);
-        box-shadow: 0 16px 36px -14px rgba(42, 149, 96, 0.28);
-        border-color: rgba(57, 184, 116, 0.4);
-        background-color: #f8fdf9;
+        box-shadow: 0 16px 36px -14px rgba(11, 118, 112, 0.28);
+        border-color: rgba(49, 191, 182, 0.4);
+        background-color: #eafbf9;
         z-index: 1;
       }
       .reaction-chip:active {
@@ -422,11 +422,11 @@
         transition-duration: 0.08s;
       }
       .reaction-chip.reaction-chip--on {
-        border-color: rgba(57, 184, 116, 0.45);
-        background-color: #e4f6ec;
+        border-color: rgba(49, 191, 182, 0.45);
+        background-color: #d5f6f2;
       }
       .reaction-chip:focus-visible {
-        outline: 2px solid rgba(57, 184, 116, 0.55);
+        outline: 2px solid rgba(49, 191, 182, 0.55);
         outline-offset: 3px;
       }
       button.reaction-chip {
@@ -438,7 +438,7 @@
         display: inline-block;
         min-width: 1.25em;
         text-align: center;
-        font-family: "Fredoka", system-ui, sans-serif;
+        font-family: "Gabarito", system-ui, sans-serif;
         font-weight: 600;
       }
       @media (prefers-reduced-motion: reduce) {
@@ -452,7 +452,7 @@
         width: 42px;
         height: 25px;
         border-radius: 999px;
-        background: #e7e1d4;
+        background: #e2e6e6;
         position: relative;
         transition: background-color 0.2s ease;
         flex-shrink: 0;
@@ -470,7 +470,7 @@
         transition: transform 0.22s var(--ease-soft);
       }
       .pp-switch.is-on {
-        background: #39b874;
+        background: #0b7670;
       }
       .pp-switch.is-on::after {
         transform: translateX(17px);
@@ -483,8 +483,8 @@
       }
       .pp-segment[aria-selected="true"] {
         background: #fff;
-        color: #17241c;
-        box-shadow: 0 1px 3px rgba(23, 36, 28, 0.14);
+        color: #0c1819;
+        box-shadow: 0 1px 3px rgba(12, 24, 25, 0.14);
       }
 
       @keyframes radarPing {
@@ -502,7 +502,7 @@
         inset: 0;
         margin: auto;
         border-radius: 999px;
-        border: 2px solid #39b874;
+        border: 2px solid #0b7670;
         animation: radarPing 2.8s ease-out infinite;
       }
       .radar-ring:nth-child(2) {
@@ -528,7 +528,7 @@
         top: 50%;
         margin: -22px 0 0 -22px;
         border-radius: 999px;
-        border: 2px solid rgba(57, 184, 116, 0.35);
+        border: 2px solid rgba(49, 191, 182, 0.35);
         animation: bbCenterPing 3.2s ease-out infinite;
         pointer-events: none;
       }
@@ -554,7 +554,7 @@
         position: absolute;
         inset: 0;
         border-radius: 999px;
-        background: conic-gradient(from 0deg, rgba(57, 184, 116, 0) 0deg, rgba(57, 184, 116, 0.18) 40deg, rgba(57, 184, 116, 0) 74deg);
+        background: conic-gradient(from 0deg, rgba(49, 191, 182, 0) 0deg, rgba(49, 191, 182, 0.18) 40deg, rgba(49, 191, 182, 0) 74deg);
         animation: bbRadarSweep 7s linear infinite;
         pointer-events: none;
       }
@@ -573,7 +573,7 @@
         place-items: center;
         border-radius: 999px;
         background: #fff;
-        box-shadow: 0 10px 24px -12px rgba(23, 36, 28, 0.28);
+        box-shadow: 0 10px 24px -12px rgba(12, 24, 25, 0.28);
         font-size: 22px;
         line-height: 1;
         z-index: 2;
@@ -728,7 +728,7 @@
               height="36"
               class="w-9 h-9 rounded-xl shrink-0"
             />
-            <span class="font-display font-semibold text-xl text-ink">BuurtBabbel</span>
+            <span class="font-display font-extrabold text-xl tracking-[-0.02em] text-ink">buurtbabbel</span>
           </a>
 
           <div class="hidden md:flex items-center gap-7 text-[15px] font-semibold text-ink/70">
@@ -2181,7 +2181,7 @@
         class="py-20 sm:py-28 scroll-mt-24"
       >
         <div class="max-w-6xl mx-auto px-4">
-          <div class="reveal relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-[#43C47F] via-primary to-primary-dark text-white px-6 py-14 sm:px-12 sm:py-16 shadow-lift">
+          <div class="reveal relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-[#159A92] via-primary to-primary-dark text-white px-6 py-14 sm:px-12 sm:py-16 shadow-lift">
             <div
               class="map-grid absolute inset-0 opacity-20"
               aria-hidden="true"
@@ -2271,7 +2271,7 @@
                 height="36"
                 class="w-9 h-9 rounded-xl"
               />
-              <span class="font-display font-semibold text-xl text-white">BuurtBabbel</span>
+              <span class="font-display font-extrabold text-xl tracking-[-0.02em] text-white">buurtbabbel</span>
             </a>
             <p class="text-sm leading-relaxed max-w-xs">Weet wat er speelt in je buurt. Nieuws en events op één plek.</p>
           </div>

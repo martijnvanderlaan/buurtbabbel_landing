@@ -25,6 +25,13 @@ Een gedeeld item is `https://buurtbabbel.app/e/<code>` (event) of `/n/<code>` (n
 
 `assets/share/share.js` stuurt `$pageview` en `web_cta_clicked` (welke knop) naar PostHog (EU, project 213008), met `share_id`, `item_kind`, `platform` en `page` (`share_item`, `open_fallback`, `download`). Zonder cookies en zonder local storage: elke paginaweergave krijgt een eigen willekeurig id en er ontstaat geen persoonsprofiel. De sleutel in de pagina is de publieke projectsleutel, dezelfde als in de app.
 
+## Huisstijl
+
+Hoofdkleur is zeegroen diep `#0B7670`, gelijk aan de app (sinds 15 december 2026). Vlakken met witte tekst gebruiken `#0B7670` (5,5:1), links en tekst op licht `#04615C`, het beeldmerk op donker `#31BFB6`. Tekst is `#0C1819` op papier `#F2F5F5`. Letters: Gabarito voor koppen en het woordmerk, Figtree voor tekst.
+
+- De kleuren staan in de Tailwind-config bovenin elke `.html` en in de variabelen bovenin `assets/share/share.css` (met een donkere variant).
+- `og-image.png` (voorbeeld bij een gedeelde link naar de homepage) is een schermafbeelding van de hero op 1440 px breed zonder menubalk, verkleind naar 1200×630.
+
 ## Lokaal bekijken
 
 ```sh

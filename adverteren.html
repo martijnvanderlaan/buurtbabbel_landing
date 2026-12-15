@@ -21,7 +21,7 @@
 
     <meta
       name="theme-color"
-      content="#39B874"
+      content="#0B7670"
     />
 
     <link
@@ -44,7 +44,7 @@
       crossorigin
     />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;600;700;800&family=Figtree:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
 
@@ -54,21 +54,21 @@
         theme: {
           extend: {
             fontFamily: {
-              display: ["Fredoka", "system-ui", "sans-serif"],
-              body: ["Nunito", "system-ui", "sans-serif"],
+              display: ["Gabarito", "system-ui", "sans-serif"],
+              body: ["Figtree", "system-ui", "sans-serif"],
             },
             colors: {
-              ink: "#17241C",
-              paper: "#F6F3EC",
-              primary: { DEFAULT: "#39B874", dark: "#2A9560", light: "#5FD293", tint: "#E4F6EC" },
-              secondary: { DEFAULT: "#7D3BC4", dark: "#5E2B95", light: "#A96FDD", tint: "#EFE6FA" },
-              tertiary: { DEFAULT: "#FF6FBC", dark: "#C74E90", light: "#FF9BD1", tint: "#FFE6F3" },
-              line: "#E7E1D4",
+              ink: "#0C1819",
+              paper: "#F2F5F5",
+              primary: { DEFAULT: "#0B7670", dark: "#04615C", light: "#31BFB6", tint: "#D5F6F2" },
+              secondary: { DEFAULT: "#9377ED", dark: "#674AB3", light: "#BFB2FC", tint: "#F0EEFF" },
+              tertiary: { DEFAULT: "#D95C9A", dark: "#A12F6B", light: "#F89DC6", tint: "#FFEAF2" },
+              line: "#E2E6E6",
             },
             boxShadow: {
-              soft: "0 1px 2px rgba(23,36,28,0.05)",
-              card: "0 1px 2px rgba(23,36,28,0.03), 0 10px 24px -18px rgba(23,36,28,0.12)",
-              lift: "0 22px 50px -22px rgba(42,149,96,0.32)",
+              soft: "0 1px 2px rgba(12,24,25,0.05)",
+              card: "0 1px 2px rgba(12,24,25,0.03), 0 10px 24px -18px rgba(12,24,25,0.12)",
+              lift: "0 22px 50px -22px rgba(11,118,112,0.32)",
             },
             animation: {
               drift: "drift 20s ease-in-out infinite",
@@ -96,7 +96,7 @@
         max-width: 100%;
       }
       body {
-        background-color: #f6f3ec;
+        background-color: #f2f5f5;
       }
 
       .site-ambient {
@@ -104,18 +104,18 @@
       }
 
       .map-grid {
-        background-image: linear-gradient(rgba(42, 149, 96, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(42, 149, 96, 0.05) 1px, transparent 1px);
+        background-image: linear-gradient(rgba(11, 118, 112, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(11, 118, 112, 0.05) 1px, transparent 1px);
         background-size: 32px 32px;
       }
 
       .eyebrow {
-        font-family: "Nunito", system-ui, sans-serif;
+        font-family: "Figtree", system-ui, sans-serif;
         font-weight: 800;
         letter-spacing: 0.03em;
       }
 
       .glass {
-        background: rgba(246, 243, 236, 0.82);
+        background: rgba(242, 245, 245, 0.82);
         backdrop-filter: blur(14px);
         -webkit-backdrop-filter: blur(14px);
       }
@@ -140,31 +140,31 @@
         transition-duration: 0.08s;
       }
       .btn-primary {
-        background-color: #39b874;
-        background-image: linear-gradient(135deg, #43c47f, #2fa163);
+        background-color: #0b7670;
+        background-image: linear-gradient(135deg, #0b7670, #04615c);
         color: #fff;
       }
       .btn-primary:hover {
-        background-image: linear-gradient(135deg, #39b874, #2a9560);
-        box-shadow: 0 16px 34px -12px rgba(42, 149, 96, 0.5);
+        background-image: linear-gradient(135deg, #04615c, #024d49);
+        box-shadow: 0 16px 34px -12px rgba(11, 118, 112, 0.5);
       }
       .btn-ghost {
         background-color: #fff;
-        color: #17241c;
-        border: 1px solid #e7e1d4;
+        color: #0c1819;
+        border: 1px solid #e2e6e6;
       }
       .btn-ghost:hover {
-        border-color: #39b874;
-        color: #2a9560;
-        box-shadow: 0 12px 28px -16px rgba(23, 36, 28, 0.3);
+        border-color: #0b7670;
+        color: #04615c;
+        box-shadow: 0 12px 28px -16px rgba(12, 24, 25, 0.3);
       }
       .btn-dark {
-        background-color: #17241c;
+        background-color: #0c1819;
         color: #fff;
       }
       .btn-dark:hover {
-        background-color: #0d140f;
-        box-shadow: 0 16px 30px -14px rgba(23, 36, 28, 0.55);
+        background-color: #050d0d;
+        box-shadow: 0 16px 30px -14px rgba(12, 24, 25, 0.55);
       }
 
       /* Scroll-reveal */
@@ -224,7 +224,7 @@
       }
       .faq-open .faq-icon {
         transform: rotate(135deg);
-        background-color: #39b874;
+        background-color: #0b7670;
         color: #fff;
       }
 
@@ -236,8 +236,8 @@
           padding 0.35s var(--ease-soft);
       }
       header nav.nav-scrolled {
-        box-shadow: 0 10px 30px -16px rgba(23, 36, 28, 0.28);
-        background: rgba(246, 243, 236, 0.92);
+        box-shadow: 0 10px 30px -16px rgba(12, 24, 25, 0.28);
+        background: rgba(242, 245, 245, 0.92);
       }
       .nav-link {
         position: relative;
@@ -264,7 +264,7 @@
       .ad-card {
         position: relative;
         border: 1px solid rgba(125, 59, 196, 0.28);
-        box-shadow: 0 1px 2px rgba(23, 36, 28, 0.03), 0 18px 44px -26px rgba(94, 43, 149, 0.4);
+        box-shadow: 0 1px 2px rgba(12, 24, 25, 0.03), 0 18px 44px -26px rgba(103, 74, 179, 0.4);
       }
       .ad-card::before {
         content: "";
@@ -272,14 +272,14 @@
         inset: 0;
         border-radius: inherit;
         padding: 1px;
-        background: linear-gradient(135deg, rgba(169, 111, 221, 0.55), rgba(125, 59, 196, 0.15), rgba(255, 111, 188, 0.4));
+        background: linear-gradient(135deg, rgba(169, 111, 221, 0.55), rgba(125, 59, 196, 0.15), rgba(217, 92, 154, 0.4));
         -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
         -webkit-mask-composite: xor;
         mask-composite: exclude;
         pointer-events: none;
       }
       .ad-media {
-        background-image: linear-gradient(135deg, #efe6fa, #ffe6f3 55%, #e4f6ec);
+        background-image: linear-gradient(135deg, #f0eeff, #ffeaf2 55%, #d5f6f2);
       }
 
       /* Feed-mockup: subtiele inschuif-animatie van de ad tussen de content */
@@ -299,11 +299,11 @@
 
       /* Stappen: verbindingslijn */
       .step-connector {
-        background-image: linear-gradient(to bottom, rgba(57, 184, 116, 0.5), rgba(57, 184, 116, 0.08));
+        background-image: linear-gradient(to bottom, rgba(49, 191, 182, 0.5), rgba(49, 191, 182, 0.08));
       }
       @media (min-width: 768px) {
         .step-connector-h {
-          background-image: linear-gradient(to right, rgba(57, 184, 116, 0.45), rgba(57, 184, 116, 0.08));
+          background-image: linear-gradient(to right, rgba(49, 191, 182, 0.45), rgba(49, 191, 182, 0.08));
         }
       }
 
@@ -334,12 +334,12 @@
         50% { opacity: 0.35; transform: scale(0.7); }
       }
       @keyframes bbDot {
-        0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(57, 184, 116, 0.45); }
-        50% { transform: scale(1.15); box-shadow: 0 0 0 6px rgba(57, 184, 116, 0); }
+        0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(49, 191, 182, 0.45); }
+        50% { transform: scale(1.15); box-shadow: 0 0 0 6px rgba(49, 191, 182, 0); }
       }
 
       .hero-radar {
-        background: conic-gradient(from 0deg, rgba(57, 184, 116, 0.28), rgba(57, 184, 116, 0.05) 50%, rgba(57, 184, 116, 0) 72%);
+        background: conic-gradient(from 0deg, rgba(49, 191, 182, 0.28), rgba(49, 191, 182, 0.05) 50%, rgba(49, 191, 182, 0) 72%);
         animation: bbSweep 5s linear infinite;
       }
       .hero-ring { animation: bbPing 3.2s ease-out infinite; }
@@ -362,9 +362,9 @@
         transform: translateY(-1px);
       }
       .wijk-chip[aria-pressed="true"] {
-        background-color: #e4f6ec;
-        border-color: rgba(57, 184, 116, 0.55);
-        color: #2a9560;
+        background-color: #d5f6f2;
+        border-color: rgba(49, 191, 182, 0.55);
+        color: #04615c;
       }
       .wijk-chip[aria-pressed="true"] .wijk-check {
         opacity: 1;
@@ -385,7 +385,7 @@
         width: 100%;
         height: 8px;
         border-radius: 999px;
-        background: #e7e1d4;
+        background: #e2e6e6;
         outline: none;
       }
       input[type="range"].bb-range::-webkit-slider-thumb {
@@ -395,8 +395,8 @@
         height: 26px;
         border-radius: 50%;
         background: #ffffff;
-        border: 5px solid #39b874;
-        box-shadow: 0 6px 16px -6px rgba(42, 149, 96, 0.6);
+        border: 5px solid #0b7670;
+        box-shadow: 0 6px 16px -6px rgba(11, 118, 112, 0.6);
         cursor: pointer;
         transition: transform 0.15s var(--ease-soft);
       }
@@ -408,8 +408,8 @@
         height: 26px;
         border-radius: 50%;
         background: #ffffff;
-        border: 5px solid #39b874;
-        box-shadow: 0 6px 16px -6px rgba(42, 149, 96, 0.6);
+        border: 5px solid #0b7670;
+        box-shadow: 0 6px 16px -6px rgba(11, 118, 112, 0.6);
         cursor: pointer;
       }
 
@@ -464,7 +464,7 @@
               height="36"
               class="w-9 h-9 rounded-xl shrink-0"
             />
-            <span class="font-display font-semibold text-xl text-ink">BuurtBabbel</span>
+            <span class="font-display font-extrabold text-xl tracking-[-0.02em] text-ink">buurtbabbel</span>
             <span class="hidden sm:inline-flex items-center rounded-full bg-secondary-tint text-secondary-dark text-[11px] font-extrabold px-2 py-0.5 tracking-wide">voor bedrijven</span>
           </a>
 
@@ -876,7 +876,7 @@
               </div>
 
               <!-- Resultaat -->
-              <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#43C47F] via-primary to-primary-dark text-white shadow-lift p-6 sm:p-8">
+              <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#159A92] via-primary to-primary-dark text-white shadow-lift p-6 sm:p-8">
                 <div class="map-grid absolute inset-0 opacity-20" aria-hidden="true"></div>
                 <div class="absolute -top-16 -right-10 w-56 h-56 rounded-full bg-white/15 blur-3xl" aria-hidden="true"></div>
                 <div class="relative">
@@ -1132,7 +1132,7 @@
         class="py-20 sm:py-28 scroll-mt-24"
       >
         <div class="max-w-6xl mx-auto px-4">
-          <div class="reveal relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-[#43C47F] via-primary to-primary-dark text-white px-6 py-14 sm:px-12 sm:py-16 shadow-lift">
+          <div class="reveal relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-[#159A92] via-primary to-primary-dark text-white px-6 py-14 sm:px-12 sm:py-16 shadow-lift">
             <div class="map-grid absolute inset-0 opacity-20" aria-hidden="true"></div>
             <div class="absolute -top-16 -right-10 w-72 h-72 rounded-full bg-white/15 blur-3xl" aria-hidden="true"></div>
             <div class="absolute -bottom-20 -left-10 w-72 h-72 rounded-full bg-secondary-light/25 blur-3xl" aria-hidden="true"></div>
@@ -1198,7 +1198,7 @@
           <div>
             <a href="/" class="flex items-center gap-2.5 mb-4">
               <img src="app-icon.png" alt="BuurtBabbel" width="36" height="36" class="w-9 h-9 rounded-xl" />
-              <span class="font-display font-semibold text-xl text-white">BuurtBabbel</span>
+              <span class="font-display font-extrabold text-xl tracking-[-0.02em] text-white">buurtbabbel</span>
             </a>
             <p class="text-sm leading-relaxed max-w-xs">Adverteer hyperlokaal en bereik je buurt, straat voor straat.</p>
           </div>

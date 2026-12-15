@@ -9,11 +9,11 @@
   <meta name="robots" content="noindex, nofollow" />
 
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="apple-touch-icon" href="favicon.svg" />
+  <link rel="apple-touch-icon" href="app-icon.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;600;700;800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -21,16 +21,16 @@
       theme: {
         extend: {
           fontFamily: {
-            display: ['Fredoka', 'system-ui', 'sans-serif'],
-            body: ['Nunito', 'system-ui', 'sans-serif'],
+            display: ['Gabarito', 'system-ui', 'sans-serif'],
+            body: ['Figtree', 'system-ui', 'sans-serif'],
           },
           colors: {
-            ink: '#17241C',
-            paper: '#F6F3EC',
-            primary: { DEFAULT: '#39B874', dark: '#2A9560', light: '#5FD293', tint: '#E4F6EC' },
-            secondary: { DEFAULT: '#7D3BC4', dark: '#5E2B95', light: '#A96FDD', tint: '#EFE6FA' },
-            tertiary: { DEFAULT: '#FF6FBC', dark: '#C74E90', light: '#FF9BD1', tint: '#FFE6F3' },
-            line: '#E7E1D4',
+            ink: '#0C1819',
+            paper: '#F2F5F5',
+            primary: { DEFAULT: '#0B7670', dark: '#04615C', light: '#31BFB6', tint: '#D5F6F2' },
+            secondary: { DEFAULT: '#9377ED', dark: '#674AB3', light: '#BFB2FC', tint: '#F0EEFF' },
+            tertiary: { DEFAULT: '#D95C9A', dark: '#A12F6B', light: '#F89DC6', tint: '#FFEAF2' },
+            line: '#E2E6E6',
           },
         },
       },
@@ -39,15 +39,15 @@
 
   <style>
     html { -webkit-tap-highlight-color: transparent; overflow-x: hidden; }
-    body { background-color: #F6F3EC; font-family: 'Nunito', system-ui, sans-serif; color: #17241C; }
-    .prose p { line-height: 1.75; margin-bottom: 1rem; color: #17241C; opacity: 0.85; }
+    body { background-color: #F2F5F5; font-family: 'Figtree', system-ui, sans-serif; color: #0C1819; }
+    .prose p { line-height: 1.75; margin-bottom: 1rem; color: #0C1819; opacity: 0.85; }
     .prose ul { list-style: disc; padding-left: 1.5rem; margin-bottom: 1rem; }
-    .prose ul li { line-height: 1.75; color: #17241C; opacity: 0.85; margin-bottom: 0.25rem; }
-    .prose a { color: #2A9560; text-decoration: underline; text-underline-offset: 3px; }
-    .prose a:hover { color: #17241C; }
-    .prose strong { font-weight: 700; color: #17241C; }
-    .section-divider { border-color: #E7E1D4; }
-    .step-num { font-family: 'Fredoka', system-ui, sans-serif; font-weight: 600; }
+    .prose ul li { line-height: 1.75; color: #0C1819; opacity: 0.85; margin-bottom: 0.25rem; }
+    .prose a { color: #04615C; text-decoration: underline; text-underline-offset: 3px; }
+    .prose a:hover { color: #0C1819; }
+    .prose strong { font-weight: 700; color: #0C1819; }
+    .section-divider { border-color: #E2E6E6; }
+    .step-num { font-family: 'Gabarito', system-ui, sans-serif; font-weight: 600; }
   </style>
 </head>
 <body class="min-h-screen">
@@ -56,10 +56,8 @@
   <header class="sticky top-0 z-50 bg-paper/90 backdrop-blur border-b border-line">
     <div class="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between">
       <a href="/" class="flex items-center gap-2.5">
-        <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-primary-light to-primary-dark grid place-items-center">
-          <span class="font-display font-bold text-white text-[11px] leading-none">bb</span>
-        </span>
-        <span class="font-display font-semibold text-base text-ink">Buurt<span class="text-primary-dark">Babbel</span></span>
+        <img src="app-icon.png" alt="" width="32" height="32" class="w-8 h-8 rounded-xl" />
+        <span class="font-display font-extrabold text-lg tracking-[-0.02em] text-ink">buurtbabbel</span>
       </a>
       <a href="/" class="text-sm text-ink/60 hover:text-primary-dark transition-colors">&larr; Terug</a>
     </div>

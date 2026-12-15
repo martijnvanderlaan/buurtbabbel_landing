@@ -1,18 +1,20 @@
-/* Deelpagina's en /download in de huisstijl van de app (Het Middelpunt, zeegroen). */
+/* Deelpagina's en /download in de huisstijl van de app (Het Middelpunt, zeegroen diep #0B7670).
+   De kleuren zijn die van de app (AppColors): zeegroen 50-950, neutralen met een zweem zeegroen. */
 @font-face { font-family: "Figtree"; font-weight: 400; font-display: swap; src: url("/assets/fonts/Figtree-Regular.woff2") format("woff2"); }
 @font-face { font-family: "Figtree"; font-weight: 600; font-display: swap; src: url("/assets/fonts/Figtree-SemiBold.woff2") format("woff2"); }
 @font-face { font-family: "Figtree"; font-weight: 700; font-display: swap; src: url("/assets/fonts/Figtree-Bold.woff2") format("woff2"); }
 @font-face { font-family: "Gabarito"; font-weight: 800; font-display: swap; src: url("/assets/fonts/Gabarito-ExtraBold.woff2") format("woff2"); }
 
 :root {
-  --brand: #26c7bc;
-  --brand-deep: #0a6c66;
-  --brand-mist: #dcf9f5;
-  --ink: #16141f;
-  --ink-body: rgba(22, 20, 31, 0.8);
-  --ink-meta: rgba(22, 20, 31, 0.64);
-  --paper: #f5f4f2;
-  --line: #e7e5e2;
+  --brand: #0b7670;       /* zeegroen 600: vlakken met witte tekst (5,5:1) */
+  --brand-deep: #04615c;  /* zeegroen 700: links en tekst op lichte vlakken */
+  --brand-mist: #d5f6f2;  /* zeegroen 100 */
+  --brand-mark: #0b7670;  /* het beeldmerk los op papier */
+  --ink: #0c1819;
+  --ink-body: rgba(12, 24, 25, 0.8);
+  --ink-meta: rgba(12, 24, 25, 0.64);
+  --paper: #f2f5f5;
+  --line: #e2e6e6;
   --radius: 24px;
 }
 
@@ -46,14 +48,14 @@ a { color: var(--brand-deep); }
   border-radius: var(--radius);
   padding: 24px 22px;
   margin: 0 0 14px;
-  box-shadow: 0 1px 2px rgba(22, 20, 31, 0.03), 0 14px 30px -22px rgba(22, 20, 31, 0.18);
+  box-shadow: 0 1px 2px rgba(12, 24, 25, 0.03), 0 14px 30px -22px rgba(12, 24, 25, 0.18);
 }
 .card.center { text-align: center; }
 .head { display: flex; margin-bottom: 14px; }
 
 .tile {
   width: 72px; height: 72px; border-radius: 18px;
-  background: var(--brand-deep); color: #fff;
+  background: var(--brand); color: #fff;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   line-height: 1;
 }
@@ -62,7 +64,7 @@ a { color: var(--brand-deep); }
 
 .pill {
   display: inline-block; padding: 6px 12px; border-radius: 999px;
-  background: var(--brand-deep); color: #fff;
+  background: var(--brand); color: #fff;
   font: 700 14px/1.2 "Figtree", system-ui, sans-serif;
 }
 
@@ -93,13 +95,13 @@ a { color: var(--brand-deep); }
 .button {
   display: block; width: 100%;
   padding: 16px 20px; border-radius: 999px;
-  background: var(--brand-deep); color: #fff;
+  background: var(--brand); color: #fff;
   font: 700 18px/1.2 "Figtree", system-ui, sans-serif;
   text-decoration: none;
-  box-shadow: 0 14px 28px -16px rgba(10, 108, 102, 0.7);
+  box-shadow: 0 14px 28px -16px rgba(11, 118, 112, 0.7);
   transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease;
 }
-.button:hover { background: #085a55; }
+.button:hover { background: var(--brand-deep); }
 .button:active { transform: scale(0.98); }
 .small { margin: 10px 0 0; color: var(--ink-meta); font-size: 15px; }
 
@@ -120,6 +122,7 @@ a { color: var(--brand-deep); }
   margin: 18px 4px 0; color: var(--ink-meta); font-size: 15px;
 }
 .about .mark { flex: none; }
+.about .mark g { fill: var(--brand-mark); }
 
 .foot { padding: 18px 16px 28px; color: var(--ink-meta); font-size: 14px; }
 .foot a { color: var(--ink-meta); }
@@ -134,17 +137,18 @@ a { color: var(--brand-deep); }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --ink: #f3f2f6;
-    --ink-body: rgba(243, 242, 246, 0.82);
-    --ink-meta: rgba(243, 242, 246, 0.66);
-    --paper: #0e0d13;
-    --line: #2d2b36;
-    --brand-mist: #102e2c;
+    --ink: #eff4f4;
+    --ink-body: rgba(239, 244, 244, 0.8);
+    --ink-meta: rgba(239, 244, 244, 0.66);
+    --paper: #081010;
+    --line: #262f2f;
+    --brand-mist: #033633;  /* zeegroen 900 */
+    --brand-mark: #31bfb6;  /* zeegroen 400: het merk licht op donker */
   }
-  a { color: #7fe3d9; }
-  .card { background: #1a1921; box-shadow: none; }
-  .notice { color: #7fe3d9; }
-  .store { background: #f3f2f6; color: #16141f; }
+  a { color: #78d8d0; }    /* zeegroen 300 */
+  .card { background: #141c1c; box-shadow: none; }
+  .notice { color: #78d8d0; }
+  .store { background: #eff4f4; color: #0c1819; }
   .store:hover { background: #fff; }
   .qr { background: #fff; }
 }
