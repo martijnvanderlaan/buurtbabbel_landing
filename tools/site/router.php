@@ -10,7 +10,7 @@ if (preg_match('#^/(e|n)/([^/]*)/?$#', $uri, $m)) {
     require $root . '/item.php';
     return true;
 }
-if (preg_match('#^/(tools|\.github)(/|$)#', $uri) || $uri === '/README.md') {
+if (preg_match('#^/(tools|\.github|vercel\.json)(/|$)#', $uri) || $uri === '/README.md') {
     http_response_code(404);
     echo 'Niet gevonden';
     return true;
