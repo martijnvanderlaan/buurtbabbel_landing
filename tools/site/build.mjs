@@ -14,6 +14,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { runInNewContext } from "node:vm";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "../..");
@@ -49,7 +50,37 @@ execFileSync(
   { cwd: here, stdio: ["ignore", "ignore", "inherit"] },
 );
 
-// 2. Versienummers: eerst de data (die home.js laadt), dan home.js en de CSS (die de pagina's laden).
+// 2. QR-code op de homepage voor wie op een computer kijkt: hij opent /download op de telefoon.
+//    Gemaakt met dezelfde bibliotheek als de deelpagina's, als één pad zonder afronding.
+{
+  const sandbox = {};
+  runInNewContext(readFileSync(join(root, "assets/share/qrcode.min.js"), "utf8") + ";this.qrcode = qrcode;", sandbox);
+  const qr = sandbox.qrcode(0, "M");
+  qr.addData("https://buurtbabbel.app/download?utm_source=website&utm_medium=qr&utm_campaign=home-qr");
+  qr.make();
+  const n = qr.getModuleCount();
+  const quiet = 4;
+  let d = "";
+  for (let y = 0; y < n; y++) {
+    for (let x = 0; x < n; ) {
+      if (!qr.isDark(y, x)) { x++; continue; }
+      let run = 1;
+      while (x + run < n && qr.isDark(y, x + run)) run++;
+      d += `M${x + quiet} ${y + quiet}h${run}v1h-${run}z`;
+      x += run;
+    }
+  }
+  const size = n + quiet * 2;
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges">` +
+    `<rect width="${size}" height="${size}" fill="#fff"/><path fill="#0C1819" d="${d}"/></svg>\n`;
+  const file = "assets/home/qr-download.svg";
+  const path = join(root, file);
+  if (!existsSync(path) || readFileSync(path, "utf8") !== svg) write(file, svg);
+  else remember(file);
+}
+
+// 3. Versienummers: eerst de data (die home.js laadt), dan home.js en de CSS (die de pagina's laden).
 function stamp(file, assets) {
   const path = join(root, file);
   if (!existsSync(path)) return;
@@ -69,7 +100,7 @@ for (const page of pages) {
   stamp(page, ["assets/css/tailwind.css", "assets/home/home.css", "assets/home/home.js"]);
 }
 
-// 3. Verwijzingen controleren: elk lokaal bestand waar een pagina naar wijst, moet bestaan.
+// 4. Verwijzingen controleren: elk lokaal bestand waar een pagina naar wijst, moet bestaan.
 const routes = { "/": "index.html", "/download": "download/index.html" };
 const dynamic = /^\/(e|n)\/|^\/item\.php|^\/\.well-known\//;
 const problems = [];
@@ -93,7 +124,7 @@ for (const page of pages) {
   }
 }
 
-// 4. Geen CDN's of Google Fonts meer in de pagina's.
+// 5. Geen CDN's of Google Fonts meer in de pagina's.
 for (const page of pages) {
   const path = join(root, page);
   if (!existsSync(path)) continue;

@@ -10,6 +10,11 @@ if (preg_match('#^/(e|n)/([^/]*)/?$#', $uri, $m)) {
     require $root . '/item.php';
     return true;
 }
+if (preg_match('#^/(tools|\.github)(/|$)#', $uri) || $uri === '/README.md') {
+    http_response_code(404);
+    echo 'Niet gevonden';
+    return true;
+}
 if (str_contains($uri, '..')) {
     http_response_code(400);
     return true;

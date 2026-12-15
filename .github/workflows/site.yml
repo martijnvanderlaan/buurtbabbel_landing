@@ -1,0 +1,35 @@
+# Controleert elke pull request en elke push naar main: is alles gebouwd, bestaat elk
+# bestand waar een pagina naar wijst, en doorstaan alle pagina's axe (WCAG 2.2 AA) zonder
+# fouten in de console, op computer- en telefoonbreedte.
+name: Site
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/site/package-lock.json
+      - name: Afhankelijkheden
+        working-directory: tools/site
+        run: npm ci
+      - name: Gebouwd en verwijzingen kloppen
+        working-directory: tools/site
+        run: npm run check
+      - name: Toegankelijkheid en console
+        run: |
+          php -S 127.0.0.1:8123 -t . tools/site/router.php > /tmp/php.log 2>&1 &
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8123/ > /dev/null && break; sleep 0.5; done
+          cd tools/site && CHROME_PATH="$(command -v google-chrome)" node qa.mjs

@@ -58,14 +58,35 @@ for (const [name, options] of Object.entries(views)) {
       });
       if (page.url().startsWith(base)) {
         await page.addScriptTag({ content: axeSource });
-        const result = await page.evaluate(async () =>
-          // eslint-disable-next-line no-undef
-          axe.run(document, {
-            runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] },
-            resultTypes: ["violations"],
-          }),
-        );
-        for (const v of result.violations) {
+        const runAxe = (context) =>
+          page.evaluate(async (context) =>
+            // eslint-disable-next-line no-undef
+            axe.run(context, {
+              runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] },
+              resultTypes: ["violations"],
+            }), context);
+        // Op de homepage verschijnen teksten pas bij een bepaald punt in het verhaal.
+        // Die worden getoetst op het moment dat ze in beeld staan; de rest van de pagina gewoon.
+        const scenes = (await page.$(".story.is-live"))
+          ? [
+              [".story", 0.3, ".layer-zoom"],
+              [".story", 0.9, ".layer-odh"],
+              [".finale", 1, ".finale-text"],
+            ]
+          : [];
+        const violations = [];
+        const all = await runAxe({ exclude: scenes.map(([, , sel]) => [sel]) });
+        violations.push(...all.violations);
+        for (const [section, at, sel] of scenes) {
+          await page.evaluate(([section, at]) => {
+            const el = document.querySelector(section);
+            window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY + at * (el.offsetHeight - window.innerHeight));
+          }, [section, at]);
+          await page.waitForTimeout(500);
+          const part = await runAxe({ include: [[sel]] });
+          violations.push(...part.violations);
+        }
+        for (const v of violations) {
           failures++;
           console.log(`✗ ${name}${reduced ? " (beweging uit)" : ""} ${path}: ${v.id} (${v.impact}) ${v.help}`);
           for (const node of v.nodes.slice(0, 6)) {
