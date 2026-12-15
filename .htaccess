@@ -17,6 +17,9 @@ RewriteRule ^\.well-known/ - [L]
 <Files "README.md">
   Require all denied
 </Files>
+# Bouwgereedschap, CI en de instelling voor previews op Vercel staan in de repo,
+# maar horen niet op de site.
+RewriteRule ^(tools|\.github|vercel\.json)(/|$) - [F,L]
 
 # open.buurtbabbel.app is alleen voor de knop "Bekijk in de app" (iOS opent
 # een link naar hetzelfde domein in de browser, dus de knop wijst naar dit

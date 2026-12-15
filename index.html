@@ -1,2652 +1,390 @@
 <!doctype html>
 <html lang="nl">
-  <head>
-    <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0"
-    />
-    <script>
-      document.documentElement.classList.add("js");
-    </script>
-    <meta
-      name="description"
-      content="Al het laatste nieuws en de events uit jouw buurt op één plek. Van je eigen wijk tot je hele stad. Reageer met een tik, zonder account."
-    />
-    <title>BuurtBabbel | Weet wat er speelt in je buurt</title>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>document.documentElement.classList.add("js")</script>
+<title>BuurtBabbel | Wat er speelt bij jou om de hoek</title>
+<meta name="description" content="Events, nieuws en wat de gemeente van plan is, bij jou om de hoek. Gratis en zonder account, voor iPhone en Android.">
+<link rel="canonical" href="https://buurtbabbel.app/">
+<meta name="theme-color" content="#01211F">
+<meta name="color-scheme" content="light">
+<meta name="apple-itunes-app" content="app-id=6785822711">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/app-icon.png">
 
-    <link
-      rel="canonical"
-      href="https://buurtbabbel.app/"
-    />
-    <meta
-      name="theme-color"
-      content="#0B7670"
-    />
+<meta property="og:type" content="website">
+<meta property="og:locale" content="nl_NL">
+<meta property="og:site_name" content="BuurtBabbel">
+<meta property="og:url" content="https://buurtbabbel.app/">
+<meta property="og:title" content="BuurtBabbel | Wat er speelt bij jou om de hoek">
+<meta property="og:description" content="Events, nieuws en wat de gemeente van plan is, bij jou om de hoek. Gratis en zonder account.">
+<meta property="og:image" content="https://buurtbabbel.app/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="BuurtBabbel: buurtnieuws en events op één plek, met app-download voor iOS en Android.">
+<meta name="twitter:card" content="summary_large_image">
 
-    <link
-      rel="icon"
-      type="image/png"
-      href="app-icon.png"
-    />
-    <link
-      rel="apple-touch-icon"
-      href="app-icon.png"
-    />
+<link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/home/home.css?v=4e05391005">
+<script type="module" src="/assets/home/home.js?v=118406a4ed"></script>
 
-    <meta
-      property="og:type"
-      content="website"
-    />
-    <meta
-      property="og:locale"
-      content="nl_NL"
-    />
-    <meta
-      property="og:site_name"
-      content="BuurtBabbel"
-    />
-    <meta
-      property="og:url"
-      content="https://buurtbabbel.app/"
-    />
-    <meta
-      property="og:title"
-      content="BuurtBabbel | Weet wat er speelt in je buurt"
-    />
-    <meta
-      property="og:description"
-      content="Al het laatste nieuws en de events uit jouw buurt op één plek. Van je eigen wijk tot je hele stad. Reageer met een tik, zonder account."
-    />
-    <meta
-      property="og:image"
-      content="https://buurtbabbel.app/og-image.png"
-    />
-    <meta
-      property="og:image:type"
-      content="image/png"
-    />
-    <meta
-      property="og:image:width"
-      content="1200"
-    />
-    <meta
-      property="og:image:height"
-      content="630"
-    />
-    <meta
-      property="og:image:alt"
-      content="BuurtBabbel: buurtnieuws en events op één plek, met app-download voor iOS en Android."
-    />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"Organization","@id":"https://buurtbabbel.app/#org","name":"BuurtBabbel","url":"https://buurtbabbel.app/","logo":"https://buurtbabbel.app/app-icon.png"},
+{"@type":"MobileApplication","name":"BuurtBabbel","operatingSystem":"iOS, Android","applicationCategory":"LifestyleApplication","inLanguage":"nl","description":"Events, nieuws en wat de gemeente van plan is, bij jou om de hoek.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"publisher":{"@id":"https://buurtbabbel.app/#org"},"downloadUrl":["https://apps.apple.com/app/id6785822711","https://play.google.com/store/apps/details?id=app.buurtbabbel.buurtbabbel"]}
+]}
+</script>
+<script type="application/json" id="bb-data">{"page":"home","posthogKey":"phc_t4n24ihnpAisjjniwUQ6CgUPYaKo7XC8wq4tEny8yikF"}</script>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-mark" viewBox="-52.5 -15 105 36.2132"><circle cx="-37.5" cy="0" r="15"/><circle cx="37.5" cy="0" r="15"/><path d="M10.6066 10.6066A15 15 0 1 0 -10.6066 10.6066L0 21.2132Z"/></symbol>
+  <symbol id="i-utensils" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7"/></symbol>
+  <symbol id="i-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-tree" viewBox="0 0 24 24"><path d="M8 19a4 4 0 0 1-2.24-7.32A3.5 3.5 0 0 1 9 6.03V6a3 3 0 1 1 6 0v.04a3.5 3.5 0 0 1 3.24 5.65A4 4 0 0 1 16 19Z"/><path d="M12 19v3"/></symbol>
+  <symbol id="i-cone" viewBox="0 0 24 24"><path d="M16.05 10.966a5 2.5 0 0 1-8.1 0"/><path d="m16.923 14.049 4.48 2.04a1 1 0 0 1 .001 1.831l-8.574 3.9a2 2 0 0 1-1.66 0l-8.574-3.91a1 1 0 0 1 0-1.83l4.484-2.04"/><path d="M16.949 14.14a5 2.5 0 1 1-9.9 0L10.063 3.5a2 2 0 0 1 3.874 0z"/><path d="M9.194 6.57a5 2.5 0 0 0 5.61 0"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/><path d="M16 17h.01"/></symbol>
+  <symbol id="i-news" viewBox="0 0 24 24"><path d="M15 18h-5"/><path d="M18 14h-8"/><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="10" y="6" rx="1"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 2v13"/><path d="m16 6-4-4-4 4"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+</svg>
 
-    <meta
-      name="twitter:card"
-      content="summary_large_image"
-    />
-    <meta
-      name="twitter:title"
-      content="BuurtBabbel | Weet wat er speelt in je buurt"
-    />
-    <meta
-      name="twitter:description"
-      content="Al het laatste nieuws en de events uit jouw buurt op één plek. Van je eigen wijk tot je hele stad. Reageer met een tik, zonder account."
-    />
-    <meta
-      name="twitter:image"
-      content="https://buurtbabbel.app/og-image.png"
-    />
-    <meta
-      name="twitter:image:alt"
-      content="BuurtBabbel: buurtnieuws en events op één plek, met app-download voor iOS en Android."
-    />
+<a class="skip" href="#inhoud">Naar de inhoud</a>
 
-    <link
-      rel="preconnect"
-      href="https://fonts.googleapis.com"
-    />
-    <link
-      rel="preconnect"
-      href="https://fonts.gstatic.com"
-      crossorigin
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;600;700;800&family=Figtree:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
+<header class="bar" data-tone="dark">
+  <a class="wordmark" href="#top" aria-label="BuurtBabbel, naar het begin">
+    <span aria-hidden="true">buurtbabbel</span><svg class="wordmark-mark" viewBox="-52.5 -15 105 36.2132" aria-hidden="true" focusable="false"><circle cx="-37.5" cy="0" r="15"/><circle cx="37.5" cy="0" r="15"/><path class="wordmark-pin" d="M10.6066 10.6066A15 15 0 1 0 -10.6066 10.6066L0 21.2132Z"/></svg>
+  </a>
+  <nav class="bar-nav" aria-label="Op deze pagina">
+    <a href="#om-de-hoek">Om de hoek</a>
+    <a href="#app">De app</a>
+    <a href="#vragen">Vragen</a>
+  </nav>
+  <div class="bar-actions">
+    <button class="motion" type="button" aria-pressed="false" data-motion-toggle>
+      <svg class="motion-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+      <span class="motion-label">Beweging uit</span>
+    </button>
+    <a class="btn btn-small" href="#download" data-cta="bar">Download</a>
+  </div>
+</header>
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            fontFamily: {
-              display: ["Gabarito", "system-ui", "sans-serif"],
-              body: ["Figtree", "system-ui", "sans-serif"],
-            },
-            colors: {
-              ink: "#0C1819",
-              paper: "#F2F5F5",
-              primary: { DEFAULT: "#0B7670", dark: "#04615C", light: "#31BFB6", tint: "#D5F6F2" },
-              secondary: { DEFAULT: "#9377ED", dark: "#674AB3", light: "#BFB2FC", tint: "#F0EEFF" },
-              tertiary: { DEFAULT: "#D95C9A", dark: "#A12F6B", light: "#F89DC6", tint: "#FFEAF2" },
-              line: "#E2E6E6",
-            },
-            boxShadow: {
-              soft: "0 1px 2px rgba(12,24,25,0.05)",
-              card: "0 1px 2px rgba(12,24,25,0.03), 0 10px 24px -18px rgba(12,24,25,0.12)",
-              lift: "0 22px 50px -22px rgba(11,118,112,0.32)",
-            },
-            animation: {
-              drift: "drift 20s ease-in-out infinite",
-            },
-            keyframes: {
-              drift: {
-                "0%, 100%": { transform: "translate3d(0,0,0) scale(1)" },
-                "33%": { transform: "translate3d(14px,-12px,0) scale(1.05)" },
-                "66%": { transform: "translate3d(-12px,8px,0) scale(.97)" },
-              },
-            },
-          },
-        },
-      };
-    </script>
+<main id="inhoud">
 
-    <style>
-      html {
-        -webkit-tap-highlight-color: transparent;
-        scroll-behavior: smooth;
-      }
-      html,
-      body {
-        overflow-x: hidden;
-        max-width: 100%;
-      }
-      body {
-        background-color: #f2f5f5;
-      }
+<!-- 1 tot en met 3: van heel Nederland naar jouw straat -->
+<section class="story" id="top" aria-labelledby="hero-title">
+  <div class="story-stage">
+    <canvas class="story-canvas" aria-hidden="true"></canvas>
 
-      /* Site-brede ambient achtergrond (vloeiend door alle secties) */
-      .site-ambient {
-        pointer-events: none;
-      }
-
-      /* Subtiel stratenraster: lichte verwijzing naar 'jouw buurt' */
-      .map-grid {
-        background-image: linear-gradient(rgba(11, 118, 112, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(11, 118, 112, 0.05) 1px, transparent 1px);
-        background-size: 32px 32px;
-      }
-
-      .eyebrow {
-        font-family: "Figtree", system-ui, sans-serif;
-        font-weight: 800;
-        letter-spacing: 0.03em;
-      }
-
-      .glass {
-        background: rgba(242, 245, 245, 0.82);
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
-      }
-
-      :root {
-        --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
-        --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-      }
-
-      .btn {
-        transition:
-          transform 0.22s var(--ease-soft),
-          box-shadow 0.22s ease,
-          background-color 0.2s ease,
-          color 0.2s ease;
-      }
-      .btn:hover {
-        transform: translateY(-2px);
-      }
-      .btn:active {
-        transform: translateY(0) scale(0.97);
-        transition-duration: 0.08s;
-      }
-      .btn-primary {
-        background-color: #0b7670;
-        background-image: linear-gradient(135deg, #0b7670, #04615c);
-        color: #fff;
-      }
-      .btn-primary:hover {
-        background-image: linear-gradient(135deg, #04615c, #024d49);
-        box-shadow: 0 16px 34px -12px rgba(11, 118, 112, 0.5);
-      }
-      .btn-ghost {
-        background-color: #fff;
-        color: #0c1819;
-        border: 1px solid #e2e6e6;
-      }
-      .btn-ghost:hover {
-        border-color: #0b7670;
-        color: #04615c;
-        box-shadow: 0 12px 28px -16px rgba(12, 24, 25, 0.3);
-      }
-      .btn-store {
-        background-color: #0c1819;
-        color: #fff;
-      }
-      .btn-store:hover {
-        background-color: #050d0d;
-        box-shadow: 0 16px 30px -14px rgba(12, 24, 25, 0.55);
-      }
-
-      /* Scroll-reveal: subtiele rise + scale, met richtingsvarianten.
-       Verborgen-staat alleen als JS actief is, zodat content nooit onzichtbaar blijft. */
-      html.js .reveal {
-        opacity: 0;
-        transform: translateY(18px) scale(0.985);
-        transition:
-          opacity 0.7s var(--ease-soft),
-          transform 0.7s var(--ease-soft);
-      }
-      html.js .reveal.from-left {
-        transform: translate3d(-30px, 6px, 0);
-      }
-      html.js .reveal.from-right {
-        transform: translate3d(30px, 6px, 0);
-      }
-      html.js .reveal.zoom-in {
-        transform: translateY(26px) scale(0.94);
-        transition-duration: 0.85s;
-      }
-      html.js .reveal.in {
-        opacity: 1;
-        transform: none;
-      }
-
-      /* Tactiele micro-pop */
-      @keyframes pop {
-        0% {
-          transform: scale(1);
-        }
-        45% {
-          transform: scale(1.18);
-        }
-        100% {
-          transform: scale(1);
-        }
-      }
-      .animate-pop {
-        animation: pop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
-      }
-
-      .phone-scroll::-webkit-scrollbar {
-        width: 0;
-        height: 0;
-      }
-      .phone-scroll {
-        scrollbar-width: none;
-        -ms-overflow-style: none;
-      }
-
-      .faq-panel {
-        overflow: hidden;
-        max-height: 0;
-        transition: max-height 0.4s var(--ease-soft);
-      }
-      .faq-panel > * {
-        opacity: 0;
-        transform: translateY(-6px);
-        transition:
-          opacity 0.35s ease,
-          transform 0.35s var(--ease-soft);
-      }
-      .faq-open .faq-panel > * {
-        opacity: 1;
-        transform: none;
-        transition-delay: 0.08s;
-      }
-      .faq-trigger .faq-icon {
-        transition:
-          transform 0.35s var(--ease-soft),
-          background-color 0.25s ease,
-          color 0.25s ease;
-      }
-      .faq-open .faq-icon {
-        transform: rotate(135deg);
-        background-color: #0b7670;
-        color: #fff;
-      }
-
-      /* Nav: subtiele verdichting + elevatie bij scroll */
-      header nav {
-        transition:
-          box-shadow 0.35s ease,
-          background-color 0.35s ease,
-          padding 0.35s var(--ease-soft);
-      }
-      header nav.nav-scrolled {
-        box-shadow: 0 10px 30px -16px rgba(12, 24, 25, 0.28);
-        background: rgba(242, 245, 245, 0.92);
-      }
-
-      .nav-link {
-        position: relative;
-      }
-      .nav-link::after {
-        content: "";
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: -3px;
-        height: 2px;
-        border-radius: 2px;
-        background: currentColor;
-        transform: scaleX(0);
-        transform-origin: left center;
-        transition: transform 0.32s var(--ease-soft);
-      }
-      .nav-link:hover::after,
-      .nav-link:focus-visible::after {
-        transform: scaleX(1);
-      }
-
-      /* ---------- Telefoon-mockup (spiegelt de echte flat/borderline app-stijl) ---------- */
-      .pp-screen {
-        transition:
-          opacity 0.28s var(--ease-soft),
-          transform 0.28s var(--ease-soft);
-        opacity: 0;
-        pointer-events: none;
-        transform: translateX(10px);
-      }
-      .pp-screen.is-active {
-        opacity: 1;
-        pointer-events: auto;
-        transform: none;
-      }
-      .pp-card {
-        transition:
-          transform 0.18s var(--ease-soft),
-          border-color 0.18s ease;
-        cursor: pointer;
-      }
-      .pp-card:active {
-        transform: scale(0.985);
-      }
-      .pp-tab {
-        position: relative;
-        color: rgba(12, 24, 25, 0.45);
-        font-weight: 600;
-        transition: color 0.2s ease;
-      }
-      .pp-tab[aria-selected="true"] {
-        color: #0c1819;
-        font-weight: 700;
-      }
-      .pp-tab[aria-selected="true"]::after {
-        content: "";
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: -1px;
-        height: 2.5px;
-        border-radius: 2px 2px 0 0;
-        background: #0b7670;
-      }
-      .pp-reaction-chip {
-        transition:
-          transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
-          background-color 0.18s ease,
-          border-color 0.18s ease,
-          color 0.18s ease;
-      }
-      .pp-reaction-chip.is-on {
-        transform: scale(1.06);
-      }
-
-      /* Reactiewolk: hover op emoji-chips */
-      .reaction-chip {
-        cursor: pointer;
-        transform: rotate(var(--r, 0deg));
-        transition:
-          transform 0.25s var(--ease-soft),
-          box-shadow 0.25s ease,
-          border-color 0.2s ease,
-          background-color 0.2s ease;
-      }
-      .reaction-chip:hover {
-        transform: translateY(-5px) scale(1.1) rotate(0deg);
-        box-shadow: 0 16px 36px -14px rgba(11, 118, 112, 0.28);
-        border-color: rgba(49, 191, 182, 0.4);
-        background-color: #eafbf9;
-        z-index: 1;
-      }
-      .reaction-chip:active {
-        transform: translateY(-2px) scale(1.04) rotate(0deg);
-        transition-duration: 0.08s;
-      }
-      .reaction-chip.reaction-chip--on {
-        border-color: rgba(49, 191, 182, 0.45);
-        background-color: #d5f6f2;
-      }
-      .reaction-chip:focus-visible {
-        outline: 2px solid rgba(49, 191, 182, 0.55);
-        outline-offset: 3px;
-      }
-      button.reaction-chip {
-        appearance: none;
-        font: inherit;
-        color: inherit;
-      }
-      .reaction-chip-count {
-        display: inline-block;
-        min-width: 1.25em;
-        text-align: center;
-        font-family: "Gabarito", system-ui, sans-serif;
-        font-weight: 600;
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .reaction-chip:hover,
-        .reaction-chip:active {
-          transform: rotate(var(--r, 0deg));
-        }
-      }
-
-      .pp-switch {
-        width: 42px;
-        height: 25px;
-        border-radius: 999px;
-        background: #e2e6e6;
-        position: relative;
-        transition: background-color 0.2s ease;
-        flex-shrink: 0;
-      }
-      .pp-switch::after {
-        content: "";
-        position: absolute;
-        top: 2.5px;
-        left: 2.5px;
-        width: 20px;
-        height: 20px;
-        border-radius: 999px;
-        background: #fff;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-        transition: transform 0.22s var(--ease-soft);
-      }
-      .pp-switch.is-on {
-        background: #0b7670;
-      }
-      .pp-switch.is-on::after {
-        transform: translateX(17px);
-      }
-      .pp-segment {
-        transition:
-          background-color 0.2s ease,
-          color 0.2s ease,
-          box-shadow 0.2s ease;
-      }
-      .pp-segment[aria-selected="true"] {
-        background: #fff;
-        color: #0c1819;
-        box-shadow: 0 1px 3px rgba(12, 24, 25, 0.14);
-      }
-
-      @keyframes radarPing {
-        0% {
-          transform: scale(0.4);
-          opacity: 0.55;
-        }
-        100% {
-          transform: scale(1);
-          opacity: 0;
-        }
-      }
-      .radar-ring {
-        position: absolute;
-        inset: 0;
-        margin: auto;
-        border-radius: 999px;
-        border: 2px solid #0b7670;
-        animation: radarPing 2.8s ease-out infinite;
-      }
-      .radar-ring:nth-child(2) {
-        animation-delay: 0.9s;
-      }
-      .radar-ring:nth-child(3) {
-        animation-delay: 1.8s;
-      }
-
-      /* Grotere pulsringen achter de kaart-pin (niet beperkt tot klein vierkant) */
-      .bb-center-pulse {
-        position: relative;
-        width: 32px;
-        height: 32px;
-        display: grid;
-        place-items: center;
-      }
-      .bb-center-ring {
-        position: absolute;
-        width: 44px;
-        height: 44px;
-        left: 50%;
-        top: 50%;
-        margin: -22px 0 0 -22px;
-        border-radius: 999px;
-        border: 2px solid rgba(49, 191, 182, 0.35);
-        animation: bbCenterPing 3.2s ease-out infinite;
-        pointer-events: none;
-      }
-      .bb-center-ring:nth-child(2) {
-        animation-delay: 1.05s;
-      }
-      .bb-center-ring:nth-child(3) {
-        animation-delay: 2.1s;
-      }
-      @keyframes bbCenterPing {
-        0% {
-          transform: scale(0.4);
-          opacity: 0.38;
-        }
-        100% {
-          transform: scale(10.5);
-          opacity: 0;
-        }
-      }
-
-      /* ---------- Regio-kaart: draaiende radar + zwevende buurt/regio-pins ---------- */
-      .bb-radar-sweep {
-        position: absolute;
-        inset: 0;
-        border-radius: 999px;
-        background: conic-gradient(from 0deg, rgba(49, 191, 182, 0) 0deg, rgba(49, 191, 182, 0.18) 40deg, rgba(49, 191, 182, 0) 74deg);
-        animation: bbRadarSweep 7s linear infinite;
-        pointer-events: none;
-      }
-      @keyframes bbRadarSweep {
-        to {
-          rotate: 360deg;
-        }
-      }
-
-      .bb-pin {
-        position: absolute;
-        width: 48px;
-        height: 48px;
-        margin: -24px 0 0 -24px;
-        display: grid;
-        place-items: center;
-        border-radius: 999px;
-        background: #fff;
-        box-shadow: 0 10px 24px -12px rgba(12, 24, 25, 0.28);
-        font-size: 22px;
-        line-height: 1;
-        z-index: 2;
-      }
-      .bb-zone-label {
-        z-index: 10;
-        pointer-events: none;
-      }
-      .bb-pin--wegwerk {
-        left: 63%;
-        top: 35%;
-      }
-      .bb-pin--palette {
-        left: 18%;
-        top: 32%;
-      }
-      @media (max-width: 639px) {
-        .bb-zone-label--buurt {
-          top: 26%;
-        }
-        .bb-pin--wegwerk {
-          left: 74%;
-          top: 44%;
-        }
-        .bb-pin--palette {
-          left: 12%;
-          top: 43%;
-        }
-      }
-      html.js .bb-pin {
-        opacity: 0;
-        scale: 0.3;
-      }
-      html.js .reveal.in .bb-pin {
-        animation:
-          bbPinPop 0.6s var(--d, 0s) var(--ease-soft) forwards,
-          bbPinFloat 5.5s var(--fd, 0s) ease-in-out infinite;
-      }
-      @keyframes bbPinPop {
-        0% {
-          opacity: 0;
-          scale: 0.3;
-        }
-        60% {
-          opacity: 1;
-          scale: 1.12;
-        }
-        100% {
-          opacity: 1;
-          scale: 1;
-        }
-      }
-      @keyframes bbPinFloat {
-        0%,
-        100% {
-          translate: 0 0;
-        }
-        50% {
-          translate: 0 -6px;
-        }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        html.js .bb-pin {
-          opacity: 1;
-          scale: 1;
-        }
-        .bb-legend-dot {
-          opacity: 1;
-        }
-        .bb-pin,
-        .bb-radar-sweep,
-        .bb-legend-dot,
-        .bb-center-ring {
-          animation: none !important;
-        }
-      }
-
-      .bb-legend-dot {
-        opacity: 0;
-        animation: bbDotPulse 3.5s ease-in-out infinite;
-      }
-      .bb-legend-dot--b {
-        animation-delay: 1.75s;
-      }
-      @keyframes bbDotPulse {
-        0%,
-        100% {
-          opacity: 0;
-          scale: 0.5;
-        }
-        40%,
-        60% {
-          opacity: 1;
-          scale: 1;
-        }
-      }
-
-      /* ---------- Hero device cluster: rotated frame + floating chips ---------- */
-      /* Eigen @keyframes (niet via Tailwind's animate-* utility) zodat de regel
-       altijd bestaat, ongeacht of een animate-float(-slow) klasse elders wordt
-       gebruikt (Tailwind's JIT genereert @keyframes alleen als het die klasse
-       ergens in de HTML aantreft). */
-      @keyframes chipFloat {
-        0%,
-        100% {
-          transform: translateY(0);
-        }
-        50% {
-          transform: translateY(-7px);
-        }
-      }
-      .device-tilt {
-        transform: rotate(3deg);
-      }
-      .chip-float-a {
-        animation: chipFloat 5.5s ease-in-out infinite;
-      }
-      .chip-float-b {
-        animation: chipFloat 6.5s ease-in-out infinite;
-        animation-delay: 0.6s;
-      }
-    </style>
-  </head>
-  <body class="min-h-screen text-ink font-body antialiased selection:bg-primary/25">
-    <div
-      class="site-ambient fixed inset-0 -z-10"
-      aria-hidden="true"
-    >
-      <div class="map-grid absolute inset-0"></div>
-      <div class="absolute -top-32 right-[-12%] w-[520px] h-[520px] rounded-full bg-primary-light/25 blur-3xl opacity-70 animate-drift motion-reduce:animate-none"></div>
-      <div
-        class="absolute top-[42%] right-[-10%] w-[620px] h-[620px] rounded-full bg-primary-light/16 blur-3xl opacity-60 animate-drift motion-reduce:animate-none"
-        style="animation-delay: 1.4s"
-      ></div>
-      <div
-        class="absolute top-[68%] left-[-14%] w-[500px] h-[500px] rounded-full bg-secondary-light/14 blur-3xl opacity-50 animate-drift motion-reduce:animate-none"
-        style="animation-delay: 0.7s"
-      ></div>
-    </div>
-    <!-- NAV -->
-    <header class="fixed top-0 inset-x-0 z-50">
-      <div class="max-w-6xl mx-auto px-3 sm:px-6 mt-3">
-        <nav class="rounded-2xl px-4 sm:px-5 py-3 flex items-center justify-between">
-          <a
-            href="#hero"
-            class="flex items-center gap-2.5 shrink-0"
-          >
-            <img
-              src="app-icon.png"
-              alt="BuurtBabbel"
-              width="36"
-              height="36"
-              class="w-9 h-9 rounded-xl shrink-0"
-            />
-            <span class="font-display font-extrabold text-xl tracking-[-0.02em] text-ink">buurtbabbel</span>
-          </a>
-
-          <div class="hidden md:flex items-center gap-7 text-[15px] font-semibold text-ink/70">
-            <a
-              href="#nieuws"
-              class="nav-link hover:text-ink transition-colors"
-            >
-              Nieuws &amp; events
-            </a>
-            <a
-              href="#reageren"
-              class="nav-link hover:text-ink transition-colors"
-            >
-              Reageren
-            </a>
-            <a
-              href="#hoe"
-              class="nav-link hover:text-ink transition-colors"
-            >
-              Zo werkt het
-            </a>
-            <a
-              href="#vragen"
-              class="nav-link hover:text-ink transition-colors"
-            >
-              Vragen
-            </a>
-          </div>
-
-          <div class="hidden md:block">
-            <a
-              href="#download"
-              class="btn btn-primary inline-flex items-center gap-2 font-display font-semibold text-sm px-4 py-2.5 rounded-xl"
-            >
-              Download de app
-            </a>
-          </div>
-
-          <button
-            id="menu-btn"
-            class="md:hidden p-2 rounded-lg hover:bg-primary-tint transition-colors"
-            aria-label="Menu openen"
-            aria-expanded="false"
-            aria-controls="mobile-menu"
-          >
-            <svg
-              class="w-6 h-6"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-            >
-              <path d="M4 7h16M4 12h16M4 17h16" />
-            </svg>
-          </button>
-        </nav>
-
-        <div
-          id="mobile-menu"
-          class="hidden md:hidden glass mt-2 rounded-2xl border border-white/60 shadow-card p-3 flex flex-col"
-        >
-          <a
-            href="#nieuws"
-            class="px-3 py-2.5 rounded-xl font-semibold text-ink/80 hover:bg-primary-tint hover:text-primary-dark transition-colors"
-          >
-            Nieuws &amp; events
-          </a>
-          <a
-            href="#reageren"
-            class="px-3 py-2.5 rounded-xl font-semibold text-ink/80 hover:bg-primary-tint hover:text-primary-dark transition-colors"
-          >
-            Reageren
-          </a>
-          <a
-            href="#hoe"
-            class="px-3 py-2.5 rounded-xl font-semibold text-ink/80 hover:bg-primary-tint hover:text-primary-dark transition-colors"
-          >
-            Zo werkt het
-          </a>
-          <a
-            href="#vragen"
-            class="px-3 py-2.5 rounded-xl font-semibold text-ink/80 hover:bg-primary-tint hover:text-primary-dark transition-colors"
-          >
-            Vragen
-          </a>
-          <a
-            href="#download"
-            class="btn btn-primary mt-1.5 text-center font-display font-semibold px-4 py-2.5 rounded-xl"
-          >
-            Download de app
-          </a>
-        </div>
+    <div class="layer layer-hero" data-scene="hero">
+      <h1 id="hero-title" class="hero-title">
+        <span class="ln"><span>Heb je het</span></span>
+        <span class="ln"><span>al gehoord<svg class="hero-mark" viewBox="-52.5 -15 105 36.2132" aria-hidden="true" focusable="false"><circle class="hm hm-1" cx="-37.5" cy="0" r="15"/><g class="hm hm-2"><circle cx="0" cy="0" r="15"/><path class="hm-tip" d="M10.6066 10.6066L0 21.2132L-10.6066 10.6066Z"/></g><circle class="hm hm-3" cx="37.5" cy="0" r="15"/></svg></span></span>
+      </h1>
+      <p class="lead">Events, nieuws en wat de gemeente van plan is. Bij jou om de hoek.</p>
+      <div class="ctas" data-ctas>
+        <a class="store" data-store="ios" data-cta="hero" href="https://apps.apple.com/app/apple-store/id6785822711?pt=122156765&amp;ct=home-hero&amp;mt=8"><span class="store-small">Download in de</span><span class="store-big">App Store</span></a>
+        <a class="store" data-store="android" data-cta="hero" href="https://play.google.com/store/apps/details?id=app.buurtbabbel.buurtbabbel&amp;referrer=utm_source%3Dwebsite%26utm_medium%3Dhome%26utm_campaign%3Dhome-hero"><span class="store-small">Ontdek het op</span><span class="store-big">Google Play</span></a>
+        <a class="qr" href="/download?utm_source=website&amp;utm_medium=qr&amp;utm_campaign=home-qr" data-cta="hero_qr">
+          <img src="/assets/home/qr-download.svg" width="72" height="72" alt="" decoding="async">
+          <span>Of scan met je telefoon</span>
+        </a>
       </div>
+      <p class="count"><b class="count-num" data-count="11921">11.921</b> <span>bekendmakingen van 339 gemeenten, van 7 tot en met 13 december. Elke stip op de kaart is er een.</span></p>
+    </div>
+
+    <div class="layer layer-zoom" data-scene="zoom">
+      <h2 class="h2">Van heel Nederland naar jouw straat</h2>
+      <p class="sub">Neem Middelland in Rotterdam. Op dinsdag 15 december stonden daar in de app 47 dingen te doen, en 17 bekendmakingen van de gemeente binnen 500 meter.</p>
+    </div>
+
+    <div class="layer layer-odh" id="om-de-hoek" data-scene="om_de_hoek">
+      <h2 class="h2">Om de hoek</h2>
+      <p class="sub">Wat de gemeente van plan is in je straat: een terras, een gevel, een boom. Met de echte afstand tot je huis, en tot wanneer je kunt reageren.</p>
+      <ol class="odh-list" aria-label="Vier van de zeventien bekendmakingen binnen 500 meter van Middelland, 15 december">
+        <li class="odh-item" data-notice="0"><span class="odh-num" aria-hidden="true">1</span><span class="odh-icon k-bouwen"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span><span class="odh-text"><b>Woning splitsen</b><span><strong>Besluit</strong> · 150 m · Beukelsdijk</span></span></li>
+        <li class="odh-item" data-notice="1"><span class="odh-num" aria-hidden="true">2</span><span class="odh-icon k-horeca"><svg class="ic" aria-hidden="true"><use href="#i-utensils"/></svg></span><span class="odh-text"><b>Terras</b><span><strong>Besluit</strong> · 250 m · Henegouwerlaan</span></span></li>
+        <li class="odh-item" data-notice="2"><span class="odh-num" aria-hidden="true">3</span><span class="odh-icon k-bomen"><svg class="ic" aria-hidden="true"><use href="#i-tree"/></svg></span><span class="odh-text"><b>Bomen kappen</b><span><strong>Aanvraag</strong> · 400 m · Jan Porcellisstraat</span></span></li>
+        <li class="odh-item" data-notice="3"><span class="odh-num" aria-hidden="true">4</span><span class="odh-icon k-horeca"><svg class="ic" aria-hidden="true"><use href="#i-utensils"/></svg></span><span class="odh-text"><b>Coffeeshop</b><span><strong class="deadline">Reageren tot 22 jan</strong> · 500 m · 1e Middellandstraat</span></span></li>
+      </ol>
+      <p class="note">Uit de app, dinsdag 15 december. Afstand tot postcode 3021 CA, adressen zonder huisnummer.</p>
+    </div>
+
+    <p class="scroll-hint" aria-hidden="true"><i></i>Scroll</p>
+  </div>
+</section>
+
+<!-- 4: de app zelf -->
+<section class="app" id="app" aria-labelledby="app-title">
+  <div class="wrap app-grid">
+    <header class="app-head">
+      <p class="eyebrow">De app</p>
+      <h2 class="h2" id="app-title">Vanavond en dit weekend</h2>
+      <p class="sub">Zo zag BuurtBabbel eruit in Middelland, op dinsdag 15 december. Alles wat je hier ziet, stond die dag echt in de app.</p>
     </header>
 
-    <main>
-      <!-- HERO -->
-      <section
-        id="hero"
-        class="relative overflow-hidden pt-32 sm:pt-36 pb-8 lg:pb-16"
-      >
-        <div class="max-w-6xl mx-auto px-4 grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] gap-12 lg:gap-12 items-center">
-          <div
-            data-stagger="90"
-            class="min-w-0"
-          >
-            <h1 class="reveal font-display font-semibold text-[2.9rem] leading-[0.98] sm:text-6xl lg:text-[4.2rem] tracking-tight">
-              Weet wat er
-              <br />
-              speelt in
-              <br />
-              <span class="text-primary-dark">je buurt</span>
-            </h1>
+    <div class="phone-col">
+      <figure class="phone" data-screen="vandaag" aria-label="De app op een telefoon, scherm Vandaag in Middelland">
+        <div class="phone-screen">
+          <div class="ph-status" aria-hidden="true"><span>09:41</span><span class="ph-island"></span><span class="ph-icons"><i></i><i></i><i></i></span></div>
 
-            <p class="reveal mt-8 text-lg text-ink/70 leading-relaxed max-w-md">Al het laatste nieuws en de events uit jouw buurt op &eacute;&eacute;n plek. Van je eigen wijk tot je hele stad.</p>
+          <div class="ph-view ph-vandaag">
+            <div class="ph-scroll">
+              <p class="ph-date">Dinsdag 15 december</p>
+              <p class="ph-place">Middelland <span class="ph-chev"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></span></p>
+              <p class="ph-meta">47 dingen te doen · 5 nieuwe berichten</p>
+              <p class="ph-reach">Dichtbij eerst, tot 5 km om je heen.</p>
 
-            <div class="reveal mt-9 flex flex-wrap items-center gap-3">
-              <a
-                href="https://apps.apple.com/app/id6785822711"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Download in de App Store"
-                class="btn btn-store inline-flex items-center gap-3 rounded-2xl pl-3.5 pr-5 py-2.5"
-              >
-                <svg
-                  class="w-7 h-7 shrink-0"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" />
-                </svg>
-                <span class="text-left leading-none">
-                  <span class="block text-[10px] opacity-70 mb-0.5">Download in de</span>
-                  <span class="block text-[15px] font-semibold">App Store</span>
-                </span>
-              </a>
-              <a
-                href="https://play.google.com/store/apps/details?id=app.buurtbabbel.buurtbabbel"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Ontdek het op Google Play"
-                class="btn btn-store inline-flex items-center gap-3 rounded-2xl pl-3.5 pr-5 py-2.5"
-              >
-                <svg
-                  class="w-6 h-6 shrink-0"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <path d="M3.2 2.4 11 12 3.2 21.6Z" />
-                  <path
-                    opacity=".9"
-                    d="M3.2 2.4 20.8 12 11 12Z"
-                  />
-                  <path
-                    opacity=".72"
-                    d="M3.2 21.6 20.8 12 11 12Z"
-                  />
-                </svg>
-                <span class="text-left leading-none">
-                  <span class="block text-[10px] opacity-70 mb-0.5">Ontdek het op</span>
-                  <span class="block text-[15px] font-semibold">Google Play</span>
-                </span>
-              </a>
-            </div>
-            <div class="reveal mt-6 flex flex-wrap items-center gap-2 text-[13px] font-semibold text-ink/50">
-              <span class="inline-flex items-center gap-1.5">
-                <svg
-                  class="w-3.5 h-3.5 text-primary-dark"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                >
-                  <path d="M16.704 5.296a1 1 0 0 1 0 1.414l-8 8a1 1 0 0 1-1.414 0l-4-4a1 1 0 0 1 1.414-1.414L8 12.586l7.296-7.29a1 1 0 0 1 1.408.004Z" />
-                </svg>
-                Gratis
-              </span>
-              <span aria-hidden="true">&middot;</span>
-              <span>Werkt in heel Nederland</span>
-              <span aria-hidden="true">&middot;</span>
-              <span>Geen account nodig</span>
-            </div>
-          </div>
-
-          <!-- TELEFOON MOCKUP -->
-          <div
-            class="reveal from-right flex justify-center lg:justify-end"
-            style="transition-delay: 0.15s"
-          >
-            <div class="relative pt-10 pb-14 px-10 sm:px-14">
-              <div
-                class="absolute -inset-10 -z-10"
-                aria-hidden="true"
-              >
-                <div class="absolute inset-0 m-auto w-[360px] h-[360px] rounded-full bg-primary-light/25 blur-3xl"></div>
-              </div>
-
-              <!-- Zwevende chip: reacties (buitenste laag = positie/rotatie, binnenste laag = op-en-neer-animatie, zodat beide transforms elkaar niet overschrijven) -->
-              <div class="absolute left-1/2 -translate-x-[calc(100%+190px)] top-20 z-30 rotate-[-6deg] hidden 2xl:block">
-                <div class="chip-float-a bg-white rounded-full border border-line shadow-lift pl-2 pr-3 py-1.5 inline-flex items-center gap-1.5 motion-reduce:animate-none">
-                  <span class="text-base leading-none">🙋</span>
-                  <p class="text-[12.5px] font-display font-semibold whitespace-nowrap">+9 gaan ook</p>
+              <div class="ph-heard">
+                <p class="ph-heard-k"><svg class="ph-heard-mark" aria-hidden="true"><use href="#i-mark"/></svg>Heb je het al gehoord?</p>
+                <p class="ph-heard-t">computerles in Ettaouhid</p>
+                <p class="ph-heard-s">Vereniging Ettaouhid in Rotterdam biedt ondersteuning aan buurtbewoners, waaro…</p>
+                <p class="ph-heard-w">Vandaag om 18:00 · Huize Middelland</p>
+                <div class="ph-heard-b">
+                  <button class="ph-go" type="button" aria-pressed="false" data-ik-ga><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span>Ik ga</span></button>
+                  <span class="ph-share"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg>Delen</span>
                 </div>
               </div>
 
-              <!-- Zwevende chip: melding -->
-              <div class="absolute right-1/2 translate-x-[calc(100%+190px)] bottom-28 z-30 rotate-[5deg] hidden 2xl:block">
-                <div class="chip-float-b bg-white rounded-full border border-line shadow-lift pl-1.5 pr-3 py-1.5 inline-flex items-center gap-1.5 motion-reduce:animate-none">
-                  <span class="w-5 h-5 rounded-full bg-tertiary-tint grid place-items-center shrink-0">
-                    <svg
-                      class="w-3 h-3 text-tertiary-dark"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                    >
-                      <path d="M12 2c1 3 4 5 4 9a4 4 0 1 1-8 0c0-4 3-6 4-9Z" />
-                    </svg>
-                  </span>
-                  <p class="text-[12.5px] font-display font-semibold whitespace-nowrap">Belangrijk nieuws</p>
-                </div>
+              <div class="ph-sec"><p class="ph-h">Om de hoek <span class="ph-new">5 nieuw</span></p><span class="ph-all">Alles <svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></span></div>
+              <p class="ph-cap">17 dingen binnen 500 m, belangrijkste eerst</p>
+              <div class="ph-card">
+                <div class="ph-row"><span class="ph-ic k-horeca"><svg class="ic" aria-hidden="true"><use href="#i-utensils"/></svg></span><span class="ph-rt"><b>Coffeeshop</b><span><strong class="deadline">Reageren tot 22 jan</strong> · 500 m</span><span>1e Middellandstraat</span></span></div>
+                <div class="ph-row"><span class="ph-ic k-horeca"><svg class="ic" aria-hidden="true"><use href="#i-utensils"/></svg></span><span class="ph-rt"><b>Terras</b><span><strong>Besluit</strong> · 250 m · Henegouwerlaan</span></span></div>
+                <div class="ph-row"><span class="ph-ic k-bouwen"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span><span class="ph-rt"><b>9 keer bouwen en verbouwen</b><span>Dichtstbij: woning splitsen, 150 m</span></span></div>
               </div>
 
-              <div class="device-tilt relative w-[290px] sm:w-[310px] rounded-[3rem] border-[10px] border-ink bg-ink shadow-lift overflow-hidden">
-                <span
-                  class="absolute -left-[13px] top-24 w-[3px] h-8 bg-ink/80 rounded-r-sm"
-                  aria-hidden="true"
-                ></span>
-                <span
-                  class="absolute -left-[13px] top-36 w-[3px] h-14 bg-ink/80 rounded-r-sm"
-                  aria-hidden="true"
-                ></span>
-                <span
-                  class="absolute -right-[13px] top-32 w-[3px] h-16 bg-ink/80 rounded-l-sm"
-                  aria-hidden="true"
-                ></span>
-                <div class="absolute top-2.5 inset-x-0 flex justify-center z-20">
-                  <div class="w-24 h-6 bg-ink rounded-full"></div>
-                </div>
-
-                <!-- Topbalk -->
-                <div class="relative bg-paper px-4 pt-7 pb-3 flex items-center gap-2">
-                  <button
-                    id="pp-back"
-                    type="button"
-                    class="pp-tap hidden w-8 h-8 -ml-1 rounded-full grid place-items-center text-ink/70 shrink-0"
-                    aria-label="Terug"
-                  >
-                    <svg
-                      class="w-[18px] h-[18px]"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2.4"
-                    >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="M15 19l-7-7 7-7"
-                      />
-                    </svg>
-                  </button>
-                  <div
-                    id="pp-home-head"
-                    class="flex-1 min-w-0"
-                  >
-                    <span class="flex items-center gap-1">
-                      <span class="font-display font-semibold text-[18px] leading-none truncate">De Pijp</span>
-                      <svg
-                        class="w-4 h-4 text-ink/55 shrink-0"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2.4"
-                      >
-                        <path
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          d="m6 9 6 6 6-6"
-                        />
-                      </svg>
-                    </span>
-                    <span class="block text-[11px] text-ink/45 mt-1.5 truncate">Amsterdam</span>
-                  </div>
-                  <p
-                    id="pp-title"
-                    class="flex-1 min-w-0 font-display font-semibold text-[15px] leading-none hidden"
-                  ></p>
-                  <div
-                    id="pp-home-actions"
-                    class="flex items-center shrink-0"
-                  >
-                    <button
-                      id="pp-profile"
-                      type="button"
-                      class="pp-tap w-9 h-9 rounded-full bg-white border border-line grid place-items-center shrink-0"
-                      aria-label="Profiel openen"
-                    >
-                      <svg
-                        class="w-[18px] h-[18px]"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                      >
-                        <circle
-                          cx="12"
-                          cy="8"
-                          r="3.4"
-                        />
-                        <path
-                          stroke-linecap="round"
-                          d="M5.5 20c1-3.6 4-5.5 6.5-5.5s5.5 1.9 6.5 5.5"
-                        />
-                      </svg>
-                    </button>
-                  </div>
-                </div>
-
-                <div
-                  id="pp-body"
-                  class="relative h-[500px] bg-paper overflow-hidden"
-                >
-                  <!-- HOME -->
-                  <section
-                    data-screen="home"
-                    class="pp-screen is-active phone-scroll absolute inset-0 overflow-y-auto"
-                  >
-                    <div class="sticky top-0 z-10 bg-paper/95 backdrop-blur border-b border-line">
-                      <div class="flex items-center gap-6 px-4">
-                        <button
-                          type="button"
-                          class="pp-tab py-2.5 text-[12.5px]"
-                          data-tab="alles"
-                          aria-selected="true"
-                        >
-                          Alles
-                        </button>
-                        <button
-                          type="button"
-                          class="pp-tab py-2.5 text-[12.5px]"
-                          data-tab="nieuws"
-                          aria-selected="false"
-                        >
-                          Nieuws
-                        </button>
-                        <button
-                          type="button"
-                          class="pp-tab py-2.5 text-[12.5px]"
-                          data-tab="event"
-                          aria-selected="false"
-                        >
-                          Events
-                        </button>
-                      </div>
-                    </div>
-                    <div
-                      id="pp-feed"
-                      class="px-3.5 pb-4 pt-1 space-y-2.5"
-                    >
-                      <article
-                        data-id="weer1"
-                        data-cat="nieuws"
-                        data-important="true"
-                        data-chip="Nieuws"
-                        data-chip-color="primary"
-                        data-title="Code geel: harde windstoten donderdag"
-                        data-meta="KNMI &middot; 1 uur geleden"
-                        data-desc="Het KNMI waarschuwt voor zware windstoten tot 90 km/u vanaf donderdagochtend 06:00. Zet losse tuinspullen vast en let op vallende takken. Schade aan de openbare weg meld je rechtstreeks bij de gemeente."
-                        data-tags="weer"
-                        data-cta="Lees verder"
-                        data-reactions='{"👍":16,"💡":8}'
-                        role="button"
-                        tabindex="0"
-                        class="pp-card bg-white rounded-2xl border border-line p-3.5 w-full text-left block"
-                      >
-                        <div class="flex items-center gap-1.5 mb-2.5">
-                          <span class="pp-chip inline-flex items-center gap-1 text-[10px] font-bold text-primary-dark bg-primary-tint rounded-full px-2 py-1">
-                            <svg
-                              class="w-2.5 h-2.5"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="2.5"
-                            >
-                              <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M4 6h11a2 2 0 0 1 2 2v9a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2V6Z"
-                              />
-                            </svg>
-                            Nieuws
-                          </span>
-                          <span class="inline-flex items-center gap-1 text-[10px] font-bold text-tertiary-dark bg-tertiary-tint rounded-full px-2 py-1">
-                            <svg
-                              class="w-2.5 h-2.5"
-                              viewBox="0 0 24 24"
-                              fill="currentColor"
-                            >
-                              <path d="M12 2c1 3 4 5 4 9a4 4 0 1 1-8 0c0-4 3-6 4-9Z" />
-                            </svg>
-                            Belangrijk
-                          </span>
-                        </div>
-                        <p class="font-body font-bold text-[13.5px] leading-snug">Code geel: harde windstoten donderdag</p>
-                        <p class="text-[11px] text-ink/45 mt-1">KNMI &middot; 1 uur geleden</p>
-                        <p class="text-[12px] text-ink/60 mt-1.5 leading-relaxed line-clamp-2">Windstoten tot 90 km/u vanaf donderdagochtend. Zet losse tuinspullen vast en let op vallende takken.</p>
-                        <div class="flex items-center gap-2 mt-3">
-                          <span
-                            class="pp-reaction inline-flex items-center gap-1 bg-paper border border-line rounded-full px-2.5 py-1.5 text-[11px] font-bold"
-                            data-count="24"
-                          >
-                            <span>👍</span>
-                            <span>💡</span>
-                            <span class="pp-reaction-count">24</span>
-                          </span>
-                          <span class="text-[10px] text-ink/40 bg-white border border-line rounded-full px-2 py-1">#weer</span>
-                          <span class="ml-auto inline-flex items-center gap-1 text-[11px] font-bold text-primary-dark">
-                            Lees verder
-                            <svg
-                              class="w-3 h-3"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="2.6"
-                            >
-                              <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M9 6l6 6-6 6"
-                              />
-                            </svg>
-                          </span>
-                        </div>
-                      </article>
-
-                      <article
-                        data-id="werk1"
-                        data-cat="nieuws"
-                        data-chip="Nieuws"
-                        data-chip-color="primary"
-                        data-title="Ferdinand Bolstraat deels afgesloten"
-                        data-meta="Gemeente Amsterdam &middot; 3 uur geleden"
-                        data-desc="Tussen de Albert Cuypstraat en het Marie Heinekenplein wordt het riool vervangen, tot en met 6 juni. Doorgaand verkeer wordt omgeleid; voetgangers en fietsers kunnen erlangs."
-                        data-tags="wegwerk,verkeer"
-                        data-cta="Lees verder"
-                        data-reactions='{"👍":12,"🤝":2}'
-                        role="button"
-                        tabindex="0"
-                        class="pp-card bg-white rounded-2xl border border-line p-3.5 w-full text-left block"
-                      >
-                        <span class="pp-chip inline-flex items-center gap-1 text-[10px] font-bold text-primary-dark bg-primary-tint rounded-full px-2 py-1 mb-2.5">
-                          <svg
-                            class="w-2.5 h-2.5"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2.5"
-                          >
-                            <path
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              d="M4 6h11a2 2 0 0 1 2 2v9a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2V6Z"
-                            />
-                          </svg>
-                          Nieuws
-                        </span>
-                        <p class="font-body font-bold text-[13.5px] leading-snug">Ferdinand Bolstraat deels afgesloten</p>
-                        <p class="text-[11px] text-ink/45 mt-1">Gemeente Amsterdam &middot; 3 uur geleden</p>
-                        <p class="text-[12px] text-ink/60 mt-1.5 leading-relaxed line-clamp-2">Werkzaamheden aan de rioolvervanging tot en met 6 juni. Doorgaand verkeer wordt omgeleid.</p>
-                        <div class="flex items-center gap-2 mt-3">
-                          <span
-                            class="pp-reaction inline-flex items-center gap-1 bg-paper border border-line rounded-full px-2.5 py-1.5 text-[11px] font-bold"
-                            data-count="12"
-                          >
-                            <span>👍</span>
-                            <span class="pp-reaction-count">12</span>
-                          </span>
-                          <span class="text-[10px] text-ink/40 bg-white border border-line rounded-full px-2 py-1">#wegwerk</span>
-                          <span class="ml-auto inline-flex items-center gap-1 text-[11px] font-bold text-primary-dark">
-                            Lees verder
-                            <svg
-                              class="w-3 h-3"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="2.6"
-                            >
-                              <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M9 6l6 6-6 6"
-                              />
-                            </svg>
-                          </span>
-                        </div>
-                      </article>
-
-                      <article
-                        data-id="gem1"
-                        data-cat="event"
-                        data-chip="Event"
-                        data-chip-color="secondary"
-                        data-title="Inspraakavond herinrichting Marie Heinekenplein"
-                        data-meta-accent="Woensdag om 19:30"
-                        data-meta="Buurtcentrum"
-                        data-desc="De gemeente toont drie ontwerpen voor het plein: meer groen, meer speelruimte of meer terras. Kom langs en geef je voorkeur door. Aanmelden kan tot een dag van tevoren."
-                        data-tags="gemeente"
-                        data-cta="Bekijk event"
-                        data-reactions='{"🙋":9,"👍":3}'
-                        role="button"
-                        tabindex="0"
-                        class="pp-card bg-white rounded-2xl border border-line p-3.5 w-full text-left block"
-                      >
-                        <span class="pp-chip inline-flex items-center gap-1 text-[10px] font-bold text-secondary-dark bg-secondary-tint rounded-full px-2 py-1 mb-2.5">
-                          <svg
-                            class="w-2.5 h-2.5"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2.5"
-                          >
-                            <path
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              d="M8 2v3m8-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"
-                            />
-                          </svg>
-                          Event
-                        </span>
-                        <p class="font-body font-bold text-[13.5px] leading-snug">Inspraakavond herinrichting Marie Heinekenplein</p>
-                        <p class="text-[11px] mt-1">
-                          <span class="text-secondary-dark font-bold">Woensdag om 19:30</span>
-                          <span class="text-ink/45">&middot; Buurtcentrum</span>
-                        </p>
-                        <p class="text-[12px] text-ink/60 mt-1.5 leading-relaxed line-clamp-2">Denk mee over drie ontwerpen voor het plein: meer groen, meer ruimte of meer terras.</p>
-                        <div class="flex items-center gap-2 mt-3">
-                          <span
-                            class="pp-reaction inline-flex items-center gap-1 bg-paper border border-line rounded-full px-2.5 py-1.5 text-[11px] font-bold"
-                            data-count="9"
-                          >
-                            <span>🙋</span>
-                            <span class="pp-reaction-count">9</span>
-                          </span>
-                          <span class="text-[10px] text-ink/40 bg-white border border-line rounded-full px-2 py-1">#gemeente</span>
-                          <span class="ml-auto inline-flex items-center gap-1 text-[11px] font-bold text-secondary-dark">
-                            Bekijk event
-                            <svg
-                              class="w-3 h-3"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="2.6"
-                            >
-                              <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M9 6l6 6-6 6"
-                              />
-                            </svg>
-                          </span>
-                        </div>
-                      </article>
-
-                      <article
-                        data-id="markt1"
-                        data-cat="event"
-                        data-chip="Event"
-                        data-chip-color="secondary"
-                        data-title="Boekenmarkt op het Sarphatipark"
-                        data-meta-accent="Zondag om 11:00"
-                        data-meta="Buurtvereniging"
-                        data-desc="Tweedehands boeken, ruilen mag. Breng je oude favorieten mee en ga naar huis met nieuwe. Bij regen schuiven we een week op."
-                        data-tags="markt"
-                        data-cta="Bekijk event"
-                        data-reactions='{"🙋":15,"❤️":3}'
-                        role="button"
-                        tabindex="0"
-                        class="pp-card bg-white rounded-2xl border border-line p-3.5 w-full text-left block"
-                      >
-                        <span class="pp-chip inline-flex items-center gap-1 text-[10px] font-bold text-secondary-dark bg-secondary-tint rounded-full px-2 py-1 mb-2.5">
-                          <svg
-                            class="w-2.5 h-2.5"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2.5"
-                          >
-                            <path
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              d="M8 2v3m8-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"
-                            />
-                          </svg>
-                          Event
-                        </span>
-                        <p class="font-body font-bold text-[13.5px] leading-snug">Boekenmarkt op het Sarphatipark</p>
-                        <p class="text-[11px] mt-1">
-                          <span class="text-secondary-dark font-bold">Zondag om 11:00</span>
-                          <span class="text-ink/45">&middot; Buurtvereniging</span>
-                        </p>
-                        <p class="text-[12px] text-ink/60 mt-1.5 leading-relaxed line-clamp-2">Tweedehands boeken, ruilen mag. Bij regen schuiven we een week op.</p>
-                        <div class="flex items-center gap-2 mt-3">
-                          <span
-                            class="pp-reaction inline-flex items-center gap-1 bg-paper border border-line rounded-full px-2.5 py-1.5 text-[11px] font-bold"
-                            data-count="15"
-                          >
-                            <span>🙋</span>
-                            <span class="pp-reaction-count">15</span>
-                          </span>
-                          <span class="text-[10px] text-ink/40 bg-white border border-line rounded-full px-2 py-1">#markt</span>
-                          <span class="ml-auto inline-flex items-center gap-1 text-[11px] font-bold text-secondary-dark">
-                            Bekijk event
-                            <svg
-                              class="w-3 h-3"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="2.6"
-                            >
-                              <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M9 6l6 6-6 6"
-                              />
-                            </svg>
-                          </span>
-                        </div>
-                      </article>
-
-                      <article
-                        data-id="lokaal1"
-                        data-cat="nieuws"
-                        data-chip="Nieuws"
-                        data-chip-color="primary"
-                        data-title="Nieuwe bakker geopend op de hoek"
-                        data-meta="Sara's Brood &middot; gisteren"
-                        data-desc="Sara opende deze week haar zuurdesembakkerij op de hoek. De eerste vijftig klanten kregen een gratis kop koffie bij een vers broodje. Welkom in de buurt!"
-                        data-tags="lokaal"
-                        data-cta="Lees verder"
-                        data-reactions='{"❤️":8,"👍":5}'
-                        role="button"
-                        tabindex="0"
-                        class="pp-card bg-white rounded-2xl border border-line p-3.5 w-full text-left block"
-                      >
-                        <span class="pp-chip inline-flex items-center gap-1 text-[10px] font-bold text-primary-dark bg-primary-tint rounded-full px-2 py-1 mb-2.5">
-                          <svg
-                            class="w-2.5 h-2.5"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2.5"
-                          >
-                            <path
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              d="M4 6h11a2 2 0 0 1 2 2v9a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2V6Z"
-                            />
-                          </svg>
-                          Nieuws
-                        </span>
-                        <p class="font-body font-bold text-[13.5px] leading-snug">Nieuwe bakker geopend op de hoek</p>
-                        <p class="text-[11px] text-ink/45 mt-1">Sara's Brood &middot; gisteren</p>
-                        <p class="text-[12px] text-ink/60 mt-1.5 leading-relaxed line-clamp-2">Sara opende deze week haar zuurdesembakkerij. Welkom in de buurt!</p>
-                        <div class="flex items-center gap-2 mt-3">
-                          <span
-                            class="pp-reaction inline-flex items-center gap-1 bg-paper border border-line rounded-full px-2.5 py-1.5 text-[11px] font-bold"
-                            data-count="8"
-                          >
-                            <span>❤️</span>
-                            <span class="pp-reaction-count">8</span>
-                          </span>
-                          <span class="text-[10px] text-ink/40 bg-white border border-line rounded-full px-2 py-1">#lokaal</span>
-                          <span class="ml-auto inline-flex items-center gap-1 text-[11px] font-bold text-primary-dark">
-                            Lees verder
-                            <svg
-                              class="w-3 h-3"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="2.6"
-                            >
-                              <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M9 6l6 6-6 6"
-                              />
-                            </svg>
-                          </span>
-                        </div>
-                      </article>
-
-                      <p class="text-center text-[11px] text-ink/35 pt-2 pb-3">Je bent weer helemaal bij</p>
-                    </div>
-                  </section>
-
-                  <!-- DETAIL -->
-                  <section
-                    data-screen="detail"
-                    class="pp-screen phone-scroll absolute inset-0 overflow-y-auto px-4 py-4"
-                  >
-                    <span
-                      id="pp-d-chip"
-                      class="inline-flex items-center gap-1.5 text-[10px] font-bold rounded-full px-2.5 py-1"
-                    ></span>
-                    <h3
-                      id="pp-d-title"
-                      class="font-display font-semibold text-[17px] leading-snug mt-3"
-                    ></h3>
-                    <p
-                      id="pp-d-meta"
-                      class="text-[11px] text-ink/45 mt-1.5"
-                    ></p>
-                    <p
-                      id="pp-d-desc"
-                      class="text-[13px] text-ink/70 leading-relaxed mt-3"
-                    ></p>
-                    <div
-                      id="pp-d-tags"
-                      class="flex flex-wrap gap-1.5 mt-3.5"
-                    ></div>
-
-                    <div class="mt-5 pt-4 border-t border-line">
-                      <p class="text-[11px] font-bold text-ink/50 mb-2.5">Reageer met een emoji</p>
-                      <div
-                        id="pp-d-reactions"
-                        class="flex flex-wrap gap-1.5"
-                      ></div>
-                    </div>
-
-                    <button
-                      id="pp-d-action"
-                      type="button"
-                      class="btn btn-primary w-full text-[13px] font-display font-semibold py-3 rounded-2xl mt-5"
-                    >
-                      Lees volledig artikel
-                    </button>
-                  </section>
-
-                  <!-- MELDINGEN -->
-                  <section
-                    data-screen="notifs"
-                    class="pp-screen phone-scroll absolute inset-0 overflow-y-auto px-4 py-4"
-                  >
-                    <p class="text-[12px] text-ink/60 leading-relaxed">Kies waarover je een seintje wilt krijgen. Je kunt dit altijd aanpassen.</p>
-
-                    <p class="text-[11px] font-bold text-ink/45 mt-5 mb-2">Nieuws</p>
-                    <div class="space-y-0.5">
-                      <label class="pp-tap flex items-center justify-between gap-3 py-2.5 cursor-pointer">
-                        <span class="text-[13px] font-semibold">Belangrijk nieuws in mijn wijk</span>
-                        <span
-                          class="pp-switch is-on"
-                          data-switch
-                        ></span>
-                      </label>
-                      <label class="pp-tap flex items-center justify-between gap-3 py-2.5 cursor-pointer">
-                        <span class="text-[13px] font-semibold">Belangrijk nieuws in mijn stad</span>
-                        <span
-                          class="pp-switch"
-                          data-switch
-                        ></span>
-                      </label>
-                    </div>
-
-                    <p class="text-[11px] font-bold text-ink/45 mt-4 mb-2">Events</p>
-                    <div class="space-y-0.5">
-                      <label class="pp-tap flex items-center justify-between gap-3 py-2.5 cursor-pointer">
-                        <span class="text-[13px] font-semibold">Leuke events in mijn wijk</span>
-                        <span
-                          class="pp-switch is-on"
-                          data-switch
-                        ></span>
-                      </label>
-                      <label class="pp-tap flex items-center justify-between gap-3 py-2.5 cursor-pointer">
-                        <span class="text-[13px] font-semibold">Leuke events in mijn stad</span>
-                        <span
-                          class="pp-switch"
-                          data-switch
-                        ></span>
-                      </label>
-                    </div>
-                  </section>
-
-                  <!-- PROFIEL -->
-                  <section
-                    data-screen="profile"
-                    class="pp-screen phone-scroll absolute inset-0 overflow-y-auto px-4 py-4"
-                  >
-                    <div class="bg-white rounded-2xl border border-line p-1.5 mb-4">
-                      <button
-                        id="pp-notifs-row"
-                        type="button"
-                        class="pp-tap w-full flex items-center gap-3 px-3 py-3 rounded-xl"
-                      >
-                        <svg
-                          class="w-[18px] h-[18px] text-primary-dark"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="2"
-                        >
-                          <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"
-                          />
-                        </svg>
-                        <span class="text-[13px] font-semibold flex-1 text-left">Meldingen</span>
-                        <svg
-                          class="w-4 h-4 text-ink/30"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="2.4"
-                        >
-                          <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            d="M9 6l6 6-6 6"
-                          />
-                        </svg>
-                      </button>
-                    </div>
-
-                    <p class="text-[11px] font-bold text-ink/45 mb-2">Weergave</p>
-                    <div class="flex bg-white border border-line rounded-xl p-1 mb-4">
-                      <button
-                        type="button"
-                        class="pp-segment flex-1 rounded-lg py-2 text-[12px] font-bold"
-                        data-segment="weergave"
-                        aria-selected="true"
-                      >
-                        Systeem
-                      </button>
-                      <button
-                        type="button"
-                        class="pp-segment flex-1 rounded-lg py-2 text-[12px] font-bold"
-                        data-segment="weergave"
-                        aria-selected="false"
-                      >
-                        Licht
-                      </button>
-                      <button
-                        type="button"
-                        class="pp-segment flex-1 rounded-lg py-2 text-[12px] font-bold"
-                        data-segment="weergave"
-                        aria-selected="false"
-                      >
-                        Donker
-                      </button>
-                    </div>
-
-                    <p class="text-[11px] font-bold text-ink/45 mb-2">Taal</p>
-                    <div class="flex bg-white border border-line rounded-xl p-1 mb-6">
-                      <button
-                        type="button"
-                        class="pp-segment flex-1 rounded-lg py-2 text-[12px] font-bold"
-                        data-segment="taal"
-                        aria-selected="true"
-                      >
-                        Systeem
-                      </button>
-                      <button
-                        type="button"
-                        class="pp-segment flex-1 rounded-lg py-2 text-[12px] font-bold"
-                        data-segment="taal"
-                        aria-selected="false"
-                      >
-                        NL
-                      </button>
-                      <button
-                        type="button"
-                        class="pp-segment flex-1 rounded-lg py-2 text-[12px] font-bold"
-                        data-segment="taal"
-                        aria-selected="false"
-                      >
-                        EN
-                      </button>
-                    </div>
-
-                    <p class="text-center text-[11px] text-ink/35">BuurtBabbel &middot; lokaal nieuws uit je buurt</p>
-                  </section>
-                </div>
+              <div class="ph-sec"><p class="ph-h">Vanavond</p><span class="ph-all">Alles <svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></span></div>
+              <div class="ph-card">
+                <div class="ph-ev"><span class="ph-time">19:00</span><span class="ph-rt"><b>Leesclub Nederlands gesproken</b><span>Huize Middelland</span></span></div>
+                <div class="ph-ev"><span class="ph-time">19:00</span><span class="ph-rt"><b>Buurttuin Kerstborrel</b><span><strong class="t-buiten">Buiten</strong> · Hillegersberg</span></span></div>
+                <div class="ph-ev"><span class="ph-time">19:30</span><span class="ph-rt"><b>UB40 ft. Ali Campbell</b><span><strong class="t-muziek">Muziek</strong> · Rotterdam Ahoy</span></span></div>
               </div>
+
+              <div class="ph-sec ph-weekend"><p class="ph-h">Dit weekend</p><span class="ph-all">Alles <svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></span></div>
+              <div class="ph-card">
+                <div class="ph-ev"><span class="ph-day"><small>ZA</small>19</span><span class="ph-rt"><b>Roetsj! Winterglijbaan</b><span>10:00 · <strong class="t-buiten">Buiten</strong> · Beursplein</span></span></div>
+                <div class="ph-ev"><span class="ph-day"><small>ZA</small>19</span><span class="ph-rt"><b>Kerstborrel bij de buurtboom</b><span>14:00 · Bewonersvereniging de Landtong</span></span></div>
+                <div class="ph-ev"><span class="ph-day"><small>ZA</small>19</span><span class="ph-rt"><b>Winter Solstice: Yaldā</b><span>20:00 · <strong class="t-cultuur">Cultuur</strong></span></span></div>
+                <div class="ph-ev"><span class="ph-day"><small>ZO</small>20</span><span class="ph-rt"><b>OASE Vintage aan de Maas</b><span>11:00 · <strong class="t-markt">Markt</strong></span></span></div>
+                <div class="ph-ev"><span class="ph-day"><small>ZO</small>20</span><span class="ph-rt"><b>Showband Oud Mathenesse</b><span>13:00 · <strong class="t-muziek">Muziek</strong> · Huis van de wijk de Inloop</span></span></div>
+                <div class="ph-ev"><span class="ph-day"><small>ZO</small>20</span><span class="ph-rt"><b>Sunday Filmclub: Christmas</b><span>16:00 · <strong class="t-cultuur">Cultuur</strong></span></span></div>
+              </div>
+              <p class="ph-more">Nog 38 dingen dit weekend</p>
             </div>
           </div>
+
+          <div class="ph-view ph-odh" aria-hidden="true">
+            <p class="ph-back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg>Om de hoek</p>
+            <p class="ph-cap">17 dingen binnen 500 m, belangrijkste eerst</p>
+            <p class="ph-chips"><span class="ph-chips-l">Afstand</span><span class="ph-chip">250 m</span><span class="ph-chip on">500 m</span><span class="ph-chip">1 km</span></p>
+            <p class="ph-chips"><span class="ph-chip on">Alles 17</span><span class="ph-chip"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg>Bouwen 9</span><span class="ph-chip"><svg class="ic" aria-hidden="true"><use href="#i-cone"/></svg>Verkeer 1</span><span class="ph-chip"><svg class="ic" aria-hidden="true"><use href="#i-tree"/></svg>Bomen</span></p>
+            <div class="ph-card">
+              <div class="ph-row"><span class="ph-ic k-horeca"><svg class="ic" aria-hidden="true"><use href="#i-utensils"/></svg></span><span class="ph-rt"><b>Coffeeshop</b><span><strong class="deadline">Reageren tot 22 jan</strong> · 500 m</span><span>1e Middellandstraat</span></span></div>
+              <div class="ph-row"><span class="ph-ic k-horeca"><svg class="ic" aria-hidden="true"><use href="#i-utensils"/></svg></span><span class="ph-rt"><b>Terras</b><span><strong>Besluit</strong> · 250 m · Henegouwerlaan</span></span></div>
+              <div class="ph-row"><span class="ph-ic k-bouwen"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span><span class="ph-rt"><b>Gevel aanpassen</b><span><strong>Aanvraag</strong> · 200 m · Persijnstraat</span></span></div>
+              <div class="ph-row"><span class="ph-ic k-bomen"><svg class="ic" aria-hidden="true"><use href="#i-tree"/></svg></span><span class="ph-rt"><b>Bomen kappen</b><span><strong>Aanvraag</strong> · 400 m</span><span>Jan Porcellisstraat</span></span></div>
+              <div class="ph-row"><span class="ph-ic k-verkeer"><svg class="ic" aria-hidden="true"><use href="#i-cone"/></svg></span><span class="ph-rt"><b>Verkeersbesluit</b><span><strong>Besluit</strong> · 400 m · Tiendstraat</span></span></div>
+              <div class="ph-row"><span class="ph-ic k-horeca"><svg class="ic" aria-hidden="true"><use href="#i-utensils"/></svg></span><span class="ph-rt"><b>Horeca</b><span><strong class="deadline">Reageren tot 2 jan</strong> · 450 m</span><span>West-Kruiskade</span></span></div>
+              <div class="ph-row"><span class="ph-ic k-bouwen"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span><span class="ph-rt"><b>Woning splitsen</b><span><strong>Besluit</strong> · 150 m · Beukelsdijk</span></span></div>
+            </div>
+          </div>
+
+          <nav class="ph-tabs" aria-hidden="true">
+            <span class="ph-tab on"><i><svg class="ic-mark" aria-hidden="true"><use href="#i-mark"/></svg></i>Vandaag</span>
+            <span class="ph-tab"><i><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg></i>Agenda</span>
+            <span class="ph-tab"><i><svg class="ic" aria-hidden="true"><use href="#i-news"/></svg></i>Nieuws</span>
+            <span class="ph-tab"><i><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg></i>Jij</span>
+          </nav>
         </div>
-      </section>
+      </figure>
+    </div>
 
-      <!-- BUURT & REGIO (uitspringer) -->
-      <section
-        id="nieuws"
-        class="relative py-24 sm:py-32 scroll-mt-24 overflow-hidden"
-      >
-        <div class="max-w-6xl mx-auto px-4">
-          <div class="reveal text-center max-w-2xl mx-auto mb-14">
-            <p class="eyebrow inline-flex items-center gap-2 text-[12px] text-secondary-dark mb-4 justify-center">
-              <span class="w-6 h-px bg-secondary"></span>
-              Dichtbij en verderop
-              <span class="w-6 h-px bg-secondary"></span>
-            </p>
-            <h2 class="font-display font-semibold text-3xl sm:text-[2.6rem] leading-[1.1] tracking-tight">
-              Nieuws én events.
-              <br />
-              In je buurt én de hele regio.
-            </h2>
-            <p class="mt-5 text-lg text-ink/65 leading-relaxed">Van bij jou om de hoek tot in de hele regio, alles wat er speelt op één plek. Zo mis je niks vlakbij en zie je meteen wat er verderop gebeurt. Precies wat jij wil weten.</p>
-            <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <span class="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary-tint px-4 py-2 text-sm font-semibold text-primary-dark">
-                <span class="bb-legend-dot w-1.5 h-1.5 rounded-full bg-primary shrink-0"></span>
-                Je buurt
-              </span>
-              <span class="inline-flex items-center gap-2 rounded-full border border-secondary/25 bg-secondary-tint px-4 py-2 text-sm font-semibold text-secondary-dark">
-                <span class="bb-legend-dot bb-legend-dot--b w-1.5 h-1.5 rounded-full bg-secondary shrink-0"></span>
-                De hele regio
-              </span>
-            </div>
-          </div>
+    <div class="app-steps">
+      <article class="app-step" data-screen="vandaag" data-scene="app_vandaag">
+        <p class="eyebrow">Vandaag</p>
+        <h3 class="h3">Wat er vanavond speelt</h3>
+        <p>Elke ochtend staat klaar wat er vandaag te doen is in je buurt, dichtbij eerst. Tik op <b>Ik ga</b> en je krijgt de avond ervoor een herinnering. Probeer het maar op de telefoon.</p>
+      </article>
+      <article class="app-step" data-screen="odh" data-scene="app_om_de_hoek">
+        <p class="eyebrow">Om de hoek</p>
+        <h3 class="h3">De gemeente, binnen 500 meter</h3>
+        <p>Vergunningen, besluiten en verkeersplannen uit het Gemeenteblad, in gewone taal. Kies 250 meter, 500 meter of een kilometer. Bij een plan waarop je kunt reageren, zie je tot wanneer.</p>
+      </article>
+      <article class="app-step" data-screen="weekend" data-scene="app_weekend">
+        <p class="eyebrow">Dit weekend</p>
+        <h3 class="h3">Plannen zonder zoeken</h3>
+        <p>Van een buurtborrel tot een concert in de stad. Zijn er in je buurt genoeg dingen te doen, dan krijg je op donderdagavond een tip voor het weekend.</p>
+      </article>
+    </div>
+  </div>
+</section>
 
-          <!-- Live regio-kaart: radar-sweep + zwevende nieuws/event-pins -->
-          <div class="reveal flex justify-center">
-            <div
-              class="relative aspect-square w-full max-w-[460px]"
-              role="img"
-              aria-label="Kaart met nieuws en events, van je eigen buurt tot in de hele regio."
-            >
-              <!-- zones -->
-              <div class="absolute inset-0 rounded-full border border-secondary/25 bg-secondary-tint/20"></div>
-              <div class="absolute inset-[26%] rounded-full border border-primary/40 bg-primary-tint/55"></div>
-              <!-- draaiende radar-sweep -->
-              <div
-                class="bb-radar-sweep motion-reduce:hidden"
-                aria-hidden="true"
-              ></div>
-
-              <!-- zone-labels -->
-              <span class="bb-zone-label absolute top-[4.5%] left-1/2 -translate-x-1/2 text-[12px] font-body font-extrabold text-secondary-dark tracking-wide">DE REGIO</span>
-              <span class="bb-zone-label bb-zone-label--buurt absolute top-[29%] left-1/2 -translate-x-1/2 text-[12px] font-body font-extrabold text-primary-dark tracking-wide">JE BUURT</span>
-
-              <!-- middelpunt: jij -->
-              <div class="absolute inset-0 grid place-items-center">
-                <span class="bb-center-pulse overflow-visible">
-                  <span
-                    class="bb-center-ring motion-reduce:hidden"
-                    aria-hidden="true"
-                  ></span>
-                  <span
-                    class="bb-center-ring motion-reduce:hidden"
-                    aria-hidden="true"
-                  ></span>
-                  <span
-                    class="bb-center-ring motion-reduce:hidden"
-                    aria-hidden="true"
-                  ></span>
-                  <svg
-                    class="w-8 h-8 text-primary-dark relative z-10"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      d="M12 21s7-5.7 7-11a7 7 0 1 0-14 0c0 5.3 7 11 7 11Z"
-                    />
-                    <circle
-                      cx="12"
-                      cy="10"
-                      r="2.5"
-                    />
-                  </svg>
-                </span>
-              </div>
-
-              <!-- buurt-pins (dichtbij) -->
-              <span
-                class="bb-pin bb-pin-nieuws"
-                style="left: 31%; top: 55%; --d: 0.15s; --fd: 0.2s"
-                aria-hidden="true"
-              >
-                🏛️
-              </span>
-              <span
-                class="bb-pin bb-pin-event"
-                style="left: 66%; top: 61%; --d: 0.3s; --fd: 0.9s"
-                aria-hidden="true"
-              >
-                🎪
-              </span>
-              <span
-                class="bb-pin bb-pin-nieuws bb-pin--wegwerk"
-                style="--d: 0.45s; --fd: 1.4s"
-                aria-hidden="true"
-              >
-                🚧
-              </span>
-
-              <!-- regio-pins (verderop) -->
-              <span
-                class="bb-pin bb-pin-event"
-                style="left: 50%; top: 15%; --d: 0.5s; --fd: 1s"
-                aria-hidden="true"
-              >
-                🎡
-              </span>
-              <span
-                class="bb-pin bb-pin-event bb-pin--palette"
-                style="--d: 0.55s; --fd: 0.5s"
-                aria-hidden="true"
-              >
-                🎨
-              </span>
-              <span
-                class="bb-pin bb-pin-nieuws"
-                style="left: 84%; top: 34%; --d: 0.65s; --fd: 1.1s"
-                aria-hidden="true"
-              >
-                📣
-              </span>
-              <span
-                class="bb-pin bb-pin-event"
-                style="left: 16%; top: 66%; --d: 0.75s; --fd: 1.7s"
-                aria-hidden="true"
-              >
-                🌱
-              </span>
-              <span
-                class="bb-pin bb-pin-nieuws"
-                style="left: 84%; top: 66%; --d: 0.85s; --fd: 0.3s"
-                aria-hidden="true"
-              >
-                ⛅
-              </span>
-              <span
-                class="bb-pin bb-pin-event"
-                style="left: 31%; top: 84%; --d: 0.95s; --fd: 1.3s"
-                aria-hidden="true"
-              >
-                🎶
-              </span>
-              <span
-                class="bb-pin bb-pin-event"
-                style="left: 69%; top: 84%; --d: 1.05s; --fd: 0.7s"
-                aria-hidden="true"
-              >
-                ⚽
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- REAGEREN -->
-      <section
-        id="reageren"
-        class="py-20 sm:py-28 scroll-mt-24 overflow-hidden"
-      >
-        <div class="max-w-6xl mx-auto px-4">
-          <div class="reveal text-center max-w-2xl mx-auto mb-14">
-            <p class="eyebrow inline-flex items-center gap-2 text-[12px] text-tertiary-dark mb-4 justify-center">
-              <span class="w-6 h-px bg-tertiary"></span>
-              Reageren, geen ruis
-              <span class="w-6 h-px bg-tertiary"></span>
-            </p>
-            <h2 class="font-display font-semibold text-3xl sm:text-[2.6rem] leading-[1.1] tracking-tight">Laat weten wat je ervan vindt.</h2>
-            <p class="mt-5 text-lg text-ink/65 leading-relaxed">Tik een emoji op een bericht en de buurt ziet meteen wat er leeft.</p>
-          </div>
-
-          <!-- Reactiewolk -->
-          <div
-            class="reveal flex justify-center zoom-in"
-            style="transition-delay: 0.1s"
-          >
-            <div
-              id="reaction-cloud"
-              class="relative w-full max-w-xl p-4 sm:p-6"
-            >
-              <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-                <button
-                  type="button"
-                  class="reaction-chip relative inline-flex items-center gap-2 bg-white rounded-full border border-line shadow-card px-5 py-3 text-2xl"
-                  style="--r: -4deg"
-                  aria-label="Reageer met opgestoken hand, 15 reacties"
-                >
-                  🙋
-                  <span class="reaction-chip-count text-ink">15</span>
-                </button>
-                <button
-                  type="button"
-                  class="reaction-chip relative inline-flex items-center gap-1.5 bg-white rounded-full border border-line shadow-card px-4 py-2.5 text-lg"
-                  style="--r: 3deg"
-                  aria-label="Reageer met duim omhoog, 24 reacties"
-                >
-                  👍
-                  <span class="reaction-chip-count text-ink text-base">24</span>
-                </button>
-                <button
-                  type="button"
-                  class="reaction-chip relative inline-flex items-center gap-1.5 bg-white rounded-full border border-line shadow-card px-3.5 py-2 text-base"
-                  style="--r: 6deg"
-                  aria-label="Reageer met idee, 9 reacties"
-                >
-                  💡
-                  <span class="reaction-chip-count text-ink text-sm">9</span>
-                </button>
-                <button
-                  type="button"
-                  class="reaction-chip relative inline-flex items-center gap-1.5 bg-white rounded-full border border-line shadow-card px-4 py-2.5 text-xl"
-                  style="--r: -6deg"
-                  aria-label="Reageer met hart, 18 reacties"
-                >
-                  ❤️
-                  <span class="reaction-chip-count text-ink text-base">18</span>
-                </button>
-                <button
-                  type="button"
-                  class="reaction-chip relative inline-flex items-center gap-1.5 bg-white rounded-full border border-line shadow-card px-3.5 py-2 text-base"
-                  style="--r: 2deg"
-                  aria-label="Reageer met handshake, 6 reacties"
-                >
-                  🤝
-                  <span class="reaction-chip-count text-ink text-sm">6</span>
-                </button>
-                <button
-                  type="button"
-                  class="reaction-chip relative inline-flex items-center gap-1.5 bg-white rounded-full border border-line shadow-card px-4 py-2.5 text-lg"
-                  style="--r: -3deg"
-                  aria-label="Reageer met applaus, 12 reacties"
-                >
-                  👏
-                  <span class="reaction-chip-count text-ink text-base">12</span>
-                </button>
-                <button
-                  type="button"
-                  class="reaction-chip relative inline-flex items-center gap-1.5 bg-white rounded-full border border-line shadow-card px-3.5 py-2 text-base"
-                  style="--r: 5deg"
-                  aria-label="Reageer met glimlach, 7 reacties"
-                >
-                  😄
-                  <span class="reaction-chip-count text-ink text-sm">7</span>
-                </button>
-              </div>
-              <p class="text-center text-sm text-ink/45 mt-8">
-                <span
-                  id="reaction-total"
-                  class="reaction-chip-count text-ink/60"
-                >
-                  91
-                </span>
-                reacties op &eacute;&eacute;n bericht uit de buurt
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ZO WERKT HET -->
-      <section
-        id="hoe"
-        class="py-20 sm:py-28 scroll-mt-24"
-      >
-        <div class="max-w-6xl mx-auto px-4">
-          <div class="reveal text-center max-w-2xl mx-auto mb-14">
-            <p class="eyebrow inline-flex items-center gap-2 text-[12px] text-primary-dark mb-4 justify-center">
-              <span class="w-6 h-px bg-primary"></span>
-              Zo werkt het
-              <span class="w-6 h-px bg-primary"></span>
-            </p>
-            <h2 class="font-display font-semibold text-3xl sm:text-[2.6rem] leading-[1.1] tracking-tight">Op de hoogte, in een minuut.</h2>
-          </div>
-
-          <div
-            class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 md:items-stretch"
-            data-stagger="120"
-          >
-            <div class="reveal h-full">
-              <div class="bg-white rounded-3xl border border-line shadow-card p-7 h-full flex flex-col">
-                <div class="flex items-center justify-between mb-5">
-                  <span class="w-12 h-12 rounded-2xl bg-primary-tint grid place-items-center">
-                    <svg
-                      class="w-6 h-6 text-primary-dark"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.8"
-                    >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="M12 21s7-5.7 7-11a7 7 0 1 0-14 0c0 5.3 7 11 7 11Z"
-                      />
-                      <circle
-                        cx="12"
-                        cy="10"
-                        r="2.5"
-                      />
-                    </svg>
-                  </span>
-                  <span class="font-display text-4xl font-semibold text-primary/15">01</span>
-                </div>
-                <h3 class="font-display font-semibold text-lg mb-2">Kies je buurt</h3>
-                <p class="text-ink/60 leading-relaxed line-clamp-2">Of gebruik je locatie. Meer vragen we niet.</p>
-              </div>
-            </div>
-
-            <div class="reveal h-full">
-              <div class="bg-white rounded-3xl border border-line shadow-card p-7 h-full flex flex-col">
-                <div class="flex items-center justify-between mb-5">
-                  <span class="w-12 h-12 rounded-2xl bg-secondary-tint grid place-items-center">
-                    <svg
-                      class="w-6 h-6 text-secondary-dark"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.8"
-                    >
-                      <circle
-                        cx="11"
-                        cy="11"
-                        r="7"
-                      />
-                      <path
-                        stroke-linecap="round"
-                        d="m20 20-3.5-3.5"
-                      />
-                    </svg>
-                  </span>
-                  <span class="font-display text-4xl font-semibold text-secondary/15">02</span>
-                </div>
-                <h3 class="font-display font-semibold text-lg mb-2">Wij verkennen jouw buurt</h3>
-                <p class="text-ink/60 leading-relaxed line-clamp-2">Gemeente, lokale media, verenigingen... van alles!</p>
-              </div>
-            </div>
-
-            <div class="reveal h-full">
-              <div class="bg-white rounded-3xl border border-line shadow-card p-7 h-full flex flex-col">
-                <div class="flex items-center justify-between mb-5">
-                  <span class="w-12 h-12 rounded-2xl bg-tertiary-tint grid place-items-center">
-                    <svg
-                      class="w-6 h-6 text-tertiary-dark"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.8"
-                    >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"
-                      />
-                    </svg>
-                  </span>
-                  <span class="font-display text-4xl font-semibold text-tertiary/20">03</span>
-                </div>
-                <h3 class="font-display font-semibold text-lg mb-2">Kies zelf je meldingen</h3>
-                <p class="text-ink/60 leading-relaxed line-clamp-2">Nieuws of events, in je wijk of je hele stad. Jij bepaalt.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- FAQ -->
-      <section
-        id="vragen"
-        class="py-20 sm:py-28 scroll-mt-24"
-      >
-        <div class="max-w-3xl mx-auto px-4">
-          <div class="reveal text-center mb-12">
-            <p class="eyebrow inline-flex items-center gap-2 text-[12px] text-primary-dark mb-4 justify-center">
-              <span class="w-6 h-px bg-primary"></span>
-              Vragen
-              <span class="w-6 h-px bg-primary"></span>
-            </p>
-            <h2 class="font-display font-semibold text-3xl sm:text-[2.6rem] leading-[1.1] tracking-tight">Goeie vraag.</h2>
-          </div>
-
-          <div
-            id="faq"
-            class="space-y-3"
-            data-stagger="70"
-          >
-            <div class="reveal faq-item bg-white rounded-2xl border border-line overflow-hidden">
-              <button
-                type="button"
-                class="faq-trigger w-full flex items-center justify-between gap-4 text-left px-5 py-4"
-                aria-expanded="false"
-              >
-                <span class="font-display font-semibold text-ink">Wat kost BuurtBabbel?</span>
-                <span class="faq-icon shrink-0 w-7 h-7 rounded-full bg-primary-tint grid place-items-center text-primary-dark">
-                  <svg
-                    class="w-4 h-4"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.5"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      d="M12 5v14M5 12h14"
-                    />
-                  </svg>
-                </span>
-              </button>
-              <div class="faq-panel"><p class="px-5 pb-5 text-ink/65 leading-relaxed">Niets. Het buurtnieuws en de reacties zijn gratis. Mocht dat ooit veranderen, dan blijft de basis gratis.</p></div>
-            </div>
-
-            <div class="reveal faq-item bg-white rounded-2xl border border-line overflow-hidden">
-              <button
-                type="button"
-                class="faq-trigger w-full flex items-center justify-between gap-4 text-left px-5 py-4"
-                aria-expanded="false"
-              >
-                <span class="font-display font-semibold text-ink">Waar komt het nieuws vandaan?</span>
-                <span class="faq-icon shrink-0 w-7 h-7 rounded-full bg-primary-tint grid place-items-center text-primary-dark">
-                  <svg
-                    class="w-4 h-4"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.5"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      d="M12 5v14M5 12h14"
-                    />
-                  </svg>
-                </span>
-              </button>
-              <div class="faq-panel"><p class="px-5 pb-5 text-ink/65 leading-relaxed">Uit openbare bronnen: officiële bekendmakingen, verkeersinformatie en lokale media, gesorteerd op jouw buurt. We schrijven zelf niets.</p></div>
-            </div>
-
-            <div class="reveal faq-item bg-white rounded-2xl border border-line overflow-hidden">
-              <button
-                type="button"
-                class="faq-trigger w-full flex items-center justify-between gap-4 text-left px-5 py-4"
-                aria-expanded="false"
-              >
-                <span class="font-display font-semibold text-ink">Moet ik een account met naam of e-mail aanmaken?</span>
-                <span class="faq-icon shrink-0 w-7 h-7 rounded-full bg-primary-tint grid place-items-center text-primary-dark">
-                  <svg
-                    class="w-4 h-4"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.5"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      d="M12 5v14M5 12h14"
-                    />
-                  </svg>
-                </span>
-              </button>
-              <div class="faq-panel"><p class="px-5 pb-5 text-ink/65 leading-relaxed">Nee. De app maakt automatisch een anoniem account aan voor je voorkeuren en reacties. Geen naam, foto of e-mailadres, en geen openbaar profiel.</p></div>
-            </div>
-
-            <div class="reveal faq-item bg-white rounded-2xl border border-line overflow-hidden">
-              <button
-                type="button"
-                class="faq-trigger w-full flex items-center justify-between gap-4 text-left px-5 py-4"
-                aria-expanded="false"
-              >
-                <span class="font-display font-semibold text-ink">Mijn buurt staat er nog niet bij, wat nu?</span>
-                <span class="faq-icon shrink-0 w-7 h-7 rounded-full bg-primary-tint grid place-items-center text-primary-dark">
-                  <svg
-                    class="w-4 h-4"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.5"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      d="M12 5v14M5 12h14"
-                    />
-                  </svg>
-                </span>
-              </button>
-              <div class="faq-panel"><p class="px-5 pb-5 text-ink/65 leading-relaxed">Elke buurt in Nederland werkt. Ben je de eerste in jouw buurt, dan zoeken we automatisch de lokale bronnen erbij, meestal binnen een halfuur.</p></div>
-            </div>
-
-            <div class="reveal faq-item bg-white rounded-2xl border border-line overflow-hidden">
-              <button
-                type="button"
-                class="faq-trigger w-full flex items-center justify-between gap-4 text-left px-5 py-4"
-                aria-expanded="false"
-              >
-                <span class="font-display font-semibold text-ink">Kan ik meerdere buurten volgen?</span>
-                <span class="faq-icon shrink-0 w-7 h-7 rounded-full bg-primary-tint grid place-items-center text-primary-dark">
-                  <svg
-                    class="w-4 h-4"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.5"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      d="M12 5v14M5 12h14"
-                    />
-                  </svg>
-                </span>
-              </button>
-              <div class="faq-panel"><p class="px-5 pb-5 text-ink/65 leading-relaxed">Ja. Voeg bijvoorbeeld ook de buurt van je ouders of je oude buurt toe, en wissel er met &eacute;&eacute;n tik tussen.</p></div>
-            </div>
-
-            <div class="reveal faq-item bg-white rounded-2xl border border-line overflow-hidden">
-              <button
-                type="button"
-                class="faq-trigger w-full flex items-center justify-between gap-4 text-left px-5 py-4"
-                aria-expanded="false"
-              >
-                <span class="font-display font-semibold text-ink">Wat doen jullie met mijn gegevens?</span>
-                <span class="faq-icon shrink-0 w-7 h-7 rounded-full bg-primary-tint grid place-items-center text-primary-dark">
-                  <svg
-                    class="w-4 h-4"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.5"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      d="M12 5v14M5 12h14"
-                    />
-                  </svg>
-                </span>
-              </button>
-              <div class="faq-panel">
-                <p class="px-5 pb-5 text-ink/65 leading-relaxed">
-                  We bewaren een anoniem account-id, je gekozen buurt(en) en je meldings- en weergavevoorkeuren. Meer is er niet: geen naam, geen e-mailadres, en we verkopen niets door. Lees alles in ons
-                  <a
-                    href="/privacy"
-                    class="text-primary-dark underline underline-offset-2 font-semibold"
-                  >
-                    privacybeleid
-                  </a>
-                  .
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- EIND CTA -->
-      <section
-        id="download"
-        class="py-20 sm:py-28 scroll-mt-24"
-      >
-        <div class="max-w-6xl mx-auto px-4">
-          <div class="reveal relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-[#159A92] via-primary to-primary-dark text-white px-6 py-14 sm:px-12 sm:py-16 shadow-lift">
-            <div
-              class="map-grid absolute inset-0 opacity-20"
-              aria-hidden="true"
-            ></div>
-            <div
-              class="absolute -top-16 -right-10 w-72 h-72 rounded-full bg-white/15 blur-3xl"
-              aria-hidden="true"
-            ></div>
-            <div
-              class="absolute -bottom-20 -left-10 w-72 h-72 rounded-full bg-primary-light/25 blur-3xl"
-              aria-hidden="true"
-            ></div>
-
-            <div class="relative max-w-2xl mx-auto text-center">
-              <h2 class="font-display font-semibold text-3xl sm:text-[2.6rem] leading-[1.1] tracking-tight">Het nieuws van je buurt.</h2>
-              <p class="mt-5 text-lg text-white/80">Weet binnen een minuut wat er speelt.</p>
-
-              <div class="mt-9 flex flex-wrap items-center justify-center gap-3">
-                <a
-                  href="https://apps.apple.com/app/id6785822711"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Download in de App Store"
-                  class="btn inline-flex items-center gap-3 bg-white text-ink rounded-2xl pl-3.5 pr-5 py-2.5 hover:-translate-y-0.5"
-                >
-                  <svg
-                    class="w-7 h-7 shrink-0"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    aria-hidden="true"
-                  >
-                    <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" />
-                  </svg>
-                  <span class="text-left leading-none">
-                    <span class="block text-[10px] opacity-60 mb-0.5">Download in de</span>
-                    <span class="block text-[15px] font-semibold">App Store</span>
-                  </span>
-                </a>
-                <a
-                  href="https://play.google.com/store/apps/details?id=app.buurtbabbel.buurtbabbel"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Ontdek het op Google Play"
-                  class="btn inline-flex items-center gap-3 bg-white text-ink rounded-2xl pl-3.5 pr-5 py-2.5 hover:-translate-y-0.5"
-                >
-                  <svg
-                    class="w-6 h-6 shrink-0"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    aria-hidden="true"
-                  >
-                    <path d="M3.2 2.4 11 12 3.2 21.6Z" />
-                    <path
-                      opacity=".9"
-                      d="M3.2 2.4 20.8 12 11 12Z"
-                    />
-                    <path
-                      opacity=".72"
-                      d="M3.2 21.6 20.8 12 11 12Z"
-                    />
-                  </svg>
-                  <span class="text-left leading-none">
-                    <span class="block text-[10px] opacity-60 mb-0.5">Ontdek het op</span>
-                    <span class="block text-[15px] font-semibold">Google Play</span>
-                  </span>
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <!-- FOOTER -->
-    <footer class="bg-ink text-white/70">
-      <div class="max-w-6xl mx-auto px-4 py-14">
-        <div class="grid grid-cols-1 md:grid-cols-[2fr_1fr_1fr] gap-10">
-          <div>
-            <a
-              href="#hero"
-              class="flex items-center gap-2.5 mb-4"
-            >
-              <img
-                src="app-icon.png"
-                alt="BuurtBabbel"
-                width="36"
-                height="36"
-                class="w-9 h-9 rounded-xl"
-              />
-              <span class="font-display font-extrabold text-xl tracking-[-0.02em] text-white">buurtbabbel</span>
-            </a>
-            <p class="text-sm leading-relaxed max-w-xs">Weet wat er speelt in je buurt. Nieuws en events op één plek.</p>
-          </div>
-
-          <div>
-            <p class="font-display font-semibold text-white text-sm mb-4">Product</p>
-            <ul class="space-y-2.5 text-sm">
-              <li>
-                <a
-                  href="#nieuws"
-                  class="hover:text-white transition-colors"
-                >
-                  Nieuws &amp; events
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#reageren"
-                  class="hover:text-white transition-colors"
-                >
-                  Reageren
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#hoe"
-                  class="hover:text-white transition-colors"
-                >
-                  Zo werkt het
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#vragen"
-                  class="hover:text-white transition-colors"
-                >
-                  Vragen
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/adverteren"
-                  class="hover:text-white transition-colors"
-                >
-                  Adverteren
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <p class="font-display font-semibold text-white text-sm mb-4">Juridisch</p>
-            <ul class="space-y-2.5 text-sm">
-              <li>
-                <a
-                  href="/support"
-                  class="hover:text-white transition-colors"
-                >
-                  Support
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/privacy"
-                  class="hover:text-white transition-colors"
-                >
-                  Privacy
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/kindveiligheid"
-                  class="hover:text-white transition-colors"
-                >
-                  Kindveiligheid
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/account-verwijderen"
-                  class="hover:text-white transition-colors"
-                >
-                  Account verwijderen
-                </a>
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm">
-          <p>&copy; 2026 BuurtBabbel</p>
-          <p class="text-white/50">BuurtBabbel is vrij beschikbaar &nbsp;|&nbsp; Een initiatief van <a href="https://martemias.nl" target="_blank" rel="noopener noreferrer" class="text-white/70 hover:text-white transition-colors">Martemias</a></p>
-        </div>
+<!-- 6: reageren -->
+<section class="band band-react" id="reageren" aria-labelledby="react-title" data-scene="reageren">
+  <div class="wrap split">
+    <div class="split-text">
+      <p class="eyebrow">Reageren</p>
+      <h2 class="h2" id="react-title">Zeg het met een tik</h2>
+      <p class="sub">Geen reacties typen, geen discussies. Met één tik laat je weten wat je ervan vindt, en je ziet hoe de buurt reageert.</p>
+    </div>
+    <div class="react-card" data-react>
+      <p class="react-meta"><span class="react-day"><small>DI</small>15</span><span><strong class="t-buiten">Buiten</strong> · 19:00 · Hillegersberg</span></p>
+      <p class="react-title">Buurttuin Kerstborrel</p>
+      <p class="react-text">De buurttuin organiseert een gezellige kerstborrel voor bewoners met eten, drinken en een feestelijke sfeer.</p>
+      <div class="react-bar" role="group" aria-label="Reageer met een emoji">
+        <button type="button" class="react" aria-pressed="false" data-kind="like"><span aria-hidden="true">👍</span><span class="react-l">Leuk</span><span class="react-n">0</span></button>
+        <button type="button" class="react" aria-pressed="false" data-kind="celebrate"><span aria-hidden="true">👏</span><span class="react-l">Applaus</span><span class="react-n">0</span></button>
+        <button type="button" class="react" aria-pressed="false" data-kind="support"><span aria-hidden="true">🤝</span><span class="react-l">Steun</span><span class="react-n">0</span></button>
+        <button type="button" class="react" aria-pressed="false" data-kind="love"><span aria-hidden="true">❤️</span><span class="react-l">Hartje</span><span class="react-n">0</span></button>
+        <button type="button" class="react" aria-pressed="false" data-kind="sad"><span aria-hidden="true">😢</span><span class="react-l">Verdrietig</span><span class="react-n">0</span></button>
+        <button type="button" class="react" aria-pressed="false" data-kind="funny"><span aria-hidden="true">😄</span><span class="react-l">Grappig</span><span class="react-n">0</span></button>
       </div>
-    </footer>
+      <p class="react-foot" aria-live="polite">Probeer maar. Hier gaat je tik nergens heen.</p>
+    </div>
+  </div>
+</section>
 
-    <script>
-      const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+<!-- 7: delen -->
+<section class="band band-share" id="delen" aria-labelledby="share-title" data-scene="delen">
+  <div class="wrap split split-rev">
+    <div class="split-text">
+      <p class="eyebrow">Delen</p>
+      <h2 class="h2" id="share-title">Deel het met je buren</h2>
+      <p class="sub">Een link naar een event opent bij je buren gewoon in de browser, met een duidelijke kaart in de chat. Hebben ze de app, dan gaat hij meteen naar de goede plek.</p>
+      <p><a class="link" href="/e/E7QgWhgTSaaCcMpq6zMJyw" data-cta="share_example">Bekijk deze link zelf</a></p>
+    </div>
+    <div class="chat" aria-label="Voorbeeld van een gedeelde link in een chat">
+      <div class="bubble">
+        <img class="bubble-card" src="/assets/home/img/deelkaart-kerstborrel.webp" width="600" height="315" alt="Deelkaart: zaterdag 19 december, Kerstborrel bij de buurtboom, Rotterdam, 14:00, met het logo van BuurtBabbel" loading="lazy" decoding="async">
+        <p class="bubble-title">Kerstborrel bij de buurtboom · za 19 dec</p>
+        <p class="bubble-link">buurtbabbel.app/e/E7QgWhgTSaaCcMpq6zMJyw</p>
+        <p class="bubble-time" aria-hidden="true">20:14</p>
+      </div>
+    </div>
+  </div>
+</section>
 
-      /* ---------- Mobiel menu ---------- */
-      const menuBtn = document.getElementById("menu-btn");
-      const mobileMenu = document.getElementById("mobile-menu");
-      menuBtn.addEventListener("click", () => {
-        const nowHidden = mobileMenu.classList.toggle("hidden");
-        menuBtn.setAttribute("aria-expanded", String(!nowHidden));
-      });
-      mobileMenu.querySelectorAll("a").forEach((a) =>
-        a.addEventListener("click", () => {
-          mobileMenu.classList.add("hidden");
-          menuBtn.setAttribute("aria-expanded", "false");
-        }),
-      );
+<!-- 8: anoniem en eerlijk -->
+<section class="band band-dot" id="anoniem" aria-labelledby="dot-title" data-scene="anoniem">
+  <div class="wrap split">
+    <div class="split-text">
+      <p class="eyebrow">Privacy</p>
+      <h2 class="h2" id="dot-title">Jij blijft een stip</h2>
+      <p class="sub">Geen account, geen naam, geen e-mailadres. Je kiest een buurt en wij bewaren een anoniem nummer. Meer niet.</p>
+      <p class="sub">We schrijven zelf niets. Alles komt uit openbare bronnen: agenda&rsquo;s van buurthuizen en podia, lokale media en de gemeente. In de app in Middelland stonden op 15 december berichten van 83 verschillende bronnen.</p>
+    </div>
+    <div class="dots" aria-hidden="true"><span class="dots-you">jij</span></div>
+  </div>
+</section>
 
-      /* ---------- Nav elevatie bij scroll ---------- */
-      const navEl = document.querySelector("header nav");
-      const onScroll = () => navEl.classList.toggle("nav-scrolled", window.scrollY > 8);
-      onScroll();
-      window.addEventListener("scroll", onScroll, { passive: true });
+<!-- 9: wat mensen zeggen -->
+<section class="band band-reviews" id="reviews" aria-labelledby="reviews-title" data-scene="reviews">
+  <div class="wrap">
+    <p class="eyebrow">In de App Store</p>
+    <h2 class="h2" id="reviews-title">Wat mensen zeggen</h2>
+    <div class="reviews">
+      <figure class="review">
+        <p class="stars" aria-label="5 van de 5 sterren">★★★★★</p>
+        <blockquote><p class="review-t">Eindelijk nieuws uit de buurt op 1 plek</p><p>Fijn om een nieuwsoverzicht van mijn buurt te hebben! Goede aanvulling op bestaande platformen</p></blockquote>
+        <figcaption>IJJ588 · 11 oktober 2026</figcaption>
+      </figure>
+      <figure class="review">
+        <p class="stars" aria-label="5 van de 5 sterren">★★★★★</p>
+        <blockquote><p class="review-t">Snel en leuk</p><p>Grappige dingen komen er naar boven over uitjes die ik niet kende in de wijk. Heel erg leuk. De app is heel overzichtelijk</p></blockquote>
+        <figcaption>bjorns mazda · 26 juli 2026</figcaption>
+      </figure>
+      <figure class="review">
+        <p class="stars" aria-label="5 van de 5 sterren">★★★★★</p>
+        <blockquote><p class="review-t">Buurtbabbel</p><p>Wat een leuke en gebruiksvriendelijke app! In 1 overzicht alle evenementen en nieuwtjes!</p></blockquote>
+        <figcaption>jolandaaj · 9 juli 2026</figcaption>
+      </figure>
+    </div>
+    <p class="note">Gemiddeld 5,0 uit 9 beoordelingen in de Nederlandse App Store, 15 december 2026.</p>
+  </div>
+</section>
 
-      /* ---------- Scroll reveal met stagger ---------- */
-      document.querySelectorAll("[data-stagger]").forEach((group) => {
-        const step = parseInt(group.getAttribute("data-stagger"), 10) || 80;
-        let i = 0;
-        group.querySelectorAll(":scope > .reveal").forEach((el) => {
-          el.style.transitionDelay = i++ * step + "ms";
-        });
-      });
+<!-- 10: vragen -->
+<section class="band band-faq" id="vragen" aria-labelledby="faq-title" data-scene="vragen">
+  <div class="wrap faq-wrap">
+    <h2 class="h2" id="faq-title">Vragen</h2>
+    <div class="faq">
+      <details>
+        <summary>Is BuurtBabbel gratis?</summary>
+        <p>Ja. Je downloadt de app gratis voor iPhone of Android en je hebt geen account nodig.</p>
+      </details>
+      <details>
+        <summary>Waar komt alles vandaan?</summary>
+        <p>Uit openbare bronnen: agenda&rsquo;s van buurthuizen, podia en verenigingen, lokale media en de officiële bekendmakingen van je gemeente. We zetten het op volgorde van jouw buurt en schrijven zelf niets.</p>
+      </details>
+      <details>
+        <summary>Mijn buurt is nog stil, wat nu?</summary>
+        <p>Dat kan, zeker buiten de stad. De app zegt dan eerlijk hoe ver hij kijkt, bijvoorbeeld tot 5 kilometer om je heen. In Om de hoek zet je de afstand op een kilometer. Ben je de eerste in je buurt, dan zoeken we automatisch naar lokale bronnen; dat kan even duren.</p>
+      </details>
+      <details>
+        <summary>Krijg ik veel meldingen?</summary>
+        <p>Nee. Hooguit een paar per week: een tip voor het weekend op donderdagavond, een herinnering voor iets waarop je <b>Ik ga</b> tikte, en af en toe iets belangrijks uit je buurt. &rsquo;s Nachts nooit. Je zet ze uit in de instellingen van je telefoon.</p>
+      </details>
+      <details>
+        <summary>Wat weten jullie van mij?</summary>
+        <p>Een anoniem nummer, de buurten die je kiest en je voorkeuren. Geen naam en geen e-mailadres, en we verkopen niets door. Alles staat in het <a class="link" href="/privacy">privacybeleid</a>.</p>
+      </details>
+      <details>
+        <summary>Kan ik meer buurten volgen?</summary>
+        <p>Ja. Voeg bijvoorbeeld de buurt van je werk of van je ouders toe en wissel met één tik.</p>
+      </details>
+    </div>
+    <p class="faq-more">Staat je vraag er niet bij? Kijk op <a class="link" href="/support">hulp en contact</a>.</p>
+  </div>
+</section>
 
-      const revealEls = document.querySelectorAll(".reveal");
-      const revealAll = () =>
-        revealEls.forEach((el) => {
-          el.style.transitionDelay = "";
-          el.classList.add("in");
-        });
-      if (prefersReduced || !("IntersectionObserver" in window)) {
-        revealAll();
-      } else {
-        const io = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              if (!entry.isIntersecting) return;
-              const el = entry.target;
-              el.style.willChange = "opacity, transform";
-              el.classList.add("in");
-              io.unobserve(el);
-              el.addEventListener("transitionend", function done(ev) {
-                if (ev.propertyName !== "transform") return;
-                el.style.willChange = "auto";
-                el.removeEventListener("transitionend", done);
-              });
-            });
-          },
-          { threshold: 0.14, rootMargin: "0px 0px -6% 0px" },
-        );
-        revealEls.forEach((el) => io.observe(el));
-      }
+<!-- 11: het slot -->
+<section class="finale" id="download" aria-labelledby="final-title" data-scene="download">
+  <div class="finale-stage">
+    <canvas class="finale-canvas" aria-hidden="true"></canvas>
+    <img class="finale-icon" src="/app-icon.png" width="160" height="160" alt="" loading="lazy" decoding="async">
+    <div class="finale-text">
+      <h2 class="h2" id="final-title">Download BuurtBabbel</h2>
+      <p class="sub">Gratis en zonder account. Voor iPhone en Android.</p>
+      <div class="ctas ctas-center" data-ctas>
+        <a class="store store-dark" data-store="ios" data-cta="finale" href="https://apps.apple.com/app/apple-store/id6785822711?pt=122156765&amp;ct=home-finale&amp;mt=8"><span class="store-small">Download in de</span><span class="store-big">App Store</span></a>
+        <a class="store store-dark" data-store="android" data-cta="finale" href="https://play.google.com/store/apps/details?id=app.buurtbabbel.buurtbabbel&amp;referrer=utm_source%3Dwebsite%26utm_medium%3Dhome%26utm_campaign%3Dhome-finale"><span class="store-small">Ontdek het op</span><span class="store-big">Google Play</span></a>
+        <a class="qr qr-light" href="/download?utm_source=website&amp;utm_medium=qr&amp;utm_campaign=home-qr" data-cta="finale_qr">
+          <img src="/assets/home/qr-download.svg" width="72" height="72" alt="" loading="lazy" decoding="async">
+          <span>Of scan met je telefoon</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
 
-      /* ---------- Reactiewolk: klik telt mee ---------- */
-      (function () {
-        const cloud = document.getElementById("reaction-cloud");
-        if (!cloud) return;
+<a class="float-cta" href="#download" data-cta="float" data-float hidden>Download de app</a>
+</main>
 
-        const chips = cloud.querySelectorAll(".reaction-chip");
-        const totalEl = document.getElementById("reaction-total");
-
-        function popCount(el) {
-          if (prefersReduced) return;
-          el.classList.remove("animate-pop");
-          void el.offsetWidth;
-          el.classList.add("animate-pop");
-          el.addEventListener("animationend", () => el.classList.remove("animate-pop"), { once: true });
-        }
-
-        function sumCounts() {
-          let total = 0;
-          chips.forEach((chip) => {
-            const countEl = chip.querySelector(".reaction-chip-count");
-            total += parseInt(countEl.textContent, 10) || 0;
-          });
-          return total;
-        }
-
-        function syncTotal(animate) {
-          if (!totalEl) return;
-          totalEl.textContent = sumCounts();
-          if (animate) popCount(totalEl);
-        }
-
-        syncTotal(false);
-
-        chips.forEach((chip) => {
-          chip.addEventListener("click", () => {
-            const countEl = chip.querySelector(".reaction-chip-count");
-            countEl.textContent = (parseInt(countEl.textContent, 10) || 0) + 1;
-            popCount(countEl);
-            chip.classList.add("reaction-chip--on");
-            syncTotal(true);
-
-            const emoji = chip.childNodes[0]?.textContent?.trim() || "";
-            chip.setAttribute("aria-label", emoji + ", " + countEl.textContent + " reacties");
-          });
-        });
-      })();
-
-      /* ---------- FAQ accordeon ---------- */
-      document.querySelectorAll(".faq-item").forEach((item) => {
-        const trigger = item.querySelector(".faq-trigger");
-        const panel = item.querySelector(".faq-panel");
-        trigger.addEventListener("click", () => {
-          const isOpen = item.classList.contains("faq-open");
-          document.querySelectorAll(".faq-item.faq-open").forEach((openItem) => {
-            if (openItem !== item) {
-              openItem.classList.remove("faq-open");
-              openItem.querySelector(".faq-trigger").setAttribute("aria-expanded", "false");
-              openItem.querySelector(".faq-panel").style.maxHeight = null;
-            }
-          });
-          item.classList.toggle("faq-open", !isOpen);
-          trigger.setAttribute("aria-expanded", String(!isOpen));
-          panel.style.maxHeight = isOpen ? null : panel.scrollHeight + "px";
-        });
-      });
-
-      /* ---------- Telefoon-mockup ---------- */
-      (function () {
-        const phone = document.getElementById("pp-body");
-        if (!phone) return;
-
-        const screens = phone.querySelectorAll(".pp-screen");
-        const backBtn = document.getElementById("pp-back");
-        const homeHead = document.getElementById("pp-home-head");
-        const titleHead = document.getElementById("pp-title");
-        const homeActions = document.getElementById("pp-home-actions");
-        const profileBtn = document.getElementById("pp-profile");
-        const notifsRow = document.getElementById("pp-notifs-row");
-
-        const REACTION_LABELS = { "👍": "Leuk", "❤️": "Hartje", "💡": "Inzicht", "🤝": "Steun", "👏": "Applaus", "😄": "Grappig", "🙋": "Ik ga ook" };
-        const REACTION_ORDER = ["👍", "❤️", "💡", "🤝", "👏", "😄", "🙋"];
-
-        function showScreen(name, headTitle) {
-          screens.forEach((s) => s.classList.toggle("is-active", s.dataset.screen === name));
-          const isHome = name === "home";
-          backBtn.classList.toggle("hidden", isHome);
-          homeHead.classList.toggle("hidden", !isHome);
-          titleHead.classList.toggle("hidden", isHome);
-          homeActions.classList.toggle("hidden", !isHome);
-          if (!isHome) titleHead.textContent = headTitle || "";
-          phone.scrollTop = 0;
-        }
-
-        backBtn.addEventListener("click", () => showScreen("home"));
-        profileBtn.addEventListener("click", () => showScreen("profile", "Profiel"));
-        notifsRow.addEventListener("click", () => showScreen("notifs", "Meldingen"));
-
-        /* Tabs: Alles / Nieuws / Events */
-        const tabs = phone.querySelectorAll(".pp-tab");
-        const cards = phone.querySelectorAll("#pp-feed [data-cat]");
-        tabs.forEach((tab) => {
-          tab.addEventListener("click", () => {
-            tabs.forEach((t) => t.setAttribute("aria-selected", String(t === tab)));
-            const filter = tab.dataset.tab;
-            cards.forEach((card) => {
-              const show = filter === "alles" || card.dataset.cat === filter;
-              card.classList.toggle("hidden", !show);
-            });
-          });
-        });
-
-        /* Kaart -> detailscherm */
-        cards.forEach((card) => {
-          const open = () => {
-            const d = card.dataset;
-            const chipColor = d.chipColor === "secondary" ? "text-secondary-dark bg-secondary-tint" : "text-primary-dark bg-primary-tint";
-            const chipEl = document.getElementById("pp-d-chip");
-            chipEl.className = "inline-flex items-center gap-1.5 text-[10px] font-bold rounded-full px-2.5 py-1 " + chipColor;
-            chipEl.textContent = d.chip;
-
-            document.getElementById("pp-d-title").textContent = d.title;
-
-            const metaEl = document.getElementById("pp-d-meta");
-            if (d.metaAccent) {
-              metaEl.innerHTML = '<span class="font-bold ' + (d.chipColor === "secondary" ? "text-secondary-dark" : "text-primary-dark") + '">' + d.metaAccent + '</span><span class="text-ink/45"> &middot; ' + d.meta + "</span>";
-            } else {
-              metaEl.textContent = d.meta;
-            }
-
-            document.getElementById("pp-d-desc").textContent = d.desc;
-
-            const tagsWrap = document.getElementById("pp-d-tags");
-            tagsWrap.innerHTML = "";
-            (d.tags || "")
-              .split(",")
-              .filter(Boolean)
-              .forEach((tag) => {
-                const span = document.createElement("span");
-                span.className = "text-[10px] font-bold text-ink/45 bg-paper border border-line rounded-full px-2.5 py-1";
-                span.textContent = "#" + tag;
-                tagsWrap.appendChild(span);
-              });
-
-            const counts = JSON.parse(d.reactions || "{}");
-            const reactWrap = document.getElementById("pp-d-reactions");
-            reactWrap.innerHTML = "";
-            REACTION_ORDER.forEach((emoji) => {
-              const chip = document.createElement("button");
-              chip.type = "button";
-              const baseCount = counts[emoji] || 0;
-              chip.dataset.base = String(baseCount);
-              chip.dataset.on = "0";
-              chip.className = "pp-reaction-chip inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-2 text-[12px] font-bold text-ink/60";
-              chip.innerHTML = "<span>" + emoji + '</span><span class="pp-chip-count">' + (baseCount > 0 ? baseCount : "") + "</span>";
-              chip.addEventListener("click", () => {
-                const on = chip.dataset.on === "1";
-                chip.dataset.on = on ? "0" : "1";
-                chip.classList.toggle("is-on", !on);
-                chip.classList.toggle("bg-primary-tint", !on);
-                chip.classList.toggle("border-primary/40", !on);
-                chip.classList.toggle("text-primary-dark", !on);
-                chip.classList.toggle("text-ink/60", on);
-                const newCount = baseCount + (on ? 0 : 1);
-                chip.querySelector(".pp-chip-count").textContent = newCount > 0 ? newCount : "";
-              });
-              reactWrap.appendChild(chip);
-            });
-
-            document.getElementById("pp-d-action").textContent = d.cta === "Bekijk event" ? "Bekijk op website" : "Lees volledig artikel";
-
-            showScreen("detail", d.title);
-          };
-          card.addEventListener("click", open);
-          card.addEventListener("keydown", (e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              open();
-            }
-          });
-        });
-
-        /* Losse reactie-pil op de kaart zelf: quick toggle, geen navigatie */
-        phone.querySelectorAll(".pp-reaction").forEach((pill) => {
-          pill.addEventListener("click", (e) => {
-            e.stopPropagation();
-            const base = parseInt(pill.dataset.count, 10) || 0;
-            const on = pill.classList.toggle("is-on");
-            pill.classList.toggle("bg-primary-tint", on);
-            pill.classList.toggle("border-primary/40", on);
-            const countEl = pill.querySelector(".pp-reaction-count");
-            countEl.textContent = on ? base + 1 : base;
-            countEl.classList.add("animate-pop");
-            setTimeout(() => countEl.classList.remove("animate-pop"), 420);
-          });
-        });
-
-        /* Notificatie-switches */
-        phone.querySelectorAll("[data-switch]").forEach((sw) => {
-          sw.addEventListener("click", (e) => {
-            e.preventDefault();
-            sw.classList.toggle("is-on");
-          });
-        });
-
-        /* Segmented controls (Weergave / Taal) */
-        const segGroups = {};
-        phone.querySelectorAll(".pp-segment").forEach((seg) => {
-          const key = seg.dataset.segment;
-          (segGroups[key] ||= []).push(seg);
-        });
-        Object.values(segGroups).forEach((group) => {
-          group.forEach((seg) => {
-            seg.addEventListener("click", () => {
-              group.forEach((s) => s.setAttribute("aria-selected", String(s === seg)));
-            });
-          });
-        });
-      })();
-    </script>
-  </body>
+<footer class="foot">
+  <div class="wrap">
+    <p class="foot-word" aria-hidden="true">buurtbabbel</p>
+    <div class="foot-grid">
+      <nav aria-label="Over BuurtBabbel">
+        <a href="/privacy">Privacy</a>
+        <a href="/support">Hulp en contact</a>
+        <a href="/kindveiligheid">Kindveiligheid</a>
+        <a href="/account-verwijderen">Account verwijderen</a>
+        <a href="/adverteren">Adverteren</a>
+      </nav>
+      <p class="foot-sources">Bekendmakingen: Gemeenteblad via overheid.nl (CC-0). Kaart van Rotterdam: BRT TOP10NL, &copy; Kadaster (CC-BY 4.0). Iconen: Lucide (ISC).</p>
+      <p class="foot-legal">&copy; 2026 BuurtBabbel · Een initiatief van <a href="https://martemias.nl" rel="noopener">Martemias</a></p>
+      <button class="motion motion-foot" type="button" aria-pressed="false" data-motion-toggle><span class="motion-label">Beweging uit</span></button>
+    </div>
+  </div>
+</footer>
+</body>
 </html>

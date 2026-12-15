@@ -34,56 +34,8 @@
       href="app-icon.png"
     />
 
-    <link
-      rel="preconnect"
-      href="https://fonts.googleapis.com"
-    />
-    <link
-      rel="preconnect"
-      href="https://fonts.gstatic.com"
-      crossorigin
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;600;700;800&family=Figtree:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
-
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            fontFamily: {
-              display: ["Gabarito", "system-ui", "sans-serif"],
-              body: ["Figtree", "system-ui", "sans-serif"],
-            },
-            colors: {
-              ink: "#0C1819",
-              paper: "#F2F5F5",
-              primary: { DEFAULT: "#0B7670", dark: "#04615C", light: "#31BFB6", tint: "#D5F6F2" },
-              secondary: { DEFAULT: "#9377ED", dark: "#674AB3", light: "#BFB2FC", tint: "#F0EEFF" },
-              tertiary: { DEFAULT: "#D95C9A", dark: "#A12F6B", light: "#F89DC6", tint: "#FFEAF2" },
-              line: "#E2E6E6",
-            },
-            boxShadow: {
-              soft: "0 1px 2px rgba(12,24,25,0.05)",
-              card: "0 1px 2px rgba(12,24,25,0.03), 0 10px 24px -18px rgba(12,24,25,0.12)",
-              lift: "0 22px 50px -22px rgba(11,118,112,0.32)",
-            },
-            animation: {
-              drift: "drift 20s ease-in-out infinite",
-            },
-            keyframes: {
-              drift: {
-                "0%, 100%": { transform: "translate3d(0,0,0) scale(1)" },
-                "33%": { transform: "translate3d(14px,-12px,0) scale(1.05)" },
-                "66%": { transform: "translate3d(-12px,8px,0) scale(.97)" },
-              },
-            },
-          },
-        },
-      };
-    </script>
+    <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/assets/css/tailwind.css?v=8020694184" />
 
     <style>
       html {
@@ -459,7 +411,7 @@
           >
             <img
               src="app-icon.png"
-              alt="BuurtBabbel"
+              alt=""
               width="36"
               height="36"
               class="w-9 h-9 rounded-xl shrink-0"
@@ -754,15 +706,15 @@
                     <img src="app-icon.png" alt="" width="26" height="26" class="w-6 h-6 rounded-lg" />
                     <span class="font-display font-semibold text-sm text-ink">De Pijp</span>
                   </div>
-                  <span class="text-[11px] font-bold text-ink/40">Vandaag</span>
+                  <span class="text-[11px] font-bold text-ink/60">Vandaag</span>
                 </div>
 
                 <div class="space-y-3 px-1 pb-1">
                   <!-- Gewone post -->
                   <article class="feed-item rounded-2xl border border-line bg-white p-3.5">
                     <span class="inline-flex items-center gap-1.5 text-[10px] font-bold rounded-full px-2.5 py-1 text-primary-dark bg-primary-tint">Nieuws</span>
-                    <h4 class="mt-2 font-display font-semibold text-ink leading-snug">Werkzaamheden Ferdinand Bolstraat verlengd</h4>
-                    <p class="mt-1 text-sm text-ink/55 leading-relaxed">De herinrichting loopt door tot eind volgende week. Omleiding via de Van Woustraat.</p>
+                    <h3 class="mt-2 font-display font-semibold text-ink leading-snug">Werkzaamheden Ferdinand Bolstraat verlengd</h3>
+                    <p class="mt-1 text-sm text-ink/60 leading-relaxed">De herinrichting loopt door tot eind volgende week. Omleiding via de Van Woustraat.</p>
                   </article>
 
                   <!-- Gesponsorde ad -->
@@ -771,13 +723,13 @@
                       <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-secondary-light to-secondary grid place-items-center text-white text-sm font-bold">B</span>
                       <div class="leading-tight">
                         <p class="text-sm font-bold text-ink">Bakkerij Brood &amp; Zo</p>
-                        <p class="text-[11px] text-ink/45">Sarphatipark 12 · 300 m</p>
+                        <p class="text-[11px] text-ink/60">Sarphatipark 12 · 300 m</p>
                       </div>
                       <span class="ml-auto text-[10px] font-extrabold text-secondary-dark bg-secondary-tint rounded-full px-2 py-1">Gesponsord</span>
                     </div>
                     <div class="ad-media mt-3 h-32 rounded-xl grid place-items-center text-4xl">🥐</div>
-                    <h4 class="mt-3 font-display font-semibold text-ink leading-snug">Deze week: verse croissants, 2e halve prijs</h4>
-                    <p class="mt-1 text-sm text-ink/55 leading-relaxed">Ruik je 't al? Loop binnen tussen 8:00 en 12:00 en profiteer.</p>
+                    <h3 class="mt-3 font-display font-semibold text-ink leading-snug">Deze week: verse croissants, 2e halve prijs</h3>
+                    <p class="mt-1 text-sm text-ink/60 leading-relaxed">Ruik je 't al? Loop binnen tussen 8:00 en 12:00 en profiteer.</p>
                     <button type="button" class="btn btn-primary mt-3 w-full inline-flex items-center justify-center gap-2 font-display font-semibold text-sm px-4 py-2.5 rounded-xl">
                       Bekijk het aanbod
                     </button>
@@ -786,8 +738,8 @@
                   <!-- Gewone post -->
                   <article class="feed-item rounded-2xl border border-line bg-white p-3.5">
                     <span class="inline-flex items-center gap-1.5 text-[10px] font-bold rounded-full px-2.5 py-1 text-secondary-dark bg-secondary-tint">Event</span>
-                    <h4 class="mt-2 font-display font-semibold text-ink leading-snug">Buurtmarkt op het Sarphatipark</h4>
-                    <p class="mt-1 text-sm text-ink/55 leading-relaxed">Zaterdag vanaf 10:00. Lokale makers, muziek en streetfood.</p>
+                    <h3 class="mt-2 font-display font-semibold text-ink leading-snug">Buurtmarkt op het Sarphatipark</h3>
+                    <p class="mt-1 text-sm text-ink/60 leading-relaxed">Zaterdag vanaf 10:00. Lokale makers, muziek en streetfood.</p>
                   </article>
                 </div>
               </div>
@@ -856,7 +808,7 @@
                 <div class="mt-8">
                   <div class="flex items-center justify-between mb-4">
                     <label for="budget" class="font-display font-semibold text-ink">2. Je budget</label>
-                    <span class="font-display font-bold text-2xl text-ink"><span id="budget-value">300</span> <span class="text-base text-ink/40 font-semibold">credits · €<span id="budget-eur">300</span></span></span>
+                    <span class="font-display font-bold text-2xl text-ink"><span id="budget-value">300</span> <span class="text-base text-ink/60 font-semibold">credits · €<span id="budget-eur">300</span></span></span>
                   </div>
                   <input
                     id="budget"
@@ -867,11 +819,11 @@
                     step="5000"
                     value="30000"
                   />
-                  <div class="flex justify-between text-[11px] font-semibold text-ink/40 mt-2">
+                  <div class="flex justify-between text-[11px] font-semibold text-ink/60 mt-2">
                     <span>€50</span>
                     <span>€2.500</span>
                   </div>
-                  <p class="mt-3 text-[13px] text-ink/50 leading-relaxed">1 credit = €0,01 · weergave 1 credit · klik 12 credits. Bedragen zijn indicatief voor deze prototype-pitch.</p>
+                  <p class="mt-3 text-[13px] text-ink/60 leading-relaxed">1 credit = €0,01 · weergave 1 credit · klik 12 credits. Bedragen zijn indicatief voor deze prototype-pitch.</p>
                 </div>
               </div>
 
@@ -900,7 +852,7 @@
                   <div class="mt-5 rounded-2xl bg-white p-5 text-ink">
                     <div class="flex items-center justify-between text-sm">
                       <span class="text-ink/60">Zelfde kliks op Google Ads</span>
-                      <span class="font-semibold line-through text-ink/40">€<span id="res-google">0</span></span>
+                      <span class="font-semibold line-through text-ink/60">€<span id="res-google">0</span></span>
                     </div>
                     <div class="flex items-center justify-between text-sm mt-2">
                       <span class="text-ink/60">Jij betaalt op BuurtBabbel</span>
@@ -926,7 +878,7 @@
                 </div>
               </div>
             </div>
-            <p class="mt-4 text-center text-[13px] text-ink/45">Schatting o.b.v. een klikratio (CTR) van 6% en een gemiddelde Google Ads-klikprijs van €1,10 in Nederland.</p>
+            <p class="mt-4 text-center text-[13px] text-ink/60">Schatting o.b.v. een klikratio (CTR) van 6% en een gemiddelde Google Ads-klikprijs van €1,10 in Nederland.</p>
           </div>
         </div>
       </section>
@@ -1013,10 +965,10 @@
             <!-- Starter -->
             <div class="reveal bg-white rounded-3xl border border-line shadow-card p-7 flex flex-col">
               <p class="font-display font-semibold text-lg text-ink">Starter</p>
-              <p class="mt-1 text-sm text-ink/55">Voor één wijk of een korte actie.</p>
+              <p class="mt-1 text-sm text-ink/60">Voor één wijk of een korte actie.</p>
               <div class="mt-5 flex items-end gap-1.5">
                 <span class="font-display font-bold text-4xl text-ink">€50</span>
-                <span class="mb-1 text-sm text-ink/50">eenmalig</span>
+                <span class="mb-1 text-sm text-ink/60">eenmalig</span>
               </div>
               <p class="mt-2 text-sm font-semibold text-primary-dark">5.000 credits</p>
               <ul class="mt-5 space-y-2.5 text-sm text-ink/70 flex-1">
@@ -1031,10 +983,10 @@
             <div class="reveal relative bg-white rounded-3xl border-2 border-primary shadow-lift p-7 flex flex-col md:-mt-3">
               <span class="absolute -top-3 left-1/2 -translate-x-1/2 inline-flex items-center gap-1 rounded-full bg-primary text-white text-[11px] font-extrabold px-3 py-1 shadow-lift">Meest gekozen</span>
               <p class="font-display font-semibold text-lg text-ink">Buurt</p>
-              <p class="mt-1 text-sm text-ink/55">Meerdere wijken, doorlopend zichtbaar.</p>
+              <p class="mt-1 text-sm text-ink/60">Meerdere wijken, doorlopend zichtbaar.</p>
               <div class="mt-5 flex items-end gap-1.5">
                 <span class="font-display font-bold text-4xl text-ink">€180</span>
-                <span class="mb-1 text-sm text-ink/50">eenmalig</span>
+                <span class="mb-1 text-sm text-ink/60">eenmalig</span>
               </div>
               <p class="mt-2 text-sm font-semibold text-primary-dark">20.000 credits <span class="text-tertiary-dark">+ 2.000 bonus</span></p>
               <ul class="mt-5 space-y-2.5 text-sm text-ink/70 flex-1">
@@ -1049,10 +1001,10 @@
             <!-- Wijk-plus -->
             <div class="reveal bg-white rounded-3xl border border-line shadow-card p-7 flex flex-col">
               <p class="font-display font-semibold text-lg text-ink">Wijk-plus</p>
-              <p class="mt-1 text-sm text-ink/55">Voor ketens en drukke campagnes.</p>
+              <p class="mt-1 text-sm text-ink/60">Voor ketens en drukke campagnes.</p>
               <div class="mt-5 flex items-end gap-1.5">
                 <span class="font-display font-bold text-4xl text-ink">€500</span>
-                <span class="mb-1 text-sm text-ink/50">eenmalig</span>
+                <span class="mb-1 text-sm text-ink/60">eenmalig</span>
               </div>
               <p class="mt-2 text-sm font-semibold text-primary-dark">60.000 credits <span class="text-tertiary-dark">+ 10.000 bonus</span></p>
               <ul class="mt-5 space-y-2.5 text-sm text-ink/70 flex-1">
@@ -1174,7 +1126,7 @@
                     Start met adverteren
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
                   </button>
-                  <p class="mt-3 text-center text-[12px] text-ink/45">We nemen binnen één werkdag contact op. Geen verplichtingen.</p>
+                  <p class="mt-3 text-center text-[12px] text-ink/60">We nemen binnen één werkdag contact op. Geen verplichtingen.</p>
                 </form>
 
                 <div id="lead-success" class="hidden text-center py-6">
@@ -1197,7 +1149,7 @@
         <div class="grid grid-cols-1 md:grid-cols-[2fr_1fr_1fr] gap-10">
           <div>
             <a href="/" class="flex items-center gap-2.5 mb-4">
-              <img src="app-icon.png" alt="BuurtBabbel" width="36" height="36" class="w-9 h-9 rounded-xl" />
+              <img src="app-icon.png" alt="" width="36" height="36" class="w-9 h-9 rounded-xl" />
               <span class="font-display font-extrabold text-xl tracking-[-0.02em] text-white">buurtbabbel</span>
             </a>
             <p class="text-sm leading-relaxed max-w-xs">Adverteer hyperlokaal en bereik je buurt, straat voor straat.</p>
@@ -1225,7 +1177,7 @@
 
         <div class="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm">
           <p>&copy; 2026 BuurtBabbel</p>
-          <p class="text-white/50">BuurtBabbel is vrij beschikbaar &nbsp;|&nbsp; Een initiatief van <a href="https://martemias.nl" target="_blank" rel="noopener noreferrer" class="text-white/70 hover:text-white transition-colors">Martemias</a></p>
+          <p class="text-white/70">BuurtBabbel is vrij beschikbaar &nbsp;|&nbsp; Een initiatief van <a href="https://martemias.nl" target="_blank" rel="noopener noreferrer" class="text-white underline underline-offset-2 hover:text-primary-light transition-colors">Martemias</a></p>
         </div>
       </div>
     </footer>
