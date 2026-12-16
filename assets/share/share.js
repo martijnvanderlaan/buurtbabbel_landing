@@ -92,7 +92,8 @@
       properties: properties
     });
     try {
-      fetch(POSTHOG, { method: "POST", body: body, keepalive: true, mode: "no-cors", headers: { "Content-Type": "text/plain" } });
+      // Een adblocker laat fetch mislukken: dat is prima, dus geen foutmelding in de console.
+      fetch(POSTHOG, { method: "POST", body: body, keepalive: true, mode: "no-cors", headers: { "Content-Type": "text/plain" } }).catch(function () {});
     } catch (e) {
       if (navigator.sendBeacon) navigator.sendBeacon(POSTHOG, body);
     }
