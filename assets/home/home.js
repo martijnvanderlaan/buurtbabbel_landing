@@ -97,7 +97,8 @@ function send(event, props = {}) {
       page: "home", platform, view_id: viewId, motion: reduced ? "off" : "on", ...props,
     },
   });
-  try { fetch("https://eu.i.posthog.com/i/v0/e/", { method: "POST", body, keepalive: true, mode: "no-cors", headers: { "Content-Type": "text/plain" } }); }
+  // Een adblocker laat fetch mislukken: dat is prima, dus geen foutmelding in de console.
+  try { fetch("https://eu.i.posthog.com/i/v0/e/", { method: "POST", body, keepalive: true, mode: "no-cors", headers: { "Content-Type": "text/plain" } }).catch(() => {}); }
   catch { navigator.sendBeacon?.("https://eu.i.posthog.com/i/v0/e/", body); }
 }
 send("$pageview");
