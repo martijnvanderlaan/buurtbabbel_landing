@@ -638,9 +638,23 @@ function phoneStep() {
   screen = next;
   phone.dataset.screen = next === "odh" ? "odh" : "vandaag";
   const scroll = $(".ph-scroll", phone), wk = $(".ph-weekend", phone);
-  if (scroll && wk) scroll.style.transform = next === "weekend" ? `translateY(${-(wk.offsetTop - 10)}px)` : "";
+  let shift = 0;
+  if (next === "weekend" && wk) shift = wk.offsetTop - 10;
+  else if (next === "vandaag" && mobile) shift = vandaagShift();
+  if (scroll) scroll.style.transform = shift ? `translateY(${-shift}px)` : "";
   for (const st of steps) st.classList.toggle("is-active", st === active);
   sceneSeen(active.dataset.scene);
+}
+// Op lage telefoons valt de onderkant van de telefoon zacht weg (zie .phone in home.css). Schuif het
+// scherm Vandaag dan net zo ver op dat de kaart met "Ik ga" helemaal in beeld staat.
+function vandaagShift() {
+  const heard = $(".ph-heard", phone), view = $(".ph-vandaag", phone), col = phone.parentElement;
+  if (!heard || !view || !col) return 0;
+  const barH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--bar-h")) || 58;
+  const sh = parseFloat(getComputedStyle(col, "::before").height) - barH - 38;
+  if (!(sh > 0)) return 0;
+  const bottom = view.getBoundingClientRect().top - phone.getBoundingClientRect().top + heard.offsetTop + heard.offsetHeight;
+  return Math.round(Math.min(Math.max(0, bottom - (sh - 56)), heard.offsetTop - 8));
 }
 const ikGa = $("[data-ik-ga]");
 ikGa?.addEventListener("click", () => {
@@ -693,8 +707,8 @@ function chrome(storyP, storyVisible, finaleVisible) {
   bar.classList.toggle("is-solid", !overStory);
   bar.dataset.tone = overStory ? story.tone || "dark" : "light";
   if (float) {
-    // Niet over de app-uitleg heen: daar schuiven de kaarten onder de telefoon door en
-    // zou de knop de laatste regels afdekken.
+    // Niet over de app-uitleg heen: daar staat de uitleg onderin beeld, onder de telefoon,
+    // en zou de knop de laatste regels afdekken.
     const ar = appSection ? appSection.getBoundingClientRect() : null;
     const overApp = ar && ar.top < innerHeight - 96 && ar.bottom > innerHeight - 24;
     const show = platform !== "desktop" && !finaleVisible && !overApp && (!storyVisible || storyP > 0.1);
