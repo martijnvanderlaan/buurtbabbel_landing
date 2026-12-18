@@ -13,7 +13,7 @@ import { chromium } from "playwright-core";
 const require = createRequire(import.meta.url);
 const axeSource = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 const base = (process.env.BASE_URL || "http://127.0.0.1:8123").replace(/\/$/, "");
-const pages = (process.env.PAGES || "/,/support,/privacy,/kindveiligheid,/account-verwijderen,/adverteren,/download").split(",");
+const pages = (process.env.PAGES || "/,/support,/privacy,/kindveiligheid,/account-verwijderen,/adverteren,/crawler,/download").split(",");
 const views = {
   computer: { viewport: { width: 1280, height: 800 } },
   telefoon: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },

@@ -10,6 +10,7 @@ De website van BuurtBabbel. Hostinger zet elke push naar `main` binnen ongeveer 
 | `/download` | `download/index.html` | Stuurt telefoons naar hun store. Geeft deel-id (`s`), buurt (`b`) en campagne door: App Store-campagnelink (`pt=122156765`, `ct`) en Play `referrer` met `bb_link`, zodat de app na installatie weet waar iemand vandaan kwam |
 | `/e/<code>`, `/n/<code>` | `item.php` | Deelpagina van een gedeeld event of nieuwsbericht (zie hieronder) |
 | `/privacy`, `/support`, ... | `*.html` | Vaste pagina's; `.htaccess` haalt `.html` uit de URL |
+| `/crawler` | `crawler.html` | Uitleg voor website-eigenaren over de crawler van de backend: wat hij ophaalt, hoe je hem herkent, afremt (`Crawl-delay`) of weigert (`User-agent: BuurtBabbel`). De User-Agent van de crawler verwijst naar deze pagina, dus het adres mag niet veranderen. Wat hier staat moet kloppen met de backend (`AGENTS.md`, "Crawl politeness") |
 
 ## Deellinks
 
