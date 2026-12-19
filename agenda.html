@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Zet een event uit BuurtBabbel in je agenda, of laat je plannen vanzelf in Apple Agenda, Google Agenda of Outlook komen. Zo werkt het." />
+  <title>Je plannen in je agenda · BuurtBabbel</title>
+
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="apple-touch-icon" href="app-icon.png" />
+
+  <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/assets/css/tailwind.css?v=8020694184" />
+
+  <style>
+    html { -webkit-tap-highlight-color: transparent; overflow-x: hidden; }
+    body { background-color: #F2F5F5; font-family: 'Figtree', system-ui, sans-serif; color: #0C1819; }
+    .prose p { line-height: 1.75; margin-bottom: 1rem; color: #0C1819; opacity: 0.85; }
+    .prose ul { list-style: disc; padding-left: 1.5rem; margin-bottom: 1rem; }
+    .prose ul li { line-height: 1.75; color: #0C1819; opacity: 0.85; margin-bottom: 0.25rem; }
+    .prose a { color: #04615C; text-decoration: underline; text-underline-offset: 3px; }
+    .prose a:hover { color: #0C1819; }
+    .prose strong { font-weight: 700; color: #0C1819; }
+    .section-divider { border-color: #E2E6E6; }
+    pre.code { background: #0C1819; color: #F2F5F5; border-radius: 0.75rem; padding: 0.9rem 1rem; margin-bottom: 1rem; white-space: pre-wrap; overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8125rem; line-height: 1.6; }
+    code.inline { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.875em; background: #E2E6E6; border-radius: 0.3rem; padding: 0.05rem 0.3rem; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- Navigatie -->
+  <header class="sticky top-0 z-50 bg-paper/90 backdrop-blur border-b border-line">
+    <div class="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between">
+      <a href="/" class="flex items-center gap-2.5">
+        <img src="app-icon.png" alt="" width="32" height="32" class="w-8 h-8 rounded-xl" />
+        <span class="font-display font-extrabold text-lg tracking-[-0.02em] text-ink">buurtbabbel</span>
+      </a>
+      <a href="/" class="text-sm text-ink/60 hover:text-primary-dark transition-colors">&larr; Terug</a>
+    </div>
+  </header>
+
+  <!-- Inhoud -->
+  <main class="max-w-3xl mx-auto px-4 py-14 pb-24">
+
+    <!-- Koptekst -->
+    <div class="mb-10">
+      <p class="font-body text-xs text-primary-dark font-extrabold tracking-widest uppercase mb-3">Hulp</p>
+      <h1 class="font-display font-semibold text-3xl sm:text-4xl text-ink leading-tight mb-4">Je plannen in je agenda</h1>
+      <p class="text-ink/60 text-sm leading-relaxed max-w-xl">
+        Zet je <strong class="text-ink">&lsquo;Ik ga&rsquo;</strong> bij een event in BuurtBabbel, dan kan het vanzelf in de agenda komen die je al gebruikt. Of zet &eacute;&eacute;n event erin met een tik. Zo werkt het.
+      </p>
+    </div>
+
+    <hr class="section-divider mb-10" />
+
+    <section class="mb-12">
+      <h2 class="font-display font-semibold text-xl text-ink mb-4">E&eacute;n event in je agenda</h2>
+      <div class="prose">
+        <p>
+          Open een event in de app en tik op <strong>Zet in je agenda</strong>. Je ziet het event eerst in het scherm van je eigen agenda, met tijd, plek en een link terug naar BuurtBabbel. Bewaar het daar, of laat het. Op een iPhone (iOS 17 of nieuwer) vraagt de app daarvoor geen toegang tot je agenda.
+        </p>
+        <p>
+          Staat er geen eindtijd bij het event, dan zet de app er 2 uur voor neer en zegt dat erbij. Loopt iets langer, zoals een tentoonstelling, dan komt het als &eacute;&eacute;n hele dag in je agenda, met erbij van wanneer tot wanneer het loopt.
+        </p>
+      </div>
+    </section>
+
+    <section class="mb-12">
+      <h2 class="font-display font-semibold text-xl text-ink mb-4">Al je plannen vanzelf in je agenda</h2>
+      <div class="prose">
+        <p>
+          Ga in de app naar <strong>Jij</strong>, tik op <strong>Je plannen in je agenda</strong> en op <strong>Zet aan</strong>. Kies daarna de agenda die je gebruikt. Vanaf dan komt alles waar je &lsquo;Ik ga&rsquo; bij zet vanzelf in die agenda, en haal je het weg in de app, dan verdwijnt het daar ook. Alleen je eigen plannen: tips en andere activiteiten komen er nooit in.
+        </p>
+        <p>
+          Je agenda werkt het abonnement zelf bij, een paar keer per dag. Een nieuw plan staat er dus niet meteen in, wel dezelfde dag.
+        </p>
+      </div>
+    </section>
+
+    <section class="mb-12">
+      <h2 class="font-display font-semibold text-xl text-ink mb-4">Per agenda</h2>
+      <div class="prose">
+        <p><strong>Apple Agenda (iPhone, iPad)</strong></p>
+        <ul>
+          <li>Tik in de app op <strong>Apple Agenda</strong>. Agenda opent met <strong>Voeg abonnement toe</strong>: tik op <strong>Zoek</strong> en daarna op <strong>Gereed</strong>. Zie je dat scherm niet, ga dan terug naar de app en tik nog een keer op Apple Agenda.</li>
+          <li>Op een Mac: kopieer de link (kies <strong>Andere agenda</strong> in de app), open Agenda en kies <strong>Archief &rarr; Nieuw agenda-abonnement</strong>.</li>
+        </ul>
+        <p><strong>Google Agenda</strong></p>
+        <ul>
+          <li>Google voegt een abonnement alleen toe op een computer. Tik in de app op <strong>Google Agenda</strong> en dan op <strong>Stuur naar mezelf</strong>, bijvoorbeeld per mail.</li>
+          <li>Open die link op je computer, terwijl je bent ingelogd bij Google, en klik op <strong>Toevoegen</strong>. Daarna staat de agenda ook in de Google Agenda-app op je telefoon.</li>
+          <li>Google werkt een abonnement ongeveer eens per dag bij, op zijn eigen moment.</li>
+        </ul>
+        <p><strong>Outlook (Outlook.com of Microsoft 365)</strong></p>
+        <ul>
+          <li>Tik in de app op <strong>Outlook</strong>, log in en bevestig het abonnement.</li>
+          <li>Lukt dat niet: kies <strong>Andere agenda</strong> om de link te kopi&euml;ren en kies in Outlook <strong>Agenda toevoegen &rarr; Abonneren vanaf internet</strong>.</li>
+        </ul>
+        <p><strong>Een andere agenda</strong></p>
+        <ul>
+          <li>Kies <strong>Andere agenda</strong>: de app kopieert de link. Plak hem in je agenda bij <strong>Abonneren</strong>, <strong>Via URL</strong> of <strong>Internetagenda</strong>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="mb-12">
+      <h2 class="font-display font-semibold text-xl text-ink mb-4">Uitzetten of een nieuwe link</h2>
+      <div class="prose">
+        <p>
+          In de app onder <strong>Jij &rarr; Je plannen in je agenda</strong>:
+        </p>
+        <ul>
+          <li><strong>Zet uit</strong>: de link werkt meteen niet meer. Je plannen verdwijnen uit je agenda bij de volgende keer bijwerken; het lege abonnement haal je zelf weg in je agenda.</li>
+          <li><strong>Nieuwe link maken</strong>: de oude link stopt meteen. Voeg de nieuwe toe aan je agenda en haal het oude abonnement daar weg. Handig als je de link per ongeluk hebt gedeeld, of na een nieuwe telefoon.</li>
+        </ul>
+        <p>
+          Een link die een half jaar door geen enkele agenda is opgehaald, stopt vanzelf.
+        </p>
+      </div>
+    </section>
+
+    <section class="mb-12">
+      <h2 class="font-display font-semibold text-xl text-ink mb-4">Privacy</h2>
+      <div class="rounded-2xl bg-primary-tint border border-primary/20 p-5 mb-6">
+        <p class="text-sm text-ink/75 leading-relaxed">
+          De link is geheim en zegt niets over jou: er staat geen account-id, naam of adres in. Wie hem heeft, ziet je plannen (titel, tijd en plaats) en verder niets. Deel hem daarom niet. Wij bewaren alleen een vingerafdruk van de link en wanneer een agenda hem ophaalde, geen IP-adres en niet welke agenda je gebruikt. Alles staat in het <a href="/privacy#agenda" class="text-primary-dark underline underline-offset-2 font-semibold">privacybeleid</a>.
+        </p>
+      </div>
+    </section>
+
+    <section class="mb-12">
+      <h2 class="font-display font-semibold text-xl text-ink mb-4">Werkt iets niet?</h2>
+      <div class="prose">
+        <p>
+          Mail naar <a href="mailto:contact@buurtbabbel.nl?subject=Agenda">contact@buurtbabbel.nl</a> en zeg welke agenda je gebruikt. Stuur de link zelf niet mee.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-ink text-white/70">
+    <div class="max-w-3xl mx-auto px-4 py-10">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-sm">
+        <a href="/" class="flex items-center gap-2">
+          <span class="font-display font-semibold text-white">Buurt<span class="text-primary-light">Babbel</span></span>
+        </a>
+        <p>&copy; 2026 BuurtBabbel &nbsp;&middot;&nbsp; <span class="text-white/50">BuurtBabbel is vrij beschikbaar &nbsp;|&nbsp; Een initiatief van <a href="https://martemias.nl" target="_blank" rel="noopener noreferrer" class="text-white/70 hover:text-white transition-colors">Martemias</a></span></p>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
