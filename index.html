@@ -28,8 +28,8 @@
 
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/home/home.css?v=c7b4a7671e">
-<script type="module" src="/assets/home/home.js?v=5cec30627c"></script>
+<link rel="stylesheet" href="/assets/home/home.css?v=225c0ba177">
+<script type="module" src="/assets/home/home.js?v=3e66e45a58"></script>
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -248,7 +248,7 @@
         <button type="button" class="react" aria-pressed="false" data-kind="sad"><span aria-hidden="true">😢</span><span class="react-l">Verdrietig</span><span class="react-n">0</span></button>
         <button type="button" class="react" aria-pressed="false" data-kind="funny"><span aria-hidden="true">😄</span><span class="react-l">Grappig</span><span class="react-n">0</span></button>
       </div>
-      <p class="react-foot" aria-live="polite">Probeer maar. Hier gaat je tik nergens heen.</p>
+      <p class="react-foot" aria-live="polite">Probeer maar. Dit is een voorbeeld: je reactie bewaren we niet.</p>
     </div>
   </div>
 </section>
@@ -260,7 +260,6 @@
       <p class="eyebrow">Delen</p>
       <h2 class="h2" id="share-title">Deel het met je buren</h2>
       <p class="sub">Een link naar een event opent bij je buren gewoon in de browser, met een duidelijke kaart in de chat. Hebben ze de app, dan gaat hij meteen naar de goede plek.</p>
-      <p><a class="link" href="/e/E7QgWhgTSaaCcMpq6zMJyw" data-cta="share_example">Bekijk deze link zelf</a></p>
     </div>
     <div class="chat" aria-label="Voorbeeld van een gedeelde link in een chat">
       <div class="bubble">
@@ -273,20 +272,92 @@
   </div>
 </section>
 
-<!-- 8: anoniem en eerlijk -->
+<!-- 8: nieuw in versie 0.6 -->
+<section class="band band-new" id="nieuw" aria-labelledby="new-title" data-scene="nieuw">
+  <div class="wrap">
+    <p class="eyebrow">Nieuw in de app</p>
+    <h2 class="h2" id="new-title">Je buurt, op jouw maat</h2>
+    <div class="news">
+
+      <article class="new-card">
+        <div class="new-demo">
+          <div class="reach" data-reach>
+            <div class="reach-rings" aria-hidden="true"><i class="ring ring-20"></i><i class="ring ring-10"></i><i class="ring ring-3"></i><i class="ring ring-1"></i><i class="ring-pin"></i></div>
+            <fieldset class="reach-opts">
+              <legend class="vh">Kies een bereik om te zien hoe het werkt</legend>
+              <label class="reach-opt"><input type="radio" name="reach" value="1"><span class="reach-name">Mijn buurt</span><span class="reach-km">1 km</span></label>
+              <label class="reach-opt"><input type="radio" name="reach" value="3" checked><span class="reach-name">Fietsafstand</span><span class="reach-km">3 km</span></label>
+              <label class="reach-opt"><input type="radio" name="reach" value="10"><span class="reach-name">Mijn stad</span><span class="reach-km">10 km</span></label>
+              <label class="reach-opt"><input type="radio" name="reach" value="20"><span class="reach-name">Mijn regio</span><span class="reach-km">20 km</span></label>
+            </fieldset>
+          </div>
+        </div>
+        <h3 class="h3">Kies hoe ver je buurt reikt</h3>
+        <p>Je eigen buurt, fietsafstand, je stad of je regio. Bij elke stap zie je hoeveel er deze week speelt. Is het rustig, dan zie je wat er net buiten gebeurt.</p>
+      </article>
+
+      <article class="new-card">
+        <div class="new-demo">
+          <div class="push" role="img" aria-label="Voorbeeld van een melding van BuurtBabbel: Morgen: gft. Zet je afval op tijd aan de straat.">
+            <img class="push-icon" src="/app-icon.png" width="44" height="44" alt="" loading="lazy" decoding="async">
+            <div class="push-body">
+              <p class="push-app"><span>BuurtBabbel</span><span>nu</span></p>
+              <p class="push-title">Morgen: gft</p>
+              <p class="push-text">Zet je afval op tijd aan de straat.</p>
+            </div>
+          </div>
+        </div>
+        <h3 class="h3">Een seintje voor je afval</h3>
+        <p>Stel één keer in hoe je afval weggaat: de bak aan de straat, de container om de hoek of grofvuil op afspraak. De avond ervoor of &rsquo;s ochtends krijg je een seintje. Je adres is niet nodig.</p>
+      </article>
+
+      <article class="new-card">
+        <div class="new-demo">
+          <div class="cal" aria-hidden="true">
+            <span class="cal-btn"><svg class="ic"><use href="#i-calendar"/></svg>Zet in je agenda</span>
+            <span class="cal-apps"><span>Apple Agenda</span><span>Google Agenda</span><span>Outlook</span></span>
+          </div>
+        </div>
+        <h3 class="h3">Je plannen in je eigen agenda</h3>
+        <p>Zet een event met één tik in je agenda. Of laat alles waarbij je <b>Ik ga</b> tikte vanzelf in Apple Agenda, Google Agenda of Outlook komen. <a class="link nowrap" href="/agenda" data-cta="agenda_help">Zo werkt het</a></p>
+      </article>
+
+      <article class="new-card">
+        <div class="new-demo">
+          <div class="hoods" data-hoods>
+            <fieldset class="hood-chips">
+              <legend class="vh">Kies wat je wilt zien</legend>
+              <label class="hood-chip"><input type="radio" name="hood" value="alles" checked><span>Alles</span></label>
+              <label class="hood-chip"><input type="radio" name="hood" value="a"><span>Middelland</span></label>
+              <label class="hood-chip"><input type="radio" name="hood" value="b"><span>Oud-Charlois</span></label>
+              <label class="hood-chip"><input type="radio" name="hood" value="c"><span>Lombok</span></label>
+            </fieldset>
+            <p class="hood-line"><span class="hl hl-alles">Je ziet wat er speelt in al je buurten, door elkaar.</span><span class="hl hl-a">Je ziet alleen Middelland.</span><span class="hl hl-b">Je ziet alleen Oud-Charlois.</span><span class="hl hl-c">Je ziet alleen Lombok.</span></p>
+          </div>
+        </div>
+        <h3 class="h3">Al je buurten samen</h3>
+        <p>Volg ook de buurt van je werk, je ouders of je sportclub. Je ziet ze samen in één overzicht, of je kiest er één.</p>
+      </article>
+
+    </div>
+    <p class="note">Nieuw in versie 0.6. Zie je het nog niet in de app? Werk hem dan bij in de App Store of op Google Play.</p>
+  </div>
+</section>
+
+<!-- 9: anoniem en eerlijk -->
 <section class="band band-dot" id="anoniem" aria-labelledby="dot-title" data-scene="anoniem">
   <div class="wrap split">
     <div class="split-text">
       <p class="eyebrow">Privacy</p>
       <h2 class="h2" id="dot-title">Jij blijft een stip</h2>
-      <p class="sub">Geen account, geen naam, geen e-mailadres. Je kiest een buurt en wij bewaren een anoniem nummer. Meer niet.</p>
-      <p class="sub">We schrijven zelf niets. Alles komt uit openbare bronnen: agenda&rsquo;s van buurthuizen en podia, lokale media en de gemeente. In de app in Middelland stonden op 15 december berichten van 83 verschillende bronnen.</p>
+      <p class="sub">Je meldt je nergens aan: geen naam, geen e&#8209;mailadres, geen wachtwoord. Je kiest een buurt en de app maakt een anoniem nummer aan. Daaronder bewaren we alleen wat je zelf instelt, zoals je buurten en je plannen. Stoppen? Dan wis je alles in één keer, in de app.</p>
+      <p class="sub">Wij maken zelf geen nieuws. Alles komt uit openbare bronnen: agenda&rsquo;s van buurthuizen en podia, lokale media en de gemeente. De app vat het kort samen en zet de bron erbij. In de app in Middelland stonden op 15 december berichten van 83 verschillende bronnen.</p>
     </div>
     <div class="dots" aria-hidden="true"><span class="dots-you">jij</span></div>
   </div>
 </section>
 
-<!-- 9: wat mensen zeggen -->
+<!-- 10: wat mensen zeggen -->
 <section class="band band-reviews" id="reviews" aria-labelledby="reviews-title" data-scene="reviews">
   <div class="wrap">
     <p class="eyebrow">In de App Store</p>
@@ -308,11 +379,10 @@
         <figcaption>jolandaaj · 9 juli 2026</figcaption>
       </figure>
     </div>
-    <p class="note">Gemiddeld 5,0 uit 9 beoordelingen in de Nederlandse App Store, 15 december 2026.</p>
   </div>
 </section>
 
-<!-- 10: vragen -->
+<!-- 11: vragen -->
 <section class="band band-faq" id="vragen" aria-labelledby="faq-title" data-scene="vragen">
   <div class="wrap faq-wrap">
     <h2 class="h2" id="faq-title">Vragen</h2>
@@ -323,30 +393,30 @@
       </details>
       <details>
         <summary>Waar komt alles vandaan?</summary>
-        <p>Uit openbare bronnen: agenda&rsquo;s van buurthuizen, podia en verenigingen, lokale media en de officiële bekendmakingen van je gemeente. We zetten het op volgorde van jouw buurt en schrijven zelf niets.</p>
+        <p>Uit openbare bronnen: de officiële bekendmakingen van de overheid, de website van je gemeente, regionale en lokale omroepen, en websites uit je buurt, zoals wijkraden, buurtverenigingen, buurtkranten en agenda&rsquo;s van buurthuizen en podia. De app vat elk bericht kort samen en zet de bron erbij, met een link. BuurtBabbel is zelf geen overheidsinstantie.</p>
       </details>
       <details>
         <summary>Mijn buurt is nog stil, wat nu?</summary>
-        <p>Dat kan, zeker buiten de stad. De app zegt dan eerlijk hoe ver hij kijkt, bijvoorbeeld tot 5 kilometer om je heen. In Om de hoek zet je de afstand op een kilometer. Ben je de eerste in je buurt, dan zoeken we automatisch naar lokale bronnen; dat kan even duren.</p>
+        <p>Dat kan, zeker buiten de stad. Kies dan een ruimer bereik: fietsafstand (3&nbsp;km), je stad (10&nbsp;km) of je regio (20&nbsp;km). Bij elke stap zie je hoeveel er deze week speelt. Ben je de eerste in je buurt, dan zoeken we automatisch naar lokale bronnen; dat kan even duren. Mis je een bron, dan geef je in de app een tip.</p>
       </details>
       <details>
         <summary>Krijg ik veel meldingen?</summary>
-        <p>Nee. Hooguit een paar per week: een tip voor het weekend op donderdagavond, een herinnering voor iets waarop je <b>Ik ga</b> tikte, en af en toe iets belangrijks uit je buurt. &rsquo;s Nachts nooit. Je zet ze uit in de instellingen van je telefoon.</p>
+        <p>Nee. Hooguit een paar per week: een tip voor het weekend op donderdagavond, een herinnering voor iets waarop je <b>Ik ga</b> tikte, en af en toe iets belangrijks uit je buurt. Stel je de afvalkalender in, dan krijg je daar een seintje voor. &rsquo;s Nachts nooit. Bij <b>Jij</b> onder Meldingen kies je zelf welke je krijgt.</p>
       </details>
       <details>
         <summary>Wat weten jullie van mij?</summary>
-        <p>Een anoniem nummer, de buurten die je kiest en je voorkeuren. Geen naam en geen e-mailadres, en we verkopen niets door. Alles staat in het <a class="link" href="/privacy">privacybeleid</a>.</p>
+        <p>Een anoniem nummer en wat je zelf instelt, zoals je buurten, je plannen en je meldingen. Geen naam en geen e-mailadres, en we verkopen niets door. Bij <b>Jij</b> onder Privacy wis je alles in één keer. Alles staat in het <a class="link" href="/privacy">privacybeleid</a>.</p>
       </details>
       <details>
         <summary>Kan ik meer buurten volgen?</summary>
-        <p>Ja. Voeg bijvoorbeeld de buurt van je werk of van je ouders toe en wissel met één tik.</p>
+        <p>Ja. Voeg bijvoorbeeld de buurt van je werk of van je ouders toe. Je ziet ze samen in één overzicht, of je kiest er één.</p>
       </details>
     </div>
     <p class="faq-more">Staat je vraag er niet bij? Kijk op <a class="link" href="/support">hulp en contact</a>.</p>
   </div>
 </section>
 
-<!-- 11: het slot -->
+<!-- 12: het slot -->
 <section class="finale" id="download" aria-labelledby="final-title" data-scene="download">
   <div class="finale-stage">
     <canvas class="finale-canvas" aria-hidden="true"></canvas>
@@ -376,6 +446,7 @@
       <nav aria-label="Over BuurtBabbel">
         <a href="/privacy">Privacy</a>
         <a href="/support">Hulp en contact</a>
+        <a href="/agenda">Plannen in je agenda</a>
         <a href="/kindveiligheid">Kindveiligheid</a>
         <a href="/account-verwijderen">Account verwijderen</a>
         <a href="/adverteren">Adverteren</a>

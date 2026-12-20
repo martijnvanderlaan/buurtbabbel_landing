@@ -49,7 +49,7 @@
     <div class="mb-10">
       <p class="font-body text-xs text-primary-dark font-extrabold tracking-widest uppercase mb-3">Juridisch</p>
       <h1 class="font-display font-semibold text-3xl sm:text-4xl text-ink leading-tight mb-4">Privacybeleid</h1>
-      <p class="text-ink/60 text-sm">Versie 2.2 &nbsp;&middot;&nbsp; Ingegaan: 15 december 2026</p>
+      <p class="text-ink/60 text-sm">Versie 2.3 &nbsp;&middot;&nbsp; Ingegaan: 20 december 2026</p>
     </div>
 
     <hr class="section-divider mb-10" />
@@ -61,7 +61,7 @@
       </p>
 
       <div class="rounded-2xl bg-primary-tint border border-primary/20 p-5 my-6">
-        <p class="text-sm text-ink/80 leading-relaxed"><strong>In het kort:</strong> je hoeft geen naam, e-mailadres of profielfoto op te geven om BuurtBabbel te gebruiken. De app maakt een anoniem account voor je aan en onthoudt alleen je postcode(s), je reacties en je instellingen.</p>
+        <p class="text-sm text-ink/80 leading-relaxed"><strong>In het kort:</strong> je hoeft geen naam, e-mailadres of profielfoto op te geven om BuurtBabbel te gebruiken. De app maakt een anoniem account voor je aan. Daarbij bewaren we wat je zelf kiest en instelt: je buurten en hoe ver je kijkt, je plannen en reacties, je meldingen en, als je die gebruikt, je afvalkalender en wat je ons via de app stuurt. Je verwijdert alles in &eacute;&eacute;n keer in de app, bij Jij onder Privacy.</p>
       </div>
 
       <!-- 1 -->
@@ -72,7 +72,7 @@
       <ul>
         <li><strong>BuurtBabbel</strong></li>
         <li>Nederland</li>
-        <li>E-mail: <a href="mailto:privacy@buurtbabbel.nl">privacy@buurtbabbel.nl</a></li>
+        <li>E-mail: <a href="mailto:contact@buurtbabbel.app?subject=Privacy">contact@buurtbabbel.app</a> (zet Privacy in het onderwerp)</li>
       </ul>
 
       <!-- 2 -->
@@ -85,12 +85,18 @@
 
       <h3>2.2 Postcode en buurt</h3>
       <p>
-        De app gebruikt de postcode(s) die jij toevoegt om relevant buurtnieuws te tonen. Je kunt je postcode ook laten bepalen via de locatievoorziening van je toestel; dat gebeurt eenmalig, op jouw verzoek, om een buurt te vinden. Wij volgen je locatie niet doorlopend en slaan geen precieze gps-coördinaten op, alleen de buurt die daaruit is bepaald.
+        De app gebruikt de postcode(s) die jij toevoegt om te tonen wat er in je buurt speelt. Bij elke buurt bewaren we hoe ver je wilt kijken (1 tot 20 km) en, als je daarom vraagt, dat je een melding wilt zodra een nieuwe buurt klaarstaat. Om berichten op afstand te zetten, stuurt de app bij elk verzoek het middelpunt van je postcode mee.
+      </p>
+      <p>
+        Je kunt je buurt ook laten bepalen via de locatievoorziening van je toestel; dat gebeurt eenmalig, op jouw verzoek. Je toestel stuurt je locatie dan naar onze server, die er een buurt bij zoekt via PDOK, de kaartdienst van de overheid (buiten Nederland via OpenStreetMap). Wij volgen je locatie niet doorlopend en bewaren je gps-co&ouml;rdinaten niet bij je account, alleen de buurt die daaruit is bepaald.
       </p>
 
-      <h3>2.3 Reacties</h3>
+      <h3>2.3 Reacties, plannen en bewaarde berichten</h3>
       <p>
         Wanneer je met een emoji reageert op een bericht, koppelen wij die reactie aan je anonieme account-id, nooit aan een naam. Andere gebruikers zien alleen het totaal aantal reacties per bericht, niet wie er heeft gereageerd.
+      </p>
+      <p>
+        Tik je bij een event op &lsquo;Ik ga&rsquo; of bewaar je een bericht, dan bewaren we dat bij je account-id. Zo staan je plannen bij Jij en kun je een herinnering krijgen. Niemand anders ziet wat je hebt bewaard.
       </p>
 
       <h3>2.4 Meldingen en voorkeuren</h3>
@@ -103,14 +109,14 @@
         Bij gebruik van de app verzamelen wij automatisch:
       </p>
       <ul>
-        <li>IP-adres (geanonimiseerd waar mogelijk)</li>
+        <li>IP-adres: onze server ziet het bij elk verzoek en het kan kort in loggegevens staan. Onze analysedienst PostHog bewaart het IP-adres niet, wel het land en vaak de plaats die eruit zijn afgeleid.</li>
         <li>Apparaattype, besturingssysteem en versienummer</li>
         <li>App-versie</li>
-        <li>Geanonimiseerde productanalyse (welke schermen en functies gebruikt worden, via PostHog)</li>
-        <li>Loggegevens bij fouten (crashrapportages)</li>
+        <li>Productanalyse onder je account-id (een pseudoniem: een code zonder naam): welke schermen en functies gebruikt worden, en bij welke buurt en gemeente, via PostHog op servers in de EU</li>
+        <li>Crashrapportages en een steekproef van laadtijden, met je account-id, op onze eigen server</li>
       </ul>
       <p>
-        Wij gebruiken deze gegevens uitsluitend voor het verbeteren van de app en het oplossen van technische problemen.
+        Wij gebruiken deze gegevens om de app te verbeteren, technische problemen op te lossen en in totalen te zien hoeveel mensen BuurtBabbel per buurt bereikt. Die totalen bevatten geen account-id&rsquo;s.
       </p>
 
       <h3>2.6 Delen, links en uitnodigingen</h3>
@@ -118,7 +124,7 @@
         Deel je een event of bericht, dan maakt de app een link naar buurtbabbel.app. Die link bevat een code van het event of bericht en een willekeurig deel-id, bijvoorbeeld buurtbabbel.app/e/&hellip;?s=k3J9xQ2a. Een uitnodiging bevat daarnaast de code van de buurt die je volgt. Een link bevat nooit je naam, account-id, postcode, adres of locatie.
       </p>
       <p>
-        Met het deel-id tellen we hoe vaak gedeelde links geopend worden en of ze tot nieuwe gebruikers leiden. De app legt daarvoor vast dat je iets deelde (met het deel-id en de app waarmee je deelde, zoals WhatsApp) en of een geopende link werkte. Dat gaat als geanonimiseerde productanalyse naar PostHog, zoals beschreven in 2.5.
+        Met het deel-id tellen we hoe vaak gedeelde links geopend worden en of ze tot nieuwe gebruikers leiden. De app legt daarvoor vast dat je iets deelde (met het deel-id) en of een geopende link werkte. Via welke app je deelde, leggen we niet vast; versie 0.5 van de iPhone-app deed dat nog wel. Dit gaat als productanalyse naar PostHog, zoals beschreven in 2.5.
       </p>
       <p>
         De pagina achter een link is openbaar: iedereen met de link ziet de titel, datum, plek en een korte beschrijving van het event of bericht, uit openbare bronnen. Op die pagina staat niets over jou of over degene die de link deelde.
@@ -129,7 +135,28 @@
 
       <h3>2.7 De website</h3>
       <p>
-        De homepage, de deelpagina&rsquo;s en de downloadpagina op buurtbabbel.app gebruiken geen cookies en bewaren niets op je toestel. We tellen een paginaweergave en tikken op de knoppen, met het deel-id uit de link, het soort toestel (iPhone, Android of computer), of de pagina opende in de browser van een app zoals WhatsApp, en de website waar je vandaan kwam. Op de homepage tellen we ook tot welk deel je komt (bijvoorbeeld tot aan de vragen), zodat we zien of het verhaal werkt. Elke paginaweergave krijgt een eigen willekeurig nummer, zodat er geen profiel van jou ontstaat. Deze gegevens gaan naar PostHog, op servers in de EU; PostHog bewaart daarbij geen IP-adres.
+        De homepage, de deelpagina&rsquo;s en de downloadpagina op buurtbabbel.app gebruiken geen cookies en bewaren niets op je toestel. We tellen een paginaweergave en tikken op de knoppen en voorbeelden, met het deel-id uit de link, het soort toestel (iPhone, Android of computer), of de pagina opende in de browser van een app zoals WhatsApp, en de website waar je vandaan kwam. Op de homepage tellen we ook tot welk deel je komt (bijvoorbeeld tot aan de vragen), zodat we zien of het verhaal werkt. Elke paginaweergave krijgt een eigen willekeurig nummer, zodat er geen profiel van jou ontstaat. Deze gegevens gaan naar PostHog, op servers in de EU; PostHog bewaart daarbij geen IP-adres, wel het land en vaak de plaats die eruit zijn afgeleid.
+      </p>
+
+      <h3 id="agenda">2.8 Je plannen in je agenda</h3>
+      <p>
+        Met &lsquo;Zet in je agenda&rsquo; geeft de app &eacute;&eacute;n event aan de agenda van je telefoon. Dat gebeurt op je telefoon zelf: je ziet het event eerst en bewaart het zelf. BuurtBabbel leest je agenda niet.
+      </p>
+      <p>
+        Zet je &lsquo;Je plannen in je agenda&rsquo; aan, dan maken wij een geheime link. Je agenda (Apple Agenda, Google Agenda, Outlook of een andere) haalt via die link zelf de events op waar je &lsquo;Ik ga&rsquo; bij zette, en alleen die: geen tips en geen andere activiteiten. De link bevat een willekeurige sleutel en nooit je account-id. Wij bewaren alleen een vingerafdruk (hash) van die sleutel, dus ook wij kunnen de link niet teruglezen; de app bewaart het adres op je telefoon. Per link bewaren we wanneer hij gemaakt of gestopt is, wanneer en hoe vaak een agenda hem ophaalde, en de taal. Geen IP-adres. In de app tellen we wel welke agenda je koos (Apple, Google of Outlook), als productanalyse zoals in 2.5.
+      </p>
+      <p>
+        Wie de link heeft, ziet je plannen (titel, tijd en plaats), verder niets, en kan niets veranderen. Deel de link daarom niet. Met &lsquo;Zet uit&rsquo; of &lsquo;Nieuwe link maken&rsquo; werkt de oude link meteen niet meer; je agenda haalt de events weg bij de volgende keer bijwerken. Een link die 180 dagen door geen enkele agenda is opgehaald, stopt vanzelf, en een gestopte link verwijderen we 30 dagen later. Google en Microsoft halen een link op met hun eigen servers; wat zij daarbij bewaren, staat in hun eigen privacyvoorwaarden. Meer uitleg: <a href="/agenda">buurtbabbel.app/agenda</a>.
+      </p>
+
+      <h3 id="feedback">2.9 Feedback en tips</h3>
+      <p>
+        Stuur je ons via de app een idee, een probleem of een tip over een bron die je mist, dan bewaren we wat je typt en een link die je meestuurt bij je account-id, met de buurt die je volgt, je app-versie, je soort toestel en je taal. Een tip over een ontbrekende bron controleren we automatisch: we openen de link die je noemt en kunnen je een melding sturen over de uitkomst. Je feedback is alleen voor ons zichtbaar, nooit voor andere gebruikers. Typ er dus geen gegevens in die je niet met ons wilt delen.
+      </p>
+
+      <h3 id="afval">2.10 Afvalkalender</h3>
+      <p>
+        De afvalkalender vul je zelf in. De soorten afval, de dagen, de uitzonderingen en het tijdstip van je seintje bewaren we bij je account-id, om je dat seintje te kunnen sturen. Je adres vragen we niet en we halen niets op bij je gemeente of afvalinzamelaar. Met &lsquo;Alles wissen&rsquo; in de afvalkalender verwijder je deze gegevens.
       </p>
 
       <!-- 3 -->
@@ -150,8 +177,10 @@
         Wij bewaren persoonsgegevens niet langer dan noodzakelijk:
       </p>
       <ul>
-        <li><strong>Account-id, postcodes en voorkeuren</strong> &ndash; zolang jij een actief account hebt. Na verwijdering van jouw account worden deze gegevens binnen 30 dagen verwijderd.</li>
-        <li><strong>Reacties</strong> &ndash; gekoppeld aan je account-id zolang dat actief is; bij verwijdering van je account worden ze losgekoppeld of verwijderd.</li>
+        <li><strong>Account-id, buurten, plannen, reacties, voorkeuren en afvalkalender</strong> &ndash; zolang je account bestaat. Verwijder je je account in de app, dan zijn deze gegevens direct weg van onze server en van je telefoon.</li>
+        <li><strong>Feedback en tips</strong> &ndash; de tekst van een tip wissen we na 180 dagen; de link, de uitkomst van een tip en overige feedback bewaren we zolang je account bestaat.</li>
+        <li><strong>Productanalyse en crashrapportages</strong> &ndash; die staan onder je account-id. Na het verwijderen van je account blijven de tellingen die al gemaakt zijn bestaan, onder een code die dan bij niemand meer hoort.</li>
+        <li><strong>Agendalink</strong> &ndash; zolang hij aan staat; een link die 180 dagen niet is opgehaald stopt vanzelf, en een gestopte link wordt 30 dagen later verwijderd.</li>
         <li><strong>Loggegevens</strong> &ndash; maximaal 90 dagen.</li>
       </ul>
 
@@ -172,7 +201,7 @@
       <!-- 6 -->
       <h2>6. Pushmeldingen</h2>
       <p>
-        De app kan pushmeldingen sturen als je daarvoor toestemming geeft via je apparaatinstellingen. Je kunt deze toestemming te allen tijde intrekken via de instellingen van je telefoon of via Instellingen &rarr; Meldingen in de app zelf.
+        De app kan pushmeldingen sturen als je daarvoor toestemming geeft via je apparaatinstellingen. Je kunt deze toestemming te allen tijde intrekken via de instellingen van je telefoon of in de app, bij Jij onder Meldingen. Daar kies je ook per soort melding of je hem wilt krijgen.
       </p>
 
       <!-- 7 -->
@@ -196,19 +225,25 @@
         <li><strong>Recht om toestemming in te trekken</strong> &ndash; je kunt eerder gegeven toestemming (bijv. voor pushmeldingen) altijd intrekken.</li>
       </ul>
       <p>
-        Omdat wij geen naam of e-mailadres van je bewaren, verloopt een verzoek meestal via je account-id (te vinden in de app onder Profiel). Stuur een e-mail naar <a href="mailto:privacy@buurtbabbel.nl">privacy@buurtbabbel.nl</a> om een recht uit te oefenen. Wij reageren binnen 30 dagen. Je hebt ook het recht een klacht in te dienen bij de <strong>Autoriteit Persoonsgegevens</strong> (<a href="https://www.autoriteitpersoonsgegevens.nl" target="_blank" rel="noopener noreferrer">autoriteitpersoonsgegevens.nl</a>).
+        Verwijderen doe je zelf: in de app, bij Jij onder Privacy, verwijder je je account met alles wat erbij hoort. Dat werkt direct. Hoe het gaat, staat op <a href="/account-verwijderen">buurtbabbel.app/account-verwijderen</a>.
+      </p>
+      <p>
+        Omdat wij geen naam of e-mailadres van je bewaren, kunnen wij een e-mail niet zelf aan een account koppelen. Stuur een verzoek over je gegevens daarom bij voorkeur via de app, bij Jij onder &lsquo;Meld een idee of probleem&rsquo;: dat bericht komt bij ons binnen met je account-id. Voor vragen kun je mailen naar <a href="mailto:contact@buurtbabbel.app?subject=Privacy">contact@buurtbabbel.app</a>. Wij reageren binnen 30 dagen. Je hebt ook het recht een klacht in te dienen bij de <strong>Autoriteit Persoonsgegevens</strong> (<a href="https://www.autoriteitpersoonsgegevens.nl" target="_blank" rel="noopener noreferrer">autoriteitpersoonsgegevens.nl</a>).
       </p>
 
       <!-- 9 -->
       <h2>9. Gebruik door minderjarigen</h2>
       <p>
-        BuurtBabbel is niet gericht op kinderen jonger dan 16 jaar. Wij verzamelen niet bewust persoonsgegevens van minderjarigen. Als je vermoedt dat wij onbedoeld gegevens van een kind hebben ontvangen, neem dan contact met ons op via <a href="mailto:privacy@buurtbabbel.nl">privacy@buurtbabbel.nl</a>, zodat wij deze gegevens kunnen verwijderen.
+        BuurtBabbel is niet gericht op kinderen jonger dan 16 jaar. Wij verzamelen niet bewust persoonsgegevens van minderjarigen. Als je vermoedt dat wij onbedoeld gegevens van een kind hebben ontvangen, neem dan contact met ons op via <a href="mailto:contact@buurtbabbel.app?subject=Privacy">contact@buurtbabbel.app</a>, zodat wij deze gegevens kunnen verwijderen.
       </p>
 
       <!-- 10 -->
       <h2>10. Wijzigingen in dit beleid</h2>
       <p>
-        Wij kunnen dit privacybeleid van tijd tot tijd aanpassen. De actuele versie is altijd beschikbaar op deze pagina. Bij ingrijpende wijzigingen ontvang je een melding via de app. De datum bovenaan dit beleid geeft aan wanneer de meest recente versie van kracht is gegaan.
+        Wij kunnen dit privacybeleid van tijd tot tijd aanpassen. De actuele versie is altijd beschikbaar op deze pagina. Bij ingrijpende wijzigingen laten we dat weten in de app of op deze pagina. De datum bovenaan dit beleid geeft aan wanneer de meest recente versie van kracht is gegaan.
+      </p>
+      <p>
+        <strong>Versie 2.3 (20 december 2026):</strong> toegevoegd wat de app bewaart voor het bereik per buurt, je plannen, feedback en tips, de afvalkalender en de agendalink. Je account verwijder je nu in de app zelf, en dat werkt direct. Preciezer beschreven wat er naar onze analysedienst gaat. Nieuw contactadres.
       </p>
 
       <!-- 11 -->
@@ -217,7 +252,7 @@
         Heb je vragen over dit privacybeleid of over de manier waarop wij jouw gegevens verwerken? Neem dan contact op:
       </p>
       <ul>
-        <li>E-mail: <a href="mailto:privacy@buurtbabbel.nl">privacy@buurtbabbel.nl</a></li>
+        <li>E-mail: <a href="mailto:contact@buurtbabbel.app?subject=Privacy">contact@buurtbabbel.app</a></li>
       </ul>
 
     </div>
