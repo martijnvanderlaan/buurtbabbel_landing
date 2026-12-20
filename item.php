@@ -11,8 +11,16 @@ declare(strict_types=1);
 
 require __DIR__ . '/share/lib.php';
 
-$segment = ($_GET['k'] ?? '') === 'n' ? 'n' : 'e';
-$code = is_string($_GET['c'] ?? null) ? (string) $_GET['c'] : '';
+// Soort en code komen uit het pad (/e/<code> of /n/<code>), niet uit de querystring:
+// die hangt .htaccess erachter (QSA), dus een eigen ?c= of ?k= zou anders voorgaan.
+$requestPath = (string) (parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH) ?: '');
+if (preg_match('#^/(e|n)/([^/]*)/?$#', $requestPath, $fromPath) === 1) {
+    $segment = $fromPath[1];
+    $code = $fromPath[2];
+} else {
+    $segment = ($_GET['k'] ?? '') === 'n' ? 'n' : 'e';
+    $code = is_string($_GET['c'] ?? null) ? (string) $_GET['c'] : '';
+}
 if (!bb_valid_code($code)) {
     $code = '';
 }

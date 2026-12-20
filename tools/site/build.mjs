@@ -24,6 +24,7 @@ const pages = [
   "index.html",
   "account-verwijderen.html",
   "adverteren.html",
+  "agenda.html",
   "crawler.html",
   "kindveiligheid.html",
   "privacy.html",

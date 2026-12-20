@@ -18,6 +18,9 @@ const BB_APP_STORE_ID = '6785822711';
 const BB_APP_STORE_PT = '122156765';
 const BB_PLAY_PACKAGE = 'app.buurtbabbel.buurtbabbel';
 const BB_CACHE_SECONDS = 300;
+// De cache mag niet onbeperkt groeien: wie verzonnen codes opvraagt, maakt per code een
+// bestand. Boven deze grens bewaren we niets nieuws tot het opruimen ruimte heeft gemaakt.
+const BB_CACHE_MAX_FILES = 2000;
 const BB_API_TIMEOUT_SECONDS = 2;
 
 // Alleen lokaal testen zet BB_API_BASE; op de site is het altijd de echte API.
@@ -109,7 +112,7 @@ function bb_fetch_item(string $code): array
     }
 
     $result = bb_fetch_item_uncached($code);
-    if ($result['status'] !== 'unavailable') {
+    if ($result['status'] !== 'unavailable' && bb_cache_has_room()) {
         $entry = json_encode(['at' => time()] + $result);
         if ($entry !== false) {
             $tmp = $cacheFile . '.' . bin2hex(random_bytes(4));
@@ -119,6 +122,27 @@ function bb_fetch_item(string $code): array
         }
     }
     return $result;
+}
+
+/**
+ * Ruimt verlopen cachebestanden op (ongeveer eens per vijftig keer, en altijd als de map
+ * vol is) en zegt of er nog een bestand bij mag.
+ */
+function bb_cache_has_room(): bool
+{
+    $files = glob(bb_cache_dir() . '/*') ?: [];
+    $count = count($files);
+    if ($count < BB_CACHE_MAX_FILES && random_int(1, 50) !== 1) {
+        return true;
+    }
+    $now = time();
+    foreach ($files as $file) {
+        $age = $now - (int) @filemtime($file);
+        if ($age > BB_CACHE_SECONDS && @unlink($file)) {
+            $count--;
+        }
+    }
+    return $count < BB_CACHE_MAX_FILES;
 }
 
 /** @return array{status: string, item: ?array<string, mixed>} */

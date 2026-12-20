@@ -14,6 +14,8 @@ RewriteBase /
   </FilesMatch>
 </IfModule>
 RewriteRule ^\.well-known/ - [L]
+# Andere verborgen bestanden en mappen (.git, .gitignore, .github) horen niet op de site.
+RewriteRule (^|/)\. - [F,L]
 <Files "README.md">
   Require all denied
 </Files>
@@ -50,8 +52,22 @@ RewriteRule ^index$ / [R=301,L]
 RewriteCond %{THE_REQUEST} \s/+(.+)\.html[\s?] [NC]
 RewriteRule ^ /%1 [R=301,L]
 
-# /pagina -> pagina.html (intern, geen redirect)
+# /pagina -> pagina.html (intern, geen redirect). Alleen voor een pad van één deel: alle
+# pagina's staan in de hoofdmap. Bij /privacy/x vond Apache anders het bestand privacy.html,
+# schreef het pad steeds opnieuw om en gaf een 500 in plaats van "niet gevonden".
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{DOCUMENT_ROOT}/$1.html -f [OR]
 RewriteCond %{REQUEST_FILENAME}.html -f
-RewriteRule ^(.+?)/?$ $1.html [L]
+RewriteRule ^([^/]+?)/?$ $1.html [L]
+
+# Vaste beveiligingsheaders voor de gewone pagina's. De deelpagina's (item.php) zetten
+# hun eigen, strengere headers in share/lib.php.
+<IfModule mod_headers.c>
+  <FilesMatch "\.html$">
+    Header set X-Content-Type-Options "nosniff"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+    Header set X-Frame-Options "DENY"
+    Header set Permissions-Policy "camera=(), geolocation=(), microphone=()"
+  </FilesMatch>
+</IfModule>

@@ -9,7 +9,7 @@ De website van BuurtBabbel. Hostinger zet elke push naar `main` binnen ongeveer 
 | `/` | `index.html` | Homepage "Het Middelpunt" (zie [Homepage](#homepage)) |
 | `/download` | `download/index.html` | Stuurt telefoons naar hun store. Geeft deel-id (`s`), buurt (`b`) en campagne door: App Store-campagnelink (`pt=122156765`, `ct`) en Play `referrer` met `bb_link`, zodat de app na installatie weet waar iemand vandaan kwam |
 | `/e/<code>`, `/n/<code>` | `item.php` | Deelpagina van een gedeeld event of nieuwsbericht (zie hieronder) |
-| `/privacy`, `/support`, ... | `*.html` | Vaste pagina's; `.htaccess` haalt `.html` uit de URL |
+| `/privacy`, `/support`, ... | `*.html` | Vaste pagina's; `.htaccess` haalt `.html` uit de URL. `/privacy` (versie 2.3 sinds 20 december 2026) en `/account-verwijderen` moeten kloppen met de app: verwijderen gaat in de app bij Jij onder Privacy en werkt direct (`DELETE /me`) |
 | `/agenda` | `agenda.html` | Hulp bij "Zet in je agenda" en "Je plannen in je agenda" in de app: per agenda (Apple, Google, Outlook, andere) hoe je het abonnement toevoegt, uitzetten, een nieuwe link. Wat hier staat moet kloppen met de app en met `docs/agenda.md` in de app-repo; privacybeleid 2.8 verwijst ernaar |
 | `/crawler` | `crawler.html` | Uitleg voor website-eigenaren over de crawler van de backend: wat hij ophaalt, hoe je hem herkent, afremt (`Crawl-delay`) of weigert (`User-agent: BuurtBabbel`). De User-Agent van de crawler verwijst naar deze pagina, dus het adres mag niet veranderen. Wat hier staat moet kloppen met de backend (`AGENTS.md`, "Crawl politeness") |
 
@@ -18,17 +18,20 @@ De website van BuurtBabbel. Hostinger zet elke push naar `main` binnen ongeveer 
 Een gedeeld item is `https://buurtbabbel.app/e/<code>` (event) of `/n/<code>` (nieuws), met `?s=<deel-id>` om te tellen wat één deelactie oplevert. `<code>` is het item-id (GUID) als 22 tekens base64url; de testgevallen staan in de app-repo (`docs/share-links/code-vectors.json`).
 
 - **Met de app** opent de link meteen het item: `.well-known/apple-app-site-association` (iOS) en `.well-known/assetlinks.json` (Android, SHA-256 van de Play-ondertekensleutel).
-- **Zonder de app** toont `item.php` het item. Gegevens en voorbeeldkaart komen uit de backend: `GET https://api.buurtbabbel.app/public/items/<code>` (5 minuten in een cache in de tijdelijke map van PHP) en `.../card.png` als `og:image`. Valt de backend weg, dan toont de pagina een algemene kaart.
+- **Zonder de app** toont `item.php` het item. Gegevens en voorbeeldkaart komen uit de backend: `GET https://api.buurtbabbel.app/public/items/<code>` (5 minuten in een cache in de tijdelijke map van PHP, hooguit 2.000 bestanden: `BB_CACHE_MAX_FILES` in `share/lib.php`) en `.../card.png` als `og:image`. Valt de backend weg, dan toont de pagina een algemene kaart.
 - **"Bekijk in de app"** wijst op iPhone naar `open.buurtbabbel.app` (iOS opent een link naar hetzelfde domein in de browser, niet in de app) en op Android naar een `intent://`-link met de Play Store als terugval. Opent de app niet, dan stuurt `open.buurtbabbel.app` door naar de store. Dat subdomein gebruikt dezelfde map als de site; `.htaccess` stuurt alles behalve links door naar buurtbabbel.app.
 - **Smart App Banner** (iPhone, Safari): de balk bovenaan geeft de app de deellink mee met `via=banner` erachter, zodat de app ziet dat de link via deze pagina kwam.
 - Alle deelpagina's hebben `noindex`.
+- `item.php` leest soort en code uit het pad van de aanvraag, niet uit de querystring: een eigen `?c=` of `?k=` achter de link verandert dus niets.
 
 ## Homepage
 
-Eén verhaal op scroll: heel Nederland in stippen, inzoomen op Rotterdam, de dag breekt aan bij je pin in Middelland, ringen op 250 m, 500 m en 1 km met vier bekendmakingen uit de app, dan de app zelf, reageren, delen, privacy, reviews, vragen en het logo dat het app-icoon wordt.
+Eén verhaal op scroll: heel Nederland in stippen, inzoomen op Rotterdam, de dag breekt aan bij je pin in Middelland, ringen op 250 m, 500 m en 1 km met vier bekendmakingen uit de app, dan de app zelf, reageren, delen, wat er nieuw is in de app, privacy, reviews, vragen en het logo dat het app-icoon wordt.
 
 - **Bestanden:** `index.html` (alle tekst staat in de HTML, ook zonder JavaScript leesbaar), `assets/home/home.css` (tokens uit de app, geen Tailwind), `assets/home/home.js` (Canvas 2D, geen bibliotheken), `assets/home/data/` (de stippen).
-- **Alles is echt en gedateerd.** De stippen zijn de 11.921 bekendmakingen uit het Gemeenteblad van 7 tot en met 13 december 2026. Middelland, de vier bekendmakingen, de telefoon en de weekendtips komen uit de app van dinsdag 15 december 2026; afstanden tot postcode 3021 CA, adressen zonder huisnummer. De reviews en het gemiddelde (5,0 uit 9) komen uit de Nederlandse App Store van 15 december.
+- **Alles is echt en gedateerd.** De stippen zijn de 11.921 bekendmakingen uit het Gemeenteblad van 7 tot en met 13 december 2026. Middelland, de vier bekendmakingen, de telefoon en de weekendtips komen uit de app van dinsdag 15 december 2026; afstanden tot postcode 3021 CA, adressen zonder huisnummer. De reviews komen uit de Nederlandse App Store van 15 december; het gemiddelde staat er op verzoek van Martijn niet meer bij (20 december).
+- **Nieuw in de app** (`#nieuw`, sinds versie 0.6): vier kaarten met een klein voorbeeld: bereik (1, 3, 10 en 20 km, met de namen uit de app), het afvalseintje (de echte meldingstekst), "Zet in je agenda" (met een link naar `/agenda`) en al je buurten samen. De keuzes zijn gewone keuzerondjes en de stylesheet doet de rest (`:has`), dus ze werken ook zonder JavaScript. Komt er een nieuwe versie, vervang dan de kaarten en de regel eronder.
+- **Geen link naar een echt gedeeld item.** De backend gooit een event een week na afloop weg, dus zo'n link op de homepage gaat vanzelf stuk. De chat bij "Delen" is daarom alleen een plaatje.
 - **Beweging uit:** de knop in de balk en onderaan (en de systeeminstelling "minder beweging") maken van het verhaal stilstaande scènes met een korte overgang. De keuze wordt niet bewaard: de privacytekst zegt dat de site niets op je toestel zet.
 - **Zuinig:** zonder scrollen tekent de pagina 30 keer per seconde, met Beweging uit alleen als er iets verandert.
 - **Opnemen:** met `?rec=1` start de lus niet en zet de pagina `window.__bb` klaar (`story(p, T)`, `finale(q, T)`, `phone()`, `chrome(...)`), zodat een video beeld voor beeld kan worden gemaakt. Met `?rec` wordt er ook niets gemeten.
@@ -47,7 +50,7 @@ cd tools/site && npm run build               # nieuwe versienummers
 
 `assets/share/share.js` stuurt `$pageview` en `web_cta_clicked` (welke knop) naar PostHog (EU, project 213008), met `share_id`, `item_kind`, `platform` en `page` (`share_item`, `open_fallback`, `download`). Zonder cookies en zonder local storage: elke paginaweergave krijgt een eigen willekeurig id en er ontstaat geen persoonsprofiel. De sleutel in de pagina is de publieke projectsleutel, dezelfde als in de app.
 
-De homepage (`assets/home/home.js`) meet op dezelfde manier, met `page: home`: `$pageview`, `web_cta_clicked` (`cta`: `bar`, `hero`, `float`, `finale`, `finale_qr`, `share_example`; `store`), `scene_viewed` (`hero`, `zoom`, `om_de_hoek`, `app_vandaag`, `app_om_de_hoek`, `app_weekend`, `reageren`, `delen`, `anoniem`, `reviews`, `vragen`, `download`), `motion_toggled` en `web_demo_tapped` (`ik_ga`, `reaction`). Er wordt alleen gemeten op buurtbabbel.app zelf, dus niet op een preview of lokaal. De storeknoppen hebben eigen campagnes (`ct=home-hero`, `home-float`, `home-finale` en `utm_campaign` voor Play), en de QR-code op de computer gaat naar `/download?utm_source=website&utm_medium=qr&utm_campaign=home-qr`.
+De homepage (`assets/home/home.js`) meet op dezelfde manier, met `page: home`: `$pageview`, `web_cta_clicked` (`cta`: `bar`, `hero`, `float`, `finale`, `finale_qr`, `agenda_help`; `store`), `scene_viewed` (`hero`, `zoom`, `om_de_hoek`, `app_vandaag`, `app_om_de_hoek`, `app_weekend`, `reageren`, `delen`, `nieuw`, `anoniem`, `reviews`, `vragen`, `download`), `motion_toggled` en `web_demo_tapped` (`ik_ga`, `reaction`, `reach`, `buurten`). Bij `reaction`, `reach` en `buurten` sturen we niet mee wat iemand koos: de pagina zegt dat we een reactie in het voorbeeld niet bewaren. Er wordt alleen gemeten op buurtbabbel.app zelf, dus niet op een preview of lokaal. De storeknoppen hebben eigen campagnes (`ct=home-hero`, `home-float`, `home-finale` en `utm_campaign` voor Play), en de QR-code op de computer gaat naar `/download?utm_source=website&utm_medium=qr&utm_campaign=home-qr`.
 
 ## Huisstijl
 
@@ -76,13 +79,13 @@ BB_API_BASE=https://api.buurtbabbel.app php -S 127.0.0.1:8123 -t . tools/site/ro
 cd tools/site && CHROME_PATH=/usr/bin/google-chrome node qa.mjs
 ```
 
-`router.php` doet lokaal wat `.htaccess` op Hostinger doet. `qa.mjs` draait axe (WCAG 2.2 AA) op alle pagina's, op computer- en telefoonbreedte, met en zonder Beweging uit, en faalt ook op fouten in de console. De teksten in het verhaal worden getoetst op het moment dat ze in beeld staan. De GitHub Action `Site` draait `npm run check` en `qa.mjs` bij elke pull request. Elke pull request krijgt ook een preview op Vercel (achter de Vercel-login van het team); `vercel.json` zorgt daar voor dezelfde nette adressen als `.htaccess`. Deellinks (`/e/`, `/n/`, PHP) werken alleen op Hostinger.
+`router.php` doet lokaal wat `.htaccess` op Hostinger doet. `.htaccess` zelf doet meer: verborgen bestanden en mappen (`.git`, `.gitignore`, `.github`) zijn dicht, alleen `.well-known` blijft open; een onbekend pad onder een bestaande pagina (`/privacy/x`) geeft "niet gevonden"; en de gewone pagina's krijgen vaste beveiligingsheaders (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`). Wie die regels verandert, test ze in een echte Apache of op een preview, want `router.php` kent ze niet. `qa.mjs` draait axe (WCAG 2.2 AA) op alle pagina's, op computer- en telefoonbreedte, met en zonder Beweging uit, en faalt ook op fouten in de console. De teksten in het verhaal worden getoetst op het moment dat ze in beeld staan. De GitHub Action `Site` draait `npm run check` en `qa.mjs` bij elke pull request. Elke pull request krijgt ook een preview op Vercel (achter de Vercel-login van het team); `vercel.json` zorgt daar voor dezelfde nette adressen als `.htaccess`. Deellinks (`/e/`, `/n/`, PHP) werken alleen op Hostinger.
 
 ## Live zetten
 
 Hostinger zet `main` binnen een minuut live. Werk daarom op een branch en merge met een merge-commit als `npm run check`, `qa.mjs` en de GitHub Action groen zijn. Kijk daarna op buurtbabbel.app naar de homepage, `/download` en een deellink, en in PostHog of `$pageview` met `page: home` binnenkomt.
 
-De homepage "Het Middelpunt" staat live sinds 15 december 2026 (privacytekst 2.2 gaat op dezelfde dag in). Terug naar de vorige versie: `git revert -m 1 <merge-commit>` op `main` en pushen.
+De homepage "Het Middelpunt" staat live sinds 15 december 2026 (privacytekst 2.2 gaat op dezelfde dag in). Sinds 20 december 2026 (app-versie 0.6): privacytekst 2.3, het blok "Nieuw in de app" en één contactadres op alle pagina's, `contact@buurtbabbel.app` (keuze van Martijn; op buurtbabbel.nl komt geen mail aan). Terug naar de vorige versie: `git revert -m 1 <merge-commit>` op `main` en pushen.
 
 ## Herkomst van bestanden
 

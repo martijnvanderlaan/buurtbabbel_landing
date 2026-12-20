@@ -679,9 +679,16 @@ for (const btn of $$(".react")) {
       btn.classList.remove("is-pop"); void btn.offsetWidth; if (!reduced) btn.classList.add("is-pop");
     }
     const label = $(".react-l", btn).textContent;
-    if (reactFoot) reactFoot.textContent = on ? `Jij reageerde met ${label}. In de app zien je buren dit als één tik; hier gaat hij nergens heen.` : "Probeer maar. Hier gaat je tik nergens heen.";
-    send("web_demo_tapped", { demo: "reaction", kind: btn.dataset.kind, on });
+    if (reactFoot) reactFoot.textContent = on ? `Jij reageerde met ${label}. In de app zien je buren dit als één tik; hier bewaren we hem niet.` : "Probeer maar. Dit is een voorbeeld: je reactie bewaren we niet.";
+    // Alleen dat het voorbeeld is geprobeerd, niet welke reactie: de pagina belooft dat we die niet bewaren.
+    send("web_demo_tapped", { demo: "reaction", on });
   });
+}
+
+// ---------------------------------------------------------------- nieuw: bereik en buurten
+// De keuze zelf doet de stylesheet (:has); hier tellen we alleen dat het voorbeeld is geprobeerd.
+for (const [sel, demo] of [["[data-reach]", "reach"], ["[data-hoods]", "buurten"]]) {
+  $(sel)?.addEventListener("change", () => send("web_demo_tapped", { demo }));
 }
 
 // ---------------------------------------------------------------- secties in beeld
