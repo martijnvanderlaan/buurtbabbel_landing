@@ -84,7 +84,8 @@ const page = (() => {
     return {};
   }
 })();
-const viewId = crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2);
+// Meet de pagina zelf ook, dan delen we haar id: één weergave, één id.
+const viewId = (globalThis.bbViewId ??= crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2));
 const measuring = /(^|\.)buurtbabbel\.app$/.test(location.hostname) && !!page.posthogKey;
 
 export function send(event, props = {}) {

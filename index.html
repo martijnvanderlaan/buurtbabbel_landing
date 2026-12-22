@@ -28,8 +28,10 @@
 
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/home/home.css?v=225c0ba177">
-<script type="module" src="/assets/home/home.js?v=ddc4ce46db"></script>
+<link rel="stylesheet" href="/assets/home/home.css?v=2e60f16a40">
+<link rel="stylesheet" href="/assets/weekoverzicht/form.css?v=dc149de250">
+<script type="module" src="/assets/home/home.js?v=737b0f6d91"></script>
+<script type="module" src="/assets/weekoverzicht/signup.js?v=7486ba7556"></script>
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -382,7 +384,20 @@
   </div>
 </section>
 
-<!-- 11: vragen -->
+<!-- 11: per mail. Blijft weg zolang aanmelden uit staat (assets/weekoverzicht/signup.js) -->
+<section class="band band-mail" id="weekoverzicht" aria-labelledby="mail-title" data-scene="weekoverzicht" data-bb-weekoverzicht-around hidden>
+  <div class="wrap split">
+    <div class="split-text">
+      <p class="eyebrow">Weekoverzicht</p>
+      <h2 class="h2" id="mail-title">Liever per mail?</h2>
+      <p class="sub">Op vrijdagochtend krijg je één mail: activiteiten voor het weekend, vergunningen om de hoek en nieuws uit je plaats. Is er te weinig te melden, dan slaan we een week over. Je hebt er geen app voor nodig.</p>
+      <p class="mail-more"><a class="link" href="/weekoverzicht" data-cta="weekoverzicht">Zo ziet de mail eruit</a></p>
+    </div>
+    <div data-bb-weekoverzicht data-bb-bare data-bb-from="website"></div>
+  </div>
+</section>
+
+<!-- 12: vragen -->
 <section class="band band-faq" id="vragen" aria-labelledby="faq-title" data-scene="vragen">
   <div class="wrap faq-wrap">
     <h2 class="h2" id="faq-title">Vragen</h2>
@@ -416,7 +431,7 @@
   </div>
 </section>
 
-<!-- 12: het slot -->
+<!-- 13: het slot -->
 <section class="finale" id="download" aria-labelledby="final-title" data-scene="download">
   <div class="finale-stage">
     <canvas class="finale-canvas" aria-hidden="true"></canvas>
@@ -452,7 +467,7 @@
         <a href="/adverteren">Adverteren</a>
       </nav>
       <p class="foot-sources">Bekendmakingen: Gemeenteblad via overheid.nl (CC-0). Kaart van Rotterdam: BRT TOP10NL, &copy; Kadaster (CC-BY 4.0). Iconen: Lucide (ISC).</p>
-      <p class="foot-legal">&copy; 2026 BuurtBabbel · Een initiatief van <a href="https://martemias.nl" rel="noopener">Martemias</a></p>
+      <p class="foot-legal">&copy; 2026 · BuurtBabbel is van Thinkaholic, Coolsingel&nbsp;104, 3011&nbsp;AG Rotterdam, KvK&nbsp;65338340</p>
       <button class="motion motion-foot" type="button" aria-pressed="false" data-motion-toggle><span class="motion-label">Beweging uit</span></button>
     </div>
   </div>

@@ -15,7 +15,7 @@
 // proef is het alleen te zien met ?proef achter het adres; dan krijgen alleen onze eigen
 // testadressen mail.
 
-import { call, dayOf, placeOf, problem, send, whileBusy } from "/assets/weekoverzicht/api.js?v=74b3192ced";
+import { call, dayOf, placeOf, problem, send, whileBusy } from "/assets/weekoverzicht/api.js?v=800769acbc";
 
 /** Welke tekst bij het vinkje staat; docs/weekoverzicht.md in de app-repo houdt elke versie bij. */
 const TEXT_VERSION = "2026-12";
@@ -236,7 +236,8 @@ function weekInWords({ events, notices, news, worthSending }) {
   if (counts.length === 0) {
     return "Deze week vonden we hier niets. Meld je gerust aan: zodra er genoeg te melden is, krijg je een mail.";
   }
-  const list = counts.length === 1 ? counts[0] : `${counts.slice(0, -1).join(", ")} en ${counts.at(-1)}`;
+  const last = counts.pop();
+  const list = counts.length === 0 ? last : `${counts.join(", ")} en ${last}`;
   if (!worthSending) return `Deze week: ${list}. Dat is te weinig voor een mail. Je krijgt er hier dus niet elke week een.`;
   return events + notices + news > MOST_ITEMS
     ? `Deze week: ${list}. Daar kiezen we er hoogstens ${MOST_ITEMS} uit, zoals:`

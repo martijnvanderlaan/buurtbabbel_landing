@@ -3,17 +3,19 @@
 //   BASE_URL=http://127.0.0.1:8123 node qa.mjs
 //
 // Draait axe (WCAG 2.2 AA) op elke pagina, op computer- en telefoonbreedte, en
-// faalt bij een overtreding of een fout in de console. Gebruikt de Chrome die al
-// op de machine staat (CHROME_PATH, anders het Chrome-kanaal van Playwright).
+// faalt bij een overtreding of een fout in de console. Daarna op elke stand van
+// het weekoverzicht (qa-weekoverzicht.mjs), licht en donker. Gebruikt de Chrome
+// die al op de machine staat (CHROME_PATH, anders het Chrome-kanaal van Playwright).
 
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { chromium } from "playwright-core";
+import { pretend, scenes as weekoverzicht } from "./qa-weekoverzicht.mjs";
 
 const require = createRequire(import.meta.url);
 const axeSource = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 const base = (process.env.BASE_URL || "http://127.0.0.1:8123").replace(/\/$/, "");
-const pages = (process.env.PAGES || "/,/support,/privacy,/kindveiligheid,/account-verwijderen,/adverteren,/crawler,/agenda,/download").split(",");
+const pages = (process.env.PAGES ?? "/,/support,/privacy,/kindveiligheid,/account-verwijderen,/adverteren,/crawler,/agenda,/download").split(",").filter(Boolean);
 const views = {
   computer: { viewport: { width: 1280, height: 800 } },
   telefoon: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
@@ -25,20 +27,51 @@ const launch = process.env.CHROME_PATH
 const browser = await chromium.launch(launch);
 let failures = 0;
 
+function fail(text) {
+  failures++;
+  console.log(`✗ ${text}`);
+}
+
+/** Een nieuw tabblad dat fouten in de console onthoudt. Meten gaat in deze controle nergens heen. */
+async function openTab(context) {
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(String(error)));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  await page.route(/eu\.i\.posthog\.com/, (route) => route.fulfill({ status: 200, body: "" }));
+  return { page, errors };
+}
+
+async function audit(page, label, part = { exclude: [] }) {
+  if (!(await page.evaluate(() => "axe" in window))) await page.evaluate(axeSource);
+  const { violations } = await page.evaluate(
+    async (part) =>
+      // eslint-disable-next-line no-undef
+      axe.run(part, {
+        runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] },
+        resultTypes: ["violations"],
+      }),
+    part,
+  );
+  for (const v of violations) {
+    fail(`${label}: ${v.id} (${v.impact}) ${v.help}`);
+    for (const node of v.nodes.slice(0, 6)) {
+      console.log(`    ${node.target.join(" ")}  ${(node.failureSummary || "").split("\n").slice(1, 2).join(" ").trim()}`);
+    }
+  }
+}
+
 for (const [name, options] of Object.entries(views)) {
   for (const reduced of [false, true]) {
     const context = await browser.newContext({ ...options, reducedMotion: reduced ? "reduce" : "no-preference" });
     for (const path of pages) {
       // Beweging uit alleen op de homepage: de andere pagina's hebben geen verhaal.
       if (reduced && path !== "/") continue;
-      const page = await context.newPage();
-      const errors = [];
-      page.on("pageerror", (error) => errors.push(String(error)));
-      page.on("console", (message) => {
-        if (message.type() === "error") errors.push(message.text());
-      });
-      // Meten gaat in deze controle nergens heen.
-      await page.route(/eu\.i\.posthog\.com/, (route) => route.fulfill({ status: 200, body: "" }));
+      const { page, errors } = await openTab(context);
+      // Aanmelden voor het weekoverzicht staat hier uit; hieronder komt het aan de beurt.
+      await pretend(page, { "GET /email/signup": { open: false, reason: "off", nextMailOn: null } });
       const url = `${base}${path}`;
       // /download stuurt telefoons door naar de store; dat is de bedoeling.
       if (path === "/download" && options.isMobile) {
@@ -56,15 +89,8 @@ for (const [name, options] of Object.entries(views)) {
         window.scrollTo(0, 0);
         await new Promise((r) => setTimeout(r, 200));
       });
+      const label = `${name}${reduced ? " (beweging uit)" : ""} ${path}`;
       if (page.url().startsWith(base)) {
-        await page.addScriptTag({ content: axeSource });
-        const runAxe = (context) =>
-          page.evaluate(async (context) =>
-            // eslint-disable-next-line no-undef
-            axe.run(context, {
-              runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] },
-              resultTypes: ["violations"],
-            }), context);
         // Op de homepage verschijnen teksten pas bij een bepaald punt in het verhaal.
         // Die worden getoetst op het moment dat ze in beeld staan; de rest van de pagina gewoon.
         const scenes = (await page.$(".story.is-live"))
@@ -74,34 +100,56 @@ for (const [name, options] of Object.entries(views)) {
               [".finale", 1, ".finale-text"],
             ]
           : [];
-        const violations = [];
-        const all = await runAxe({ exclude: scenes.map(([, , sel]) => [sel]) });
-        violations.push(...all.violations);
+        await audit(page, label, { exclude: scenes.map(([, , sel]) => [sel]) });
         for (const [section, at, sel] of scenes) {
           await page.evaluate(([section, at]) => {
             const el = document.querySelector(section);
             window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY + at * (el.offsetHeight - window.innerHeight));
           }, [section, at]);
           await page.waitForTimeout(500);
-          const part = await runAxe({ include: [[sel]] });
-          violations.push(...part.violations);
-        }
-        for (const v of violations) {
-          failures++;
-          console.log(`✗ ${name}${reduced ? " (beweging uit)" : ""} ${path}: ${v.id} (${v.impact}) ${v.help}`);
-          for (const node of v.nodes.slice(0, 6)) {
-            console.log(`    ${node.target.join(" ")}  ${(node.failureSummary || "").split("\n").slice(1, 2).join(" ").trim()}`);
-          }
+          await audit(page, label, { include: [[sel]] });
         }
       }
-      for (const error of errors) {
-        failures++;
-        console.log(`✗ ${name} ${path}: console: ${error}`);
-      }
+      for (const error of errors) fail(`${label}: console: ${error}`);
       await page.close();
     }
     await context.close();
   }
+}
+
+// ---------------------------------------------------------------- het weekoverzicht
+async function visit(context, name, { path, answers, only, steps }) {
+  const { page, errors } = await openTab(context);
+  await pretend(page, answers);
+  await page.goto(base + path, { waitUntil: "load" });
+  await page.evaluate(() => document.fonts.ready);
+  let label = `${name} ${path}`;
+  try {
+    for (const { do: act, see, also } of steps) {
+      if (act) await act(page);
+      label = `${name} ${path} "${also ?? see}"`;
+      if (see) await page.getByRole("heading", { name: see, exact: true }).waitFor({ timeout: 5000 });
+      if (also) await page.getByText(also).first().waitFor({ timeout: 5000 });
+      await audit(page, label, only ? { include: [[only]] } : undefined);
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      if (wide > 0) fail(`${label}: de pagina is ${wide} px te breed`);
+      if (page.url().includes("AQEB")) fail(`${label}: de sleutel staat nog in de adresbalk`);
+    }
+  } catch (error) {
+    fail(`${label}: ${String(error).split("\n")[0]}`);
+  }
+  // Chrome meldt elk antwoord dat geen 200 is zelf in de console; dat hoort bij deze standen.
+  for (const error of errors.filter((text) => !text.startsWith("Failed to load resource"))) fail(`${label}: console: ${error}`);
+  await page.close();
+}
+
+if (!process.env.PAGES || process.env.PAGES.includes("/weekoverzicht")) {
+  const combinations = Object.entries(views).flatMap(([name, options]) => ["light", "dark"].map((scheme) => [name, options, scheme]));
+  await Promise.all(combinations.map(async ([name, options, colorScheme]) => {
+    const context = await browser.newContext({ ...options, colorScheme, reducedMotion: "reduce" });
+    for (const scene of weekoverzicht) await visit(context, `${name} ${colorScheme === "dark" ? "donker" : "licht"}`, scene);
+    await context.close();
+  }));
 }
 
 await browser.close();

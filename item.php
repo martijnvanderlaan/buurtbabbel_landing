@@ -74,6 +74,9 @@ if ($sourceUrl !== '' && preg_match('#^https?://#i', $sourceUrl) !== 1) {
 }
 $upcoming = $found && is_array($item['upcoming'] ?? null) ? $item['upcoming'] : [];
 $isPast = $found && $kind === 'event' && $status === 'past';
+// Uit het weekoverzicht per mail. Wie dat leest, heeft de app vaak niet en wil naar de activiteit
+// zelf: de site van de organisator staat voorop, dan de agenda, en de app pas daarna.
+$fromMail = $found && $kind === 'event' && ($_GET['via'] ?? null) === 'mail';
 
 // Tekst onder de titel in WhatsApp, iMessage en andere voorbeeldkaarten.
 if ($found) {
@@ -104,6 +107,7 @@ $data = [
     'itemKind' => $kind,
     'itemCode' => $code,
     'itemStatus' => $status,
+    'via' => $fromMail ? 'mail' : null,
     'links' => [
         'open' => $openUrl,
         'intent' => $intentUrl,
@@ -144,8 +148,8 @@ $pageTitle = $found ? $title . ' · BuurtBabbel' : ($gone ? 'Niet meer beschikba
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/share/share.css?v=2">
-<script src="/assets/share/share.js?v=2" defer></script>
+<link rel="stylesheet" href="/assets/share/share.css?v=3">
+<script src="/assets/share/share.js?v=3" defer></script>
 </head>
 <body data-page="<?= $isOpenHost ? 'open_fallback' : 'share_item' ?>">
 <?= bb_json_block($data) ?>
@@ -193,10 +197,24 @@ $pageTitle = $found ? $title . ' · BuurtBabbel' : ($gone ? 'Niet meer beschikba
 <?php if ($summary !== ''): ?>
     <p class="body"><?= bb_h($summary) ?></p>
 <?php endif; ?>
-<?php if ($sourceUrl !== ''): ?>
+<?php if ($sourceUrl !== '' && !$fromMail): ?>
     <p class="source"><a data-cta="bron" href="<?= bb_h($sourceUrl) ?>" rel="noopener">Meer info bij <?= bb_h($sourceName !== '' ? $sourceName : 'de bron') ?></a></p>
 <?php endif; ?>
   </article>
+
+<?php if ($fromMail && ($sourceUrl !== '' || !$isPast)): ?>
+  <section class="cta cta-first">
+<?php if ($sourceUrl !== ''): ?>
+    <a class="button" data-cta="bron" href="<?= bb_h($sourceUrl) ?>" rel="noopener">Naar de site van <?= bb_h($sourceName !== '' ? $sourceName : 'de organisator') ?></a>
+<?php endif; ?>
+<?php if (!$isPast): ?>
+    <a class="button button-quiet" data-cta="agenda" href="<?= bb_h(BB_API . '/public/items/' . rawurlencode($code) . '/event.ics') ?>">Zet in je agenda</a>
+<?php endif; ?>
+<?php if ($sourceUrl !== '' && !$isPast): ?>
+    <p class="small">Kijk voor je gaat even op de site of het doorgaat.</p>
+<?php endif; ?>
+  </section>
+<?php endif; ?>
 
 <?php if ($upcoming !== []): ?>
   <section class="card">
@@ -207,15 +225,24 @@ $pageTitle = $found ? $title . ' · BuurtBabbel' : ($gone ? 'Niet meer beschikba
         continue;
     }
     $nextSegment = ($next['kind'] ?? '') === 'news' ? 'n' : 'e';
+    $nextUrl = bb_item_url($nextSegment, (string) $next['code'], $shareId);
+    if ($fromMail) {
+        $nextUrl .= (str_contains($nextUrl, '?') ? '&' : '?') . 'via=mail';
+    }
 ?>
-      <li><a data-cta="upcoming_item" href="<?= bb_h(bb_item_url($nextSegment, (string) $next['code'], $shareId)) ?>"><span class="list-title"><?= bb_h((string) ($next['title'] ?? '')) ?></span><span class="list-meta"><?= bb_h((string) ($next['when'] ?? '')) ?></span></a></li>
+      <li><a data-cta="upcoming_item" href="<?= bb_h($nextUrl) ?>"><span class="list-title"><?= bb_h((string) ($next['title'] ?? '')) ?></span><span class="list-meta"><?= bb_h((string) ($next['when'] ?? '')) ?></span></a></li>
 <?php endforeach; ?>
     </ul>
   </section>
 <?php endif; ?>
 
   <section class="cta">
+<?php if ($fromMail): ?>
+    <h2 class="subtitle">Elke dag zien wat er speelt?</h2>
+    <a class="button button-quiet" id="bb-open" data-cta="open_app" href="<?= bb_h($openUrl) ?>">Bekijk in de app</a>
+<?php else: ?>
     <a class="button" id="bb-open" data-cta="open_app" href="<?= bb_h($openUrl) ?>">Bekijk in de app</a>
+<?php endif; ?>
     <p class="small" id="bb-hint">Gratis voor iPhone en Android, zonder account. Heb je de app al, dan opent hij meteen.</p>
     <div class="desktop" id="bb-desktop" hidden>
       <div class="qr" id="bb-qr" data-url="<?= bb_h($shareUrl) ?>" role="img" aria-label="QR-code naar deze pagina"></div>
