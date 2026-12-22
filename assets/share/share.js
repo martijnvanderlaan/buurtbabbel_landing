@@ -79,6 +79,7 @@
       item_kind: data.itemKind || null,
       item_code: data.itemCode || null,
       item_status: data.itemStatus || null,
+      via: data.via || null,
       view_id: viewId
     };
     for (var key in props) {

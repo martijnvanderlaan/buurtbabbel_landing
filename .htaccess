@@ -41,6 +41,10 @@ RewriteRule ^(e|n)/([^/]*)/?$ item.php?k=$1&c=$2 [QSA,L]
 RewriteRule ^(e|n)/?$ / [R=302,L]
 # -----------------------------------------------------------------------------
 
+# De pagina's achter de links in het weekoverzicht (/weekoverzicht/bevestigen enzovoort). Het zijn
+# losse bestanden in de hoofdmap: een map "weekoverzicht" zou de pagina /weekoverzicht overnemen.
+RewriteRule ^weekoverzicht/(bevestigen|instellingen|afmelden)/?$ weekoverzicht-$1.html [L]
+
 # /index.html en /index -> homepage
 RewriteCond %{THE_REQUEST} \s/+index\.html[\s?] [NC]
 RewriteRule ^index\.html$ / [R=301,L]
@@ -69,5 +73,11 @@ RewriteRule ^([^/]+?)/?$ $1.html [L]
     Header set Referrer-Policy "strict-origin-when-cross-origin"
     Header set X-Frame-Options "DENY"
     Header set Permissions-Policy "camera=(), geolocation=(), microphone=()"
+  </FilesMatch>
+  # Het weekoverzicht: hier staat een e-mailadres of een sleutel uit een mail op de pagina. Alleen
+  # eigen scripts, en gegevens gaan nergens heen behalve naar onze backend en de telling.
+  <FilesMatch "^weekoverzicht.*\.html$">
+    Header set Referrer-Policy "no-referrer"
+    Header set Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src https://api.buurtbabbel.app https://eu.i.posthog.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
   </FilesMatch>
 </IfModule>

@@ -240,6 +240,11 @@ h1, h2, h3 { margin: 0; }
 .band-dot .eyebrow { color: var(--z300); }
 .band-dot .sub { color: var(--on-dark); }
 .band-reviews { background: #fff; }
+.band-mail { background: var(--z600); color: #fff; }
+.band-mail .eyebrow, .band-mail .sub { color: #fff; }
+.band-mail .link { color: #fff; }
+.band-mail .split { align-items: start; } /* de kaart groeit bij het invullen; de tekst ernaast blijft staan */
+.mail-more { margin-top: 22px; }
 .band-faq { background: var(--paper); }
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 7vw, 110px); align-items: center; }
 .split-rev .split-text { order: 2; }

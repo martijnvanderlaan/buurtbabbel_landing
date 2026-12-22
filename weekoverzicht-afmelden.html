@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Afmelden · Weekoverzicht van BuurtBabbel</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F2F5F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#081010" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/app-icon.png">
+<link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/weekoverzicht/form.css?v=dc149de250">
+<link rel="stylesheet" href="/assets/weekoverzicht/page.css?v=b253111ff6">
+<script type="application/json" id="bb-data">{"page":"weekoverzicht_unsubscribe","posthogKey":"phc_t4n24ihnpAisjjniwUQ6CgUPYaKo7XC8wq4tEny8yikF"}</script>
+<script type="module" src="/assets/weekoverzicht/links.js?v=fbc8a10c6f"></script>
+</head>
+<body data-page="unsubscribe">
+<header class="top">
+  <a class="brand" href="/">
+    <svg width="34" height="34" viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" fill="#0B7670"/><g transform="translate(512 490.8) scale(6.83)" fill="#fff"><circle cx="-37.5" r="15"/><circle cx="37.5" r="15"/><path d="M10.6 10.6A15 15 0 1 0-10.6 10.6L0 21.2Z"/></g></svg>
+    buurtbabbel
+  </a>
+</header>
+
+<main class="narrow wo">
+  <section class="wo-card" data-state="loading">
+    <h1>Even laden</h1>
+    <p class="wo-text">Blijft dit staan? Beantwoord dan een mail van ons met het woord afmelden, of mail naar <a href="mailto:contact@buurtbabbel.app">contact@buurtbabbel.app</a>. Dan doen wij het voor je.</p>
+  </section>
+
+  <section class="wo-card" data-state="ask" hidden>
+    <h1 tabindex="-1">Wil je je afmelden?</h1>
+    <p class="wo-text">Je krijgt dan geen mail meer van BuurtBabbel. We wissen je e-mailadres, je postcode en je keuzes meteen. <span data-word="address"></span></p>
+    <button class="wo-button wo-wide" type="button" data-do="unsubscribe">Ja, meld me af</button>
+    <p class="wo-wrong" data-wrong role="alert"></p>
+    <div data-offers>
+      <hr class="rule">
+      <h2>Liever minder mail?</h2>
+      <div class="stack after">
+        <button class="wo-button wo-quiet" type="button" data-do="fortnightly" data-offer="fortnightly">Eén keer in de twee weken</button>
+        <button class="wo-button wo-quiet" type="button" data-do="pause" data-offer="pause">4 weken pauze</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="wo-card" data-state="ask-pause" hidden>
+    <h1 tabindex="-1">Vier weken pauze?</h1>
+    <p class="wo-text">Je krijgt dan vier weken geen mail. Daarna gaat het vanzelf weer verder. <span data-word="address"></span></p>
+    <button class="wo-button wo-wide" type="button" data-do="pause">Ja, 4 weken pauze</button>
+    <p class="wo-wrong" data-wrong role="alert"></p>
+    <p class="wo-text after">Liever helemaal stoppen? <button class="wo-link" type="button" data-show="ask">Meld je af</button></p>
+  </section>
+
+  <section class="wo-card" data-state="less" hidden>
+    <h1 tabindex="-1">Voortaan om de week</h1>
+    <p class="wo-text">Je krijgt één mail in de twee weken. De volgende komt <span data-word="next"></span>.</p>
+    <button class="wo-button wo-quiet wo-wide" type="button" data-do="weekly">Toch elke week</button>
+    <p class="wo-wrong" data-wrong role="alert"></p>
+    <p class="wo-text after">Toch helemaal stoppen? <button class="wo-link" type="button" data-show="ask">Meld je af</button></p>
+  </section>
+
+  <section class="wo-card" data-state="paused" hidden>
+    <h1 tabindex="-1">Je hebt vier weken pauze</h1>
+    <p class="wo-text">Je volgende mail komt <span data-word="next"></span>. Je hoeft niets te doen.</p>
+    <button class="wo-button wo-quiet wo-wide" type="button" data-do="resume">Toch geen pauze</button>
+    <p class="wo-wrong" data-wrong role="alert"></p>
+    <p class="wo-text after">Toch helemaal stoppen? <button class="wo-link" type="button" data-show="ask">Meld je af</button></p>
+  </section>
+
+  <section class="wo-card" data-state="again" hidden>
+    <h1 tabindex="-1">Goed, dat is teruggezet</h1>
+    <p class="wo-text">Je volgende mail komt <span data-word="next"></span>.</p>
+  </section>
+
+  <section class="wo-card" data-state="ended" hidden>
+    <h1 tabindex="-1">Je bent afgemeld</h1>
+    <p class="wo-text">Je e-mailadres is gewist. We bewaren nog 5 jaar een bewijs van je aanmelding en afmelding, zonder leesbaar adres. Daarmee kunnen we laten zien dat je de mail zelf had aangevraagd.</p>
+    <p class="wo-text">Was het per ongeluk? <a href="/weekoverzicht">Meld je opnieuw aan</a>.</p>
+    <hr class="rule">
+    <div data-reasons>
+      <h2 id="waarom">Waarom stop je?</h2>
+      <p class="wo-hint">Antwoorden hoeft niet. We zien niet van wie het komt.</p>
+      <div class="chips" role="group" aria-labelledby="waarom">
+        <button type="button" data-reason="too_often">Te vaak</button>
+        <button type="button" data-reason="not_nearby">Te weinig uit mijn buurt</button>
+        <button type="button" data-reason="not_interesting">Niet interessant</button>
+        <button type="button" data-reason="mistakes">Er klopte iets niet</button>
+        <button type="button" data-reason="app">Ik gebruik de app</button>
+        <button type="button" data-reason="other">Iets anders</button>
+      </div>
+    </div>
+    <p class="wo-text" data-thanks tabindex="-1" hidden>Dank je. Daar kunnen we iets mee.</p>
+  </section>
+
+  <section class="wo-card" data-state="gone" hidden>
+    <h1 tabindex="-1">Je bent al afgemeld</h1>
+    <p class="wo-text">Je krijgt geen weekoverzicht meer van ons. Toch weer wel? <a href="/weekoverzicht">Meld je opnieuw aan</a>.</p>
+  </section>
+
+  <section class="wo-card" data-state="bad-link" hidden>
+    <h1 tabindex="-1">Deze link klopt niet</h1>
+    <p class="wo-text">Waarschijnlijk is hij niet helemaal meegekomen. Klik onderaan een weekoverzicht op Afmelden.</p>
+    <p class="wo-text">Lukt het niet? Beantwoord een mail van ons met het woord afmelden, of mail naar <a href="mailto:contact@buurtbabbel.app">contact@buurtbabbel.app</a>. Dan doen wij het voor je.</p>
+  </section>
+
+  <section class="wo-card" data-state="no-link" hidden>
+    <h1 tabindex="-1">Open deze pagina vanuit je mail</h1>
+    <p class="wo-text">In elk weekoverzicht staat Afmelden, bovenaan en onderaan. Klik daarop, dan weten we om welk adres het gaat.</p>
+    <p class="wo-text">Heb je geen mail meer? Mail naar <a href="mailto:contact@buurtbabbel.app">contact@buurtbabbel.app</a>, vanaf het adres dat je wilt afmelden.</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-inner">
+    <nav aria-label="Meer">
+      <a href="/weekoverzicht">Over het weekoverzicht</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/support">Hulp en contact</a>
+    </nav>
+    <p>BuurtBabbel is van Thinkaholic, Coolsingel&nbsp;104, 3011&nbsp;AG Rotterdam, KvK&nbsp;65338340. <a href="mailto:contact@buurtbabbel.app">contact@buurtbabbel.app</a></p>
+  </div>
+</footer>
+</body>
+</html>

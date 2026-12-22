@@ -82,7 +82,8 @@ if (float && platform !== "desktop") {
 // Zoals assets/share/share.js: geen cookies, niets op het toestel, elke weergave een
 // eigen willekeurig id. Alleen op buurtbabbel.app, zodat previews en tests niet meetellen.
 const data = (() => { try { return JSON.parse($("#bb-data").textContent); } catch { return {}; } })();
-const viewId = crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2);
+// Eén id per weergave, ook voor het aanmeldblok van het weekoverzicht op deze pagina.
+const viewId = (globalThis.bbViewId ??= crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2));
 const measuring = /(^|\.)buurtbabbel\.app$/.test(location.hostname) && !!data.posthogKey && !REC;
 function send(event, props = {}) {
   if (!measuring) return;
@@ -700,6 +701,7 @@ for (const el of $$("section.band[data-scene]")) io.observe(el);
 // ---------------------------------------------------------------- balk, zwevende knop, lus
 const bar = $(".bar");
 const appSection = $(".app");
+const mailSection = $("#weekoverzicht");
 let lastY = scrollY;
 function sectionProgress(el) {
   const r = el.getBoundingClientRect(), max = el.offsetHeight - innerHeight;
@@ -716,10 +718,13 @@ function chrome(storyP, storyVisible, finaleVisible) {
   bar.dataset.tone = overStory ? story.tone || "dark" : "light";
   if (float) {
     // Niet over de app-uitleg heen: daar staat de uitleg onderin beeld, onder de telefoon,
-    // en zou de knop de laatste regels afdekken.
-    const ar = appSection ? appSection.getBoundingClientRect() : null;
-    const overApp = ar && ar.top < innerHeight - 96 && ar.bottom > innerHeight - 24;
-    const show = platform !== "desktop" && !finaleVisible && !overApp && (!storyVisible || storyP > 0.1);
+    // en zou de knop de laatste regels afdekken. En niet over het formulier voor de mail.
+    const under = (el) => {
+      const r = el?.getBoundingClientRect();
+      return !!r && r.top < innerHeight - 96 && r.bottom > innerHeight - 24;
+    };
+    const covers = under(appSection) || under(mailSection);
+    const show = platform !== "desktop" && !finaleVisible && !covers && (!storyVisible || storyP > 0.1);
     float.hidden = false;
     float.classList.toggle("is-away", !show);
     float.tabIndex = show ? 0 : -1;

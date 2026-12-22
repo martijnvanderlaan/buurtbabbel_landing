@@ -1,0 +1,200 @@
+/* De pagina's onder /weekoverzicht, licht en donker. Velden, knoppen en het aanmeldblok staan in
+   form.css. De kleuren zijn die van de app en van de mail zelf. */
+
+@font-face { font-family: "Gabarito"; font-weight: 800; font-display: swap; src: url("/assets/fonts/Gabarito-ExtraBold.woff2") format("woff2"); }
+@font-face { font-family: "Gabarito"; font-weight: 700; font-display: swap; src: url("/assets/fonts/Gabarito-Bold.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-weight: 400; font-display: swap; src: url("/assets/fonts/Figtree-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-weight: 500; font-display: swap; src: url("/assets/fonts/Figtree-Medium.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-weight: 600; font-display: swap; src: url("/assets/fonts/Figtree-SemiBold.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-weight: 700; font-display: swap; src: url("/assets/fonts/Figtree-Bold.woff2") format("woff2"); }
+
+:root {
+  color-scheme: light dark;
+  --wo-ink: #0C1819;
+  --wo-soft: #4A5858;
+  --wo-paper: #F2F5F5;
+  --wo-card: #fff;
+  --wo-line: #E2E6E6;
+  --wo-edge: #758383;
+  --wo-mist: #EAFBF9;
+  --wo-tile: #D5F6F2;
+  --wo-link: #04615C;
+  --wo-brand: #0B7670;
+  --wo-sun: #FFF4CC;
+  --display: "Gabarito", "Figtree", system-ui, sans-serif;
+  --gutter: clamp(16px, 5vw, 56px);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --wo-ink: #EFF4F4;
+    --wo-soft: #A9B7B7;
+    --wo-paper: #081010;
+    --wo-card: #141C1C;
+    --wo-line: #262F2F;
+    --wo-edge: #7F8E8E;
+    --wo-mist: #033633;
+    --wo-tile: #024D49;
+    --wo-hair: rgba(120, 216, 208, .22);
+    --wo-link: #78D8D0;
+    --wo-brand: #31BFB6;
+    --wo-button: #EFF4F4;
+    --wo-button-over: #fff;
+    --wo-on-button: #0C1819;
+    --wo-wrong: #FFB4AB;
+    --wo-sun: #4A3B00;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; scroll-padding-top: 20px; }
+body { margin: 0; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; background: var(--wo-paper); color: var(--wo-ink); font: 400 17px/1.55 "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif; }
+a { color: var(--wo-link); font-weight: 600; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+a:hover { color: var(--wo-ink); }
+:focus-visible { outline: 3px solid #31BFB6; outline-offset: 3px; border-radius: 6px; }
+[tabindex="-1"]:focus { outline: none; }
+[hidden] { display: none !important; }
+
+.skip { position: absolute; left: 12px; top: -80px; z-index: 5; padding: 12px 16px; border-radius: 12px; background: var(--wo-ink); color: var(--wo-paper); }
+.skip:focus { top: 12px; }
+
+.top, .foot-inner, .wide { width: min(1120px, 100% - 2 * var(--gutter)); margin-inline: auto; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0 8px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--wo-ink); font: 800 23px/1 var(--display); letter-spacing: -.02em; text-decoration: none; }
+.brand svg { display: block; border-radius: 9px; }
+.top nav { display: flex; gap: 22px; font-size: 16px; }
+.top nav a { padding: 8px 0; color: var(--wo-soft); text-decoration: none; }
+.top nav a:hover { color: var(--wo-ink); text-decoration: underline; }
+
+main { flex: 1; }
+h1, h2, h3 { margin: 0; font-family: var(--display); font-weight: 800; letter-spacing: -.02em; text-wrap: balance; }
+h2 { font-size: clamp(30px, 4vw, 44px); line-height: 1.05; margin-bottom: 14px; }
+.eyebrow { margin: 0 0 14px; color: var(--wo-link); font-size: 13px; font-weight: 700; letter-spacing: .06em; line-height: 1.2; text-transform: uppercase; }
+.lead { margin: 0; max-width: 34em; color: var(--wo-soft); font-size: clamp(17px, 1.5vw, 19px); text-wrap: pretty; }
+
+/* ---------- /weekoverzicht: kop, formulier en voorbeeld ---------- */
+.hero { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: 40px clamp(32px, 6vw, 88px); align-items: start; padding: clamp(28px, 6vw, 72px) 0 clamp(56px, 8vw, 104px); }
+.hero h1 { margin-bottom: 18px; font-size: clamp(35px, 4.6vw, 60px); line-height: 1.02; letter-spacing: -.028em; }
+.hero h1 span { display: block; }
+.hero [data-bb-weekoverzicht] { margin-top: 28px; }
+
+.sample { margin: 0; }
+.sample figcaption { margin: 14px 4px 0; color: var(--wo-soft); font-size: 15px; line-height: 1.45; }
+.inbox { display: grid; grid-template-columns: 44px 1fr auto; gap: 0 12px; align-items: center; margin-bottom: 12px; padding: 14px 18px 14px 14px; border: 1px solid var(--wo-line); border-radius: 20px; background: var(--wo-card); font-size: 15px; line-height: 1.35; }
+.inbox svg { grid-row: 1 / span 2; border-radius: 50%; }
+.inbox p { margin: 0; min-width: 0; }
+.inbox-from { font-weight: 700; }
+.inbox-when { color: var(--wo-soft); }
+.inbox-subject { grid-column: 2 / -1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.letter { position: relative; max-height: 640px; overflow: hidden; border-radius: 20px; background: var(--wo-card); box-shadow: 0 30px 60px -44px rgba(3, 54, 51, .55); }
+.letter::after { content: ""; position: absolute; inset: auto 0 0; height: 150px; background: linear-gradient(transparent, var(--wo-paper) 94%); }
+.letter-head { padding: 24px 24px 22px; background: #0B7670; color: #fff; }
+.letter-head p { margin: 0; font-size: 15px; line-height: 1.45; }
+.whole { white-space: nowrap; }
+.letter-head .letter-title { margin-bottom: 6px; font: 800 26px/1.12 var(--display); letter-spacing: -.015em; }
+.letter-block { padding: 20px 24px 4px; }
+.letter-block + .letter-block { border-top: 1px solid var(--wo-line); }
+.letter-name { margin: 0 0 12px; font: 700 19px/1.2 var(--display); }
+.letter ul { margin: 0; padding: 0; list-style: none; }
+.letter li { display: grid; grid-template-columns: 50px 1fr; gap: 14px; margin-bottom: 16px; }
+.letter li p { margin: 0; color: var(--wo-soft); font-size: 15px; line-height: 1.4; }
+.letter li strong { display: block; color: var(--wo-link); font-size: 16px; font-weight: 700; line-height: 1.3; }
+
+/* Het blokje van de mail: een getal met een woord eronder. */
+.tile { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 50px; height: 50px; border-radius: 13px; background: var(--wo-tile); color: var(--wo-link); font: 800 20px/1 var(--display); }
+.tile small { margin-top: 3px; font: 700 12px/1 "Figtree", system-ui, sans-serif; }
+
+/* ---------- /weekoverzicht: uitleg ---------- */
+.part { padding: clamp(56px, 8vw, 100px) 0; }
+.part-card { background: var(--wo-card); }
+.rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px clamp(28px, 5vw, 72px); margin: 40px 0 0; padding: 0; list-style: none; }
+.rules li { display: grid; grid-template-columns: 64px 1fr; gap: 18px; }
+.rules .tile { width: 64px; height: 64px; border-radius: 16px; font-size: 25px; }
+.rules .tile small { font-size: 13px; }
+.rules h3 { margin: 2px 0 4px; font-size: 21px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
+.rules p, .part p { max-width: 38em; text-wrap: pretty; }
+.rules p { margin: 0; color: var(--wo-soft); }
+.aside { margin: 40px 0 0; padding: 20px 24px; border-radius: 20px; background: var(--wo-mist); }
+.aside p { margin: 0; max-width: 60em; }
+.aside p + p { margin-top: 10px; }
+
+.split { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 28px clamp(32px, 6vw, 88px); align-items: start; }
+.split .lead + .lead { margin-top: 14px; }
+.choices { display: grid; gap: 18px; margin: 0; padding: 0; list-style: none; }
+.choices li { padding: 18px 22px 20px; border: 1px solid var(--wo-line); border-radius: 20px; background: var(--wo-card); }
+.choices h3 { margin-bottom: 10px; font-size: 18px; font-weight: 700; letter-spacing: 0; }
+.choices p { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.choices span { padding: 8px 14px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--wo-line); font-size: 16px; font-weight: 600; line-height: 1.25; }
+.choices .is-on { background: var(--wo-tile); box-shadow: none; color: var(--wo-link); }
+
+.kept { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.45; text-align: left; }
+.kept th, .kept td { padding: 14px 20px 14px 0; border-bottom: 1px solid var(--wo-line); vertical-align: top; }
+.kept thead th { padding-top: 0; color: var(--wo-soft); font-size: 14px; font-weight: 600; }
+.kept tbody th { width: 40%; font-weight: 700; }
+.kept td { color: var(--wo-soft); }
+.kept td:last-child { padding-right: 0; }
+
+.questions { border-top: 1px solid var(--wo-line); }
+.questions details { border-bottom: 1px solid var(--wo-line); }
+.questions summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 2px; font-size: 18px; font-weight: 700; line-height: 1.3; cursor: pointer; list-style: none; }
+.questions summary::-webkit-details-marker { display: none; }
+.questions summary::after { content: ""; flex: none; width: 9px; height: 9px; margin: 0 4px 4px 0; border: solid var(--wo-link); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.questions details[open] summary::after { margin-bottom: -4px; transform: rotate(225deg); }
+.questions p { margin: 0 0 20px; max-width: 40em; color: var(--wo-soft); }
+
+/* ---------- de pagina's achter een link in de mail ---------- */
+.narrow { width: min(600px, 100% - 2 * 16px); margin: clamp(12px, 5vh, 56px) auto 40px; }
+.narrow h1 { margin-bottom: 12px; font-size: clamp(30px, 6vw, 40px); line-height: 1.06; }
+.narrow [data-state="settings"] > .wo-text { margin-bottom: 22px; }
+.narrow h2 { margin: 0 0 6px; font-size: 21px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
+.narrow .wo-card + .wo-card { margin-top: 14px; }
+.narrow .wo-button { margin-top: 8px; }
+.stack { display: grid; gap: 10px; }
+.stack .wo-button { margin: 0; }
+.after { margin: 18px 0 0; }
+.rule { margin: 26px 0 22px; border: 0; border-top: 1px solid var(--wo-line); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+.chips button { min-height: 44px; padding: 10px 16px; border: 0; border-radius: 999px; background: var(--wo-mist); color: var(--wo-ink); font: 600 16px/1.2 "Figtree", system-ui, sans-serif; cursor: pointer; }
+.chips button:hover { background: var(--wo-tile); }
+
+/* Instellingen: elke groep een kaart. */
+.group { min-width: 0; margin: 0 0 14px; }
+.group legend { float: left; width: 100%; margin-bottom: 4px; padding: 0; font: 700 21px/1.2 var(--display); }
+.group legend + * { clear: both; }
+.group .wo-check { border-top: 1px solid var(--wo-line); padding: 13px 0; }
+.group .wo-check:first-of-type { border-top: 0; }
+.group .wo-check:last-child { padding-bottom: 0; }
+.group .two + .wo-check { border-top: 1px solid var(--wo-line); }
+.group .wo-check > span { padding-top: 1px; font-weight: 600; }
+.group .wo-check small { font-weight: 400; }
+.group .wo-hint { margin: 2px 0 6px; }
+.group .wo-row { margin-top: 10px; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
+.two .wo-check:nth-of-type(2) { border-top: 0; }
+.more { margin-top: 6px; border-top: 1px solid var(--wo-line); }
+.more summary { padding: 14px 0 10px; color: var(--wo-link); font-weight: 600; cursor: pointer; }
+.save { position: sticky; bottom: 0; margin: 0 -16px; padding: 12px 16px max(14px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--wo-paper) 26%); }
+.save .wo-button { width: 100%; margin: 0; }
+.save p { padding: 0 4px; text-align: center; }
+.saved { margin: 0; color: var(--wo-link); font-weight: 700; }
+.saved:not(:empty) { margin-bottom: 8px; }
+
+/* ---------- onderaan ---------- */
+.foot { margin-top: auto; padding: 32px 0 40px; border-top: 1px solid var(--wo-line); color: var(--wo-soft); font-size: 15px; line-height: 1.5; }
+.foot p { margin: 0; }
+.foot nav { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-bottom: 12px; }
+.foot a { color: inherit; }
+.foot a:hover { color: var(--wo-ink); }
+
+@media (max-width: 860px) {
+  .hero, .split, .rules { grid-template-columns: minmax(0, 1fr); }
+  .rules { gap: 28px; margin-top: 30px; }
+  .letter { max-height: 520px; }
+}
+@media (max-width: 560px) {
+  .kept thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .kept tr { display: block; padding: 14px 0; border-bottom: 1px solid var(--wo-line); }
+  .kept th, .kept td, .kept tbody th { display: block; width: auto; padding: 0; border: 0; }
+  .two { grid-template-columns: minmax(0, 1fr); }
+  .two .wo-check:nth-of-type(2) { border-top: 1px solid var(--wo-line); }
+}

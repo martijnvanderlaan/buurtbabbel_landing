@@ -1,0 +1,201 @@
+// Elke stand van het weekoverzicht: aanmelden, bevestigen, instellingen en afmelden.
+//
+// De pagina's praten met de backend. Hier speelt de test die na, zodat ook te zien is wat er
+// gebeurt bij een oude link, een fout of een backend die uit staat. Eén regel is één stand:
+// doe iets, en kijk of de juiste kop in beeld staat. qa.mjs toetst daarna wat er te zien is.
+
+const PLACE = { place: "AAAAAAAAAAAAAAAAAAAAAA", name: "Middelland", town: "Rotterdam" };
+const TOKEN = "#t=AQEBtest";
+
+const OPEN = { open: true, reason: null, nextMailOn: "2030-01-04" };
+const PREVIEW = {
+  ...PLACE,
+  events: 21,
+  notices: 2,
+  news: 1,
+  reachMeters: 3000,
+  worthSending: true,
+  examples: [
+    { title: "Kerstmarkt op het Heemraadsplein", meta: "za 20 dec, 14.00 uur · 400 m" },
+    { title: "Terras, Henegouwerlaan", meta: "200 m · vergunning gegeven" },
+  ],
+};
+const LESS = { address: "t•••@buurtbabbel.app", ...PLACE, frequency: "weekly", paused: false, nextMailOn: "2030-01-04", choices: null };
+const SETTINGS = {
+  ...LESS,
+  choices: {
+    reachMeters: null,
+    reachSteps: [1000, 3000, 10000, 20000],
+    events: true,
+    notices: true,
+    news: true,
+    hiddenEventTypes: ["sport"],
+    eventTypes: ["muziek", "kinderen", "sport", "cultuur", "markt", "etendrinken", "buiten"],
+    moment: "friday-morning",
+  },
+};
+const CONFIRMED = { status: "confirmed", name: PLACE.name, town: PLACE.town, atOnce: false, firstMailOn: "2030-01-04", manageToken: "AQEBnew" };
+
+/** Een antwoord dat geen 200 is, zoals de backend het geeft. */
+const refuse = (status, code) => ({ status, body: { error: code, code } });
+const click = (name) => (page) => page.getByRole("button", { name, exact: true }).click();
+
+const open = {
+  "GET /email/signup": OPEN,
+  "POST /email/place": PLACE,
+  [`GET /email/preview/${PLACE.place}`]: PREVIEW,
+  "POST /email/subscribe": { status: 202 },
+};
+
+export const scenes = [
+  {
+    path: "/weekoverzicht",
+    answers: open,
+    steps: [
+      { see: "Op vrijdag in je mail: wat er speelt in je buurt", also: "Je postcode" },
+      { do: click("Kijk wat er speelt"), also: "Vul je postcode in" },
+      {
+        do: async (page) => {
+          await page.getByLabel("Je postcode").fill("3021 ca");
+          await page.keyboard.press("Enter");
+        },
+        also: "Deze week: 21 activiteiten, 2 vergunningen en 1 nieuwsbericht",
+      },
+      { do: click("Meld me aan"), also: "Vul je e-mailadres in" },
+      {
+        do: async (page) => {
+          await page.getByLabel("Je e-mailadres").fill("test@buurtbabbel.app");
+          await click("Meld me aan")(page);
+        },
+        also: "Zet dit vinkje aan",
+      },
+      {
+        do: async (page) => {
+          await page.getByLabel("Ja, stuur mij het weekoverzicht").check();
+          await click("Meld me aan")(page);
+        },
+        see: "Nog één stap: kijk in je mail",
+      },
+    ],
+  },
+  {
+    path: "/weekoverzicht",
+    answers: { "GET /email/signup": { open: false, reason: "off", nextMailOn: null } },
+    steps: [{ see: "Op vrijdag in je mail: wat er speelt in je buurt", also: "Aanmelden kan op dit moment niet" }],
+  },
+  { path: "/weekoverzicht", answers: {}, steps: [{ also: "Aanmelden kan nu even niet" }] },
+  { path: "/", answers: open, only: "#weekoverzicht", steps: [{ see: "Liever per mail?", also: "Je postcode" }] },
+
+  {
+    path: `/weekoverzicht/bevestigen${TOKEN}`,
+    answers: { "POST /email/confirm": CONFIRMED },
+    steps: [{ see: "Nog één klik" }, { do: click("Ja, stuur mij het weekoverzicht"), see: "Je bent aangemeld", also: "vrijdag 4 januari" }],
+  },
+  {
+    path: `/weekoverzicht/bevestigen${TOKEN}`,
+    answers: { "POST /email/confirm": { ...CONFIRMED, status: "already" }, "POST /email/refuse": { status: 204 } },
+    steps: [{ do: click("Ja, stuur mij het weekoverzicht"), see: "Je was al aangemeld" }],
+  },
+  {
+    path: `/weekoverzicht/bevestigen${TOKEN}`,
+    answers: { "POST /email/refuse": { status: 204 } },
+    steps: [{ do: click("Nee, wis mijn adres"), see: "Je adres is gewist" }],
+  },
+  {
+    path: `/weekoverzicht/bevestigen${TOKEN}`,
+    answers: { "POST /email/confirm": refuse(410, "gone") },
+    steps: [{ do: click("Ja, stuur mij het weekoverzicht"), see: "Deze knop werkt niet meer" }],
+  },
+  {
+    path: `/weekoverzicht/bevestigen${TOKEN}`,
+    answers: { "POST /email/confirm": refuse(401, "bad-link") },
+    steps: [{ do: click("Ja, stuur mij het weekoverzicht"), see: "Deze link klopt niet" }],
+  },
+  { path: "/weekoverzicht/bevestigen", answers: {}, steps: [{ see: "Open deze pagina vanuit je mail" }] },
+
+  {
+    path: `/weekoverzicht/instellingen${TOKEN}`,
+    answers: { "GET /email/settings": SETTINGS, "PUT /email/settings": SETTINGS, "POST /email/place": refuse(404, "place"), "POST /email/data": { status: 202 } },
+    steps: [
+      { see: "Je weekoverzicht", also: "Middelland, Rotterdam" },
+      { do: (page) => page.getByText("Welke soorten activiteiten").first().click(), also: "Kunst en cultuur" },
+      {
+        do: async (page) => {
+          await click("Andere postcode")(page);
+          await page.getByLabel("Je nieuwe postcode").fill("9999 ZZ");
+          await click("Zoek")(page);
+        },
+        also: "Deze postcode kennen we niet",
+      },
+      { do: click("Stuur mij mijn gegevens"), also: "Je krijgt zo een mail met alles" },
+      { do: click("Bewaar"), also: "Bewaard. Je volgende mail komt vrijdag 4 januari." },
+    ],
+  },
+  {
+    path: `/weekoverzicht/instellingen${TOKEN}`,
+    answers: { "GET /email/settings": refuse(410, "expired"), "POST /email/link": { status: 202 } },
+    steps: [{ see: "Deze link is te oud" }, { do: click("Mail mij een nieuwe link"), see: "Kijk in je mail" }],
+  },
+  { path: `/weekoverzicht/instellingen${TOKEN}`, answers: { "GET /email/settings": refuse(503, "off") }, steps: [{ see: "Je instellingen laden niet" }] },
+  { path: `/weekoverzicht/instellingen${TOKEN}`, answers: { "GET /email/settings": refuse(410, "gone") }, steps: [{ see: "Je bent afgemeld" }] },
+  { path: `/weekoverzicht/instellingen${TOKEN}`, answers: { "GET /email/settings": refuse(401, "bad-link") }, steps: [{ see: "Deze link klopt niet" }] },
+  { path: "/weekoverzicht/instellingen", answers: {}, steps: [{ see: "Open deze pagina vanuit je mail" }] },
+  // Met een link voor minder mail kun je niets instellen: die hoort bij afmelden.
+  { path: `/weekoverzicht/instellingen${TOKEN}`, answers: { "GET /email/settings": LESS }, steps: [{ see: "Wil je je afmelden?" }] },
+
+  {
+    path: `/weekoverzicht/afmelden${TOKEN}`,
+    answers: {
+      "GET /email/settings": LESS,
+      "POST /email/less": (body) => ({ ...LESS, frequency: body.choice === "fortnightly" ? "fortnightly" : "weekly", paused: body.choice === "pause" }),
+      "POST /email/unsubscribe": { wasSubscribed: true },
+    },
+    steps: [
+      { see: "Wil je je afmelden?", also: "Het gaat om t•••@buurtbabbel.app." },
+      { do: click("Eén keer in de twee weken"), see: "Voortaan om de week", also: "vrijdag 4 januari" },
+      { do: click("Toch elke week"), see: "Goed, dat is teruggezet" },
+    ],
+  },
+  {
+    path: `/weekoverzicht/afmelden${TOKEN}&doe=pauze`,
+    answers: {
+      "GET /email/settings": LESS,
+      "POST /email/less": { ...LESS, paused: true },
+      "POST /email/unsubscribe": { wasSubscribed: true },
+    },
+    steps: [
+      { see: "Vier weken pauze?" },
+      { do: click("Ja, 4 weken pauze"), see: "Je hebt vier weken pauze" },
+      { do: click("Meld je af"), see: "Wil je je afmelden?" },
+      { do: click("Ja, meld me af"), see: "Je bent afgemeld" },
+      { do: click("Te vaak"), also: "Dank je." },
+    ],
+  },
+  // De backend zegt niet om wie het gaat, maar afmelden kan toch.
+  {
+    path: `/weekoverzicht/afmelden${TOKEN}`,
+    answers: { "GET /email/settings": refuse(410, "expired"), "POST /email/unsubscribe": refuse(503, "off") },
+    steps: [{ see: "Wil je je afmelden?" }, { do: click("Ja, meld me af"), also: "Dit werkt nu even niet" }],
+  },
+  { path: `/weekoverzicht/afmelden${TOKEN}`, answers: { "GET /email/settings": refuse(410, "gone") }, steps: [{ see: "Je bent al afgemeld" }] },
+  { path: `/weekoverzicht/afmelden${TOKEN}`, answers: { "GET /email/settings": refuse(401, "bad-link") }, steps: [{ see: "Deze link klopt niet" }] },
+  { path: "/weekoverzicht/afmelden", answers: {}, steps: [{ see: "Open deze pagina vanuit je mail" }] },
+];
+
+/** Laat de browser met onze antwoorden praten; wat er niet bij staat, is niet te bereiken. */
+export async function pretend(page, answers) {
+  await page.route("http://127.0.0.1:5080/**", async (route) => {
+    const request = route.request();
+    const cors = {
+      "Access-Control-Allow-Origin": new URL(page.url()).origin,
+      "Access-Control-Allow-Headers": "authorization, content-type",
+      "Access-Control-Allow-Methods": "GET, POST, PUT",
+    };
+    if (request.method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
+    let answer = answers[`${request.method()} ${new URL(request.url()).pathname}`];
+    if (answer === undefined) return route.abort();
+    if (typeof answer === "function") answer = answer(request.postDataJSON());
+    const { status, body } = "status" in answer && typeof answer.status === "number" ? answer : { status: 200, body: answer };
+    return route.fulfill({ status, headers: cors, contentType: "application/json", body: body === undefined ? "" : JSON.stringify(body) });
+  });
+}

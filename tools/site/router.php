@@ -1,7 +1,9 @@
 <?php
 // Alleen om lokaal te testen met de ingebouwde server van PHP:
 //   php -S 127.0.0.1:8123 -t . tools/site/router.php   (vanuit de root van de repo)
-// Doet hetzelfde als .htaccess op Hostinger: /pagina -> pagina.html, /e/<code> en /n/<code> -> item.php.
+// Doet hetzelfde als .htaccess op Hostinger: /pagina -> pagina.html, /e/<code> en /n/<code> -> item.php,
+// /weekoverzicht/<pagina> -> weekoverzicht-<pagina>.html (met dezelfde Content-Security-Policy, en
+// daarin de lokale backend).
 $root = realpath(__DIR__ . '/../..');
 $uri = urldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?? '/');
 if (preg_match('#^/(e|n)/([^/]*)/?$#', $uri, $m)) {
@@ -19,6 +21,9 @@ if (str_contains($uri, '..')) {
     http_response_code(400);
     return true;
 }
+if (preg_match('#^/weekoverzicht/(bevestigen|instellingen|afmelden)/?$#', $uri, $m)) {
+    $uri = '/weekoverzicht-' . $m[1];
+}
 $file = $root . $uri;
 if ($uri !== '/' && is_file($file)) {
     return false;
@@ -26,6 +31,10 @@ if ($uri !== '/' && is_file($file)) {
 foreach ([$file . '.html', rtrim($file, '/') . '/index.html'] as $page) {
     if (is_file($page)) {
         header('Content-Type: text/html; charset=utf-8');
+        if (str_starts_with($uri, '/weekoverzicht')
+            && preg_match('/Content-Security-Policy "([^"]+)"/', (string) file_get_contents($root . '/.htaccess'), $m)) {
+            header('Content-Security-Policy: ' . str_replace('https://api.buurtbabbel.app', 'http://127.0.0.1:5080', $m[1]));
+        }
         readfile($page);
         return true;
     }

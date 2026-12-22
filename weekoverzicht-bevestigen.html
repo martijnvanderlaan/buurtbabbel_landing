@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bevestig je aanmelding · Weekoverzicht van BuurtBabbel</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F2F5F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#081010" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/app-icon.png">
+<link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/weekoverzicht/form.css?v=dc149de250">
+<link rel="stylesheet" href="/assets/weekoverzicht/page.css?v=b253111ff6">
+<script type="application/json" id="bb-data">{"page":"weekoverzicht_confirm","posthogKey":"phc_t4n24ihnpAisjjniwUQ6CgUPYaKo7XC8wq4tEny8yikF"}</script>
+<script type="module" src="/assets/weekoverzicht/links.js?v=fbc8a10c6f"></script>
+</head>
+<body data-page="confirm">
+<header class="top">
+  <a class="brand" href="/">
+    <svg width="34" height="34" viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" fill="#0B7670"/><g transform="translate(512 490.8) scale(6.83)" fill="#fff"><circle cx="-37.5" r="15"/><circle cx="37.5" r="15"/><path d="M10.6 10.6A15 15 0 1 0-10.6 10.6L0 21.2Z"/></g></svg>
+    buurtbabbel
+  </a>
+</header>
+
+<main class="narrow wo">
+  <section class="wo-card" data-state="loading">
+    <h1>Even laden</h1>
+    <p class="wo-text">Blijft dit staan? Zet JavaScript aan in je browser, of open de link in een andere browser.</p>
+  </section>
+
+  <section class="wo-card" data-state="ask" hidden>
+    <h1 tabindex="-1">Nog één klik</h1>
+    <p class="wo-text">Klik op de knop en je krijgt het weekoverzicht in je mail. Nooit meer dan één mail per week, en afmelden kan altijd.</p>
+    <div class="stack">
+      <button class="wo-button" type="button" data-do="confirm">Ja, stuur mij het weekoverzicht</button>
+      <button class="wo-button wo-quiet" type="button" data-do="refuse">Nee, wis mijn adres</button>
+    </div>
+    <p class="wo-wrong" data-wrong role="alert"></p>
+  </section>
+
+  <section class="wo-card" data-state="confirmed" hidden>
+    <h1 tabindex="-1">Je bent aangemeld</h1>
+    <p class="wo-text">Je krijgt het weekoverzicht voor <strong data-word="place"></strong>. <span data-word="first"></span></p>
+    <p class="wo-text">Zet ons adres bij je contacten, dan komt de mail niet bij spam of ongewenste mail: <strong>weekoverzicht@post.buurtbabbel.app</strong></p>
+    <a class="wo-button wo-wide" data-settings href="/weekoverzicht">Stel je overzicht in</a>
+    <p class="wo-small">Hoe ver we kijken, wat je wilt zien en hoe vaak. Dat kan ook later, met Aanpassen in elke mail.</p>
+  </section>
+
+  <section class="wo-card" data-state="already" hidden>
+    <h1 tabindex="-1">Je was al aangemeld</h1>
+    <p class="wo-text">Je krijgt het weekoverzicht voor <strong data-word="place"></strong>. <span data-word="next"></span></p>
+    <a class="wo-button wo-wide" data-settings href="/weekoverzicht">Naar je instellingen</a>
+  </section>
+
+  <section class="wo-card" data-state="refused" hidden>
+    <h1 tabindex="-1">Je adres is gewist</h1>
+    <p class="wo-text">Je krijgt geen mail van ons, ook niet als iemand je adres nog een keer invult.</p>
+    <p class="wo-text">Wil je het weekoverzicht later toch? Mail dan naar <a href="mailto:contact@buurtbabbel.app">contact@buurtbabbel.app</a>.</p>
+  </section>
+
+  <section class="wo-card" data-state="gone" hidden>
+    <h1 tabindex="-1">Deze knop werkt niet meer</h1>
+    <p class="wo-text">De knop in de mail werkt 7 dagen. Daarna wissen we je adres. Wil je het weekoverzicht nog? Meld je dan opnieuw aan.</p>
+    <a class="wo-button wo-wide" href="/weekoverzicht">Opnieuw aanmelden</a>
+  </section>
+
+  <section class="wo-card" data-state="bad-link" hidden>
+    <h1 tabindex="-1">Deze link klopt niet</h1>
+    <p class="wo-text">Waarschijnlijk is hij niet helemaal meegekomen. Klik op de knop in je mail, of kopieer de hele link die eronder staat.</p>
+  </section>
+
+  <section class="wo-card" data-state="no-link" hidden>
+    <h1 tabindex="-1">Open deze pagina vanuit je mail</h1>
+    <p class="wo-text">Klik in de mail van BuurtBabbel op &lsquo;Bevestig mijn aanmelding&rsquo;. Geen mail gekregen? Kijk bij spam of ongewenste mail, of meld je opnieuw aan.</p>
+    <a class="wo-button wo-wide" href="/weekoverzicht">Naar het aanmelden</a>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-inner">
+    <nav aria-label="Meer">
+      <a href="/weekoverzicht">Over het weekoverzicht</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/support">Hulp en contact</a>
+    </nav>
+    <p>BuurtBabbel is van Thinkaholic, Coolsingel&nbsp;104, 3011&nbsp;AG Rotterdam, KvK&nbsp;65338340. <a href="mailto:contact@buurtbabbel.app">contact@buurtbabbel.app</a></p>
+  </div>
+</footer>
+</body>
+</html>
