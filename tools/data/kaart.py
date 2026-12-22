@@ -50,7 +50,7 @@ NOTICES = [
      "street": "Henegouwerlaan", "address": "Henegouwerlaan 41B"},
     {"kind": "bomen", "title": "Bomen kappen", "status": "Aanvraag", "m": 400,
      "street": "Jan Porcellisstraat", "address": "Jan Porcellisstraat 37A"},
-    {"kind": "horeca", "title": "Coffeeshop", "status": "Reageren tot 22 jan", "m": 500,
+    {"kind": "horeca", "title": "Coffeeshop", "status": "Reageren tot 21 jan", "m": 500,
      "street": "1e Middellandstraat", "address": "1e Middellandstraat 10A"},
 ]
 

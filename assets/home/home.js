@@ -133,7 +133,7 @@ mq.addEventListener("change", (e) => setReduced(e.matches));
 
 // ---------------------------------------------------------------- data
 const VERSION_WEEK = "/assets/home/data/week.json?v=65af9d7061";
-const VERSION_STAD = "/assets/home/data/stad.json?v=62d48c28ab";
+const VERSION_STAD = "/assets/home/data/stad.json?v=36aa6baa2d";
 function int16Pairs(b64) {
   const bin = atob(b64);
   const bytes = new Uint8Array(bin.length);
