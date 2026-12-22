@@ -1,0 +1,269 @@
+// Het aanmeldblok van het weekoverzicht: op /weekoverzicht, op de homepage en op de buurtpagina's.
+//
+// Zet een leeg element neer en laad form.css en dit script:
+//
+//   <div data-bb-weekoverzicht data-bb-from="buurtpagina" data-bb-place="<22 tekens>" data-bb-name="Middelland"></div>
+//
+//   data-bb-from    op welke pagina het blok staat, één woord; gaat mee met de aanmelding
+//   data-bb-place   de plek van de pagina, zoals de backend hem kent; zonder vraagt het blok een postcode
+//   data-bb-name    hoe die plek heet
+//   data-bb-bare    zonder kop en inleiding: de pagina heeft ze zelf
+//   data-bb-tell    zeg het als aanmelden niet kan; zonder dit blijft het blok dan weg
+//
+// Het blok verschijnt pas als de backend zegt dat aanmelden kan (GET /email/signup). Staat het in
+// een element met `data-bb-weekoverzicht-around` en `hidden`, dan verschijnt dat mee. Tijdens de
+// proef is het alleen te zien met ?proef achter het adres; dan krijgen alleen onze eigen
+// testadressen mail.
+
+import { call, dayOf, placeOf, problem, send, whileBusy } from "/assets/weekoverzicht/api.js?v=74b3192ced";
+
+/** Welke tekst bij het vinkje staat; docs/weekoverzicht.md in de app-repo houdt elke versie bij. */
+const TEXT_VERSION = "2026-12";
+const CONSENT = "Ja, stuur mij het weekoverzicht. Ik ben 16 jaar of ouder.";
+
+/** Zoveel dingen staan er hoogstens in een mail. */
+const MOST_ITEMS = 10;
+
+const POSTCODE = /^\s*[1-9]\d{3}\s?[a-z]{2}\s*$/i;
+
+const PLACE_PROBLEMS = {
+  place: "Deze postcode kennen we niet. Klopt hij? Het zijn vier cijfers en twee letters.",
+};
+const ADDRESS_PROBLEMS = {
+  email: "Dit adres klopt niet helemaal. Het ziet eruit als naam@voorbeeld.nl.",
+  domain: "Op dit adres kan niemand mail krijgen. Klopt het deel achter het apenstaartje?",
+  "domain-limit": "Er zijn vandaag al veel aanmeldingen met dit soort adres. Probeer het morgen weer, of neem een ander adres.",
+};
+
+let blocks = 0;
+
+const markup = (id, level) => `
+  <div class="wo-head" data-part="head">
+    <h2 class="wo-title" id="wo-title-${id}" data-part="title"></h2>
+    <p class="wo-lead">Activiteiten voor het weekend, vergunningen dicht bij huis en nieuws uit je plaats. Je krijgt nooit meer dan één mail per week. Is er te weinig te melden, dan slaan we een week over. Je hebt er geen app voor nodig.</p>
+  </div>
+  <div class="wo-card">
+    <p class="wo-test" data-part="test" hidden>Proef: alleen onze eigen testadressen krijgen een mail.</p>
+    <p class="wo-text" data-part="closed" hidden></p>
+    <form data-part="place" novalidate hidden>
+      <label class="wo-label" for="wo-postcode-${id}">Je postcode</label>
+      <p class="wo-hint" id="wo-postcode-hint-${id}">Zo weten we wat bij jou in de buurt is. Je huisnummer vragen we niet.</p>
+      <div class="wo-row">
+        <input class="wo-input wo-postcode" id="wo-postcode-${id}" name="postal-code" type="text" maxlength="8" autocomplete="postal-code" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-describedby="wo-postcode-hint-${id} wo-postcode-wrong-${id}">
+        <button class="wo-button" type="submit">Kijk wat er speelt</button>
+      </div>
+      <p class="wo-wrong" id="wo-postcode-wrong-${id}" role="alert"></p>
+    </form>
+    <form data-part="address" novalidate hidden>
+      <div class="wo-found" data-part="found" role="group" aria-label="Je buurt" tabindex="-1">
+        <p class="wo-place"><strong data-part="name"></strong> <button class="wo-link" type="button" data-part="other">Andere postcode</button></p>
+        <p class="wo-count" data-part="count" role="status"></p>
+        <ul class="wo-examples" data-part="examples" hidden></ul>
+      </div>
+      <label class="wo-label" for="wo-email-${id}">Je e-mailadres</label>
+      <input class="wo-input" id="wo-email-${id}" name="email" type="email" maxlength="254" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-describedby="wo-email-wrong-${id}">
+      <p class="wo-wrong" id="wo-email-wrong-${id}" role="alert"></p>
+      <label class="wo-check"><input type="checkbox" name="consent" aria-describedby="wo-consent-wrong-${id}"><span>${CONSENT}</span></label>
+      <p class="wo-wrong" id="wo-consent-wrong-${id}" role="alert"></p>
+      <button class="wo-button wo-wide" type="submit">Meld me aan</button>
+      <p class="wo-wrong" data-part="general" role="alert"></p>
+      <p class="wo-small">Gratis en zonder reclame. Afmelden kan in elke mail. <a class="wo-link" href="/weekoverzicht#wat-we-bewaren">Wat we van je bewaren</a></p>
+    </form>
+    <div data-part="done" hidden>
+      <h${level} class="wo-title" tabindex="-1" data-part="done-title">Nog één stap: kijk in je mail</h${level}>
+      <p class="wo-text">Op <strong data-part="sent-to"></strong> krijg je een mail van BuurtBabbel. Het onderwerp is &lsquo;Bevestig je aanmelding voor het weekoverzicht&rsquo;. Klik in die mail op de knop. Pas daarna ben je aangemeld. <span data-part="first"></span></p>
+      <p class="wo-text">Na tien minuten nog niets? Kijk bij spam of ongewenste mail. Was je al aangemeld? Dan staat dat in de mail.</p>
+      <p class="wo-text">Klopt het adres niet? <button class="wo-link" type="button" data-part="again">Vul het opnieuw in</button></p>
+      <p class="wo-small">Doe je niets, dan krijg je geen overzicht. We wissen je adres na 7 dagen.</p>
+    </div>
+  </div>`;
+
+function mount(box, { state, testing, nextMailOn }) {
+  const id = ++blocks;
+  const from = box.dataset.bbFrom || "website";
+  const bare = "bbBare" in box.dataset;
+  box.classList.add("wo");
+  box.innerHTML = markup(id, bare ? 2 : 3);
+  const part = (name) => box.querySelector(`[data-part="${name}"]`);
+  const [placeForm, addressForm, done] = [part("place"), part("address"), part("done")];
+  const postcode = placeForm.querySelector("input");
+  const [email, consent] = addressForm.querySelectorAll("input");
+  let place = null;
+
+  part("test").hidden = !testing;
+  if (nextMailOn) part("first").textContent = `Je eerste overzicht komt ${dayOf(nextMailOn)}.`;
+  if (bare) {
+    part("head").remove();
+  } else {
+    const name = box.dataset.bbName;
+    part("title").textContent = `Op vrijdag in je mail: wat er speelt ${name ? `rond ${name}` : "in je buurt"}`;
+    box.setAttribute("role", "region");
+    box.setAttribute("aria-labelledby", `wo-title-${id}`);
+  }
+
+  // Eén van de drie: de postcode, het adres, of wat je nu moet doen.
+  function only(shown) {
+    for (const each of [placeForm, addressForm, done]) each.hidden = each !== shown;
+  }
+
+  function wrong(field, text) {
+    const line = box.querySelector(`#${field.getAttribute("aria-describedby").split(" ").pop()}`);
+    line.textContent = text;
+    if (text) {
+      field.setAttribute("aria-invalid", "true");
+      field.focus();
+      send("weekoverzicht_form_error", { from, field: field.name });
+    } else {
+      field.removeAttribute("aria-invalid");
+    }
+  }
+
+  function choose(found) {
+    place = found;
+    part("name").textContent = placeOf(found);
+    part("count").textContent = "";
+    part("examples").hidden = true;
+    only(addressForm);
+  }
+
+  async function showWeek(of) {
+    const [count, examples] = [part("count"), part("examples")];
+    count.textContent = "We kijken wat er deze week speelt…";
+    const answer = await call("GET", `/email/preview/${of}`);
+    if (place?.place !== of) return; // intussen een andere postcode
+    if (!answer.ok) {
+      count.textContent = "";
+      send("weekoverzicht_place", { from, result: answer.code });
+      return;
+    }
+    count.textContent = weekInWords(answer.data);
+    part("first").hidden = !answer.data.worthSending; // dan is die dag niet te beloven
+    examples.replaceChildren(...answer.data.examples.map(exampleOf));
+    examples.hidden = answer.data.examples.length === 0;
+    send("weekoverzicht_place", { from, result: answer.data.worthSending ? "enough" : "too_little" });
+  }
+
+  placeForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    wrong(postcode, "");
+    if (!POSTCODE.test(postcode.value)) {
+      wrong(postcode, "Vul je postcode in: vier cijfers en twee letters, zoals 3021 CA.");
+      return;
+    }
+    whileBusy(event.submitter ?? placeForm.querySelector("button"), "Even kijken…", async () => {
+      const answer = await call("POST", "/email/place", { body: { postcode: postcode.value.trim() } });
+      if (!answer.ok) {
+        wrong(postcode, PLACE_PROBLEMS[answer.code] ?? problem(answer));
+        return;
+      }
+      choose(answer.data);
+      showWeek(answer.data.place);
+      part("found").focus({ preventScroll: true });
+      box.scrollIntoView({ block: "nearest" });
+    });
+  });
+
+  addressForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    for (const field of [email, consent]) wrong(field, "");
+    part("general").textContent = "";
+    const address = email.value.trim();
+    // Het hele oordeel is aan de backend; dit vangt een leeg of half adres af.
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
+      wrong(email, address ? ADDRESS_PROBLEMS.email : "Vul je e-mailadres in.");
+      return;
+    }
+    if (!consent.checked) {
+      wrong(consent, "Zet dit vinkje aan als je het weekoverzicht wilt.");
+      return;
+    }
+    whileBusy(addressForm.querySelector("button[type=submit]"), "Even wachten…", async () => {
+      const answer = await call("POST", "/email/subscribe", {
+        body: { email: address, place: place.place, consent: true, source: from, textVersion: TEXT_VERSION },
+      });
+      if (ADDRESS_PROBLEMS[answer.code]) {
+        wrong(email, ADDRESS_PROBLEMS[answer.code]);
+      } else if (!answer.ok) {
+        part("general").textContent = problem(answer);
+        send("weekoverzicht_form_error", { from, field: answer.code });
+      } else {
+        part("sent-to").textContent = address;
+        only(done);
+        part("done-title").focus({ preventScroll: true });
+        box.scrollIntoView({ block: "nearest" });
+        send("weekoverzicht_requested", { from });
+      }
+    });
+  });
+
+  part("other").addEventListener("click", () => {
+    place = null;
+    only(placeForm);
+    postcode.focus();
+    postcode.select();
+  });
+
+  part("again").addEventListener("click", () => {
+    only(addressForm);
+    email.focus();
+    email.select();
+  });
+
+  if (state !== "open") {
+    part("closed").textContent = CLOSED[state] ?? CLOSED.off;
+    part("closed").hidden = false;
+  } else if (box.dataset.bbPlace) {
+    // De pagina gaat zelf al over deze plek en laat zien wat er speelt: niets op te halen.
+    choose({ place: box.dataset.bbPlace, name: box.dataset.bbName || "deze buurt" });
+  } else {
+    only(placeForm);
+  }
+}
+
+const CLOSED = {
+  off: "Aanmelden kan op dit moment niet. Kijk hier binnenkort nog eens.",
+  paused: "Aanmelden kan nu even niet. Probeer het later nog eens.",
+  full: "Aanmelden lukt vandaag niet meer. Probeer het morgen weer.",
+};
+
+/** "Deze week: 12 activiteiten, 3 vergunningen en 1 nieuwsbericht. ..." */
+function weekInWords({ events, notices, news, worthSending }) {
+  const counts = [
+    [events, "activiteit", "activiteiten"],
+    [notices, "vergunning", "vergunningen"],
+    [news, "nieuwsbericht", "nieuwsberichten"],
+  ].filter(([n]) => n > 0).map(([n, one, more]) => `${n} ${n === 1 ? one : more}`);
+  if (counts.length === 0) {
+    return "Deze week vonden we hier niets. Meld je gerust aan: zodra er genoeg te melden is, krijg je een mail.";
+  }
+  const list = counts.length === 1 ? counts[0] : `${counts.slice(0, -1).join(", ")} en ${counts.at(-1)}`;
+  if (!worthSending) return `Deze week: ${list}. Dat is te weinig voor een mail. Je krijgt er hier dus niet elke week een.`;
+  return events + notices + news > MOST_ITEMS
+    ? `Deze week: ${list}. Daar kiezen we er hoogstens ${MOST_ITEMS} uit, zoals:`
+    : `Deze week: ${list}. Zoals:`;
+}
+
+function exampleOf({ title, meta }) {
+  const line = document.createElement("li");
+  const name = document.createElement("strong");
+  const about = document.createElement("span");
+  name.textContent = title;
+  about.textContent = meta;
+  line.append(name, about);
+  return line;
+}
+
+// De andere pagina's met een blok melden hun bezoek zelf.
+if (document.body.dataset.page === "weekoverzicht") send("$pageview");
+
+const boxes = [...document.querySelectorAll("[data-bb-weekoverzicht]")];
+if (boxes.length > 0) {
+  const { open, reason, nextMailOn } = (await call("GET", "/email/signup")).data ?? { reason: "paused" };
+  const testing = reason === "test" && new URLSearchParams(location.search).has("proef");
+  const state = open || testing ? "open" : reason;
+  for (const box of boxes) {
+    if (state !== "open" && !("bbTell" in box.dataset)) continue;
+    mount(box, { state, testing, nextMailOn });
+    box.closest("[data-bb-weekoverzicht-around]")?.removeAttribute("hidden");
+  }
+}

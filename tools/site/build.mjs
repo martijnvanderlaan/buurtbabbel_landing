@@ -29,6 +29,10 @@ const pages = [
   "kindveiligheid.html",
   "privacy.html",
   "support.html",
+  "weekoverzicht.html",
+  "weekoverzicht-bevestigen.html",
+  "weekoverzicht-instellingen.html",
+  "weekoverzicht-afmelden.html",
   "download/index.html",
 ];
 
@@ -82,7 +86,7 @@ execFileSync(
   else remember(file);
 }
 
-// 3. Versienummers: eerst de data (die home.js laadt), dan home.js en de CSS (die de pagina's laden).
+// 3. Versienummers: eerst wat scripts zelf laden, dan de scripts en de CSS (die de pagina's laden).
 function stamp(file, assets) {
   const path = join(root, file);
   if (!existsSync(path)) return;
@@ -98,12 +102,29 @@ function stamp(file, assets) {
 }
 
 stamp("assets/home/home.js", ["assets/home/data/week.json", "assets/home/data/stad.json"]);
+for (const script of ["signup", "links"]) {
+  stamp(`assets/weekoverzicht/${script}.js`, ["assets/weekoverzicht/api.js"]);
+}
 for (const page of pages) {
-  stamp(page, ["assets/css/tailwind.css", "assets/home/home.css", "assets/home/home.js"]);
+  stamp(page, [
+    "assets/css/tailwind.css",
+    "assets/home/home.css",
+    "assets/home/home.js",
+    "assets/weekoverzicht/form.css",
+    "assets/weekoverzicht/page.css",
+    "assets/weekoverzicht/signup.js",
+    "assets/weekoverzicht/links.js",
+  ]);
 }
 
 // 4. Verwijzingen controleren: elk lokaal bestand waar een pagina naar wijst, moet bestaan.
-const routes = { "/": "index.html", "/download": "download/index.html" };
+const routes = {
+  "/": "index.html",
+  "/download": "download/index.html",
+  "/weekoverzicht/bevestigen": "weekoverzicht-bevestigen.html",
+  "/weekoverzicht/instellingen": "weekoverzicht-instellingen.html",
+  "/weekoverzicht/afmelden": "weekoverzicht-afmelden.html",
+};
 const dynamic = /^\/(e|n)\/|^\/item\.php|^\/\.well-known\//;
 const problems = [];
 for (const page of pages) {

@@ -1,3 +1,6 @@
 {
-  "cleanUrls": true
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/weekoverzicht/:page(bevestigen|instellingen|afmelden)", "destination": "/weekoverzicht-:page" }
+  ]
 }
