@@ -122,7 +122,6 @@ async function visit(context, name, { path, answers, only, steps }) {
   const { page, errors } = await openTab(context);
   await pretend(page, answers);
   await page.goto(base + path, { waitUntil: "load" });
-  await page.evaluate(() => document.fonts.ready);
   let label = `${name} ${path}`;
   try {
     for (const { do: act, see, also } of steps) {
@@ -130,6 +129,7 @@ async function visit(context, name, { path, answers, only, steps }) {
       label = `${name} ${path} "${also ?? see}"`;
       if (see) await page.getByRole("heading", { name: see, exact: true }).waitFor({ timeout: 5000 });
       if (also) await page.getByText(also).first().waitFor({ timeout: 5000 });
+      await page.evaluate(() => document.fonts.ready);
       await audit(page, label, only ? { include: [[only]] } : undefined);
       const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       if (wide > 0) fail(`${label}: de pagina is ${wide} px te breed`);
