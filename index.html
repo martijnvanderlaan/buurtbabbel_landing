@@ -28,14 +28,17 @@
 
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/home/home.css?v=2e60f16a40">
+<link rel="stylesheet" href="/assets/home/home.css?v=8b8cb61cd6">
 <link rel="stylesheet" href="/assets/weekoverzicht/form.css?v=dc149de250">
-<script type="module" src="/assets/home/home.js?v=737b0f6d91"></script>
+<link rel="stylesheet" href="/assets/places/search.css?v=8a880aed22">
+<script type="module" src="/assets/home/home.js?v=1420be4769"></script>
 <script type="module" src="/assets/weekoverzicht/signup.js?v=1b5e8d4fad"></script>
+<script src="/assets/places/places.js?v=522dfe3bc2" defer></script>
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"Organization","@id":"https://buurtbabbel.app/#org","name":"BuurtBabbel","url":"https://buurtbabbel.app/","logo":"https://buurtbabbel.app/app-icon.png"},
+{"@type":"WebSite","@id":"https://buurtbabbel.app/#website","name":"BuurtBabbel","alternateName":"buurtbabbel.app","url":"https://buurtbabbel.app/","inLanguage":"nl","publisher":{"@id":"https://buurtbabbel.app/#org"}},
 {"@type":"MobileApplication","name":"BuurtBabbel","operatingSystem":"iOS, Android","applicationCategory":"LifestyleApplication","inLanguage":"nl","description":"Events, nieuws en wat de gemeente van plan is, bij jou om de hoek.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"publisher":{"@id":"https://buurtbabbel.app/#org"},"downloadUrl":["https://apps.apple.com/app/id6785822711","https://play.google.com/store/apps/details?id=app.buurtbabbel.buurtbabbel"]}
 ]}
 </script>
@@ -65,7 +68,8 @@
   <a class="wordmark" href="#top" aria-label="BuurtBabbel, naar het begin">
     <span aria-hidden="true">buurtbabbel</span><svg class="wordmark-mark" viewBox="-52.5 -15 105 36.2132" aria-hidden="true" focusable="false"><circle cx="-37.5" cy="0" r="15"/><circle cx="37.5" cy="0" r="15"/><path class="wordmark-pin" d="M10.6066 10.6066A15 15 0 1 0 -10.6066 10.6066L0 21.2132Z"/></svg>
   </a>
-  <nav class="bar-nav" aria-label="Op deze pagina">
+  <nav class="bar-nav" aria-label="Menu">
+    <a href="/in-de-buurt" data-cta="nav_buurt">Jouw buurt</a>
     <a href="#om-de-hoek">Om de hoek</a>
     <a href="#app">De app</a>
     <a href="#vragen">Vragen</a>
@@ -99,6 +103,7 @@
           <img src="/assets/home/qr-download.svg" width="72" height="72" alt="" decoding="async">
           <span>Of scan met je telefoon</span>
         </a>
+        <a class="hero-look" href="/in-de-buurt" data-cta="hero_buurt">Of kijk eerst in je buurt</a>
       </div>
       <p class="count"><b class="count-num" data-count="11921">11.921</b> <span>bekendmakingen van 339 gemeenten, van 7 tot en met 13 december. Elke stip op de kaart is er een.</span></p>
     </div>
@@ -121,6 +126,27 @@
     </div>
 
     <p class="scroll-hint" aria-hidden="true"><i></i>Scroll</p>
+  </div>
+</section>
+
+<!-- En bij jou? De buurtpagina's, ook zonder de app (assets/places/places.js) -->
+<section class="band band-look" id="jouw-buurt" aria-labelledby="look-title" data-scene="jouw_buurt">
+  <div class="wrap split">
+    <div class="split-text">
+      <p class="eyebrow">Jouw buurt</p>
+      <h2 class="h2" id="look-title">En bij jou?</h2>
+      <p class="sub">Kies je stad, dorp of wijk. Je ziet meteen wat er te doen is, het nieuws en wat de gemeente van plan is. Daar heb je de app niet voor nodig.</p>
+    </div>
+    <form class="search" action="/in-de-buurt" role="search" data-place-search>
+      <label for="q">Stad, dorp of wijk</label>
+      <div class="search-field">
+        <input id="q" name="q" type="search" maxlength="60" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" required>
+        <button class="search-go" type="submit">Zoek</button>
+      </div>
+      <p class="search-status" role="status"></p>
+      <ul class="hits" data-hits hidden></ul>
+      <button class="search-near" type="button" data-near hidden>Gebruik mijn locatie</button>
+    </form>
   </div>
 </section>
 
@@ -459,6 +485,8 @@
     <p class="foot-word" aria-hidden="true">buurtbabbel</p>
     <div class="foot-grid">
       <nav aria-label="Over BuurtBabbel">
+        <a href="/in-de-buurt">In de buurt</a>
+        <a href="/bronnen">Bronnen</a>
         <a href="/privacy">Privacy</a>
         <a href="/support">Hulp en contact</a>
         <a href="/agenda">Plannen in je agenda</a>
