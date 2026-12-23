@@ -25,6 +25,8 @@
 }
 .wo *, .wo *::before, .wo *::after { box-sizing: border-box; }
 .wo [hidden] { display: none !important; }
+/* Een deel dat plaatsmaakt: meteen uit beeld, een tel later weg (showOnly in api.js). */
+.wo .wo-leaving { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .wo :focus-visible { outline: 3px solid #31BFB6; outline-offset: 2px; }
 .wo [tabindex="-1"]:focus { outline: none; }
 

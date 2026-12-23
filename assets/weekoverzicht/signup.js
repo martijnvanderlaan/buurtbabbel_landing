@@ -18,7 +18,7 @@
 // proef is het alleen te zien met ?proef achter het adres; dan krijgen alleen onze eigen
 // testadressen mail.
 
-import { call, dayOf, placeOf, problem, send, whileBusy } from "/assets/weekoverzicht/api.js?v=8ed795d5f0";
+import { call, dayOf, placeOf, problem, send, turnTo, whileBusy } from "/assets/weekoverzicht/api.js?v=c4d17c3bad";
 
 /** Welke tekst bij het vinkje staat; docs/weekoverzicht.md in de app-repo houdt elke versie bij. */
 const TEXT_VERSION = "2026-12";
@@ -72,8 +72,8 @@ const markup = (id, level) => `
       <p class="wo-wrong" id="wo-postcode-wrong-${id}" role="alert"></p>
     </form>
     <form data-part="address" novalidate hidden>
-      <div class="wo-found" data-part="found" role="group" aria-label="Je buurt" tabindex="-1">
-        <p class="wo-place"><strong data-part="name"></strong> <button class="wo-link" type="button" data-part="other">Andere postcode</button></p>
+      <div class="wo-found" data-part="found" role="group" aria-labelledby="wo-name-${id}" tabindex="-1">
+        <p class="wo-place"><strong id="wo-name-${id}" data-part="name"></strong> <button class="wo-link" type="button" data-part="other">Andere postcode</button></p>
         <p class="wo-count" data-part="count" role="status"></p>
         <ul class="wo-examples" data-part="examples" hidden></ul>
         <p class="wo-elsewhere" data-part="elsewhere" hidden>In <span data-part="town"></span> zelf vonden we deze week geen activiteiten. Ken je een agenda die we missen? Mail de link naar <a class="wo-link" href="mailto:contact@buurtbabbel.app">contact@buurtbabbel.app</a>.</p>
@@ -121,9 +121,7 @@ function mount(box, { state, testing, nextMailOn, atOnce }) {
   }
 
   // Eén van de drie: de postcode, het adres, of wat je nu moet doen.
-  function only(shown) {
-    for (const each of [placeForm, addressForm, done]) each.hidden = each !== shown;
-  }
+  const turn = (shown, target) => turnTo([placeForm, addressForm, done], shown, target);
 
   function wrong(field, text) {
     const line = box.querySelector(`#${field.getAttribute("aria-describedby").split(" ").pop()}`);
@@ -137,26 +135,27 @@ function mount(box, { state, testing, nextMailOn, atOnce }) {
     }
   }
 
-  function choose(found) {
+  function choose(found, target) {
     place = found;
     part("name").textContent = placeOf(found);
     part("count").textContent = "";
     part("examples").hidden = true;
     part("elsewhere").hidden = true;
-    only(addressForm);
+    return turn(addressForm, target);
   }
 
-  async function showWeek(of) {
+  async function showWeek(of, turned) {
     const [count, examples] = [part("count"), part("examples")];
     count.textContent = "We kijken wat er deze week speelt…";
     part("found").classList.add("wo-looking");
     const answer = await call("GET", `/email/preview/${of}`);
+    await turned; // een schermlezer noemt eerst de plek, dan wat er speelt
     if (place?.place !== of) return; // intussen een andere postcode
     part("found").classList.remove("wo-looking");
     if (!answer.ok) {
       count.textContent = "";
       send("weekoverzicht_place", { from, result: answer.code });
-      if (answer.code === "place") only(placeForm); // een buurt uit de app die wij niet kennen
+      if (answer.code === "place") turn(placeForm); // een buurt uit de app die wij niet kennen
       return;
     }
     part("name").textContent = placeOf(answer.data);
@@ -182,10 +181,10 @@ function mount(box, { state, testing, nextMailOn, atOnce }) {
         wrong(postcode, PLACE_PROBLEMS[answer.code] ?? problem(answer));
         return;
       }
-      choose(answer.data);
-      showWeek(answer.data.place);
-      part("found").focus({ preventScroll: true });
+      const turned = choose(answer.data, part("found"));
+      showWeek(answer.data.place, turned);
       box.scrollIntoView({ block: "nearest" });
+      await turned;
     });
   });
 
@@ -217,26 +216,21 @@ function mount(box, { state, testing, nextMailOn, atOnce }) {
         send("weekoverzicht_form_error", { from, field: answer.code });
       } else {
         part("sent-to").textContent = address;
-        only(done);
-        part("done-title").focus({ preventScroll: true });
+        const turned = turn(done, part("done-title"));
         box.scrollIntoView({ block: "nearest" });
         send("weekoverzicht_requested", { from });
+        await turned;
       }
     });
   });
 
   part("other").addEventListener("click", () => {
     place = null;
-    only(placeForm);
-    postcode.focus();
-    postcode.select();
+    postcode.value = "";
+    turn(placeForm, postcode);
   });
 
-  part("again").addEventListener("click", () => {
-    only(addressForm);
-    email.focus();
-    email.select();
-  });
+  part("again").addEventListener("click", () => { turn(addressForm, email); });
 
   if (state !== "open") {
     part("closed").textContent = CLOSED[state] ?? CLOSED.off;
@@ -248,7 +242,7 @@ function mount(box, { state, testing, nextMailOn, atOnce }) {
     choose({ place: followed, name: "Je buurt in de app" });
     showWeek(followed);
   } else {
-    only(placeForm);
+    turn(placeForm);
   }
 }
 

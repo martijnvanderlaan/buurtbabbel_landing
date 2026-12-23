@@ -19,7 +19,7 @@ import { pretend, scenes as weekoverzicht } from "./qa-weekoverzicht.mjs";
 const require = createRequire(import.meta.url);
 const axeSource = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 const base = (process.env.BASE_URL || "http://127.0.0.1:8123").replace(/\/$/, "");
-const pages = (process.env.PAGES ?? "/,/support,/privacy,/kindveiligheid,/account-verwijderen,/adverteren,/crawler,/bronnen,/agenda,/download").split(",").filter(Boolean);
+const pages = (process.env.PAGES ?? "/,/support,/privacy,/kindveiligheid,/account-verwijderen,/crawler,/bronnen,/agenda,/download").split(",").filter(Boolean);
 const wants = (path) => !process.env.PAGES || pages.includes(path);
 const views = {
   computer: { viewport: { width: 1280, height: 800 } },
@@ -135,6 +135,8 @@ async function visit(context, name, { path, answers, only, steps }) {
       label = `${name} ${path} "${also ?? see}"`;
       if (see) await page.getByRole("heading", { name: see, exact: true }).waitFor({ timeout: 5000 });
       if (also) await page.getByText(also).first().waitFor({ timeout: 5000 });
+      // Wat plaatsmaakte, is een tel later echt weg (showOnly in assets/weekoverzicht/api.js).
+      await page.waitForFunction(() => !document.querySelector(".wo-leaving:not([hidden])"), null, { timeout: 5000 });
       await page.evaluate(() => document.fonts.ready);
       await audit(page, label, only ? { include: [[only]] } : undefined);
       const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

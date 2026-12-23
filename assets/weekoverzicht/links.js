@@ -7,7 +7,7 @@
 // een gekopieerd adres niets weggeeft. Openen verandert nooit iets: virusscanners openen elke
 // link in een mail. Alleen een knop telt.
 
-import { call, dayOf, placeOf, problem, send, whileBusy } from "/assets/weekoverzicht/api.js?v=8ed795d5f0";
+import { call, dayOf, placeOf, problem, send, turnTo, whileBusy } from "/assets/weekoverzicht/api.js?v=c4d17c3bad";
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -29,12 +29,11 @@ let shown = null;
 
 /** Laat één stand van de pagina zien; na een klik gaat de aandacht naar de kop ervan. */
 function show(state, { quietly = false } = {}) {
-  for (const section of $$("[data-state]")) section.hidden = section.dataset.state !== state;
   shown = $(`[data-state="${state}"]`);
   complain("");
-  if (quietly) return;
-  shown.querySelector("h1").focus({ preventScroll: true });
-  scrollTo({ top: 0 });
+  const turned = turnTo($$("[data-state]"), shown, quietly ? null : shown.querySelector("h1"));
+  if (!quietly) scrollTo({ top: 0 });
+  return turned;
 }
 
 /** Zet woorden op elke plek van de pagina met deze naam. */
@@ -52,8 +51,8 @@ function complain(text) {
 /** Fouten die op elke pagina hetzelfde betekenen. Waar geen stand voor is, komt onder de knop. */
 function refused(answer) {
   const state = { "bad-link": "bad-link", "not-allowed": "bad-link", gone: "gone", expired: "expired" }[answer.code];
-  if (state && $(`[data-state="${state}"]`)) show(state);
-  else complain(problem(answer));
+  if (state && $(`[data-state="${state}"]`)) return show(state);
+  complain(problem(answer));
 }
 
 /** Een knop met data-do doet dit, en zegt intussen dat hij bezig is. */
@@ -82,13 +81,12 @@ function confirmPage() {
       next: firstMailOn ? `Je volgende overzicht komt ${dayOf(firstMailOn)}.` : "",
     });
     for (const link of $$("[data-settings]")) link.href = settingsLink(manageToken);
-    show(status);
+    return show(status);
   });
 
   on("refuse", "Even wachten…", async () => {
     const answer = await ask("POST", "/email/refuse");
-    if (answer.ok) show("refused");
-    else refused(answer);
+    return answer.ok ? show("refused") : refused(answer);
   });
 
   show(token ? "ask" : "no-link", { quietly: true });
@@ -98,21 +96,21 @@ function confirmPage() {
 function unsubscribePage() {
   on("unsubscribe", "Even wachten…", async () => {
     const answer = await ask("POST", "/email/unsubscribe");
-    if (!answer.ok) refused(answer);
-    else show(answer.data.wasSubscribed ? "ended" : "gone");
+    if (!answer.ok) return refused(answer);
+    return show(answer.data.wasSubscribed ? "ended" : "gone");
   });
 
   for (const [name, state] of [["fortnightly", "less"], ["pause", "paused"], ["weekly", "again"], ["resume", "again"]]) {
     on(name, "Even wachten…", async () => {
       const answer = await ask("POST", "/email/less", { choice: name });
       if (!answer.ok) return refused(answer);
-      know(answer.data);
-      show(state);
+      return know(answer.data, show(state));
     });
   }
 
-  function know({ address, nextMailOn, frequency, paused }) {
+  async function know({ address, nextMailOn, frequency, paused }, turned) {
     fill({ address: `Het gaat om ${address}.`, next: dayOf(nextMailOn) });
+    await turned; // iemand drukte net op een van deze knoppen: die gaat pas weg als de aandacht verder is
     for (const button of $$('[data-offer="fortnightly"]')) button.hidden = frequency === "fortnightly";
     for (const button of $$('[data-offer="pause"]')) button.hidden = paused;
     for (const box of $$("[data-offers]")) box.hidden = frequency === "fortnightly" && paused;
@@ -124,9 +122,9 @@ function unsubscribePage() {
   for (const button of $$("[data-reason]")) {
     button.addEventListener("click", () => {
       send("weekoverzicht_left", { reason: button.dataset.reason });
-      $("[data-reasons]").hidden = true;
-      $("[data-thanks]").hidden = false;
-      $("[data-thanks]").focus();
+      const thanks = $("[data-thanks]");
+      turnTo([$("[data-reasons]"), thanks], thanks, thanks);
+      thanks.scrollIntoView({ block: "nearest" });
     });
   }
 
@@ -216,11 +214,9 @@ function settingsPage() {
   // Wat er staat, is weer anders dan wat we hebben bewaard.
   form.addEventListener("input", () => say(""));
 
-  $("[data-move]").addEventListener("click", (event) => {
-    event.currentTarget.hidden = true;
-    $("[data-moving]").hidden = false;
-    postcode.focus();
-  });
+  // De knop "Andere postcode", en het veld dat ervoor in de plaats komt.
+  const [move, moving] = [$("[data-move]"), $("[data-moving]")];
+  move.addEventListener("click", () => { turnTo([move, moving], moving, postcode); });
 
   on("find", "Even kijken…", findPlace);
   postcode.addEventListener("keydown", (event) => {
@@ -244,10 +240,10 @@ function settingsPage() {
     }
     place = answer.data.place;
     fill({ place: placeOf(answer.data) });
-    $("[data-moving]").hidden = true;
-    $("[data-move]").hidden = false;
-    $("[data-move]").focus();
-    say("Klik op Bewaar, dan geldt je nieuwe plek.");
+    const turned = turnTo([move, moving], move, move);
+    move.scrollIntoView({ block: "nearest" });
+    await turned; // een schermlezer noemt eerst de knop, dan wat er nog moet
+    say(`Klik op Bewaar, dan is ${placeOf(answer.data)} je nieuwe plek.`);
   }
 
   on("save", "Even bewaren…", async () => {
@@ -291,8 +287,7 @@ function settingsPage() {
 
   on("link", "Even wachten…", async () => {
     const answer = await ask("POST", "/email/link");
-    if (answer.ok) show("link-sent");
-    else refused(answer);
+    return answer.ok ? show("link-sent") : refused(answer);
   });
 
   for (const link of $$("[data-unsubscribe]")) {
