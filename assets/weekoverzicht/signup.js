@@ -10,6 +10,9 @@
 //   data-bb-bare    zonder kop en inleiding: de pagina heeft ze zelf
 //   data-bb-tell    zeg het als aanmelden niet kan; zonder dit blijft het blok dan weg
 //
+// Uit de app komt iemand binnen op /weekoverzicht#van=app&buurt=<22 tekens>: de buurt die hij daar
+// volgt. Dan hoeft hij geen postcode in te vullen.
+//
 // Het blok verschijnt pas als de backend zegt dat aanmelden kan (GET /email/signup). Staat het in
 // een element met `data-bb-weekoverzicht-around` en `hidden`, dan verschijnt dat mee. Tijdens de
 // proef is het alleen te zien met ?proef achter het adres; dan krijgen alleen onze eigen
@@ -25,6 +28,12 @@ const CONSENT = "Ja, stuur mij het weekoverzicht. Ik ben 16 jaar of ouder.";
 const MOST_ITEMS = 10;
 
 const POSTCODE = /^\s*[1-9]\d{3}\s?[a-z]{2}\s*$/i;
+
+/** Wat er achter het # stond: een browser stuurt dat nergens heen. Meteen weg, zodat niemand zijn buurt deelt met de link. */
+const arrival = new URLSearchParams(location.hash.slice(1));
+const fromApp = arrival.get("van") === "app";
+const followed = /^[\w-]{22}$/.test(arrival.get("buurt") ?? "") ? arrival.get("buurt") : null;
+if (fromApp || followed) history.replaceState(null, "", location.pathname + location.search);
 
 const PLACE_PROBLEMS = {
   place: "Deze postcode kennen we niet. Klopt hij? Het zijn vier cijfers en twee letters.",
@@ -81,7 +90,7 @@ const markup = (id, level) => `
 
 function mount(box, { state, testing, nextMailOn, atOnce }) {
   const id = ++blocks;
-  const from = box.dataset.bbFrom || "website";
+  const from = fromApp ? "app" : box.dataset.bbFrom || "website";
   const bare = "bbBare" in box.dataset;
   box.classList.add("wo");
   box.innerHTML = markup(id, bare ? 2 : 3);
@@ -137,8 +146,10 @@ function mount(box, { state, testing, nextMailOn, atOnce }) {
     if (!answer.ok) {
       count.textContent = "";
       send("weekoverzicht_place", { from, result: answer.code });
+      if (answer.code === "place") only(placeForm); // een buurt uit de app die wij niet kennen
       return;
     }
+    part("name").textContent = placeOf(answer.data);
     count.textContent = weekInWords(answer.data);
     part("first").hidden = !answer.data.worthSending; // dan is die dag niet te beloven
     examples.replaceChildren(...answer.data.examples.map(exampleOf));
@@ -220,6 +231,9 @@ function mount(box, { state, testing, nextMailOn, atOnce }) {
   } else if (box.dataset.bbPlace) {
     // De pagina gaat zelf al over deze plek en laat zien wat er speelt: niets op te halen.
     choose({ place: box.dataset.bbPlace, name: box.dataset.bbName || "deze buurt" });
+  } else if (followed) {
+    choose({ place: followed, name: "Je buurt in de app" });
+    showWeek(followed);
   } else {
     only(placeForm);
   }
