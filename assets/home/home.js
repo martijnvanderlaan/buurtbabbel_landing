@@ -92,16 +92,17 @@ function send(event, props = {}) {
   const body = JSON.stringify({
     api_key: data.posthogKey, event, distinct_id: viewId, timestamp: new Date().toISOString(),
     properties: {
-      $lib: "buurtbabbel-web", $process_person_profile: false, $current_url: location.href, $host: location.host,
-      $pathname: location.pathname, $referrer: document.referrer || "$direct", $referring_domain: referrer,
+      $lib: "buurtbabbel-web", $process_person_profile: false, $current_url: location.origin + location.pathname, $host: location.host,
+      $pathname: location.pathname, $referring_domain: referrer,
       $os: isIOS ? "iOS" : isAndroid ? "Android" : "", $device_type: platform === "desktop" ? "Desktop" : "Mobile",
-      page: "home", platform, view_id: viewId, motion: reduced ? "off" : "on", ...props,
+      page: "home", platform, view_id: viewId, ...props,
     },
   });
   // Een adblocker laat fetch mislukken: dat is prima, dus geen foutmelding in de console.
   try { fetch("https://eu.i.posthog.com/i/v0/e/", { method: "POST", body, keepalive: true, mode: "no-cors", headers: { "Content-Type": "text/plain" } }).catch(() => {}); }
   catch { navigator.sendBeacon?.("https://eu.i.posthog.com/i/v0/e/", body); }
 }
+globalThis.bbSend = send; // voor places.js, dat hier ook zoekt
 send("$pageview");
 document.addEventListener("click", (e) => {
   const a = e.target.closest?.("[data-cta]");
@@ -702,6 +703,7 @@ for (const el of $$("section.band[data-scene]")) io.observe(el);
 const bar = $(".bar");
 const appSection = $(".app");
 const mailSection = $("#weekoverzicht");
+const lookSection = $("#jouw-buurt");
 let lastY = scrollY;
 function sectionProgress(el) {
   const r = el.getBoundingClientRect(), max = el.offsetHeight - innerHeight;
@@ -718,12 +720,12 @@ function chrome(storyP, storyVisible, finaleVisible) {
   bar.dataset.tone = overStory ? story.tone || "dark" : "light";
   if (float) {
     // Niet over de app-uitleg heen: daar staat de uitleg onderin beeld, onder de telefoon,
-    // en zou de knop de laatste regels afdekken. En niet over het formulier voor de mail.
+    // en zou de knop de laatste regels afdekken. En niet over het zoekveld of het formulier voor de mail.
     const under = (el) => {
       const r = el?.getBoundingClientRect();
       return !!r && r.top < innerHeight - 96 && r.bottom > innerHeight - 24;
     };
-    const covers = under(appSection) || under(mailSection);
+    const covers = [appSection, mailSection, lookSection].some(under);
     const show = platform !== "desktop" && !finaleVisible && !covers && (!storyVisible || storyP > 0.1);
     float.hidden = false;
     float.classList.toggle("is-away", !show);
