@@ -120,6 +120,7 @@ for (const page of [...pages, ...templates]) {
     "assets/places/search.css",
     "assets/share/share.css",
     "assets/share/share.js",
+    "assets/weekoverzicht/api.js",
     "assets/weekoverzicht/form.css",
     "assets/weekoverzicht/page.css",
     "assets/weekoverzicht/signup.js",

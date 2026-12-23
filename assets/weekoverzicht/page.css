@@ -77,6 +77,14 @@ h2 { font-size: clamp(30px, 4vw, 44px); line-height: 1.05; margin-bottom: 14px; 
 .hero h1 { margin-bottom: 18px; font-size: clamp(35px, 4.6vw, 60px); line-height: 1.02; letter-spacing: -.028em; }
 .hero h1 span { display: block; }
 .hero [data-bb-weekoverzicht] { margin-top: 28px; }
+/* Het formulier komt pas als de backend zegt dat aanmelden kan. Zo lang houdt een lege kaart zijn plek
+   vrij, anders schuift op een telefoon de brief eronder weg terwijl je leest. */
+.hero [data-bb-weekoverzicht]:not(.wo) { min-height: 173px; border: 1px solid var(--wo-line); border-radius: 24px; background: var(--wo-card); }
+.hero [data-bb-weekoverzicht].wo-long:not(.wo) { min-height: 640px; }
+.hero [data-bb-weekoverzicht]:not(.wo) p { margin: 0; padding: 22px; }
+@media (scripting: enabled) {
+  .hero [data-bb-weekoverzicht]:not(.wo)::before { content: "Het formulier laadt nog…"; display: block; padding: 22px; color: var(--wo-soft); animation: late 1ms 2s backwards; }
+}
 
 .sample { margin: 0; }
 .sample figcaption { margin: 14px 4px 0; color: var(--wo-soft); font-size: 15px; line-height: 1.45; }
@@ -196,6 +204,7 @@ h2 { font-size: clamp(30px, 4vw, 44px); line-height: 1.05; margin-bottom: 14px; 
   .letter { max-height: 520px; }
 }
 @media (max-width: 560px) {
+  .hero [data-bb-weekoverzicht]:not(.wo) { min-height: 240px; }
   .kept thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .kept tr { display: block; padding: 14px 0; border-bottom: 1px solid var(--wo-line); }
   .kept th, .kept td, .kept tbody th { display: block; width: auto; padding: 0; border: 0; }

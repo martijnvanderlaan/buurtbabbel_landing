@@ -41,6 +41,15 @@ const CONFIRMED = { status: "confirmed", name: PLACE.name, town: PLACE.town, atO
 /** Een antwoord dat geen 200 is, zoals de backend het geeft. */
 const refuse = (status, code) => ({ status, body: { error: code, code } });
 const click = (name) => (page) => page.getByRole("button", { name, exact: true }).click();
+/** Het formulier komt pas na een antwoord van de backend, en mag dan de rest van de pagina niet wegschuiven. */
+const stays = async (page) => {
+  const moved = await page.evaluate(() => new Promise((done) => {
+    let sum = 0;
+    new PerformanceObserver((list) => { for (const { value } of list.getEntries()) sum += value; }).observe({ type: "layout-shift", buffered: true });
+    setTimeout(() => done(sum), 100);
+  }));
+  if (moved > 0.1) throw new Error(`de pagina verspringt tijdens het laden: ${moved.toFixed(2)}`);
+};
 
 const open = {
   "GET /email/signup": OPEN,
@@ -55,6 +64,7 @@ export const scenes = [
     answers: open,
     steps: [
       { see: "Op vrijdag in je mail: wat er speelt in je buurt", also: "Je postcode" },
+      { do: stays },
       { do: click("Kijk wat er speelt"), also: "Vul je postcode in" },
       {
         do: async (page) => {

@@ -68,6 +68,9 @@
 .wo-wrong:not(:empty) { margin: 8px 0 4px; }
 
 .wo-found { margin: 0 0 20px; padding: 14px 18px 16px; border-radius: 16px; background: var(--mist); }
+/* Zolang we kijken wat er speelt: ongeveer de hoogte die het wordt, zodat het veld eronder niet
+   wegschuift onder je vinger. */
+.wo-found.wo-looking { min-height: clamp(215px, 400px - 24vw, 310px); }
 .wo-place { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; margin: 0; }
 .wo-place strong { font-weight: 700; }
 .wo-place .wo-link { font-size: 15px; }
