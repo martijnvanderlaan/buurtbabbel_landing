@@ -151,7 +151,7 @@ h2 { font-size: clamp(30px, 4vw, 44px); line-height: 1.05; margin-bottom: 14px; 
 .questions p { margin: 0 0 20px; max-width: 40em; color: var(--wo-soft); }
 
 /* ---------- de pagina's achter een link in de mail ---------- */
-.narrow { width: min(600px, 100% - 2 * 16px); margin: clamp(12px, 5vh, 56px) auto 40px; }
+.narrow { width: min(600px, 100% - 2 * var(--gutter)); margin: clamp(12px, 5vh, 56px) auto 40px; }
 .narrow h1 { margin-bottom: 12px; font-size: clamp(30px, 6vw, 40px); line-height: 1.06; }
 .narrow [data-state="settings"] > .wo-text { margin-bottom: 22px; }
 /* Wat er staat tot het script er is. Dat duurt meestal een tel: de kaart wacht even, de uitleg langer. */
@@ -167,7 +167,7 @@ h2 { font-size: clamp(30px, 4vw, 44px); line-height: 1.05; margin-bottom: 14px; 
 .rule { margin: 26px 0 22px; border: 0; border-top: 1px solid var(--wo-line); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
 .chips button { min-height: 44px; padding: 10px 16px; border: 0; border-radius: 999px; background: var(--wo-mist); color: var(--wo-ink); font: 600 16px/1.2 "Figtree", system-ui, sans-serif; cursor: pointer; }
-.chips button:hover { background: var(--wo-tile); }
+@media (hover: hover) { .chips button:hover { background: var(--wo-tile); } }
 
 /* Instellingen: elke groep een kaart. */
 .group { min-width: 0; margin: 0 0 14px; }
@@ -182,14 +182,18 @@ h2 { font-size: clamp(30px, 4vw, 44px); line-height: 1.05; margin-bottom: 14px; 
 .group .wo-check small { font-weight: 400; }
 .group .wo-hint { margin: 2px 0 6px; }
 .group .wo-row { margin-top: 10px; }
+.group .wo-row .wo-button { margin-top: 0; }
+.group [data-moving] { margin-top: 14px; }
 .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
 .two .wo-check:nth-of-type(2) { border-top: 0; }
 .more { margin-top: 6px; border-top: 1px solid var(--wo-line); }
 .more summary { padding: 14px 0 10px; color: var(--wo-link); font-weight: 600; cursor: pointer; }
-.save { position: sticky; bottom: 0; margin: 0 -16px; padding: 12px 16px max(14px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--wo-paper) 26%); }
+/* De knop blijft in beeld. De tekst erboven begint pas waar de achtergrond dicht is: anders loopt hij door de keuzes heen. */
+.save { position: sticky; bottom: 0; margin: -14px calc(-1 * var(--gutter)) 0; padding: 26px var(--gutter) max(14px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--wo-paper) 22px); }
+html:has(.save) { scroll-padding-bottom: 160px; }   /* met Tab komt een keuze boven de balk in beeld, niet eronder */
 .save .wo-button { width: 100%; margin: 0; }
 .save p { padding: 0 4px; text-align: center; }
-.saved { margin: 0; color: var(--wo-link); font-weight: 700; }
+.saved { margin: 0; color: var(--wo-link); font-weight: 700; text-wrap: balance; }
 .saved:not(:empty) { margin-bottom: 8px; }
 
 /* ---------- onderaan ---------- */
