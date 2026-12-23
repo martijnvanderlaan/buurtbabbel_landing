@@ -146,8 +146,8 @@ h2 { font-size: clamp(30px, 4vw, 44px); line-height: 1.05; margin-bottom: 14px; 
 .narrow { width: min(600px, 100% - 2 * 16px); margin: clamp(12px, 5vh, 56px) auto 40px; }
 .narrow h1 { margin-bottom: 12px; font-size: clamp(30px, 6vw, 40px); line-height: 1.06; }
 .narrow [data-state="settings"] > .wo-text { margin-bottom: 22px; }
-/* Wat er staat tot het script er is. Dat duurt meestal een tel: de kop wacht even, de uitleg langer. */
-.narrow [data-state="loading"] > * { animation: late 1ms .4s backwards; }
+/* Wat er staat tot het script er is. Dat duurt meestal een tel: de kaart wacht even, de uitleg langer. */
+.narrow [data-state="loading"], .narrow [data-state="loading"] > .wo-text { animation: late 1ms .4s backwards; }
 .narrow [data-state="loading"] > .wo-text { animation-delay: 3s; }
 @keyframes late { from { visibility: hidden; } }
 .narrow h2 { margin: 0 0 6px; font-size: 21px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
