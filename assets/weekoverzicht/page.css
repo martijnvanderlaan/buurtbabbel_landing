@@ -176,6 +176,7 @@ h2 { font-size: clamp(30px, 4vw, 44px); line-height: 1.05; margin-bottom: 14px; 
 .group .wo-check { border-top: 1px solid var(--wo-line); padding: 13px 0; }
 .group .wo-check:first-of-type { border-top: 0; }
 .group .wo-check:last-child { padding-bottom: 0; }
+.group .two:not(:last-child) .wo-check:last-child { padding-bottom: 13px; }   /* er staat nog iets onder: "4 weken pauze" */
 .group .two + .wo-check { border-top: 1px solid var(--wo-line); }
 .group .wo-check > span { padding-top: 1px; font-weight: 600; }
 .group .wo-check small { font-weight: 400; }
