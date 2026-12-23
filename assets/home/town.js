@@ -4,7 +4,7 @@
 //
 // Zo blijft het rustig: per halte één gebouw waar het om gaat, één buur die iets doet, en de rest is lucht.
 
-import { between, chance, lerp, smooth } from "/assets/street/street.js?v=dfa835929d";
+import { between, chance, lerp, smooth } from "/assets/street/street.js?v=a752dfafcd";
 
 const { abs, max, min, sin } = Math;
 

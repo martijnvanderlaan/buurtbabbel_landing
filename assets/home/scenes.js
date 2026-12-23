@@ -4,10 +4,10 @@
 // Elk stuk heeft een eigen canvas en tekent alleen als het in beeld is. Met "Beweging uit" staat
 // alles stil; dan tekent een stuk alleen opnieuw als je ergens op tikt.
 
-import { Brush, between, chance, clamp, dutchMinutes, fencePicture, layFence, lightAt, now, seasonOf, smooth, spring, sunAt } from "/assets/street/street.js?v=dfa835929d";
-import { FRONT_DOOR, paintTown, S } from "/assets/home/town.js?v=d68ef63701";
-import { eyes, neighbour, pointer } from "/assets/home/neighbours.js?v=1074ab5a16";
-import { region } from "/assets/home/region.js?v=50f724f176";
+import { Brush, between, chance, clamp, dutchMinutes, fencePicture, layFence, lightAt, now, seasonOf, smooth, spring, sunAt } from "/assets/street/street.js?v=a752dfafcd";
+import { FRONT_DOOR, paintTown, S } from "/assets/home/town.js?v=daa471d254";
+import { eyes, neighbour, pointer } from "/assets/home/neighbours.js?v=ab0d47a752";
+import { region } from "/assets/home/region.js?v=07f567b320";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -230,7 +230,8 @@ function reactors(canvas, { reaction, still }) {
   return {
     paint(brush, t, spare) {
       if (reaction.at !== seen) { seen = reaction.at; since = t; }
-      const { width: W, ctx } = brush, edge = parseFloat(getComputedStyle(canvas.parentElement).paddingTop), s = clamp(edge / 100, 1, 1.4), date = new Date(), light = lightAt(34, seasonOf(date));
+      // Het plaatje steekt boven de kaart uit, zodat ook de tekstwolkjes erop passen.
+      const { width: W, ctx } = brush, high = parseFloat(getComputedStyle(canvas.parentElement).paddingTop), edge = high - canvas.offsetTop, s = clamp(high / 100, 1, 1.4), date = new Date(), light = lightAt(34, seasonOf(date));
       brush.begin({ light, date, time: t, spare });
       const passed = still() ? 1 : t - since, share = reaction.kind ? min(1, passed / 0.25) * (still() ? 1 : 1 - between(3.4, 4, passed)) : 0;
       // De kaart is hun schutting: wat onder de rand zit, zie je niet.
@@ -352,6 +353,8 @@ function finale(canvas, { door, still, wake }) {
     const from = (((brush.width / 2 - plank / 2) % wide) + wide) % wide - wide;
     picture = { whole, wide, high, from };
     const board = $(".planks", section);
+    // De planken komen als plaatje, een tel later. Tot dan klopt de kleur al.
+    board.style.backgroundColor = `rgb(${color})`;
     rest.toBlob((blob) => {
       if (address) URL.revokeObjectURL(address);
       address = URL.createObjectURL(blob);
@@ -365,7 +368,8 @@ function finale(canvas, { door, still, wake }) {
     const { width: W, ctx } = brush, date = new Date(), minutes = dutchMinutes(date), { elevation, course } = sunAt(date), season = seasonOf(date), light = lightAt(elevation, season, door()), close = light.near, ground = top - 50 * k;
     planks(brush, close);
     brush.begin({ light, date, clock: minutes, time: t, spare });
-    brush.sky(ground, { k, course, elevation, date, sunFrom: 0.12, sunTo: 0.88, low: 130 });
+    // 's Winters om twaalf uur staat de zon al boven de daken, en niet er half achter.
+    brush.sky(ground, { k, course, elevation, date, sunFrom: 0.12, sunTo: 0.88, low: 130, full: 26 });
     paintTown(brush, { cam: FRONT_DOOR.x, k, middle: W * (W < 700 ? 0.6 : 0.53), ground, hour: minutes / 60, season, time: t });
 
     const cheers = t - cheer < 1.8, away = still() || performance.now() - pointer.at > 4000, cast = W < 700 ? CAST.tall : CAST.wide;

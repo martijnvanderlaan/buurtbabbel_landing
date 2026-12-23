@@ -125,8 +125,8 @@ html:not(.is-waiting) .day:not(.is-live) .hero { padding-bottom: 72px; border-to
 .phone-go[aria-pressed="true"] { background: var(--butter); color: var(--ink); }
 .phone-go.is-pop { animation: pop 420ms var(--pop); }
 @keyframes pop { 0% { transform: scale(.86); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
-.push { position: absolute; left: 5.4%; right: 5.4%; top: 7.2%; display: flex; align-items: center; gap: .8em; padding: .75em .9em; border-radius: 1.4em; background: rgba(255, 254, 251, .97); color: var(--ink); font-size: calc(var(--pw) * .041); line-height: 1.3; text-align: left; box-shadow: 0 .8em 1.8em -1em rgba(0, 0, 0, .6); }
-.push img { width: 2.9em; height: 2.9em; border-radius: .7em; flex: none; }
+.push { position: absolute; left: 4.6%; right: 4.6%; top: 6.3%; display: flex; align-items: center; gap: .7em; padding: .5em .7em; border-radius: 1.3em; background: rgba(255, 254, 251, .97); color: var(--ink); font-size: calc(var(--pw) * .041); line-height: 1.3; text-align: left; box-shadow: 0 .8em 1.8em -1em rgba(0, 0, 0, .6); }
+.push img { width: 2.6em; height: 2.6em; border-radius: .7em; flex: none; }
 .push span { min-width: 0; }
 .push b, .push span span { display: block; }
 
@@ -229,7 +229,7 @@ html:not(.is-waiting) .day:not(.is-live) .hero { padding-bottom: 72px; border-to
 .reach-text { display: grid; grid-template-columns: 1fr 1.35fr; grid-template-areas: "h o" "p o"; gap: 0 clamp(24px, 4vw, 64px); padding: clamp(22px, 2.8vw, 36px); }
 .reach-text .h3 { grid-area: h; } .reach-text > p { grid-area: p; }
 .reach-opts { grid-area: o; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; align-self: center; }
-.reach-opt { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 6px 12px; border-radius: 22px; background: var(--paper); text-align: center; cursor: pointer; transition: background-color var(--t2) linear; }
+.reach-opt { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 6px 12px; border-radius: 22px; background: var(--paper); text-align: center; cursor: pointer; transition: background-color var(--t2) linear, color var(--t2) linear; }
 .reach-opt canvas { width: 60px; height: 60px; border-radius: 18px; margin-bottom: 8px; transition: transform var(--t3) var(--pop); }
 .reach-opt:hover canvas { transform: scale(1.06); }
 .reach-opt input, .hood-chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
@@ -273,19 +273,19 @@ html:not(.is-waiting) .day:not(.is-live) .hero { padding-bottom: 72px; border-to
 /* Reageren: de kaart is de schutting, de buren kijken eroverheen */
 .chatter { background: var(--tint); overflow: clip; }
 .react-wrap { position: relative; padding-top: 128px; }
-.react-pic { position: absolute; left: 0; top: 0; width: 100%; height: 190px; pointer-events: none; z-index: 1; }
+.react-pic { position: absolute; left: 0; top: -34px; width: 100%; height: 224px; pointer-events: none; z-index: 1; }
 .react-card { background: var(--card); border-radius: 30px; padding: clamp(22px, 2.8vw, 36px); }
 .react-meta { display: flex; align-items: center; gap: 14px; font-size: 15px; color: var(--ink-meta); }
 .react-title { font: 800 clamp(24px, 2.3vw, 30px)/1.1 var(--display); letter-spacing: -.015em; margin: 16px 0 0; }
 .react-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 20px; }
-.react { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 52px; padding: 8px; border-radius: 18px; border: 0; background: var(--paper); font-weight: 600; font-size: 15px; cursor: pointer; transition: transform var(--t2) var(--pop), background-color var(--t2) linear; }
+.react { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 52px; padding: 8px; border-radius: 18px; border: 0; background: var(--paper); font-weight: 600; font-size: 15px; cursor: pointer; transition: transform var(--t2) var(--pop), background-color var(--t2) linear, color var(--t2) linear; }
 .react:hover { background: var(--tint); }
 .react > span:first-child { font-size: 20px; }
 .react[aria-pressed="true"] { background: var(--teal); color: #fff; }
 .react.is-pop { animation: pop 420ms var(--pop); }
 .react-n { min-width: 1ch; font-weight: 800; font-variant-numeric: tabular-nums; }
 .react-foot { margin-top: 16px; font-size: 15px; color: var(--ink-meta); }
-@media (max-width: 520px) { .react-bar { grid-template-columns: repeat(2, 1fr); } .react-wrap { padding-top: 104px; } .react-pic { height: 160px; } }
+@media (max-width: 520px) { .react-bar { grid-template-columns: repeat(2, 1fr); } .react-wrap { padding-top: 104px; } .react-pic { height: 194px; } }
 
 /* Aan de waslijn */
 .line { position: relative; background: #A6DBEE; overflow: clip; padding-bottom: clamp(56px, 7vw, 96px); }

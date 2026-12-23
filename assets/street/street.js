@@ -605,13 +605,13 @@ export class Brush {
 
   // -------------------------------------------------------------- lucht en grond
 
-  /** De lucht met de zon of de maan erin, tot aan [ground]. [k] vergroot zon en maan mee met de straat. */
-  sky(ground, { k = 1, x: place, sunFrom = 0.12, sunTo = 0.88, course = 0, elevation = this.light.elevation, date = this.date, low = 40, moonLow = low } = {}) {
+  /** De lucht met de zon of de maan erin, tot aan [ground]. [k] vergroot zon en maan mee met de straat. Bij [full] graden staat hij helemaal bovenaan. */
+  sky(ground, { k = 1, x: place, sunFrom = 0.12, sunTo = 0.88, course = 0, elevation = this.light.elevation, date = this.date, low = 40, moonLow = low, full = 62 } = {}) {
     const { ctx, width, light } = this, sky = ctx.createLinearGradient(0, min(0, ground - 1), 0, ground);
     light.sky.forEach((c, i) => sky.addColorStop([0, 0.55, 1][i], css(c)));
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, width, max(0, ground) + 2);
-    const heightOf = (e, from) => ground - from * k - Math.sqrt(clamp(e / 62)) * max(40 * k, ground - (from + 74) * k);
+    const heightOf = (e, from) => ground - from * k - Math.sqrt(clamp(e / full)) * max(40 * k, ground - (from + 74) * k);
     const disc = (x, y, r, color) => { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * PI); ctx.fill(); };
     if (elevation > -2) {
       const x = place ?? width * lerp(sunFrom, sunTo, (clamp(course, -1, 1) + 1) / 2), y = heightOf(max(0, elevation), low) + (elevation < 0 ? -elevation * 12 * k : 0);

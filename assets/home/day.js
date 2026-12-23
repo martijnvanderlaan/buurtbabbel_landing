@@ -8,9 +8,9 @@
 // Alles hangt aan de scrollstand, niets neemt het scrollen over. De straat staat op het
 // ene canvas, de schutting met de buren op het andere: daartussen zit de telefoon.
 
-import { Brush, between, chance, clamp, dutchClock, fencePicture, layFence, lerp, lightAt, now, seasonOf, smooth, spring, sunAt } from "/assets/street/street.js?v=dfa835929d";
-import { FRONT_DOOR, NOTICES, paintTown, S } from "/assets/home/town.js?v=d68ef63701";
-import { eyes, neighbour } from "/assets/home/neighbours.js?v=1074ab5a16";
+import { Brush, between, chance, clamp, dutchClock, fencePicture, layFence, lerp, lightAt, now, seasonOf, smooth, spring, sunAt } from "/assets/street/street.js?v=a752dfafcd";
+import { FRONT_DOOR, NOTICES, paintTown, S } from "/assets/home/town.js?v=daa471d254";
+import { eyes, neighbour } from "/assets/home/neighbours.js?v=ab0d47a752";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -155,6 +155,9 @@ export function day({ root: section, next, lines, door, seen, still }) {
     // Het licht van de hal is eerst warm. Ben je binnen, dan is het gewoon het papier van de pagina.
     ctx.fillStyle = `rgba(255,214,138,${0.34 * (1 - smooth(v.enter * 1.5))})`;
     ctx.fillRect(left, top, wide, foot - top);
+    // De kapstok en de lijst wijken voor de tekst: die komt op een rustige muur te staan.
+    ctx.fillStyle = `rgba(248,243,235,${smooth(between(0.68, 0.9, v.enter))})`;
+    ctx.fillRect(left, top, wide, foot - top);
     ctx.restore();
     // De deur zelf draait naar binnen, om zijn linkerkant.
     const edge = left + wide * lerp(1, 0.14, v.open), tip = (foot - top) * 0.05 * v.open;
@@ -256,8 +259,9 @@ export function day({ root: section, next, lines, door, seen, still }) {
       const along = -(v.cam - s.at) * NEAR * k, come = between(s.from - 0.13, s.from + 0.02, v.p), go = between(s.to, s.to + 0.12, v.p);
       if (tall) {
         // Op een telefoon staat de tekst op de planken en schuift hij mee met de schutting.
-        const first = s === stops[0] ? smooth(between(0.72, 1, v.sink)) : 1;
-        place(s.say, along, v.fence - walkFence, abs(along) < W ? first : 0);
+        // Alleen de halte waar je heen gaat of vandaan komt: na het nieuws loop je langs twee haltes die pas later komen.
+        const i = stops.indexOf(s), first = i ? 1 : smooth(between(0.72, 1, v.sink)), near = v.p >= (stops[i - 1]?.to ?? 0) && v.p <= (stops[i + 1]?.from ?? Infinity);
+        place(s.say, along, v.fence - walkFence, near && abs(along) < W ? first : 0);
       } else {
         const u = s.phone ? min(come, 1 - go) : min(come, 1 - between(0, 0.12, v.enter));
         place(s.say, along, 0, clamp(u * 3), ` scale(${max(0.01, spring(u, 5.2, 7)).toFixed(3)})`);
