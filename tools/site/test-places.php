@@ -261,6 +261,17 @@ test('een kopie van gisteren begint vandaag', static function (): void {
     same('Woensdag 3 maart', $page['todayName']);
 });
 
+test('wat gisteren begon en nog duurt, staat ook in een kopie van gisteren', static function (): void {
+    $doc = doc([
+        act('Expositie', '2027-03-02', '11:00', ['lastDay' => '2027-04-20']),
+        act('Kermis', '2027-03-02', null, ['lastDay' => '2027-03-04', 'source' => ['name' => 'x', 'url' => 'https://kermis.example/']]),
+        act('Kermis', '2027-03-03', null, ['lastDay' => '2027-03-04', 'source' => ['name' => 'x', 'url' => 'https://kermis.example/']]),
+    ]);
+    $shown = array_merge(...array_map('titles', array_values(blocks(page($doc, '2027-03-03 09:00')))));
+    sort($shown);
+    same(['Expositie', 'Kermis'], $shown);
+});
+
 test('doordeweeks staat het weekend bij elkaar, op zaterdag is zondag gewoon morgen', static function (): void {
     $doc = doc([act('Markt', '2027-03-06', '10:00'), act('Loop', '2027-03-07', '11:00'), act('Les', '2027-03-03', '19:00'), act('Borrel', '2027-03-08', '17:00')]);
     $weekday = blocks(page($doc, '2027-03-03 10:00'));
@@ -302,6 +313,7 @@ test('geen activiteit raakt kwijt: elke regel van de backend staat op de pagina'
         }
         $running = array_map(static fn (int $i): array => act("Expo {$i} " . mt_rand(), bb_add_days($today, -20), null, ['lastDay' => bb_add_days($today, $i * 3), 'scope' => $wijk ? 'near' : 'own']), range(1, mt_rand(1, 6)));
         $elsewhere = $place === 'schiedam' || $place === 'rotterdam' ? [] : [act('Elders ' . mt_rand(), bb_add_days($today, 2), '10:00', ['scope' => 'elsewhere'])];
+        $start = $start->modify('+' . [0, 0, 1, 2][mt_rand(0, 3)] . ' days');   // soms een kopie van een of twee dagen oud
         $page = page(doc($items, ['running' => $running, 'elsewhere' => $elsewhere]), $start->format('Y-m-d H:i'), $place);
         $shown = array_merge(...array_map('titles', array_values(blocks($page))));
         foreach ([...$items, ...$running, ...$elsewhere] as $item) {

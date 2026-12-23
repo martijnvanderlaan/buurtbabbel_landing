@@ -337,6 +337,12 @@ function bb_once_per_series(array $items, string $today): array
     }, array_values($series));
 }
 
+/** Of twee regels over hetzelfde gaan, op welke dag ze ook staan. */
+function bb_item_key(array $item): string
+{
+    return $item['title'] . '|' . ($item['source']['url'] ?? '');
+}
+
 /** Loopt al en duurt nog even: zo'n regel hoort bij zijn einddatum, niet bij een dag. */
 function bb_is_running(array $item, string $today): bool
 {
@@ -396,14 +402,25 @@ function bb_place_page(array $doc, array $place, DateTimeImmutable $now): array
     // Wat voorbij is, verdwijnt op het moment dat iemand kijkt. Een kopie van gisteren begint dus vandaag.
     $alive = static fn (array $item): bool => strtotime((string) $item['goneAt']) > $now->getTimestamp();
     $days = [];
+    $begun = [];
     foreach ($doc['days'] ?? [] as $day) {
         $items = array_values(array_filter($day['items'] ?? [], $alive));
-        if ($day['date'] >= $today && ($items !== [] || ($day['left'] ?? 0) > 0)) {
+        if ($day['date'] < $today) {
+            $begun = [...$begun, ...$items];
+        } elseif ($items !== [] || ($day['left'] ?? 0) > 0) {
             $days[$day['date']] = ['items' => $items, 'left' => (int) ($day['left'] ?? 0)];
         }
     }
     ksort($days);
     $running = array_values(array_filter($doc['running'] ?? [], $alive));
+    // Wat in zo'n oude kopie gisteren begon en nog duurt, loopt nu. Tenzij het ook bij een latere dag staat.
+    $known = array_map('bb_item_key', array_merge($running, ...array_values(array_column($days, 'items'))));
+    foreach ($begun as $item) {
+        if (!in_array(bb_item_key($item), $known, true)) {
+            $known[] = bb_item_key($item);
+            $running[] = $item;
+        }
+    }
     $elsewhere = array_values(array_filter($doc['elsewhere'] ?? [], $alive));
 
     $count = array_sum(array_map(static fn (array $day): int => count($day['items']) + $day['left'], $days)) + count($running);
