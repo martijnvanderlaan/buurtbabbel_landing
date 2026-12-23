@@ -149,8 +149,10 @@ function mount(box, { state, testing, nextMailOn, atOnce }) {
   async function showWeek(of) {
     const [count, examples] = [part("count"), part("examples")];
     count.textContent = "We kijken wat er deze week speelt…";
+    part("found").classList.add("wo-looking");
     const answer = await call("GET", `/email/preview/${of}`);
     if (place?.place !== of) return; // intussen een andere postcode
+    part("found").classList.remove("wo-looking");
     if (!answer.ok) {
       count.textContent = "";
       send("weekoverzicht_place", { from, result: answer.code });
@@ -300,6 +302,7 @@ if (document.body.dataset.page === "weekoverzicht") send("$pageview");
 
 const boxes = [...document.querySelectorAll("[data-bb-weekoverzicht]")];
 if (boxes.length > 0) {
+  if (followed) for (const box of boxes) box.classList.add("wo-long"); // meteen het lange formulier: page.css houdt er plek voor
   const { open, reason, nextMailOn, atOnce } = (await call("GET", "/email/signup")).data ?? { reason: "paused" };
   const testing = reason === "test" && new URLSearchParams(location.search).has("proef");
   const state = open || testing ? "open" : reason;
