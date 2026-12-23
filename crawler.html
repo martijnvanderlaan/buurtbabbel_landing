@@ -80,7 +80,7 @@
       <h2 class="font-display font-semibold text-xl text-ink mb-4">Wat we ophalen en wat we ermee doen</h2>
       <div class="prose">
         <ul>
-          <li><strong>Alleen openbare pagina&rsquo;s:</strong> agenda&rsquo;s, nieuwsoverzichten en hun feeds (RSS, Atom, iCal). We loggen nergens in en vullen geen formulieren in.</li>
+          <li><strong>Alleen openbare pagina&rsquo;s:</strong> agenda&rsquo;s, nieuwsoverzichten en hun feeds (RSS, Atom, iCal), en de eigen pagina van een activiteit of bericht. We loggen nergens in en vullen geen formulieren in.</li>
           <li><strong>Van een activiteit laten we zien:</strong> de titel, de datum en tijd, de plek, de naam van je site en een link naar jouw pagina. Zo staat hij in de app, op onze openbare pagina&rsquo;s per stad, dorp en wijk, in ons weekoverzicht per mail en soms op een poster. In de app staan er ook een korte samenvatting en de voorbeeldafbeelding van de pagina bij, achter een gedeelde link alleen een korte omschrijving.</li>
           <li><strong>Van nieuws laten we zien:</strong> op de website en in de mail alleen de kop, de naam van de bron, de dag en een link. In de app staan er soms een korte samenvatting en een foto bij. Hele artikelen nemen we niet over.</li>
           <li><strong>Alleen waar het nodig is:</strong> we halen pagina&rsquo;s op voor buurten waar de app gebruikt wordt.</li>
@@ -98,7 +98,7 @@
           <li><strong>Niet dubbel:</strong> waar het kan vragen we eerst of een pagina veranderd is (<code class="inline">If-None-Match</code>, <code class="inline">If-Modified-Since</code>). Antwoordt je server met 304, dan halen we de pagina niet opnieuw op.</li>
         </ul>
         <p>
-          Hoe vaak we langskomen hangt af van de pagina: meestal een paar keer per dag, bij een agenda met veel evenementen vaker.
+          Hoe vaak we langskomen hangt af van de pagina: een agenda of nieuwsoverzicht meestal een paar keer per dag, met veel evenementen vaker. De eigen pagina van een activiteit openen we een enkele keer, en nog eens kort voor hij begint. Zo staat bij ons de tijd die jij noemt.
         </p>
       </div>
     </section>
@@ -141,7 +141,7 @@ Disallow: /</code></pre>
       <h2 class="font-display font-semibold text-xl text-ink mb-4">In English</h2>
       <div class="prose">
         <p>
-          BuurtBabbel is a free Dutch app that shows people what is happening in their neighbourhood. Our crawler fetches public agenda and news pages and their feeds. The app shows a title, a short summary, date, place and the preview image; our public pages per town and neighbourhood show only the title, day, time and place. Always with the name of the source and a link to your page.
+          BuurtBabbel is a free Dutch app that shows people what is happening in their neighbourhood. Our crawler fetches public agenda and news pages, their feeds, and the page of an event itself, to see at what time it starts. The app shows a title, a short summary, date, place and the preview image; our public pages per town and neighbourhood show only the title, day, time and place. Always with the name of the source and a link to your page.
         </p>
         <p>
           The crawler identifies itself as <code class="inline">BuurtBabbel</code>, fetches the pages of a site one after another and at least a second apart, honours <code class="inline">Crawl-delay</code> up to 10 seconds, backs off after a 403 or 429 and uses conditional requests. To opt out, add a <code class="inline">User-agent: BuurtBabbel</code> group with <code class="inline">Disallow: /</code> to your robots.txt, or write to <a href="mailto:contact@buurtbabbel.app?subject=Crawler">contact@buurtbabbel.app</a>: then everything that is already there is gone within two working days.
