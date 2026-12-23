@@ -7,7 +7,7 @@
 const PLACE = { place: "AAAAAAAAAAAAAAAAAAAAAA", name: "Middelland", town: "Rotterdam" };
 const TOKEN = "#t=AQEBtest";
 
-const OPEN = { open: true, reason: null, nextMailOn: "2030-01-04" };
+const OPEN = { open: true, reason: null, nextMailOn: "2030-01-04", atOnce: false };
 const PREVIEW = {
   ...PLACE,
   events: 21,
@@ -75,12 +75,31 @@ export const scenes = [
           await click("Meld me aan")(page);
         },
         see: "Nog één stap: kijk in je mail",
+        also: "Je eerste overzicht komt vrijdag 4 januari.",
+      },
+    ],
+  },
+  // In het weekend: de anderen hebben de mail van deze week al.
+  {
+    path: "/weekoverzicht",
+    answers: { ...open, "GET /email/signup": { ...OPEN, atOnce: true } },
+    steps: [
+      {
+        do: async (page) => {
+          await page.getByLabel("Je postcode").fill("3021 CA");
+          await click("Kijk wat er speelt")(page);
+          await page.getByLabel("Je e-mailadres").fill("test@buurtbabbel.app");
+          await page.getByLabel("Ja, stuur mij het weekoverzicht").check();
+          await click("Meld me aan")(page);
+        },
+        see: "Nog één stap: kijk in je mail",
+        also: "Het overzicht van deze week krijg je dan meteen.",
       },
     ],
   },
   {
     path: "/weekoverzicht",
-    answers: { "GET /email/signup": { open: false, reason: "off", nextMailOn: null } },
+    answers: { "GET /email/signup": { open: false, reason: "off", nextMailOn: null, atOnce: false } },
     steps: [{ see: "Op vrijdag in je mail: wat er speelt in je buurt", also: "Aanmelden kan op dit moment niet" }],
   },
   { path: "/weekoverzicht", answers: {}, steps: [{ also: "Aanmelden kan nu even niet" }] },
