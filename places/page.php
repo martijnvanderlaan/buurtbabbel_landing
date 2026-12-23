@@ -773,7 +773,8 @@ function bb_announced_block(array $announced, array $place, string $today): ?arr
             'time' => null, 'datetime' => $item['day'], 'title' => (string) $item['title'], 'lang' => null, 'url' => $url,
             'meta' => array_values(array_filter([bb_where($item['street'] ?? null, $item['area'] ?? null, $place)])),
             'source' => (string) ($item['source']['name'] ?? '') ?: null, 'due' => null,
-            'labels' => ($item['status'] ?? null) === 'besluit' ? [] : ['Aangevraagd, nog niet zeker'],
+            // Alleen zeggen dat het nog niet zeker is als we dat weten: null is 'de gemeente zegt het niet'.
+            'labels' => in_array($item['status'] ?? null, ['aanvraag', 'ontwerp'], true) ? ['Aangevraagd, nog niet zeker'] : [],
         ];
     }, $announced);
     [$first, $rest] = bb_first($rows, BB_ROWS_OPEN);

@@ -420,11 +420,15 @@ test('tegen een besluit maak je bezwaar, op een plan reageer je, en een termijn 
     same(['Voorbeeldstraat', '1 maart'], $rows([$item('besluit', null)])[0]['meta']);
 });
 
-test('een aangekondigd evenement zegt dat het nog niet zeker is, en verdwijnt na zijn dag', static function (): void {
-    $item = static fn (string $title, string $day, string $status): array => ['title' => $title, 'day' => $day, 'lastDay' => null, 'time' => null, 'street' => 'Voorbeeldplein', 'area' => null, 'status' => $status, 'source' => ['name' => 'overheid.nl', 'url' => 'https://voorbeeld.example/gmb']];
-    $rows = blocks(page(doc([], ['announced' => [$item('Oud', '2027-03-02', 'besluit'), $item('Kermis', '2027-03-20', 'aanvraag'), $item('Optocht', '2027-03-21', 'besluit')]]), '2027-03-03 09:00'))['aangekondigd']['rows'];
-    same(['Kermis', 'Optocht'], array_column($rows, 'title'));
-    same([['Aangevraagd, nog niet zeker'], []], array_column($rows, 'labels'));
+test('een aangekondigd evenement zegt dat het nog niet zeker is als we dat weten, en verdwijnt na zijn dag', static function (): void {
+    $item = static fn (string $title, string $day, ?string $status): array => ['title' => $title, 'day' => $day, 'lastDay' => null, 'time' => null, 'street' => 'Voorbeeldplein', 'area' => null, 'status' => $status, 'source' => ['name' => 'overheid.nl', 'url' => 'https://voorbeeld.example/gmb']];
+    $rows = blocks(page(doc([], ['announced' => [
+        $item('Oud', '2027-03-02', 'besluit'), $item('Kermis', '2027-03-20', 'aanvraag'), $item('Kampvuur', '2027-03-21', 'ontwerp'),
+        $item('Optocht', '2027-03-22', 'besluit'), $item('Straatfeest', '2027-03-23', 'melding'), $item('Braderie', '2027-03-24', null),
+    ]]), '2027-03-03 09:00'))['aangekondigd']['rows'];
+    same(['Kermis', 'Kampvuur', 'Optocht', 'Straatfeest', 'Braderie'], array_column($rows, 'title'));
+    $uncertain = ['Aangevraagd, nog niet zeker'];
+    same([$uncertain, $uncertain, [], [], []], array_column($rows, 'labels'));
 });
 
 test('een oude kopie zegt van wanneer hij is', static function (): void {
