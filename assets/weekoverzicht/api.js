@@ -60,28 +60,42 @@ export function dayOf(date) {
 /** "Middelland, Rotterdam", of alleen de plaats als die hetzelfde heet. */
 export const placeOf = ({ name, town }) => (town && town !== name ? `${name}, ${town}` : name);
 
+const nap = (ms) => new Promise((done) => setTimeout(done, ms));
+
 /**
- * Laat van deze delen van een pagina er één zien; zet daarna de aandacht erop.
+ * Laat van deze delen van een pagina er één zien en zet de aandacht op `target`, iets in dat deel.
+ * Zonder `target` blijft de aandacht waar hij is. Klaar als alles op zijn plek staat.
  *
- * Wat plaatsmaakt is meteen uit beeld, maar bestaat nog een tel. Verdwijnt de knop waar iemand net
- * op drukte in hetzelfde moment als de aandacht verspringt, dan is een schermlezer de draad kwijt
- * en leest hij het nieuwe deel niet voor: zo gehoord met Orca, in Firefox en in Chrome.
+ * Wie de pagina ziet, merkt niets van de tussenstappen. Een schermlezer heeft ze nodig om het
+ * nieuwe deel voor te lezen; geef je hem die tijd niet, dan blijft het na een klik stil:
+ * 1. Het nieuwe deel staat er, het oude is uit beeld maar bestaat nog. Orca (Firefox en Chrome) raakt
+ *    de draad kwijt als de knop waar iemand net op drukte verdwijnt terwijl de aandacht verspringt.
+ * 2. Een tel later verspringt de aandacht. VoiceOver (Safari) weet niet meteen dat er iets bij kwam.
+ * 3. Dan pas gaat het oude deel weg.
+ * Alleen in een invulveld op een telefoon of tablet staat de cursor meteen. Een tel later mag een
+ * pagina op een iPhone het toetsenbord niet meer laten opkomen.
  *
  * Een deel is een section, een form, een knop of iets met een role. Een kale div kent een
  * schermlezer niet: Firefox maakt hem dan bij het verbergen opnieuw, met de knop erin.
  */
-export function showOnly(parts, shown) {
+export async function turnTo(parts, shown, target) {
+  const leaving = target ? parts.filter((part) => part !== shown && !part.hidden) : [];
   for (const part of parts) {
-    if (part === shown) {
-      part.classList.remove("wo-leaving");
-      part.hidden = false;
-    } else if (!part.hidden) {
-      part.classList.add("wo-leaving");
-      setTimeout(() => {
-        if (part.classList.contains("wo-leaving")) part.hidden = true; // anders is het intussen weer nodig
-      }, 100);
-    }
+    part.classList.toggle("wo-leaving", leaving.includes(part));
+    part.hidden = part !== shown && !leaving.includes(part);
   }
+  if (!target) return;
+
+  const isField = target.matches("input");
+  if (!isField || !matchMedia("(pointer: coarse)").matches) await nap(200);
+  const here = document.activeElement;
+  const isWaiting = !here || here === document.body || here.closest(".wo-leaving"); // of koos iemand intussen zelf iets?
+  if (isWaiting) target.focus({ preventScroll: !isField });
+  await nap(100);
+  for (const part of leaving) {
+    if (part.classList.contains("wo-leaving")) part.hidden = true; // anders is het intussen weer nodig
+  }
+  if (document.activeElement === target) target.select?.(); // staat er al iets in het veld, dan typ je eroverheen
 }
 
 /** Een knop die bezig is: hij zegt het, en een tweede klik doet niets. */
