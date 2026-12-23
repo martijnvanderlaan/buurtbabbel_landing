@@ -33,7 +33,7 @@
 .wo-card { padding: clamp(18px, 4.6vw, 28px); border: 1px solid var(--line); border-radius: 24px; background: var(--card); }
 
 .wo-label { display: block; margin: 0 0 4px; font-weight: 700; }
-.wo-hint, .wo-small { margin: 0; color: var(--soft); font-size: 15px; line-height: 1.45; }
+.wo-hint, .wo-small { margin: 0; color: var(--soft); font-size: 15px; line-height: 1.45; text-wrap: pretty; }
 .wo-hint { margin-bottom: 10px; }
 .wo-small { margin-top: 14px; }
 .wo-text { margin: 0 0 12px; text-wrap: pretty; }
@@ -48,11 +48,16 @@
 .wo-input[aria-invalid="true"] { border-color: var(--wrong); }
 
 .wo-button { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; margin: 0; padding: 14px 26px; border: 0; border-radius: 999px; background: var(--button); color: var(--on-button); font: 700 17px/1.2 "Figtree", system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; transition: background-color .12s, transform .12s; }
-.wo-button:hover { background: var(--button-over); color: var(--on-button); }
+.wo-button:hover { color: var(--on-button); }
 .wo-button:active { transform: scale(.98); }
 .wo-button[aria-disabled="true"] { opacity: .72; cursor: progress; }
 .wo-quiet { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--edge); }
-.wo-quiet:hover { background: var(--mist); color: var(--ink); }
+.wo-quiet:hover { color: var(--ink); }
+/* Alleen met een muis: op een telefoon blijft een knop na een tik anders in deze kleur staan. */
+@media (hover: hover) {
+  .wo-button:hover { background: var(--button-over); }
+  .wo-quiet:hover { background: var(--mist); }
+}
 .wo-wide { width: 100%; margin-top: 8px; }
 .wo-link { display: inline; margin: 0; padding: 2px 0; border: 0; background: none; color: var(--link); font: inherit; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; cursor: pointer; }
 .wo-link:hover { color: var(--ink); }

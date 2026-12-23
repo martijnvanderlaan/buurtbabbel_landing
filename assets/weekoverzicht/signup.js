@@ -18,7 +18,7 @@
 // proef is het alleen te zien met ?proef achter het adres; dan krijgen alleen onze eigen
 // testadressen mail.
 
-import { call, dayOf, placeOf, problem, send, whileBusy } from "/assets/weekoverzicht/api.js?v=e1ae65a94f";
+import { call, dayOf, placeOf, problem, send, whileBusy } from "/assets/weekoverzicht/api.js?v=8ed795d5f0";
 
 /** Welke tekst bij het vinkje staat; docs/weekoverzicht.md in de app-repo houdt elke versie bij. */
 const TEXT_VERSION = "2026-12";
@@ -173,7 +173,7 @@ function mount(box, { state, testing, nextMailOn, atOnce }) {
     event.preventDefault();
     wrong(postcode, "");
     if (!POSTCODE.test(postcode.value)) {
-      wrong(postcode, "Vul je postcode in: vier cijfers en twee letters, zoals 3021 CA.");
+      wrong(postcode, "Vul je postcode in: vier cijfers en twee letters, zoals 3021\u00A0CA.");
       return;
     }
     whileBusy(event.submitter ?? placeForm.querySelector("button"), "Even kijken…", async () => {
@@ -188,6 +188,9 @@ function mount(box, { state, testing, nextMailOn, atOnce }) {
       box.scrollIntoView({ block: "nearest" });
     });
   });
+
+  // Het vinkje staat aan: dan klopt de melding eronder niet meer.
+  consent.addEventListener("change", () => { if (consent.checked) wrong(consent, ""); });
 
   addressForm.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -262,7 +265,7 @@ const CLOSED = {
  */
 function weekInWords(week) {
   const { town, events, eventsInTown, notices, news, worthSending } = week;
-  const counted = (n, one, more) => (n > 0 ? [`${n} ${n === 1 ? one : more}`] : []);
+  const counted = (n, one, more) => (n > 0 ? [`${n}\u00A0${n === 1 ? one : more}`] : []);
   const where = isAllElsewhere(week) ? " in de omgeving" : town && eventsInTown < events ? ` (${eventsInTown}\u00A0in\u00A0${town})` : "";
   const others = [...counted(notices, "vergunning", "vergunningen"), ...counted(news, "nieuwsbericht", "nieuwsberichten")];
   if (events + others.length === 0) {
