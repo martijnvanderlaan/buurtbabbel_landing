@@ -138,15 +138,14 @@
     };
   }
 
-  function renderQr() {
-    var box = document.getElementById("bb-qr");
+  function renderQr(box, url) {
     if (!box || box.firstChild) return;
     var script = document.createElement("script");
     script.src = "/assets/share/qrcode.min.js";
     script.onload = function () {
       if (typeof window.qrcode !== "function") return;
       var qr = window.qrcode(0, "M");
-      qr.addData(box.getAttribute("data-url") || window.location.href);
+      qr.addData(url || window.location.href);
       qr.make();
       box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
     };
@@ -196,9 +195,13 @@
     if (hint) hint.hidden = true;
     if (desktop) {
       desktop.hidden = false;
-      renderQr();
+      var scan = document.getElementById("bb-qr");
+      if (scan) renderQr(scan, scan.getAttribute("data-url"));
     }
   }
+  // De QR-code op een poster is om te printen, dus die komt er op elk toestel.
+  var printed = document.querySelector("[data-qr]");
+  if (printed) renderQr(printed, printed.getAttribute("data-qr"));
   showStoresFor(platform);
   send("$pageview", {});
 })();

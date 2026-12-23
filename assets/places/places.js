@@ -41,6 +41,36 @@
     });
   }
 
+  // /<plek>/delen en /<plek>/poster: een tekst kopiëren en printen.
+  for (const button of document.querySelectorAll("[data-copy]")) {
+    const text = document.getElementById(button.dataset.copy);
+    const done = document.createElement("span");
+    done.className = "copy-done";
+    done.setAttribute("role", "status");
+    button.after(done);
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      send("web_cta_clicked", { cta: button.dataset.copy.replace("tekst-", "copy_") });
+      try {
+        await navigator.clipboard.writeText(text.innerText);
+        done.textContent = "Gekopieerd";
+      } catch {
+        // Geen toegang tot het klembord: dan staat de tekst alvast geselecteerd.
+        getSelection().selectAllChildren(text);
+        done.textContent = "Kopieer de geselecteerde tekst";
+      }
+      setTimeout(() => (done.textContent = ""), 5000);
+    });
+  }
+  const print = $("[data-print]");
+  if (print) {
+    print.hidden = false;
+    print.addEventListener("click", () => {
+      send("web_cta_clicked", { cta: "poster_print" });
+      window.print();
+    });
+  }
+
   document.addEventListener("click", (event) => {
     const row = event.target.closest?.("a[data-row]");
     if (row) send("place_row_opened", { block: row.dataset.row, target_host: row.host || null });
@@ -54,12 +84,22 @@
   const status = form.querySelector("[role=status]");
   const nearButton = form.querySelector("[data-near]");
 
-  let places = null;
-  const load = () =>
-    (places ??= fetch("/assets/places/plekken.json?v=c8f26aba8f")
-      .then((answer) => (answer.ok ? answer.json() : Promise.reject(new Error(answer.status))))
-      .then((rows) => rows.map(([path, name, where, latitude, longitude]) => ({ path, name, where, latitude, longitude, key: searchKey(name) })))
-      .catch(() => ((places = null), [])));
+  /** Een lijst die pas komt als hij nodig is. Lukt het niet, dan probeert de volgende letter het opnieuw. */
+  function once(address, shape) {
+    let list = null;
+    return () =>
+      (list ??= fetch(address)
+        .then((answer) => (answer.ok ? answer.json() : Promise.reject(new Error(answer.status))))
+        .then(shape)
+        .catch(() => (list = null)));
+  }
+  const load = once("/assets/places/plekken.json?v=c8f26aba8f", (rows) =>
+    rows.map(([path, name, where, latitude, longitude]) => ({ path, name, where, latitude, longitude, key: searchKey(name) })),
+  );
+  const loadPostcodes = once("/assets/places/postcodes.json?v=c68bb58d83", (table) => table);
+  const loadDistricts = once("/assets/places/wijken.json?v=6a09817300", (rows) => rows.map(([path, name]) => ({ path, name, key: searchKey(name) })));
+  /** De plek met een eigen pagina. In de lijst staan de plekken vóór de dorpen die naar hun gemeente wijzen. */
+  const pageOf = (all, path) => all.find((place) => place.path === path);
 
   /** Zoals bb_search_key in places/lib.php: kleine letters zonder accenten, streepjes en leestekens. */
   function searchKey(text) {
@@ -98,23 +138,50 @@
     status.textContent = message;
   }
 
+  const ranked = (list, wanted) =>
+    list
+      .map((place, order) => ({ place, order, rank: rank(place.key, wanted) }))
+      .filter((hit) => hit.rank !== null)
+      .sort((a, b) => a.rank - b.rank || a.order - b.order);
+
   let turn = 0;
   async function search() {
     const mine = ++turn;
+    if (/^\s*\d/.test(input.value)) return searchPostcode(mine);
     const wanted = searchKey(input.value);
     if (wanted.length < 2) return show([], "");
     const all = await load();
-    if (mine !== turn || all.length === 0) return;
-    const hits = all
-      .map((place, order) => ({ place, order, rank: rank(place.key, wanted) }))
-      .filter((hit) => hit.rank !== null)
-      .sort((a, b) => a.rank - b.rank || a.order - b.order)
-      .slice(0, 8)
-      .map((hit) => hit.place);
-    show(hits, hits.length === 0 ? "Die plek kennen we niet. Probeer de naam van je stad of gemeente." : hits.length === 1 ? "1 plek gevonden" : `${hits.length} plekken gevonden`);
+    if (mine !== turn || !all) return;
+    let hits = ranked(all, wanted);
+    // "De Pijp" en "Leidsche Rijn" hebben geen eigen pagina. Pas als niets zo heet of zo begint, komt die lijst erbij.
+    if (wanted.length >= 4 && !hits.some((hit) => hit.rank < 2)) {
+      const districts = (await loadDistricts()) ?? [];
+      if (mine !== turn) return;
+      // "Oude Pijp" en "Nieuwe Pijp" geven dezelfde pagina: dan is één genoeg.
+      const seen = new Set(hits.map((hit) => hit.place.path));
+      const found = ranked(districts, wanted)
+        .filter(({ place }) => !seen.has(place.path) && seen.add(place.path))
+        .map(({ place: { path, name }, rank }) => ({ rank, place: { path, name, where: `wijk in ${pageOf(all, path)?.name}` } }));
+      hits = [...hits, ...found].sort((a, b) => a.rank - b.rank);
+    }
+    const shown = hits.slice(0, 8).map((hit) => hit.place);
+    show(shown, shown.length === 0 ? "Die plek kennen we niet. Probeer de naam van je gemeente of je postcode." : shown.length === 1 ? "1 plek gevonden" : `${shown.length} plekken gevonden`);
+  }
+
+  const postcodeIn = (text) => /^\s*([1-9]\d{3})\s*[a-z]{0,2}\s*$/i.exec(text)?.[1];
+
+  async function searchPostcode(mine) {
+    const digits = postcodeIn(input.value);
+    if (!digits) return show([], input.value.trim().length < 4 ? "" : "Een postcode is vier cijfers en twee letters, zoals 3021 AB.");
+    const [all, table] = await Promise.all([load(), loadPostcodes()]);
+    if (mine !== turn || !all || !table) return;
+    const hits = (table[digits] ?? []).map((path) => pageOf(all, path)).filter(Boolean);
+    show(hits, hits.length === 0 ? "Die postcode kennen we niet. Zoek op de naam van je stad of gemeente." : `Bij postcode ${digits}:`);
   }
   input.addEventListener("focus", load, { once: true });
   input.addEventListener("input", search);
+  // Wie op Zoek drukt, stuurt ons de cijfers van een postcode en niet de letters: die zeggen in welke straat.
+  form.addEventListener("submit", () => (input.value = postcodeIn(input.value) ?? input.value));
 
   // Met de pijltjes van het veld naar de lijst en terug.
   form.addEventListener("keydown", (event) => {
@@ -136,6 +203,7 @@
     navigator.geolocation.getCurrentPosition(
       async ({ coords }) => {
         const all = await load();
+        if (!all) return show([], "Het lukt nu niet. Zoek op de naam van je plek.");
         const squeeze = Math.cos((coords.latitude * Math.PI) / 180);
         const far = (place) => Math.hypot((place.longitude - coords.longitude) * squeeze, place.latitude - coords.latitude);
         const seen = new Set();
@@ -145,7 +213,6 @@
           .filter(({ place }) => !seen.has(place.path) && seen.add(place.path))
           .slice(0, 3)
           .map(({ place }) => place);
-        if (all.length === 0) return show([], "Het lukt nu niet. Zoek op de naam van je plek.");
         show(nearest, "Dit is het dichtst bij jou:");
       },
       () => show([], "We krijgen je locatie niet. Zoek op de naam van je plek."),

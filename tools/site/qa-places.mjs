@@ -62,7 +62,7 @@ export async function checkPlaces({ browser, views, openTab, audit, fail }) {
     await goodAnswers({ base: afternoon, backend, check });
 
     // Elke soort pagina, licht en donker, op computer en telefoon. Alles wat openklapt staat open.
-    const pages = ["/schiedam", "/rotterdam", "/rotterdam/middelland", "/haarlemmermeer/hoofddorp", "/dongen", "/texel", "/in-de-buurt", "/in-de-buurt?q=bergen", "/anderen", `/e/${CODE}`, `/n/${"B".repeat(22)}`];
+    const pages = ["/schiedam", "/rotterdam", "/rotterdam/middelland", "/haarlemmermeer/hoofddorp", "/dongen", "/texel", "/in-de-buurt", "/in-de-buurt?q=bergen", "/anderen", "/rotterdam/middelland/delen", "/schiedam/poster", "/roerdalen/poster?formaat=a5&inkt=zuinig", `/e/${CODE}`, `/n/${"B".repeat(22)}`];
     const looks = Object.entries(views).flatMap(([name, options]) => ["light", "dark"].map((colorScheme) => [name, { ...options, colorScheme, reducedMotion: "reduce" }]));
     const lookAt = (base, paths) => Promise.all(looks.map(async ([name, options]) => {
       const context = await browser.newContext(options);
@@ -71,7 +71,7 @@ export async function checkPlaces({ browser, views, openTab, audit, fail }) {
     }));
     await lookAt(afternoon, pages);
 
-    for (const part of [searching, nearby, withoutScript, inTheApp, sharing, measuring, mail]) {
+    for (const part of [searching, nearby, withoutScript, inTheApp, sharing, poster, measuring, mail]) {
       await part({ browser, base: afternoon, check }).catch((error) => fail(`buurtpagina's, ${part.name}: ${String(error).split("\n")[0]}`));
     }
 
@@ -180,7 +180,7 @@ async function visit(browser, options, act) {
 async function searching({ browser, base, check }) {
   await visit(browser, {}, async (page) => {
     await page.goto(`${base}/in-de-buurt`);
-    await page.getByLabel("Stad, dorp of wijk").pressSequentially("hoofdd");
+    await page.getByLabel("Stad, dorp, wijk of postcode").pressSequentially("hoofdd");
     await page.getByRole("link", { name: "Hoofddorp Haarlemmermeer" }).waitFor();
     check("de lezer hoort hoeveel er gevonden is", (await page.locator(".search-status").textContent()) === "1 plek gevonden");
     await page.keyboard.press("ArrowDown");
@@ -190,12 +190,25 @@ async function searching({ browser, base, check }) {
     await page.keyboard.press("Enter");
     await page.waitForURL("**/haarlemmermeer/hoofddorp");
     await page.goto(`${base}/in-de-buurt`);
-    await page.getByLabel("Stad, dorp of wijk").fill("qqqq");
+    await page.getByLabel("Stad, dorp, wijk of postcode").fill("qqqq");
     await page.getByText("Die plek kennen we niet").waitFor();
   });
   await visit(browser, {}, async (page) => {
+    await page.goto(`${base}/in-de-buurt`);
+    const field = page.getByLabel("Stad, dorp, wijk of postcode");
+    const hits = page.locator("[data-hits] a");
+    await field.pressSequentially("3021 ab");
+    await page.getByText("Bij postcode 3021:").waitFor();
+    check("een postcode geeft de wijk en de stad", (await hits.allTextContents()).join("|") === "Middelland Rotterdam|Rotterdam Zuid-Holland");
+    await field.fill("3000");
+    await page.getByText("Die postcode kennen we niet").waitFor();
+    await field.fill("leidsche rijn");
+    await page.getByRole("link", { name: "Leidsche Rijn wijk in Utrecht" }).click();
+    await page.waitForURL("**/utrecht");
+  });
+  await visit(browser, {}, async (page) => {
     await page.goto(`${base}/`);
-    await page.getByLabel("Stad, dorp of wijk").fill("Schiedam");
+    await page.getByLabel("Stad, dorp, wijk of postcode").fill("Schiedam");
     await page.getByRole("link", { name: "Schiedam Zuid-Holland" }).click();
     await page.waitForURL("**/schiedam");
   });
@@ -222,9 +235,11 @@ async function nearby({ browser, base, check }) {
 async function withoutScript({ browser, base, check }) {
   await visit(browser, { javaScriptEnabled: false }, async (page) => {
     await page.goto(`${base}/`);
-    await page.getByLabel("Stad, dorp of wijk").fill("Hoofddorp");
+    await page.getByLabel("Stad, dorp, wijk of postcode").fill("Hoofddorp");
     await page.keyboard.press("Enter");
     await page.waitForURL("**/haarlemmermeer/hoofddorp");
+    await page.goto(`${base}/in-de-buurt?q=3021+AB`);
+    check("ook zonder script werkt een postcode", (await page.locator("[data-hits] a").first().getAttribute("href")) === "/rotterdam/middelland");
     await page.goto(`${base}/in-de-buurt?q=bergen`);
     check("twee keer Bergen, om uit te kiezen", (await page.locator("[data-hits] a", { hasText: /^Bergen (Limburg|Noord-Holland)$/ }).count()) === 2);
 
@@ -268,6 +283,39 @@ async function sharing({ browser, base, check }) {
     await page.getByText("Link gekopieerd").waitFor();
     const link = await page.evaluate(() => navigator.clipboard.readText());
     check(`gedeeld wordt ${link}`, link === `${LIVE}/rotterdam/middelland?via=deel`);
+
+    await page.getByRole("link", { name: "Tekst voor de buurtapp en een poster" }).click();
+    await page.waitForURL("**/rotterdam/middelland/delen");
+    await page.getByRole("button", { name: "Kopieer de tekst" }).first().click();
+    await page.getByText("Gekopieerd", { exact: true }).waitFor();
+    const text = await page.evaluate(() => navigator.clipboard.readText());
+    check(`gekopieerd wordt ${JSON.stringify(text)}`, text.startsWith("Hoi buren, hier staat bij elkaar wat er in Middelland speelt") && text.includes(`\n\n${LIVE}/rotterdam/middelland?via=buurtapp\n\n`));
+    const whatsapp = new URL(await page.getByRole("link", { name: "Stuur via WhatsApp" }).getAttribute("href"));
+    check("WhatsApp krijgt dezelfde tekst", whatsapp.host === "wa.me" && whatsapp.searchParams.get("text") === text);
+  });
+}
+
+/** Precies één vel op het goede formaat, met alles erop, ook bij de langste namen. */
+async function poster({ browser, base, check }) {
+  await visit(browser, {}, async (page) => {
+    for (const [path, width, height] of [["/schiermonnikoog/poster", 595, 842], ["/zuidplas/nieuwerkerk-aan-den-ijssel/poster?formaat=a5", 420, 595], ["/valkenburg-aan-de-geul/valkenburg/poster?inkt=zuinig", 595, 842]]) {
+      await page.goto(base + path);
+      await page.locator(".poster-qr svg").waitFor();
+      const outside = await page.locator(".poster-top, .poster").evaluateAll((boxes) => boxes.flatMap((box) => {
+        const edge = box.getBoundingClientRect();
+        return [...box.querySelectorAll("p, li")].filter((part) => {
+          const words = document.createRange();
+          words.selectNodeContents(part);
+          const text = words.getBoundingClientRect();
+          return text.left < edge.left || text.right > edge.right || text.bottom > edge.bottom;
+        }).map((part) => part.className || part.textContent);
+      }));
+      check(`${path}: buiten het vel valt ${outside}`, outside.length === 0);
+      const pdf = (await page.pdf({ preferCSSPageSize: true })).toString("latin1");
+      const sheets = [...pdf.matchAll(/\/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/g)].map(([, w, h]) => [Math.round(w), Math.round(h)].join(" bij "));
+      check(`${path}: uit de printer komt ${sheets}`, sheets.length === 1 && sheets[0] === `${width} bij ${height}`);
+    }
+    check("de QR-code zegt dat iemand van de poster komt", (await page.locator(".poster-qr").getAttribute("data-qr")) === `${LIVE}/valkenburg-aan-de-geul/valkenburg?via=poster`);
   });
 }
 

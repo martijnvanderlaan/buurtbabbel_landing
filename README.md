@@ -10,7 +10,8 @@ De website van BuurtBabbel. Hostinger zet elke push naar `main` binnen ongeveer 
 | `/download` | `download/index.html` | Stuurt telefoons naar hun store. Geeft deel-id (`s`), buurt (`b`) en campagne door: App Store-campagnelink (`pt=122156765`, `ct`) en Play `referrer` met `bb_link`, zodat de app na installatie weet waar iemand vandaan kwam |
 | `/e/<code>`, `/n/<code>` | `item.php` | Deelpagina van een gedeeld event of nieuwsbericht (zie hieronder) |
 | `/<gemeente>`, `/<gemeente>/<plaats of wijk>` | `plaats.php` | Buurtpagina: wat er te doen is, het nieuws en de bekendmakingen van één plek (zie [Buurtpagina's](#buurtpaginas)) |
-| `/in-de-buurt` | `in-de-buurt.php` | Zoek je stad, dorp of wijk; alle gemeenten per provincie |
+| `/<plek>/delen`, `/<plek>/poster` | `plaats.php` | Een plek delen: teksten voor de buurtapp, een groep of een eigen site, en een poster om te printen (zie [Delen](#delen)) |
+| `/in-de-buurt` | `in-de-buurt.php` | Zoek je stad, dorp, wijk of postcode; alle gemeenten per provincie |
 | `/bronnen` | `bronnen.html` | Waar alles vandaan komt en onder welke licentie, wat we weglaten, en hoe je iets laat weghalen (`#weghalen`). De buurtpagina's, `/privacy` en `/crawler` verwijzen ernaar. Wat hier beloofd wordt (weg binnen twee werkdagen) doet de backend met `docs/removals.md` in de app-repo |
 | `/sitemap.xml` | `sitemap.php` | Wat zoekmachines mogen tonen: de vaste pagina's en de buurtpagina's die open zijn |
 | elk ander adres | `niet-gevonden.php` | 404 in het Nederlands, met zoeken op plek |
@@ -44,7 +45,19 @@ Eén pagina per gemeente (341), plaats (362) en wijk (64, alle in Rotterdam): `/
 - **Dicht of open voor Google** beslist de backend, per plek (`Data/public-places-open.tsv` in de app-repo). Dicht betekent `noindex` en niet in de sitemap; de pagina zelf werkt gewoon.
 - **Noodstop:** `BB_PLACES_ON` in `places/lib.php` op `false` haalt alle buurtpagina's, `/in-de-buurt` en de regels in de sitemap weg.
 - **Bekendmakingen** staan er in gewone woorden, met alleen de straat. Ze komen niet in het stukje tekst dat een zoekmachine toont (`data-nosnippet`), niet in de gegevens voor zoekmachines en niet op een deelkaart.
+- **Zoeken** gaat op de naam van een plek, op een van de 1.913 dorpen zonder eigen pagina, op postcode en op 5.958 wijken zonder eigen pagina ("De Pijp", "Leidsche Rijn"). Die laatste komen pas als geen plek zo begint, en wijzen naar hun plaats of gemeente. `bb_search` doet het op de server, `places.js` terwijl je typt; ze gebruiken dezelfde lijsten in `assets/places/`. Van een postcode gaan alleen de cijfers naar de server.
 - **Vakanties** ("Kerstvakantie met kinderen") staan in `BB_HOLIDAYS` in `places/page.php`. Vul ze elk jaar aan met de weken waarin het hele land vrij is.
+
+### Delen
+
+Onder "Deel deze pagina" staat een link naar `/<plek>/delen` (`places/delen.php`, `assets/places/kit.css`). Daar staan een bericht voor de buurtapp, een tekst voor een Facebookgroep, een link voor een eigen site en de poster (`/<plek>/poster`).
+
+- **De poster** noemt geen dagen, aantallen of activiteiten van een ander, want hij hangt maanden. A4 is om op te hangen, A5 (`?formaat=a5`) om uit te delen, en `?inkt=zuinig` heeft geen groot kleurvlak. De browser maakt er een vel van: `--u` in `kit.css` is op het scherm een deel van de breedte en op papier een millimeter. De letters van de vraag zijn zo groot als past (`bb_poster_size`), bij de meeste plekken met hoofdletters van 2 cm.
+- **Het adres om over te typen** is alleen de naam (`buurtbabbel.app/middelland`) als er maar één plek zo heet.
+- **Onderaan staat altijd** van wie de poster is en waar de kaart vandaan komt. Dat moet: laat het niet weg.
+- **Elke link zegt langs welke weg iemand komt:** `?via=buurtapp`, `facebook`, `mail`, `site`, `poster` of `flyer` (A5).
+- De kaart die een chat bij een link toont, tekent de backend: `GET .../public/places/<plek>/card.png`.
+- Deze pagina's hebben `noindex` en vragen de backend niets.
 
 ### De plekken vernieuwen
 
@@ -52,10 +65,11 @@ Elk jaar in januari, als er gemeenten samengaan. Eerst de lijst in de app-repo (
 
 ```sh
 node tools/places/maak.mjs <app-repo>/backend/src/BuurtBabbel.Application/Data
+node tools/places/zoeken.mjs <app-repo>/backend/src/BuurtBabbel.Application/Data
 cd tools/site && npm run build && php test-places.php
 ```
 
-Dat schrijft `places/catalogus.php`, `places/dorpen.php` (1.913 dorpen zonder eigen pagina, voor het zoeken), `assets/places/plekken.json` (voor het meezoeken) en een tekening per plek in `assets/places/vorm/`. Zet een opgeheven gemeente daarna in `places/omleidingen.php`.
+Het eerste schrijft `places/catalogus.php`, `places/dorpen.php` (1.913 dorpen zonder eigen pagina, voor het zoeken), `assets/places/plekken.json` (voor het meezoeken) en een tekening per plek in `assets/places/vorm/`. Het tweede schrijft `assets/places/postcodes.json` en `assets/places/wijken.json`. Zet een opgeheven gemeente daarna in `places/omleidingen.php`.
 
 ## Weekoverzicht
 
@@ -83,7 +97,7 @@ Eén verhaal op scroll: heel Nederland in stippen, inzoomen op Rotterdam, de dag
 - **Alles is echt en gedateerd.** De stippen zijn de 11.921 bekendmakingen uit het Gemeenteblad van 7 tot en met 13 december 2026. Middelland, de vier bekendmakingen, de telefoon en de weekendtips komen uit de app van dinsdag 15 december 2026; afstanden tot postcode 3021 CA, adressen zonder huisnummer. De reviews komen uit de Nederlandse App Store van 15 december; het gemiddelde staat er op verzoek van Martijn niet meer bij (20 december).
 - **Nieuw in de app** (`#nieuw`, sinds versie 0.6): vier kaarten met een klein voorbeeld: bereik (1, 3, 10 en 20 km, met de namen uit de app), het afvalseintje (de echte meldingstekst), "Zet in je agenda" (met een link naar `/agenda`) en al je buurten samen. De keuzes zijn gewone keuzerondjes en de stylesheet doet de rest (`:has`), dus ze werken ook zonder JavaScript. Komt er een nieuwe versie, vervang dan de kaarten en de regel eronder.
 - **Geen link naar een echt gedeeld item.** De backend gooit een event een week na afloop weg, dus zo'n link op de homepage gaat vanzelf stuk. De chat bij "Delen" is daarom alleen een plaatje.
-- **En bij jou?** (`#jouw-buurt`): zoeken op stad, dorp of wijk, met hetzelfde formulier en script als `/in-de-buurt`.
+- **En bij jou?** (`#jouw-buurt`): zoeken op stad, dorp, wijk of postcode, met hetzelfde formulier en script als `/in-de-buurt`.
 - **Beweging uit:** de knop in de balk en onderaan (en de systeeminstelling "minder beweging") maken van het verhaal stilstaande scènes met een korte overgang. De keuze wordt niet bewaard: de privacytekst zegt dat de site niets op je toestel zet.
 - **Zuinig:** zonder scrollen tekent de pagina 30 keer per seconde, met Beweging uit alleen als er iets verandert.
 - **Opnemen:** met `?rec=1` start de lus niet en zet de pagina `window.__bb` klaar (`story(p, T)`, `finale(q, T)`, `phone()`, `chrome(...)`), zodat een video beeld voor beeld kan worden gemaakt. Met `?rec` wordt er ook niets gemeten.
@@ -100,9 +114,9 @@ cd tools/site && npm run build               # nieuwe versienummers
 
 ## Meten
 
-`assets/share/share.js` stuurt `$pageview` en `web_cta_clicked` (welke knop) naar PostHog (EU, project 213008), met `share_id`, `item_kind`, `platform` en `page` (`share_item`, `open_fallback`, `download`, `plaats`, `plaats_storing`, `in_de_buurt`, `niet_gevonden`). Zonder cookies en zonder local storage: elke paginaweergave krijgt een eigen willekeurig id en er ontstaat geen persoonsprofiel. Van het adres gaat alleen het pad mee en van de vorige site alleen de naam; dat belooft privacybeleid 2.7. De sleutel in de pagina is de publieke projectsleutel, dezelfde als in de app.
+`assets/share/share.js` stuurt `$pageview` en `web_cta_clicked` (welke knop) naar PostHog (EU, project 213008), met `share_id`, `item_kind`, `platform` en `page` (`share_item`, `open_fallback`, `download`, `plaats`, `plaats_storing`, `delen`, `poster`, `in_de_buurt`, `niet_gevonden`). Zonder cookies en zonder local storage: elke paginaweergave krijgt een eigen willekeurig id en er ontstaat geen persoonsprofiel. Van het adres gaat alleen het pad mee en van de vorige site alleen de naam; dat belooft privacybeleid 2.7. De sleutel in de pagina is de publieke projectsleutel, dezelfde als in de app.
 
-Een link met `?via=<kanaal>` erachter (`poster`, `deel`, `mail`) telt mee als `via`. De buurtpagina's geven ook `place` (het pad) en `place_kind` (`gemeente`, `plaats`, `wijk`) mee, en `place_row_opened` als iemand een regel opent, met `block` (in welk blok) en `target_host` (naar welke site), dus niet wélke activiteit. Hun knoppen (`cta`): `open_app_top`, `follow_place`, `app_store`, `play_store`, `share_page`, `near_me`, `tip`, `correction`; op de deelpagina `place_page` en `place_search`.
+Een link met `?via=<kanaal>` erachter telt mee als `via`: `deel` (de knop op de pagina), `buurtapp`, `facebook`, `mail`, `site`, `poster` en `flyer` (zie [Delen](#delen)). De buurtpagina's geven ook `place` (het pad) en `place_kind` (`gemeente`, `plaats`, `wijk`) mee, en `place_row_opened` als iemand een regel opent, met `block` (in welk blok) en `target_host` (naar welke site), dus niet wélke activiteit. Hun knoppen (`cta`): `open_app_top`, `follow_place`, `app_store`, `play_store`, `share_page`, `near_me`, `tip`, `correction`; op `/delen` en `/poster` `share_whatsapp`, `share_mail`, `copy_buurtapp`, `copy_facebook`, `copy_site`, `poster_open` en `poster_print`; op de deelpagina `place_page` en `place_search`.
 
 De homepage (`assets/home/home.js`) meet op dezelfde manier, met `page: home`: `$pageview`, `web_cta_clicked` (`cta`: `bar`, `nav_buurt`, `hero`, `hero_buurt`, `float`, `finale`, `finale_qr`, `agenda_help`, `weekoverzicht`; `store`), `scene_viewed` (`hero`, `zoom`, `om_de_hoek`, `jouw_buurt`, `app_vandaag`, `app_om_de_hoek`, `app_weekend`, `reageren`, `delen`, `nieuw`, `anoniem`, `reviews`, `weekoverzicht`, `vragen`, `download`), `motion_toggled` en `web_demo_tapped` (`ik_ga`, `reaction`, `reach`, `buurten`). Bij `reaction`, `reach` en `buurten` sturen we niet mee wat iemand koos: de pagina zegt dat we een reactie in het voorbeeld niet bewaren. Er wordt alleen gemeten op buurtbabbel.app zelf, dus niet op een preview of lokaal. De storeknoppen hebben eigen campagnes (`ct=home-hero`, `home-float`, `home-finale` en `utm_campaign` voor Play), en de QR-code op de computer gaat naar `/download?utm_source=website&utm_medium=qr&utm_campaign=home-qr`.
 
@@ -166,5 +180,6 @@ De homepage "Het Middelpunt" staat live sinds 15 december 2026 (privacytekst 2.2
 - `assets/home/data/stad.json`: gebouwen en water rond Middelland uit BRT TOP10NL (PDOK, © Kadaster, CC-BY 4.0); de bron staat ook onderaan de homepage.
 - `assets/home/img/deelkaart-kerstborrel.webp`: de echte deelkaart van de backend voor "Kerstborrel bij de buurtboom".
 - `assets/places/vorm/`: de tekening van elke plek tussen zijn buren, uit de gemeenten van 2026 en de wijken en buurten van 2025 (CBS en Kadaster, via PDOK, CC BY 4.0), door ons vereenvoudigd. De vermelding staat onderaan elke buurtpagina en op `/bronnen`.
+- `assets/places/postcodes.json`, `assets/places/wijken.json`: alle adressen van Nederland met hun buurt, wijk en gemeente (CBS, 1 augustus 2026, CC BY 4.0), samengevat door `tools/places/zoeken.mjs`. De vermelding staat op `/bronnen`.
 - `places/catalogus.php`, `places/dorpen.php`, `assets/places/plekken.json`: namen en middelpunten uit CBS en BAG (via PDOK), gemaakt door `tools/places/maak.mjs`.
 - Iconen op de homepage: Lucide (ISC), als inline SVG.

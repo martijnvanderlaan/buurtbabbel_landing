@@ -96,6 +96,12 @@ function bb_spoken(array $place): string
     return substr($place['in'], 3);
 }
 
+/** De vraag op de deelkaart en de poster, die bij elke plek altijd klopt. */
+function bb_question(array $place): string
+{
+    return 'Wat speelt er ' . $place['in'] . '?';
+}
+
 /** Waar iets vandaan komt: "uit Schiedam", "uit het Oude Westen", "van Katendrecht". */
 function bb_from(array $place): string
 {
@@ -144,14 +150,28 @@ function bb_slug_path(string $path): string
     return implode('/', array_map(static fn (string $part): string => str_replace(' ', '-', bb_search_key($part)), explode('/', trim($path, '/'))));
 }
 
+/** De vier cijfers van een postcode: "3021", "3021AB" en "3021 ab". Null als het iets anders is. */
+function bb_postcode(string $query): ?string
+{
+    return preg_match('/^\s*([1-9]\d{3})\s*(?:[a-z]{2})?\s*$/iD', $query, $found) === 1 ? $found[1] : null;
+}
+
 /**
  * Plekken bij een zoekwoord: eerst wie precies zo heet, dan wie zo begint, dan waar het woord in zit.
- * Een dorp zonder eigen pagina wijst naar zijn gemeente.
+ * Een dorp zonder eigen pagina wijst naar zijn gemeente. Bij een postcode de plekken waar die adressen
+ * liggen, en bij de naam van een andere wijk ("De Pijp") de plaats of gemeente.
  *
  * @return list<array{path: string, name: string, where: string, exact: bool}>
  */
 function bb_search(string $query, int $max = 12): array
 {
+    $postcode = bb_postcode($query);
+    if ($postcode !== null) {
+        return array_map(static function (string $path): array {
+            $place = bb_place($path);
+            return ['path' => $path, 'name' => $place['name'], 'where' => bb_parent($place)['name'] ?? $place['province'], 'exact' => true];
+        }, bb_search_list('postcodes')[$postcode] ?? []);
+    }
     $wanted = bb_search_key($query);
     if (strlen($wanted) < 2) {
         return [];
@@ -180,8 +200,30 @@ function bb_search(string $query, int $max = 12): array
         [, $gemeente, , $province] = bb_catalogue()[$path];
         $add($path, $name, 'gemeente ' . $gemeente . ($twice[$gemeente] > 1 ? ', ' . $province : ''), 2);
     }
+    // Pas als geen enkele plek zo heet of zo begint: "De Pijp", "Leidsche Rijn". Zo'n wijk heeft geen eigen pagina.
+    $districts = strlen($wanted) >= 4 && array_filter($hits, static fn (array $hit): bool => $hit[0] < 2) === [] ? bb_search_list('wijken') : [];
+    foreach ($districts as $order => [$path, $name]) {
+        $add($path, $name, 'wijk in ' . bb_catalogue()[$path][1], 3 + $order);
+    }
     usort($hits, static fn (array $a, array $b): int => [$a[0], $a[1], $a[2]] <=> [$b[0], $b[1], $b[2]]);
-    return array_slice(array_column($hits, 3), 0, $max);
+    $found = [];
+    $seen = [];
+    foreach ($hits as [, $kind, , $hit]) {
+        // "Oude Pijp" en "Nieuwe Pijp" geven dezelfde pagina: dan is één genoeg.
+        if ($kind < 3 || !isset($seen[$hit['path']])) {
+            // Wie op een wijk zonder eigen pagina zoekt, ziet eerst waar hij uitkomt.
+            $found[] = ['exact' => $hit['exact'] && $kind < 3] + $hit;
+        }
+        $seen[$hit['path']] = true;
+    }
+    return array_slice($found, 0, $max);
+}
+
+/** De lijsten die ook places.js gebruikt (tools/places/zoeken.mjs maakt ze). */
+function bb_search_list(string $name): array
+{
+    $list = json_decode((string) @file_get_contents(__DIR__ . "/../assets/places/{$name}.json"), true);
+    return is_array($list) ? $list : [];
 }
 
 // ---------------------------------------------------------------- wat de backend weet

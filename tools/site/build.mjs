@@ -37,7 +37,7 @@ const pages = [
   "download/index.html",
 ];
 // Pagina's uit PHP: dezelfde versienummers en dezelfde controle van vaste verwijzingen.
-const templates = ["item.php", "places/html.php", "in-de-buurt.php", "niet-gevonden.php"];
+const templates = ["item.php", "places/html.php", "places/delen.php", "in-de-buurt.php", "niet-gevonden.php"];
 
 const before = new Map();
 function remember(file) {
@@ -108,12 +108,13 @@ stamp("assets/home/home.js", ["assets/home/data/week.json", "assets/home/data/st
 for (const script of ["signup", "links"]) {
   stamp(`assets/weekoverzicht/${script}.js`, ["assets/weekoverzicht/api.js"]);
 }
-stamp("assets/places/places.js", ["assets/places/plekken.json"]);
+stamp("assets/places/places.js", ["assets/places/plekken.json", "assets/places/postcodes.json", "assets/places/wijken.json"]);
 for (const page of [...pages, ...templates]) {
   stamp(page, [
     "assets/css/tailwind.css",
     "assets/home/home.css",
     "assets/home/home.js",
+    "assets/places/kit.css",
     "assets/places/places.css",
     "assets/places/places.js",
     "assets/places/search.css",

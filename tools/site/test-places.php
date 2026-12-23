@@ -12,7 +12,7 @@ declare(strict_types=1);
  * tools/site/qa-places.mjs.
  */
 
-require __DIR__ . '/../../places/html.php';
+require __DIR__ . '/../../places/delen.php';
 
 $failed = 0;
 $passed = 0;
@@ -193,6 +193,38 @@ test('zoeken op een dorp geeft zijn gemeente, onzin geeft niets', static functio
     same([], bb_search('qqqqq'));
     same([], bb_search('a'));
     same([], bb_search('<script>'));
+});
+
+test('zoeken op een postcode geeft de plekken waar die adressen liggen', static function (): void {
+    same(['rotterdam/middelland', 'rotterdam'], array_column(bb_search('3021 AB'), 'path'));
+    same(array_column(bb_search('3021ab'), 'path'), array_column(bb_search(' 3021 '), 'path'));
+    same(['haarlemmermeer/hoofddorp', 'haarlemmermeer'], array_column(bb_search('2132'), 'path'));
+    same([], bb_search('0999'), 'geen postcode');
+    same([], bb_search('3000'), 'een postbus is geen buurt');
+    same('Bij postcode 3021:', bb_search_status('3021 ab', bb_search('3021 ab')));
+});
+
+test('elke postcode en elke wijk zonder eigen pagina wijst naar een plek, het grootste vlak achteraan', static function (): void {
+    $postcodes = bb_search_list('postcodes');
+    ok(count($postcodes) > 4000, 'er zijn maar ' . count($postcodes) . ' postcodes');
+    foreach ($postcodes as $postcode => $paths) {
+        ok($paths !== [] && bb_postcode((string) $postcode) !== null, "{$postcode} is geen postcode of wijst nergens heen");
+        foreach ($paths as $path) {
+            ok(bb_place($path) !== null, "{$postcode} wijst naar {$path}, en die pagina is er niet");
+        }
+        ok(!str_contains(end($paths), '/'), "bij {$postcode} ontbreekt de gemeente");
+    }
+    foreach (bb_search_list('wijken') as [$path, $name]) {
+        ok(bb_place($path) !== null, "{$name} wijst naar {$path}, en die pagina is er niet");
+    }
+});
+
+test('een wijk zonder eigen pagina wijst naar zijn plaats, en komt pas als geen plek zo begint', static function (): void {
+    $hit = bb_search('Leidsche Rijn')[0];
+    same(['utrecht', 'Leidsche Rijn', 'wijk in Utrecht', false], [$hit['path'], $hit['name'], $hit['where'], $hit['exact']]);
+    ok(!array_filter(bb_search('Schiedam'), static fn (array $found): bool => str_starts_with($found['where'], 'wijk in')), 'Schiedam geeft ook wijken');
+    $paths = array_column(bb_search('zuidas'), 'path');
+    same(array_unique($paths), $paths, 'dezelfde pagina twee keer');
 });
 
 test('een bericht vindt zijn buurtpagina, en liever geen dan de verkeerde', static function (): void {
@@ -428,6 +460,28 @@ test('de snelkoppelingen wijzen naar blokken die er zijn, en zijn er hoogstens v
         }
         ok(count($page['jumps']) <= ($path === 'rotterdam' ? 6 : 5), $path . ': te veel snelkoppelingen');
     }
+});
+
+// ---------------------------------------------------------------- delen
+
+test('het korte adres op een poster leidt naar de plek, en geen plek heet delen of poster', static function (): void {
+    foreach (array_keys(bb_catalogue()) as $path) {
+        $short = bb_short_path(bb_place($path));
+        same($path, bb_place($short)['path'] ?? bb_place_redirect($short), $short);
+        ok(!in_array(basename($path), ['delen', 'poster'], true), $path . ' is ook het adres van een deelpagina');
+    }
+    same('middelland', bb_short_path(bb_place('rotterdam/middelland')));
+    same('katwijk/valkenburg', bb_short_path(bb_place('katwijk/valkenburg')), 'er zijn twee Valkenburgen');
+});
+
+test('elke tekst om te delen heeft één link, met de weg waarlangs iemand komt', static function (): void {
+    foreach (['schiedam', 'rotterdam/oude-westen', 'rotterdam/katendrecht'] as $path) {
+        foreach (bb_share_texts(bb_place($path)) as $via => $text) {
+            same(1, preg_match_all('#https://\S+#', $text, $links), "{$path} {$via}");
+            same("https://buurtbabbel.app/{$path}?via={$via}", $links[0][0]);
+        }
+    }
+    ok(str_contains(bb_share_texts(bb_place('rotterdam/katendrecht'))['buurtapp'], 'wat er op Katendrecht speelt'), 'op Katendrecht');
 });
 
 // ---------------------------------------------------------------- veilig

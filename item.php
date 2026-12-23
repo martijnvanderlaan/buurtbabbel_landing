@@ -151,7 +151,7 @@ $pageTitle = $found ? $title . ' · BuurtBabbel' : ($gone ? 'Niet meer beschikba
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/share/share.css?v=deba21e1aa">
-<script src="/assets/share/share.js?v=465743a8ce" defer></script>
+<script src="/assets/share/share.js?v=0933ff6daf" defer></script>
 </head>
 <body data-page="<?= $isOpenHost ? 'open_fallback' : 'share_item' ?>">
 <?= bb_json_block($data) ?>
@@ -266,7 +266,7 @@ $pageTitle = $found ? $title . ' · BuurtBabbel' : ($gone ? 'Niet meer beschikba
     <h1 class="title">Dit is niet meer beschikbaar</h1>
     <p class="body">Het <?= $kind === 'news' ? 'bericht' : 'event' ?> is verlopen of verwijderd. In BuurtBabbel zie je wat er nu speelt in je buurt.</p>
 <?php if (BB_PLACES_ON): ?>
-    <p class="more"><a data-cta="place_search" href="/in-de-buurt">Zoek je stad, dorp of wijk</a></p>
+    <p class="more"><a data-cta="place_search" href="/in-de-buurt">Zoek je stad, dorp, wijk of postcode</a></p>
 <?php endif; ?>
 <?php else: ?>
     <h1 class="title">Even geen verbinding</h1>
