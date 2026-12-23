@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /*
- * /in-de-buurt: zoek je stad, dorp of wijk. Alle gemeenten staan er per provincie onder, zodat ook een
+ * /in-de-buurt: zoek je stad, dorp, wijk of postcode. Alle gemeenten staan er per provincie onder, zodat ook een
  * bezoeker zonder JavaScript en een zoekmachine elke plek vinden.
  */
 

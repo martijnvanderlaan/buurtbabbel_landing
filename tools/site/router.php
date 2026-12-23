@@ -2,7 +2,7 @@
 // Alleen om lokaal te testen met de ingebouwde server van PHP:
 //   php -S 127.0.0.1:8123 -t . tools/site/router.php   (vanuit de root van de repo)
 // Doet hetzelfde als .htaccess op Hostinger: /pagina -> pagina.html, /e/<code> en /n/<code> -> item.php,
-// /schiedam en /rotterdam/middelland -> plaats.php, en /weekoverzicht/<pagina> ->
+// /schiedam, /rotterdam/middelland en /rotterdam/middelland/poster -> plaats.php, en /weekoverzicht/<pagina> ->
 // weekoverzicht-<pagina>.html (met dezelfde Content-Security-Policy, en daarin de lokale backend).
 $root = realpath(__DIR__ . '/../..');
 $uri = urldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?? '/');
@@ -47,7 +47,7 @@ if ($uri === '/sitemap.xml') {
     require $root . '/sitemap.php';
     return true;
 }
-if (preg_match('#^/[^/.]+(/[^/.]+)?/?$#', $uri)) {
+if (preg_match('#^/[^/.]+(/[^/.]+){0,2}/?$#', $uri)) {
     require $root . '/plaats.php';
     return true;
 }

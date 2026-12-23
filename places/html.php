@@ -27,7 +27,7 @@ function bb_places_headers(bool $index, int $seconds, bool $askLocation = false)
     // Op een testserver praat het aanmeldblok van het weekoverzicht met de backend op deze computer.
     $api = BB_API . (PHP_SAPI === 'cli-server' ? ' http://127.0.0.1:5080' : '');
     header('Content-Type: text/html; charset=utf-8');
-    header("Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://eu.i.posthog.com "
+    header("Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: " . BB_API . "; font-src 'self'; connect-src 'self' https://eu.i.posthog.com "
         . $api . "; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: strict-origin-when-cross-origin');
@@ -38,10 +38,19 @@ function bb_places_headers(bool $index, int $seconds, bool $askLocation = false)
     }
 }
 
-/** @param array{title: string, description: string, canonical: ?string, index: bool, page: string, share?: string, mail?: bool, search?: bool, data?: array<string, mixed>, crumbs?: list<array{name: string, path: ?string}>} $head */
+/** De kaart die een chat bij de link van een plek laat zien. De backend tekent hem: de vraag, op de vorm van de plek. */
+function bb_card_url(array $place): string
+{
+    return BB_API . '/public/places/' . $place['path'] . '/card.png';
+}
+
+/** @param array{title: string, description: string, canonical: ?string, index: bool, page: string, share?: string, card?: array, kit?: bool, mail?: bool, search?: bool, data?: array<string, mixed>, crumbs?: list<array{name: string, path: ?string}>} $head */
 function bb_head(array $head): void
 {
     $canonical = $head['canonical'] === null ? null : BB_SITE . $head['canonical'];
+    [$image, $imageAlt] = isset($head['card'])
+        ? [bb_card_url($head['card']), bb_question($head['card']) . ' Agenda, nieuws en plannen uit de buurt']
+        : [BB_SITE . '/assets/share/uitnodiging.png?v=2', 'BuurtBabbel: weet wat er speelt in je buurt'];
     ?>
 <!doctype html>
 <html lang="nl">
@@ -63,20 +72,23 @@ function bb_head(array $head): void
 <meta property="og:locale" content="nl_NL">
 <meta property="og:title" content="<?= bb_h($head['share'] ?? $head['title']) ?>">
 <meta property="og:description" content="<?= bb_h($head['description']) ?>">
-<meta property="og:image" content="<?= BB_SITE ?>/assets/share/uitnodiging.png?v=2">
+<meta property="og:image" content="<?= bb_h($image) ?>">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="BuurtBabbel: weet wat er speelt in je buurt">
+<meta property="og:image:alt" content="<?= bb_h($imageAlt) ?>">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/places/places.css?v=b0c5aecabb">
+<link rel="stylesheet" href="/assets/places/places.css?v=10e7b95ff1">
 <?php if ($head['search'] ?? false): ?>
-<link rel="stylesheet" href="/assets/places/search.css?v=8a880aed22">
+<link rel="stylesheet" href="/assets/places/search.css?v=d17ff812bb">
 <?php endif; ?>
-<script src="/assets/share/share.js?v=465743a8ce" defer></script>
-<script src="/assets/places/places.js?v=f5be933aa0" defer></script>
+<?php if ($head['kit'] ?? false): ?>
+<link rel="stylesheet" href="/assets/places/kit.css?v=7e2605bcb7">
+<?php endif; ?>
+<script src="/assets/share/share.js?v=0933ff6daf" defer></script>
+<script src="/assets/places/places.js?v=64dc5c40a9" defer></script>
 <?php if ($head['mail'] ?? false): ?>
 <link rel="stylesheet" href="/assets/weekoverzicht/form.css?v=dc149de250">
 <script type="module" src="/assets/weekoverzicht/signup.js?v=1b5e8d4fad"></script>
@@ -308,9 +320,10 @@ function bb_follow_html(array $page): void
         </div>
       </div>
       <p class="share" id="bb-share" hidden>
-        <button class="button button-quiet" type="button" data-title="<?= bb_h($page['question']) ?>" data-url="<?= bb_h(BB_SITE . '/' . $page['place']['path']) ?>">Deel deze pagina</button>
+        <button class="button button-quiet" type="button" data-title="<?= bb_h(bb_question($page['place'])) ?>" data-url="<?= bb_h(BB_SITE . '/' . $page['place']['path']) ?>">Deel deze pagina</button>
         <span class="share-done" role="status"></span>
       </p>
+      <p class="kit-link"><a href="/<?= bb_h($page['place']['path']) ?>/delen" rel="nofollow">Tekst voor de buurtapp en een poster</a></p>
 <?php
 }
 
@@ -364,7 +377,8 @@ function bb_place_html(array $page): void
     }
     $meta = bb_place_meta($place, $page['index']);
     bb_head($meta + [
-        'share' => $page['question'],
+        // Een chat bewaart de titel bij de link voorgoed, dus die is altijd dezelfde vraag als op de kaart.
+        'share' => bb_question($place), 'card' => $place,
         'canonical' => '/' . $place['path'], 'index' => $page['index'], 'page' => 'plaats', 'mail' => true,
         'crumbs' => [...$crumbs, ['name' => $place['name'], 'path' => null]],
         'data' => ['place' => $place['path'], 'placeKind' => $place['kind'], 'links' => $page['links']],
@@ -422,17 +436,28 @@ function bb_mail_html(array $page): void
     echo "  <div class=\"mail\" data-bb-weekoverzicht-around hidden>\n    <div data-bb-weekoverzicht data-bb-from=\"buurtpagina\"{$about}></div>\n  </div>\n";
 }
 
-/** Zoeken op stad, dorp of wijk. Zonder JavaScript een gewoon formulier; places.js zoekt mee terwijl je typt. */
+function bb_search_status(string $query, ?array $hits): string
+{
+    $postcode = bb_postcode($query);
+    return match (true) {
+        $hits === null => '',
+        $postcode !== null => $hits === [] ? 'Die postcode kennen we niet. Zoek op de naam van je stad of gemeente.' : "Bij postcode {$postcode}:",
+        $hits === [] => 'Die plek kennen we niet. Probeer de naam van je gemeente of je postcode.',
+        default => 'Bedoel je een van deze plekken?',
+    };
+}
+
+/** Zoeken op stad, dorp, wijk of postcode. Zonder JavaScript een gewoon formulier; places.js zoekt mee terwijl je typt. */
 function bb_search_html(string $query = '', ?array $hits = null): void
 {
     ?>
     <form class="search" action="/in-de-buurt" role="search" data-place-search>
-      <label for="q">Stad, dorp of wijk</label>
+      <label for="q">Stad, dorp, wijk of postcode</label>
       <div class="search-field">
         <input id="q" name="q" type="search" value="<?= bb_h($query) ?>" maxlength="60" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" required>
         <button class="search-go" type="submit">Zoek</button>
       </div>
-      <p class="search-status" role="status"><?= $hits === null ? '' : ($hits === [] ? 'Die plek kennen we niet. Probeer de naam van je stad of gemeente.' : 'Bedoel je een van deze plekken?') ?></p>
+      <p class="search-status" role="status"><?= bb_h(bb_search_status($query, $hits)) ?></p>
       <ul class="hits" data-hits<?= ($hits ?? []) === [] ? ' hidden' : '' ?>>
 <?php foreach ($hits ?? [] as $hit): ?>
         <li><a href="/<?= bb_h($hit['path']) ?>"><?= bb_h($hit['name']) ?> <span><?= bb_h($hit['where']) ?></span></a></li>

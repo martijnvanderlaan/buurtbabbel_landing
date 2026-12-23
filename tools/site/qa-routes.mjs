@@ -12,7 +12,7 @@ const live = base.startsWith("https:");
 const SITE = "https://buurtbabbel.app";
 const CODE = "A".repeat(22);
 const unknown = { status: 404, body: "Deze pagina kennen we niet" };
-const closed = { status: [403, 404] };
+const closed = { status: live ? [301, 403, 404] : [403, 404] }; // LiteSpeed zet eerst een / achter een map
 const to = (location, status = 301) => ({ status, location });
 
 const routes = [
@@ -29,16 +29,20 @@ const routes = [
   ["/in-de-buurt?q=hoofddorp", to("/haarlemmermeer/hoofddorp", 302)],
   ["/schiedam", { body: "in Schiedam", header: ["content-security-policy", "default-src 'none'"] }],
   ["/rotterdam/middelland", { body: "in Middelland" }],
+  ["/rotterdam/middelland/delen", { body: "In de buurtapp", header: ["x-robots-tag", "noindex"] }],
+  ["/schiedam/poster?formaat=a5", { body: "poster-a5", header: ["x-robots-tag", "noindex"] }],
   ["/schiedam/", to("/schiedam")],
   ["/Den%20Haag?via=poster", to("/den-haag?via=poster")],
   ["/s%C3%BAdwest-frysl%C3%A2n", to("/sudwest-fryslan")],
   ["/middelland", to("/rotterdam/middelland")],
+  ["/middelland/poster", to("/rotterdam/middelland/poster")],
   ["/sitemap.xml", { body: `<loc>${SITE}/bronnen</loc>`, header: ["content-type", "application/xml"] }],
   ["/robots.txt", { body: `Sitemap: ${SITE}/sitemap.xml` }],
 
   ["/bestaat-niet", unknown],
   ["/privacy/x", unknown],
   ["/a/b/c", unknown],
+  ["/rotterdam/bestaat-niet/poster", unknown],
   ["/assets/bestaat-niet.png", unknown],
 
   [`/e/${CODE}`, { status: live ? 404 : 200, body: "BuurtBabbel" }],

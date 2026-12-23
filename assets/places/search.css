@@ -1,4 +1,4 @@
-/* Zoeken op stad, dorp of wijk (places.js): in de kop van /in-de-buurt en "niet gevonden", en op de
+/* Zoeken op stad, dorp, wijk of postcode (places.js): in de kop van /in-de-buurt en "niet gevonden", en op de
  * homepage. Het veld staat altijd op zeegroen, dus de kleuren staan vast: ook in de donkere variant. */
 
 .search { max-width: 34rem; margin-top: 1.25rem; color: #fff; font: 400 1.0625rem/1.5 "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif; }

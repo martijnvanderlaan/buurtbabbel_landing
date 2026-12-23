@@ -1,0 +1,87 @@
+/* Een plek delen: /<plek>/delen en /<plek>/poster (places/delen.php), bovenop places.css.
+ *
+ * De poster is getekend op een vel van 210 bij 297. --u is één zo'n maat: op het scherm een stukje van de
+ * breedte, op papier een millimeter. Zo is het voorbeeld precies de poster die uit de printer komt. */
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin-top: 1.1rem; }
+.copy-done { font-weight: 600; }
+
+/* ---------- /delen ---------- */
+
+.bubble { max-width: 27rem; margin-top: .9rem; padding: .35rem; border-radius: 1.25rem 1.25rem 1.25rem .35rem; background: var(--mist); }
+.bubble-card { overflow: hidden; border-radius: 1rem; background: var(--card); }
+.bubble-card img { display: block; width: 100%; height: auto; background: var(--band); }
+.bubble-card p { padding: .6rem .9rem .75rem; color: var(--soft); font-size: 1rem; line-height: 1.4; }
+.bubble-card strong { color: var(--ink); }
+.copied { white-space: pre-line; overflow-wrap: anywhere; }
+.bubble .copied { padding: .75rem .9rem .8rem; }
+.copied-box { margin-top: .9rem; padding: 1rem 1.15rem; border-radius: 1.25rem; background: var(--mist); }
+
+.poster-frame { display: block; color: inherit; text-decoration: none; container-type: inline-size; width: 100%; max-width: 40rem; margin: 0 auto; }
+.poster-small { max-width: 17rem; margin: 1.1rem auto 0; }
+
+/* ---------- /poster ---------- */
+
+.poster-tools { display: grid; gap: 1.1rem 2.5rem; }
+.poster-tools .actions, .poster-tools .small { margin-top: 0; }
+.poster-choice { font: 700 1.0625rem/1.35 var(--body); letter-spacing: 0; }
+.poster-tools .links { margin-top: .5rem; }
+.poster-tools .links a[aria-current] { background: var(--button); box-shadow: none; color: #fff; }
+.poster-tools .links a[aria-current]::before { content: ""; width: .7rem; height: .38rem; margin: -.2rem .55rem 0 0; border: solid currentColor; border-width: 0 0 .15rem .15rem; transform: rotate(-45deg); }
+@media (min-width: 40rem) {
+  .poster-tools { grid-template-columns: auto auto 1fr; align-items: end; }
+  .poster-tools .actions { justify-self: end; }
+  .poster-tools .small { grid-column: 1 / -1; }
+}
+
+/* ---------- de poster ---------- */
+
+.poster { --u: calc(100cqw / 210); display: flex; flex-direction: column; width: calc(var(--u) * 210); height: calc(var(--u) * 297); padding: calc(var(--u) * 11); overflow: hidden; background: #fff; color: #0C1819; box-shadow: 0 0 0 1px rgba(12, 24, 25, .12), 0 1rem 2.5rem -1.25rem rgba(12, 24, 25, .45); font-family: var(--body); line-height: 1.25; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.poster-top { position: relative; display: flex; flex: 1 1 auto; flex-direction: column; justify-content: space-between; overflow: hidden; padding: calc(var(--u) * 11) calc(var(--u) * 12) calc(var(--u) * 13); border-radius: calc(var(--u) * 9); background: #0B7670; color: #fff; }
+.poster-top > * { position: relative; }
+.poster-top > .poster-outline { position: absolute; top: calc(var(--u) * -14); left: calc(var(--u) * -8); width: calc(var(--u) * 236); height: calc(var(--u) * 236); opacity: .17; }   /* groter dan het vlak: zo zie je nergens een rand */
+.poster-brand { display: flex; align-items: center; gap: calc(var(--u) * 3.2); }
+.poster-brand svg { width: calc(var(--u) * 15); height: auto; }
+.poster-brand svg g { fill: currentColor; }
+.poster-brand .wordmark { font-size: calc(var(--u) * 8.2); }
+.poster-question { font-family: var(--display); font-weight: 800; line-height: 1.02; letter-spacing: -.01em; text-wrap: balance; }
+.poster-29 { font-size: calc(var(--u) * 29); }
+.poster-26 { font-size: calc(var(--u) * 26); }
+.poster-23 { font-size: calc(var(--u) * 23); }
+.poster-20 { font-size: calc(var(--u) * 20); }
+.poster-17 { font-size: calc(var(--u) * 17); }
+.poster-list { font-size: calc(var(--u) * 7.6); font-weight: 600; }
+.poster-list li { position: relative; padding-left: calc(var(--u) * 7.5); }
+.poster-list li + li { margin-top: calc(var(--u) * 2.8); }
+.poster-list li::before { content: ""; position: absolute; left: 0; top: .42em; width: calc(var(--u) * 3.2); height: calc(var(--u) * 3.2); border-radius: 50%; background: currentColor; }
+
+.poster-bottom { display: flex; align-items: center; gap: calc(var(--u) * 11); margin-top: calc(var(--u) * 9); }
+.poster-qr { flex: none; width: calc(var(--u) * 50); height: calc(var(--u) * 50); }
+.poster-qr svg { width: 100%; height: 100%; }
+.poster-scan { font: 800 calc(var(--u) * 11)/1.1 var(--display); letter-spacing: -.01em; }
+.poster-or { margin-top: calc(var(--u) * 2.4); font-size: calc(var(--u) * 5.4); }
+.poster-address { font-size: calc(var(--u) * 9.6); font-weight: 700; line-height: 1.12; color: #04615C; }
+.poster-address-long { font-size: calc(var(--u) * 7.8); }
+.poster-free { display: inline-block; margin-top: calc(var(--u) * 3.6); padding: calc(var(--u) * 1.3) calc(var(--u) * 4.5); border-radius: calc(var(--u) * 6); background: #D5F6F2; color: #024D49; font-size: calc(var(--u) * 6); font-weight: 700; }
+.poster-tip { margin-top: calc(var(--u) * 6); font-size: calc(var(--u) * 4.4); font-weight: 600; }
+.poster-imprint { margin-top: calc(var(--u) * 1.6); color: #4A5858; font-size: calc(var(--u) * 2.85); line-height: 1.35; }
+
+/* Zonder groot kleurvlak: dat scheelt inkt, en ook in zwart-wit blijft hij goed leesbaar. */
+.poster-sparing .poster-top { background: #fff; color: #04615C; box-shadow: inset 0 0 0 calc(var(--u) * 1.1) #0B7670; }
+.poster-sparing .poster-top > .poster-outline { filter: brightness(0); opacity: .07; }
+.poster-sparing .poster-list { color: #0C1819; }
+.poster-sparing .poster-free { background: none; padding-inline: 0; color: #0C1819; }
+
+/* ---------- op papier ---------- */
+
+@page { size: A4 portrait; margin: 0; }
+@page a5 { size: A5 portrait; margin: 0; }
+
+@media print {
+  body[data-page="poster"] { display: block; min-height: 0; background: #fff; }
+  body[data-page="poster"] > :not(main), .page-poster > :not(.poster-frame) { display: none; }
+  .page-poster { max-width: none; margin: 0; padding: 0; }
+  .page-poster .poster-frame { container-type: normal; max-width: none; margin: 0; }
+  .page-poster .poster { --u: 1mm; box-shadow: none; break-inside: avoid; }
+  .page-poster .poster-a5 { --u: .7047mm; page: a5; }
+}

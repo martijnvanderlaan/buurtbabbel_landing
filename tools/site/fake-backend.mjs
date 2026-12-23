@@ -7,6 +7,7 @@
 // vol met dingen rond vandaag. qa-places.mjs gebruikt hem met een vaste dag, en maakt hem daar ook stuk.
 // De vorm van de antwoorden staat in docs/buurtpaginas.md in de app-repo.
 
+import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { pathToFileURL } from "node:url";
 
@@ -124,6 +125,10 @@ export async function startBackend({ today, port = 0 }) {
     backend.asked.push(request.url);
     // Net als de echte: niet meteen. Zo is te zien of bezoekers tegelijk niet allemaal opnieuw vragen.
     await new Promise((done) => setTimeout(done, 40));
+    if (request.url.endsWith("/card.png")) {
+      response.writeHead(200, { "Content-Type": "image/png" }).end(readFileSync(new URL("../../assets/share/uitnodiging.png", import.meta.url)));
+      return;
+    }
     const status = backend.broken ? 503 : known[request.url] ? 200 : 404;
     response.writeHead(status, { "Content-Type": "application/json" }).end(JSON.stringify(status === 200 ? known[request.url] : { error: status }));
   });

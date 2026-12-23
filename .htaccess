@@ -69,13 +69,14 @@ RewriteCond %{DOCUMENT_ROOT}/$1.html -f [OR]
 RewriteCond %{REQUEST_FILENAME}.html -f
 RewriteRule ^([^/]+?)/?$ $1.html [L]
 
-# Buurtpagina's: /in-de-buurt, /schiedam en /rotterdam/middelland. Elk adres van één of twee delen
-# dat geen bestand of map is, gaat naar plaats.php; de lijst in places/ beslist of het bestaat.
+# Buurtpagina's: /in-de-buurt, /schiedam, /rotterdam/middelland en /rotterdam/middelland/poster. Elk adres
+# van één, twee of drie delen dat geen bestand of map is, gaat naar plaats.php; de lijst in places/ beslist
+# of het bestaat.
 RewriteRule ^in-de-buurt/?$ in-de-buurt.php [L]
 RewriteRule ^sitemap\.xml$ sitemap.php [L]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^[^/.]+(/[^/.]+)?/?$ plaats.php [L]
+RewriteRule ^[^/.]+(/[^/.]+){0,2}/?$ plaats.php [L]
 
 # Al het andere dat niet bestaat: een Nederlandse pagina waarop je je plek kunt zoeken.
 ErrorDocument 404 /niet-gevonden.php

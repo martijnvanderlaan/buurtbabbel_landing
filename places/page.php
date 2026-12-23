@@ -469,7 +469,7 @@ function bb_place_page(array $doc, array $place, DateTimeImmutable $now): array
 
     return [
         'place' => $place,
-        'question' => $isWijk || $count < BB_AGENDA_FROM ? 'Wat speelt er ' . $place['in'] . '?' : 'Wat te doen ' . $place['in'],
+        'question' => $isWijk || $count < BB_AGENDA_FROM ? bb_question($place) : 'Wat te doen ' . $place['in'],
         'today' => $today,
         'todayName' => bb_ucfirst(bb_day_name($today, $today)),
         'updated' => bb_updated((string) ($doc['updatedAt'] ?? ''), $now),
