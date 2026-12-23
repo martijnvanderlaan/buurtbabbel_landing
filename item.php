@@ -259,6 +259,9 @@ $pageTitle = $found ? $title . ' · BuurtBabbel' : ($gone ? 'Niet meer beschikba
       <a class="store" data-cta="app_store" data-platform="ios" href="<?= bb_h($appStoreUrl) ?>">Download in de App Store</a>
       <a class="store" data-cta="play_store" data-platform="android" href="<?= bb_h($playUrl) ?>">Ontdek het op Google Play</a>
     </div>
+<?php if (!$fromMail): ?>
+    <p class="more"><a data-cta="weekoverzicht" href="/weekoverzicht">Liever per mail? Elke week het beste uit je buurt</a></p>
+<?php endif; ?>
   </section>
 <?php else: ?>
   <section class="card center">
