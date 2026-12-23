@@ -11,10 +11,10 @@
 <link rel="apple-touch-icon" href="/app-icon.png">
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/weekoverzicht/form.css?v=dc149de250">
+<link rel="stylesheet" href="/assets/weekoverzicht/form.css?v=c86c2517b4">
 <link rel="stylesheet" href="/assets/weekoverzicht/page.css?v=10072c3841">
 <script type="application/json" id="bb-data">{"page":"weekoverzicht_settings","posthogKey":"phc_t4n24ihnpAisjjniwUQ6CgUPYaKo7XC8wq4tEny8yikF"}</script>
-<script type="module" src="/assets/weekoverzicht/links.js?v=fbc8a10c6f"></script>
+<script type="module" src="/assets/weekoverzicht/links.js?v=0d1589a274"></script>
 </head>
 <body data-page="settings">
 <header class="top">
@@ -57,7 +57,7 @@
         <legend>Wat je wilt zien</legend>
         <label class="wo-check"><input type="checkbox" name="events"><span>Activiteiten<small>Dit weekend en volgende week</small></span></label>
         <label class="wo-check"><input type="checkbox" name="notices"><span>Vergunningen<small>Aanvragen en besluiten dicht bij huis</small></span></label>
-        <label class="wo-check"><input type="checkbox" name="news"><span>Nieuws<small>Hoogstens twee koppen uit je plaats</small></span></label>
+        <label class="wo-check"><input type="checkbox" name="news"><span>Nieuws<small>Hoogstens twee koppen uit je gemeente</small></span></label>
         <details class="more" data-types>
           <summary>Welke soorten activiteiten</summary>
           <div class="two" role="group" aria-label="Welke soorten activiteiten" data-event-types></div>
@@ -68,7 +68,7 @@
         <legend>Hoe vaak</legend>
         <div class="two">
           <label class="wo-check"><input type="radio" name="frequency" value="weekly"><span>Elke week</span></label>
-          <label class="wo-check"><input type="radio" name="frequency" value="fortnightly"><span>Om de week</span></label>
+          <label class="wo-check"><input type="radio" name="frequency" value="fortnightly"><span>Eén keer in de twee weken</span></label>
         </div>
         <label class="wo-check"><input type="checkbox" name="paused"><span>4 weken pauze<small>Daarna gaat het vanzelf weer verder</small></span></label>
       </fieldset>
@@ -120,12 +120,12 @@
 
   <section class="wo-card" data-state="gone" hidden>
     <h1 tabindex="-1">Je bent afgemeld</h1>
-    <p class="wo-text">Bij deze link hoort geen weekoverzicht meer. Toch weer wel? <a href="/weekoverzicht">Meld je opnieuw aan</a>.</p>
+    <p class="wo-text">Bij deze link hoort geen weekoverzicht meer. Wil je het toch weer? <a href="/weekoverzicht">Meld je opnieuw aan</a>.</p>
   </section>
 
   <section class="wo-card" data-state="bad-link" hidden>
     <h1 tabindex="-1">Deze link klopt niet</h1>
-    <p class="wo-text">Waarschijnlijk is hij niet helemaal meegekomen. Klik in een weekoverzicht op Aanpassen.</p>
+    <p class="wo-text">Waarschijnlijk is hij niet compleet. Klik in een weekoverzicht op Aanpassen.</p>
   </section>
 
   <section class="wo-card" data-state="no-link" hidden>

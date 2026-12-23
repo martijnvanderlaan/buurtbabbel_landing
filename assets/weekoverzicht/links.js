@@ -7,7 +7,7 @@
 // een gekopieerd adres niets weggeeft. Openen verandert nooit iets: virusscanners openen elke
 // link in een mail. Alleen een knop telt.
 
-import { call, dayOf, placeOf, problem, send, whileBusy } from "/assets/weekoverzicht/api.js?v=800769acbc";
+import { call, dayOf, placeOf, problem, send, whileBusy } from "/assets/weekoverzicht/api.js?v=e1ae65a94f";
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -185,7 +185,7 @@ function settingsPage() {
     const box = $("[data-reach]");
     if (box.childElementCount > 0) return;
     box.append(
-      choice("reach", "", "Kies voor mij", "Dichtbij als het kan, verder als het rustig is"),
+      choice("reach", "", "Kies voor mij", "Heel je eigen plaats, en eromheen wat dichtbij is"),
       ...steps.map((meters) => choice("reach", meters, ...(REACH[meters] ?? [`${meters / 1000} kilometer`]))),
     );
   }

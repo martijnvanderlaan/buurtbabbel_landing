@@ -40,6 +40,7 @@ const PROBLEMS = {
   off: "Dit werkt nu even niet. Probeer het later nog eens.",
   paused: "Aanmelden kan nu even niet. Probeer het later nog eens.",
   full: "Aanmelden lukt vandaag niet meer. Probeer het morgen weer.",
+  "no-room": "Het weekoverzicht zit net vol: er is nu geen plek voor nieuwe lezers. Probeer het over een paar weken nog eens.",
 };
 
 /** Wat we zeggen bij een antwoord waar de pagina zelf geen tekst voor heeft. */
