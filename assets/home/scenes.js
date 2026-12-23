@@ -4,10 +4,10 @@
 // Elk stuk heeft een eigen canvas en tekent alleen als het in beeld is. Met "Beweging uit" staat
 // alles stil; dan tekent een stuk alleen opnieuw als je ergens op tikt.
 
-import { Brush, between, chance, clamp, dutchMinutes, fencePicture, layFence, lightAt, now, seasonOf, smooth, spring, sunAt } from "/assets/street/street.js?v=4016f7d50b";
-import { FRONT_DOOR, paintTown, S } from "/assets/home/town.js?v=9604a058a8";
-import { eyes, neighbour, pointer } from "/assets/home/neighbours.js?v=a326a43896";
-import { region } from "/assets/home/region.js?v=e91ce65ff5";
+import { Brush, between, chance, clamp, dutchMinutes, fencePicture, layFence, lightAt, now, seasonOf, smooth, spring, sunAt } from "/assets/street/street.js?v=dfa835929d";
+import { FRONT_DOOR, paintTown, S } from "/assets/home/town.js?v=d68ef63701";
+import { eyes, neighbour, pointer } from "/assets/home/neighbours.js?v=1074ab5a16";
+import { region } from "/assets/home/region.js?v=50f724f176";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -265,9 +265,11 @@ function roofs() {
   return {
     paint(brush, t, spare) {
       const { width: W, height: H } = brush, k = clamp(W / 900, 1, 1.6), ground = H + 150 * k, date = new Date(), season = seasonOf(date), light = lightAt(34, season), X = (x) => W / 2 + x * k;
-      brush.begin({ light, date, time: t, course: 0.6, spare });
+      brush.begin({ light, date, time: t, spare });
       brush.sky(H, { k, course: 0.68, elevation: W < 700 ? 12 : 46, low: 150 });
-      [[-0.44, 0.16, 0.8], [0.12, 0.1, 0.62], [0.5, 0.24, 0.7]].forEach(([x, y, s], i) => brush.draw("cloud", W * (0.5 + (((x + 0.6 + t * 0.0014 * (1 + i * 0.3)) % 1.3) - 0.6)), H * y + 30, s * k));
+      // De wolken hangen niet achter de kop.
+      const clouds = W < 700 ? [[0.22, 52, 0.7], [-0.3, H - 250, 0.6]] : [[0.05, 62, 0.8], [0.4, H * 0.24, 0.62], [-0.42, H * 0.76, 0.7]];
+      clouds.forEach(([x, y, s], i) => brush.draw("cloud", W * (0.5 + (((x + 0.6 + t * 0.0014 * (1 + i * 0.3)) % 1.3) - 0.6)), y, s * k));
       brush.draw("church", X(-34), ground, 0.86 * k);
       // Twee rijen daken, met ertussen een straat.
       ROOFS.forEach((name, i) => brush.draw(name, X((i - 7) * WIDE + (i < 7 ? -66 : 24)), ground, S * k, { seed: i }));
@@ -305,10 +307,10 @@ function asks(canvas, { still, wake }) {
     paint(brush, t, spare) {
       clock = t;
       const { width: W, height: H, ctx } = brush, s = clamp(H / 190, 1, 1.5), top = H - 62 * s, date = new Date(), season = seasonOf(date), light = lightAt(34, season);
-      brush.begin({ light, date, time: t, course: 0.4, spare });
-      brush.sky(top, { k: s, course: 0.45, elevation: 34, low: 60 });
+      brush.begin({ light, date, time: t, spare });
+      // De zon staat tussen hen in.
+      brush.sky(top, { k: s, x: W * 0.49, elevation: 34, low: 60 });
       for (const [name, x] of [["skyline", -400], ["skyline2", -80]]) brush.draw(name, W / 2 + x * s, top + 4 * s, 0.5 * s);
-      brush.draw("church", W * 0.46, top + 4 * s, 0.4 * s);
       const box = asked && canvas.getBoundingClientRect(), item = asked?.getBoundingClientRect();
       const fronts = CAST.map(([who, at], i) => {
         const x = W * at, to = item && [clamp((item.left + 80 - box.left - x) / (200 * s), -1, 1), clamp((item.top + 30 - box.top - top + 50 * s) / (200 * s), -1, 1)];
@@ -329,8 +331,8 @@ function asks(canvas, { still, wake }) {
 
 /** De straat zoals hij er nu uitziet. In het midden van de schutting is een plek vrij, en de koffie staat klaar: die is voor jou. */
 function finale(canvas, { door, still, wake }) {
-  // Twee keer twee buren op een breed scherm, op een telefoon aan elke kant een. Plek is het deel van de breedte vanaf het midden.
-  const CAST = { wide: [["henk", -0.35], ["ella", -0.215], ["bep", 0.2], ["win", 0.335]], tall: [["ella", -0.31], ["bep", 0.31]] }, section = canvas.parentElement;
+  // Drie buren op een breed scherm, op een telefoon aan elke kant een. Plek is het deel van de breedte vanaf het midden.
+  const CAST = { wide: [["ella", -0.255], ["bep", 0.2], ["win", 0.335]], tall: [["ella", -0.31], ["bep", 0.31]] }, section = canvas.parentElement;
   let k = 1, kn = 1, plank = 44, top = 0, picture = null, address = "", lit = "", began = null, cheer = -9, clock = 0;
   for (const link of $$(".store, .qr", section)) link.addEventListener("pointerenter", () => { cheer = clock; wake(); });
 
@@ -362,7 +364,7 @@ function finale(canvas, { door, still, wake }) {
     began ??= t;
     const { width: W, ctx } = brush, date = new Date(), minutes = dutchMinutes(date), { elevation, course } = sunAt(date), season = seasonOf(date), light = lightAt(elevation, season, door()), close = light.near, ground = top - 50 * k;
     planks(brush, close);
-    brush.begin({ light, date, clock: minutes, time: t, course, spare });
+    brush.begin({ light, date, clock: minutes, time: t, spare });
     brush.sky(ground, { k, course, elevation, date, sunFrom: 0.12, sunTo: 0.88, low: 130 });
     paintTown(brush, { cam: FRONT_DOOR.x, k, middle: W * (W < 700 ? 0.6 : 0.53), ground, hour: minutes / 60, season, time: t });
 

@@ -31,11 +31,10 @@ export const LAGEN = [
       ['hekje', 526, 6, RIJ],
       ['pion', 502, 8, RIJ],
       // het plein
-      ['boomrond', 884, 1, RIJ],
-      ['peperbus', 962, 4, RIJ],
+      ['boomrond', 868, 1, RIJ],
+      ['peperbus', 944, 4, RIJ],
       ['buurthuis', 1048, 0, RIJ],
       ['boom', 1290, 1, RIJ],
-      ['kraam', 1000, 7, RIJ],
       // de hoek met de winkel
       ['boom', 1404, 1, RIJ],
       ['struik2', 1420, 2, 0.5],
@@ -53,7 +52,7 @@ export const LAGEN = [
       // afval
       ['struik2', 2400, 1, 0.62],
       ['struik2', 2478, 1, 0.62],
-      ['boomzuil', 2580, 0, RIJ],
+      ['boomzuil', 2574, 0, 0.38],
       ['portiek2', 2626, 0, RIJ],
     ],
   },

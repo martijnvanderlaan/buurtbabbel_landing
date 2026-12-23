@@ -42,18 +42,24 @@ function takken(rx, ry, cy, zaad) {
   return uit.join('');
 }
 
-/** Een boom: 's winters takken in een lichte sluier van twijgen, anders een rustige kroon in de kleur van het seizoen. */
-export function boom(zaad, smal = 0) {
+/**
+ * Een boom: 's winters takken in een lichte sluier van twijgen, anders een rustige kroon in de kleur van het seizoen.
+ * Een prunus ([bloeit]) staat in het voorjaar helemaal in bloei.
+ */
+export function boom(zaad, { smal = false, bloeit = false } = {}) {
   const [rx, ry, cy] = smal ? [32, 84, -138] : [58, 72, -140], q = (x, y) => `${rond(rx * x)} ${rond(cy + ry * y)}`;
+  const kroon = (licht, donker) => [
+    e(0, cy, rx, ry, donker),
+    p(`M${q(-0.52, -0.85)}C${q(-0.12, -0.4)} ${q(-0.16, 0.5)} ${q(0.12, 0.99)}C${q(0.66, 0.94)} ${q(1, 0.55)} ${q(1, 0)}C${q(1, -0.55)} ${q(0.55, -1)} ${q(0, -1)}C${q(-0.2, -1)} ${q(-0.38, -0.95)} ${q(-0.52, -0.85)}Z`, licht),
+  ];
   return g(
     { r: [0, 'wind', 0.5] },
-    g({ als: 'kaal' }, e(0, cy, rx, ry, 'twijg@.3'), p(takken(rx, ry, cy, zaad), 'stam')),
+    // De fijne twijgen zijn een waas. 's Avonds is die bijna weg: anders hangt er een bol licht in de boom.
+    g({ als: 'kaal' }, g({ o: [1, 'lamp', -0.7] }, e(0, cy, rx, ry, 'twijg@.3')), p(takken(rx, ry, cy, zaad), 'stam')),
     g(
       { als: '!kaal' },
       p(`M-4.4 0C-3.6 -40 -3.2 -70 -2.4 ${rond(cy + ry * 0.4)}H2.4C3.2 -70 3.6 -40 5 0Z`, 'stam'),
-      e(0, cy, rx, ry, 'kroond'),
-      p(`M${q(-0.52, -0.85)}C${q(-0.12, -0.4)} ${q(-0.16, 0.5)} ${q(0.12, 0.99)}C${q(0.66, 0.94)} ${q(1, 0.55)} ${q(1, 0)}C${q(1, -0.55)} ${q(0.55, -1)} ${q(0, -1)}C${q(-0.2, -1)} ${q(-0.38, -0.95)} ${q(-0.52, -0.85)}Z`, 'kroon'),
-      g({ o: [0, 'bloesem', 1] }, [[-0.5, -0.2], [-0.2, -0.62], [0.2, -0.3], [0.52, 0.1], [-0.1, 0.22], [0.42, -0.6], [-0.62, 0.3], [0.2, 0.6]].map(([x, y], i) => c(rond(rx * x), rond(cy + ry * y), 5 + (i % 3), i % 2 ? 'roze' : 'creme'))),
+      bloeit ? [g({ o: [1, 'bloesem', -1] }, kroon('kroon', 'kroond')), g({ o: [0, 'bloesem', 1] }, kroon('roze+', 'roze'))] : kroon('kroon', 'kroond'),
     ),
   );
 }
@@ -62,27 +68,27 @@ export function boom(zaad, smal = 0) {
 export const boomband = zaad =>
   g({}, boom(zaad), p('M-5 -44H5V-33H-5Z', 'wit'), p('M-5 -33V-37L2 -44H5V-41L-3 -33Z', 'zalm'), g({ r: [0, 'wind', 6], px: 4, py: -38 }, p('M4 -42L17 -39V-35L4 -37Z', 'zalm'), p('M4 -37L14 -31L13 -28L4 -34Z', 'zalm-')));
 
-/** De stad ver weg: één rij daken in één waas, meer niet. */
-export function verte(zaad, breed = 960) {
+/** De stad ver weg: één rij daken in één waas, meer niet. De lucht eronder is dicht: een lage zon gaat erachter onder. */
+export function verte(zaad, waas = 0.17, breed = 960) {
   const t = toeval(zaad), tussen = (a, z) => a + (z - a) * t(); let x = 0, d = 'M0 0';
   while (x < breed) {
     const over = breed - x, w = over > 60 ? Math.min([74, 88, 104, 128][Math.floor(t() * 4)], over) : over, h = tussen(50, 82);
     d += t() < 0.72 && w > 60 ? `L${x} ${rond(-h)}L${rond(x + w / 2)} ${rond(-h - w * 0.3)}L${x + w} ${rond(-h)}` : `L${x} ${rond(-h * 1.2)}L${x + w} ${rond(-h * 1.2)}`;
     x += w;
   }
-  return p(`${d}L${breed} 0Z`, 'verte@.17');
+  return g({}, p(`${d}L${breed} 0Z`, '*einder'), p(`${d}L${breed} 0Z`, `verte@${String(waas).slice(1)}`));
 }
 
 /** De kerk aan de horizon. De klok loopt gelijk. */
 export const kerk = () =>
   g(
     {},
-    p('M-8 0V-192H-13L10.8 -290V-306H13.2V-290L37 -192H32V0Z', 'verte@.27'), p('M-8 0V-192H-13L12 -294L4 -192V0Z', 'verte@.12'),
+    p('M-8 0V-192H-13L10.8 -290V-306H13.2V-290L37 -192H32V0Z', '*einder'), p('M-8 0V-192H-13L10.8 -290V-306H13.2V-290L37 -192H32V0Z', 'verte@.27'), p('M-8 0V-192H-13L12 -294L4 -192V0Z', 'verte@.12'),
     c(12, -172, 10.5, 'creme@.55'), g({ x: 12, y: -172, r: [0, 'uurw', 1] }, b(-0.9, -6, 1.8, 6.6, 0.8, 'verte@.75')), g({ x: 12, y: -172, r: [0, 'minw', 1] }, b(-0.6, -8.8, 1.2, 9.4, 0.6, 'verte@.75')),
   );
 
-/** Een wolk: één rustig vlak met een vlakke onderkant. */
-export const wolk = () => g({}, p('M-62 0C-78 0 -80 -20 -62 -22C-60 -42 -30 -48 -20 -32C-8 -46 22 -42 24 -24C40 -32 58 -22 54 -10C66 -10 66 0 56 0Z', '*wit@.62'));
+/** Een wolk: één rustig vlak met een vlakke onderkant. Als de lampen aangaan is hij bijna weg. */
+export const wolk = () => g({ o: [1, 'lamp', -0.66] }, p('M-62 0C-78 0 -80 -20 -62 -22C-60 -42 -30 -48 -20 -32C-8 -46 22 -42 24 -24C40 -32 58 -22 54 -10C66 -10 66 0 56 0Z', '*wit@.62'));
 
 /** Een pol gras. */
 export const pol = () => g({ r: [0, 'wind', 3] }, p('M-9 0C-11 -8 -13 -12 -16 -15C-10 -13 -7 -8 -5 -2C-6 -12 -5 -18 -3 -23C-1 -16 0 -9 0 -2C2 -11 5 -16 10 -20C8 -13 7 -7 7 0Z', 'blad'), p('M-9 0C-11 -8 -13 -12 -16 -15C-10 -13 -7 -8 -5 0Z', 'bladd'));

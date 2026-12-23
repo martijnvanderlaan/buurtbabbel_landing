@@ -1,7 +1,7 @@
 // De buren die over een schutting kijken: waar ze naar kijken en hoe ze op de rand leunen.
 // Voor de wandeling (day.js) en voor de stukken daarna (scenes.js).
 
-import { between, clamp, glance, lerp, now } from "/assets/street/street.js?v=4016f7d50b";
+import { between, clamp, glance, lerp, now } from "/assets/street/street.js?v=dfa835929d";
 
 const { sin } = Math;
 

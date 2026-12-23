@@ -4,7 +4,7 @@
 //
 // Zo blijft het rustig: per halte één gebouw waar het om gaat, één buur die iets doet, en de rest is lucht.
 
-import { between, chance, lerp, smooth } from "/assets/street/street.js?v=4016f7d50b";
+import { between, chance, lerp, smooth } from "/assets/street/street.js?v=dfa835929d";
 
 const { abs, max, min, sin } = Math;
 
@@ -15,7 +15,7 @@ const TREE = 0.6;
 /** Wat ver weg staat schuift langzamer mee: [depth] is het deel van de wandeling dat het meedoet. */
 const FAR = [
   { depth: 0.16, items: [["skyline2", -612, 0, 0.5], ["skyline", -292, 0, 0.5], ["skyline2", 28, 0, 0.5], ["skyline", 348, 0, 0.5], ["skyline2", 668, 0, 0.5], ["skyline", 988, 0, 0.5]] },
-  { depth: 0.34, items: [["church", -38, 0, 0.5], ["church", 676, 0, 0.46], ["church", 1196, 0, 0.5]] },
+  { depth: 0.34, items: [["church", 373, 0, 0.5], ["church", 706, 0, 0.46], ["church", 1308, 0, 0.5]] },
 ];
 
 /** De wolken drijven langzaam over, en hangen altijd boven de daken. */
@@ -31,7 +31,7 @@ const HOUSES = [
   // Nieuws: de hoek met de winkel
   ["flats2", 2176], ["shop", 2392], ["terrace7", 2650], ["terrace", 2767.5], ["terrace3", 2885],
   // Jouw huis, tussen de heggen
-  ["terrace4", 3036], ["homeTerrace", 3240, { away: 1 }], ["terrace6", 3448],
+  ["terrace4", 3036], ["homeTerrace", 3240], ["terrace6", 3448],
   // Delen en afval: de avond
   ["detached", 3782], ["terrace3", 4002], ["terrace7", 4119.5], ["terrace5", 4237], ["flats2", 4410],
 ];
@@ -81,7 +81,7 @@ export function paintTown(brush, { cam, k, zoom = 1, middle, ground, hour, seaso
   const kz = k * zoom, { width } = brush, X = (x) => middle + (x - cam) * kz, Y = (y) => ground + y * kz;
   if (zoom < 3) CLOUDS.items.forEach(([x, y, s], i) => {
     const at = ((((x + 360 + t * 0.4) % CLOUDS.wide) + CLOUDS.wide) % CLOUDS.wide) - 360;
-    brush.draw("cloud", middle + (at - cam * CLOUDS.depth) * k, ground + y * k, s * k, { seed: i, alpha: brush.light.elevation < -4 ? 0.4 : 1 });
+    brush.draw("cloud", middle + (at - cam * CLOUDS.depth) * k, ground + y * k, s * k, { seed: i });
   });
   for (const { depth, items } of FAR) {
     const z = 1 + (zoom - 1) * depth, from = middle - cam * depth * k * z;

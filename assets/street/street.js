@@ -144,7 +144,7 @@ class Light {
     const [, fixed, name, tone, alpha] = TOKEN.exec(token);
     const crowns = art.crowns[this.season];
     const base = { crown: crowns[0], crownLight: crowns[1], crownDark: crowns[2] }[name] ?? (name === "door" ? this.door : null) ?? (name[0] === "#" ? name : art.palette[name]);
-    let c = hex(base);
+    let c = name === "horizon" ? mix(this.sky[2], this.sky[1], 0.35) : hex(base);
     for (const t of tone) c = t === "-" ? c.map((v, i) => v * art.light.shade[i]) : mix(c, art.light.glow, 0.38);
     if (!fixed) c = c.map((v, i) => v * this.ambient[i] + this.lift[i]);
     return css(c, alpha === undefined ? 1 : +alpha);
@@ -378,12 +378,12 @@ export class Pose {
   constructor() { this.v = new Float64Array(art.params.length); }
   get(name) { return this.v[index[name]] ?? 0; }
   set(values) { for (const name in values) if (name in index) this.v[index[name]] = values[name]; return this; }
-  look(x, y = 0) { return this.set({ lookX: x, absLookX: abs(x), lookY: y }); }
+  look(x, y = 0) { return this.set({ lookX: x, lookY: y }); }
 
   common(t, seed) {
     return this.set({
       wind: wind(t + chance(seed) * 1.4), tick: wave(t, 3.1, chance(seed)), breath: 0.5 + 0.5 * wave(t, 3.8, chance(seed + 1)),
-      tail: wave(t, 2.9, chance(seed + 2)), blink: blink(t, seed), leaf: (t / 7 + chance(seed + 4)) % 1,
+      tail: wave(t, 2.9, chance(seed + 2)), blink: blink(t, seed),
     });
   }
 
@@ -412,7 +412,7 @@ export class Pose {
     for (const side of [1, 2]) {
       const a = (crank + (side === 2 ? 180 : 0)) * RAD, px = 9 - 7 * sin(a), py = 32.5 + 7 * cos(a);
       const bend = Math.acos(min(43.8, Math.hypot(px, py)) / 44), lean = Math.atan2(-px, py);
-      this.set({ [`cycleThigh${side}`]: (lean - bend) / RAD, [`cycleKnee${side}`]: (2 * bend) / RAD, [`cycleFoot${side}`]: -(lean + bend) / RAD });
+      this.set({ [`cycleThigh${side}`]: (lean - bend) / RAD, [`cycleKnee${side}`]: (2 * bend) / RAD });
     }
     return this;
   }
@@ -507,15 +507,15 @@ export class Brush {
    * [spare] is hoeveel milliseconden dit beeld mag besteden aan nieuwe plaatjes. Wat niet af komt,
    * staat er nog even zoals het was, en [waiting] zegt dat er een volgend beeld nodig is.
    */
-  begin({ light, date, time, clock = dutchMinutes(date), course = 0, live = false, clear = true, spare = Infinity }) {
+  begin({ light, date, time, clock = dutchMinutes(date), live = false, clear = true, spare = Infinity }) {
     Object.assign(this, { light, time, live, date, spare, waiting: false });
     this.ctx.setTransform(this.ratio, 0, 0, this.ratio, 0, 0);
     if (clear) this.ctx.clearRect(0, 0, this.width, this.height);
     const s = light.season;
     this.base.v.fill(0);
     this.base.set({
-      lamp: light.lamp, sunX: round(clamp(course, -1, 1) * 8) / 8, hourHand: clock / 2, minuteHand: (clock % 60) * 6,
-      bare: +(s === "winter"), winter: +(s === "winter"), blossom: +(s === "spring"), bloom: +(s === "spring" || s === "summer"), falling: +(s === "autumn"),
+      lamp: light.lamp, hourHand: clock / 2, minuteHand: (clock % 60) * 6,
+      bare: +(s === "winter"), winter: +(s === "winter"), blossom: +(s === "spring"), bloom: +(s === "spring" || s === "summer"),
     });
     return this;
   }
@@ -606,7 +606,7 @@ export class Brush {
   // -------------------------------------------------------------- lucht en grond
 
   /** De lucht met de zon of de maan erin, tot aan [ground]. [k] vergroot zon en maan mee met de straat. */
-  sky(ground, { k = 1, sunFrom = 0.12, sunTo = 0.88, course = 0, elevation = this.light.elevation, date = this.date, low = 40, moonLow = low } = {}) {
+  sky(ground, { k = 1, x: place, sunFrom = 0.12, sunTo = 0.88, course = 0, elevation = this.light.elevation, date = this.date, low = 40, moonLow = low } = {}) {
     const { ctx, width, light } = this, sky = ctx.createLinearGradient(0, min(0, ground - 1), 0, ground);
     light.sky.forEach((c, i) => sky.addColorStop([0, 0.55, 1][i], css(c)));
     ctx.fillStyle = sky;
@@ -614,7 +614,7 @@ export class Brush {
     const heightOf = (e, from) => ground - from * k - Math.sqrt(clamp(e / 62)) * max(40 * k, ground - (from + 74) * k);
     const disc = (x, y, r, color) => { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * PI); ctx.fill(); };
     if (elevation > -2) {
-      const x = width * lerp(sunFrom, sunTo, (clamp(course, -1, 1) + 1) / 2), y = heightOf(max(0, elevation), low) + (elevation < 0 ? -elevation * 12 * k : 0);
+      const x = place ?? width * lerp(sunFrom, sunTo, (clamp(course, -1, 1) + 1) / 2), y = heightOf(max(0, elevation), low) + (elevation < 0 ? -elevation * 12 * k : 0);
       disc(x, y, 58 * k, "rgba(255,227,154,.25)");
       disc(x, y, 30 * k, "#FFC83D");
       return;
@@ -680,16 +680,18 @@ export function layFence(ctx, image, { from, top, wide, high, width }) {
 
 const WALKS = /^(walk_|dogWalk|binRoll|bike|postie|pram|rollator)/;
 
-/** Tekent een van de plaatjes van de app (street.json, scenes) op het hele canvas van [brush]. */
-export function paintScene(brush, name, { elevation = 30, course = -0.35, date = new Date(), time = 2.4, zoom = 1, season = seasonOf(date), door, live = true } = {}) {
+/** Tekent een van de plaatjes van de app (street.json, scenes) op het hele canvas van [brush]. [sky] is waar de zon of de maan staat, zie [Brush.sky]. */
+export function paintScene(brush, name, { elevation = 30, course = -0.35, date = new Date(), time = 2.4, zoom = 1, season = seasonOf(date), door, live = true, sky } = {}) {
   const scene = art.scenes[name], { width, height } = brush;
   const s = max(width / 372, height / 232) * zoom, ground = height - 38 * s, middle = width / 2;
   const light = lightAt(elevation, season, door);
-  brush.begin({ light, date, time, course, live });
+  brush.begin({ light, date, time, live });
   const { ctx } = brush;
-  brush.sky(ground, { k: s, course, elevation });
-  brush.draw("cloud", middle - 110 * s, ground - 168 * s, 0.7 * s);
-  brush.draw("cloud", middle + 120 * s, ground - 196 * s, 0.56 * s);
+  // Boven de hoofden: anders draagt er iemand een stralenkrans.
+  brush.sky(ground, { k: s, course, elevation, low: 112, moonLow: 132, ...sky });
+  // Heel in beeld, ook op een plaatje dat niet hoog is.
+  brush.draw("cloud", middle - 110 * s, max(ground - 168 * s, 38 * s), 0.7 * s);
+  if (ground > 226 * s) brush.draw("cloud", middle + 120 * s, ground - 196 * s, 0.56 * s);
   let floored = false;
   const floorIt = () => {
     floored = true;

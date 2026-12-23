@@ -6,10 +6,10 @@
 // assets/street/street.js.
 // Zonder JavaScript, of als de tekeningen niet laden, staat alles als gewone tekst op de pagina.
 
-import { Brush, clamp, lerp, loadStreet, moonAt, paintTile, sunTimes } from "/assets/street/street.js?v=4016f7d50b";
-import { day } from "/assets/home/day.js?v=0664d0c144";
-import { followPointer } from "/assets/home/neighbours.js?v=a326a43896";
-import { scenes } from "/assets/home/scenes.js?v=053de23a3c";
+import { Brush, clamp, lerp, loadStreet, moonAt, paintTile, sunTimes } from "/assets/street/street.js?v=dfa835929d";
+import { day } from "/assets/home/day.js?v=b229dc8834";
+import { followPointer } from "/assets/home/neighbours.js?v=1074ab5a16";
+import { scenes } from "/assets/home/scenes.js?v=b743efc752";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -231,7 +231,7 @@ for (const a of $$('a[href^="#"]')) a.addEventListener("click", (e) => {
 });
 
 setReduced(reduced);
-loadStreet("/assets/street/street.json?v=fdf23d4d6e").then(async () => {
+loadStreet("/assets/street/street.json?v=93b0f7e465").then(async () => {
   stage = day({ root: daySection, next: $("#anoniem"), lines, door: () => door, seen, still: () => reduced });
   drawn = scenes({ door: () => door, reaction, still: () => reduced, wake });
   root.classList.add("is-drawn");

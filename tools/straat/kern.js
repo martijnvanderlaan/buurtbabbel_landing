@@ -65,6 +65,8 @@ export const PAL = {
   bruin: '#744B34',
   randje: '#053F3C',
   verte: '#5B7C90',
+  // de lucht vlak boven de daken; straat.js en de app vullen de kleur van dat moment in
+  einder: '#EDF0E3',
   // groen. kroon = de bomen, die met het seizoen mee kleuren; blad = wat altijd groen is
   kroon: '#6FA274',
   kroonl: '#97BE88',

@@ -2,27 +2,27 @@
 // Het is één lange strook. Kies je een ander bereik, dan reis je erheen: lopend, op de fiets, met de
 // tram of met de trein. Plekken in straateenheden, zoals in town.js, en op dezelfde maat.
 
-import { S } from "/assets/home/town.js?v=9604a058a8";
-import { between, chance, clamp, lerp, lightAt, seasonOf, smooth } from "/assets/street/street.js?v=4016f7d50b";
+import { S } from "/assets/home/town.js?v=d68ef63701";
+import { between, chance, clamp, lerp, lightAt, seasonOf, smooth } from "/assets/street/street.js?v=dfa835929d";
 
 const { abs, floor, max, min, sign } = Math;
 
-/** De vier haltes: waar ze liggen, waarmee je er komt en tussen welke plekken dat rijdt. */
+/** De vier haltes: waar ze liggen, hoe ver de zon er naast het midden staat, waarmee je er komt en tussen welke plekken dat rijdt. */
 const STOPS = {
-  1: { x: 0, by: "dogWalk", size: S, foot: 9, speed: 18, push: 40, from: -640, to: 700, half: 16, legs: 0.3 },
-  3: { x: 1300, by: "bike2", size: S, foot: 27, speed: 76, push: 40, from: -600, to: 3300, half: 24, legs: 0.5 },
-  10: { x: 2700, by: "tram", size: 0.92, foot: 38, speed: 150, push: 46, from: 1960, to: 3600, half: 176, legs: 1 },
-  20: { x: 4560, by: "train", size: 0.8, foot: -11, speed: 210, push: 54, from: 3600, to: 5700, half: 280, legs: 1 },
+  1: { x: 0, sun: 140, by: "dogWalk", size: S, foot: 9, speed: 18, push: 40, from: -640, to: 700, half: 16, legs: 0.3 },
+  3: { x: 1300, sun: 96, by: "bike2", size: S, foot: 27, speed: 76, push: 40, from: -600, to: 3300, half: 24, legs: 0.5 },
+  10: { x: 2700, sun: 86, by: "tram", size: 0.92, foot: 38, speed: 150, push: 46, from: 1960, to: 3600, half: 176, legs: 1 },
+  20: { x: 4560, sun: -120, by: "train", size: 0.8, foot: -11, speed: 210, push: 54, from: 3600, to: 5700, half: 280, legs: 1 },
 };
 const CITY = [1960, 3600], POLDER = 3600, TREE = 0.6;
 
 const FAR = [
   { depth: 0.05, items: [["cloud", -330, -196, 0.6], ["cloud", 190, -206, 0.56], ["cloud", 560, -190, 0.6]] },
-  { depth: 0.45, items: [["skyline2", -520, 0, 0.5], ["skyline", -200, 0, 0.5], ["skyline2", 120, 0, 0.5], ["church", 470, 0, 0.5], ["skyline", 440, 0, 0.5], ["skyline2", 760, 0, 0.62], ["skyline", 1156, 0, 0.62], ["church", 2250, -8, 0.4]] },
+  { depth: 0.45, items: [["skyline2", -520, 0, 0.5], ["skyline", -200, 0, 0.5], ["skyline2", 120, 0, 0.5], ["church", 575, 0, 0.5], ["skyline", 440, 0, 0.5], ["skyline2", 760, 0, 0.62], ["skyline", 1156, 0, 0.62], ["church", 2250, -8, 0.4]] },
 ];
 const PLACES = [
   // Je eigen straat
-  ["terrace3", -640], ["terrace7", -522.5], ["terrace2", -405], ["terrace5", -287.5], ["shrub2", -150, 2], ["treeRound", -112, 1, TREE], ["homeTerrace", -58, 0, S, { away: 1 }], ["lamppost", 84, 3], ["shrub2", 104, 2], ["terrace6", 206], ["terrace4", 323.5], ["tree", 486, 1, TREE], ["newbuild", 540], ["newbuild2", 655.5],
+  ["terrace3", -640], ["terrace7", -522.5], ["terrace2", -405], ["terrace5", -287.5], ["shrub2", -150, 2], ["treeRound", -112, 1, TREE], ["homeTerrace", -58, 0, S], ["lamppost", 84, 3], ["shrub2", 104, 2], ["terrace6", 206], ["terrace4", 323.5], ["tree", 486, 1, TREE], ["newbuild", 540], ["newbuild2", 655.5],
   // Fietsafstand: het buurthuis, het park en de winkel
   ["communityHouse", 1010], ["treeRound", 1222, 1, TREE], ["bench", 1282, 4], ["tree", 1344, 1, TREE], ["bookExchange", 1396, 3], ["shop", 1440], ["terrace6", 1650], ["terrace3", 1767.5],
   // Mijn stad: hoog, met een trambaan
@@ -37,13 +37,13 @@ const PASSING = [["walk_ella", -640, 900, 21], ["walk_yas", 900, 1900, 20], ["wa
 
 /** De strook met alles wat erin rijdt. [choose] kiest een bereik (1, 3, 10 of 20 km), [paint] tekent een beeld. */
 export function region(first) {
-  let stop = STOPS[first], from = stop.x, started = -99, takes = 1, cam = stop.x, clock = 0, half = 400;
+  let stop = STOPS[first], from = stop.x, began = stop.sun, started = -99, takes = 1, cam = stop.x, aside = stop.sun, clock = 0, half = 400;
   let rides = [{ stop, side: 1, since: -99, begin: stop.x }];
 
   function choose(km, still) {
     const next = STOPS[km], side = sign(next.x - cam) || 1, gone = abs(next.x - cam);
     if (next === stop) return;
-    from = cam; stop = next; started = still ? -99 : clock; takes = clamp(1.5 + gone / 1300, 2, 4.6);
+    from = cam; began = aside; stop = next; started = still ? -99 : clock; takes = clamp(1.5 + gone / 1300, 2, 4.6);
     const begin = clamp(cam - side * (half + next.half * 1.2), next.from + next.half, next.to - next.half);
     rides = [rides.at(-1), { stop: next, side, since: started, begin, takes: takes * 1.05 }];
   }
@@ -65,11 +65,12 @@ export function region(first) {
     clock = t;
     const { width: W, height: H, ctx } = brush, k = H / 330, ground = H - 66 * k, season = seasonOf(date), light = lightAt(34, season, door);
     half = W / 2 / k;
-    cam = at ?? (still ? stop.x : lerp(from, stop.x, smooth((t - started) / takes)));
+    const there = still ? 1 : smooth((t - started) / takes);
+    cam = at ?? lerp(from, stop.x, there); aside = lerp(began, stop.sun, there);
     const X = (x) => W / 2 + (x - cam) * k, Y = (y) => ground + y * k;
     const strip = (top, high, token, a = -1e5, b = 1e5) => { const left = max(0, X(a)), right = min(W, X(b)); if (right > left) brush.band(Y(top), high * k + 0.6, token, left, right); };
-    brush.begin({ light, date, time: t, course: -0.3, spare });
-    brush.sky(ground, { k, course: -0.42, elevation: 34, low: 96 });
+    brush.begin({ light, date, time: t, spare });
+    brush.sky(ground, { k, x: W / 2 + aside * k, elevation: 34, low: 96 });
     for (const { depth, items } of FAR) items.forEach(([name, x, y, s], i) => brush.draw(name, W / 2 + (x - cam * depth) * k, Y(y), s * k, { seed: i }));
 
     // De grond: stoep en fietspad, in de stad een trambaan, en daarbuiten gras met een sloot en een spoordijk.

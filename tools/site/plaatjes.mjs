@@ -28,8 +28,8 @@ await page.route("http://buurtbabbel.test/**", (route) => {
 await page.goto("http://buurtbabbel.test/");
 
 const pictures = await page.evaluate(async () => {
-  const { Brush, clamp, fence, lightAt, loadStreet, paintScene, seasonOf, sunAt } = await import("/assets/street/street.js");
-  const { paintBirds, paintTown } = await import("/assets/home/town.js");
+  const { Brush, fence, lightAt, loadStreet, paintScene, seasonOf, sunAt } = await import("/assets/street/street.js");
+  const { paintTown } = await import("/assets/home/town.js");
   const { neighbour } = await import("/assets/home/neighbours.js");
   await loadStreet("/assets/street/street.json");
   for (const [family, weight, file] of [["Gabarito", 800, "Gabarito-ExtraBold"], ["Figtree", 600, "Figtree-SemiBold"], ["Figtree", 700, "Figtree-Bold"]]) {
@@ -49,8 +49,8 @@ const pictures = await page.evaluate(async () => {
   /** Het blaadje van de scheurkalender. */
   function leaf(ctx, x, y, size, [day, number, month]) {
     const w = size, h = size * 1.12, r = size * 0.16;
-    ctx.save(); ctx.translate(x, y); ctx.rotate(-0.045);
-    ctx.fillStyle = "rgba(31,24,19,.22)"; ctx.beginPath(); ctx.roundRect(-w / 2 + size * 0.03, size * 0.05, w, h, r); ctx.fill();
+    ctx.save(); ctx.translate(x, y);
+    ctx.fillStyle = "rgba(31,24,19,.22)"; ctx.beginPath(); ctx.roundRect(-w / 2, size * 0.05, w, h, r); ctx.fill();
     ctx.fillStyle = "#FFFEFB"; ctx.beginPath(); ctx.roundRect(-w / 2, 0, w, h, r); ctx.fill();
     ctx.fillStyle = "#0B7670"; ctx.beginPath(); ctx.roundRect(-w / 2, 0, w, h * 0.3, [r, r, 0, 0]); ctx.fill();
     ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
@@ -71,16 +71,16 @@ const pictures = await page.evaluate(async () => {
     return { canvas, brush, ctx: brush.ctx };
   }
 
-  // Een voorbeeld wordt soms als vierkantje getoond: wat je moet kunnen lezen, staat daarom in het midden.
+  // Een voorbeeld wordt soms als vierkantje getoond: de twee buren en wat je moet kunnen lezen, staan daarom in het midden.
   function home() {
-    const { canvas, brush, ctx } = fresh(), edge = 330, k = 1.36, kn = 1.62, date = new Date("2026-12-15T09:41:00+01:00"), season = seasonOf(date), { elevation, course } = sunAt(date), light = lightAt(elevation, season);
+    const { canvas, brush, ctx } = fresh(), edge = 330, k = 1.36, kn = 1.9, date = new Date("2026-12-15T09:41:00+01:00"), season = seasonOf(date), { elevation } = sunAt(date), light = lightAt(elevation, season);
     const ground = edge - 48 * k;
-    brush.begin({ light, date, time: 2.4, course, live: true, spare: Infinity });
-    brush.sky(ground, { k, course, elevation, date, sunFrom: 0.1, sunTo: 0.7, low: 120 });
-    paintBirds(brush, { k, ground, season, time: 2.4, high: 1 });
-    paintTown(brush, { cam: 40, k, zoom: 1, middle: W / 2, ground, hour: 9.68, season, time: 2.4 });
+    brush.begin({ light, date, time: 2.4, live: true, spare: Infinity });
+    brush.sky(ground, { k, elevation, date, sunFrom: 0.585, sunTo: 0.585, low: 120 });
+    paintTown(brush, { cam: -85, k, zoom: 1, middle: W / 2, ground, hour: 9.68, season, time: 2.4 });
     brush.begin({ light: light.near, date, time: 2.4, clear: false, spare: Infinity });
-    const fronts = [["piet", -0.405], ["yas", -0.2], ["bep", 0.005], ["dwight", 0.205], ["sem", 0.4]].map(([who, x], i) => neighbour(brush, who, W * (0.5 + x), edge, kn, { t: 2.4, seed: i + 1, light: light.near, looks: [clamp(-x * 1.6, -0.7, 0.7), -0.05], talks: false, pose: { talk: i === 1 ? 0.8 : 0, blink: 0, tilt: [0.3, -0.2, 0.15, -0.3, 0.2][i] } }));
+    // Dwight vertelt en Bep luistert: ze kijken elkaar aan.
+    const fronts = [["dwight", -0.16, 0.8], ["bep", 0.16, 0]].map(([who, x, talk], i) => neighbour(brush, who, W * (0.5 + x), edge, kn, { t: 2.4, seed: i + 1, light: light.near, looks: [x < 0 ? 0.8 : -0.8, -0.05], pose: { talk, blink: 0 } }));
     fence(ctx, 0, edge, W, H - edge, 66, { color: TEAL });
     for (const front of fronts) front?.();
     centered(ctx, "Wat speelt er", 452, "800 84px Gabarito", "#fff", -2);
@@ -91,9 +91,9 @@ const pictures = await page.evaluate(async () => {
 
   /** De deelkaart van een event: het onderwerp in het licht van het uur waarop het begint. */
   function card({ scene, date, title, where, leafText }) {
-    const { canvas, brush, ctx } = fresh(), edge = 338, picture = document.createElement("canvas"), art = new Brush(picture), at = new Date(date), { elevation, course } = sunAt(at);
+    const { canvas, brush, ctx } = fresh(), edge = 338, picture = document.createElement("canvas"), art = new Brush(picture), at = new Date(date), { elevation } = sunAt(at);
     art.fit(W, edge + 46, 1);
-    paintScene(art, scene, { elevation, course, date: at, time: 2.4, zoom: 0.7 });
+    paintScene(art, scene, { elevation, date: at, time: 2.4, zoom: 0.53, sky: { sunFrom: 0.1, sunTo: 0.1 } });
     brush.begin({ light: lightAt(34, "winter"), date: at, time: 0 });
     ctx.drawImage(picture, 0, 0, W, edge + 46);
     fence(ctx, 0, edge, W, H - edge, 66, { color: TEAL });
