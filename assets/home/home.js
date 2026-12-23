@@ -6,10 +6,10 @@
 // assets/street/street.js.
 // Zonder JavaScript, of als de tekeningen niet laden, staat alles als gewone tekst op de pagina.
 
-import { Brush, clamp, lerp, loadStreet, moonAt, paintTile, sunTimes } from "/assets/street/street.js";
-import { day } from "/assets/home/day.js";
-import { followPointer } from "/assets/home/neighbours.js";
-import { scenes } from "/assets/home/scenes.js";
+import { Brush, clamp, lerp, loadStreet, moonAt, paintTile, sunTimes } from "/assets/street/street.js?v=de1f2fd5d2";
+import { day } from "/assets/home/day.js?v=73fe33d8a5";
+import { followPointer } from "/assets/home/neighbours.js?v=56d3b54cd8";
+import { scenes } from "/assets/home/scenes.js?v=d334f0750b";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -231,7 +231,7 @@ for (const a of $$('a[href^="#"]')) a.addEventListener("click", (e) => {
 });
 
 setReduced(reduced);
-loadStreet("/assets/street/street.json").then(async () => {
+loadStreet("/assets/street/street.json?v=c82f94a931").then(async () => {
   stage = day({ root: daySection, next: $("#anoniem"), lines, door: () => door, seen, still: () => reduced });
   drawn = scenes({ door: () => door, reaction, still: () => reduced, wake });
   root.classList.add("is-drawn");

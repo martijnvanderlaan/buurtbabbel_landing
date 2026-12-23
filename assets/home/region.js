@@ -2,7 +2,7 @@
 // Het is één lange strook. Kies je een ander bereik, dan reis je erheen: lopend, op de fiets, met de
 // tram of met de trein. Plekken in straateenheden, zoals in town.js.
 
-import { between, chance, clamp, lerp, lightAt, seasonOf, smooth } from "/assets/street/street.js";
+import { between, chance, clamp, lerp, lightAt, seasonOf, smooth } from "/assets/street/street.js?v=de1f2fd5d2";
 
 const { abs, floor, max, min, sign } = Math;
 

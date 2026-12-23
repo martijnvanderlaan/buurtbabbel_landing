@@ -2,7 +2,7 @@
 // Een regel is [tekening, plek, voet, maat, houding]. Plek in straateenheden, net als in de app
 // (app/assets/street/street.json, "street"): een mens is ongeveer 45 eenheden hoog.
 
-import { between, chance, smooth } from "/assets/street/street.js";
+import { between, chance, smooth } from "/assets/street/street.js?v=de1f2fd5d2";
 
 const { abs, floor, min, sin } = Math;
 

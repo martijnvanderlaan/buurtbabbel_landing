@@ -8,9 +8,9 @@
 // Alles hangt aan de scrollstand, niets neemt het scrollen over. De straat staat op het
 // ene canvas, de schutting met de buren en de kat op het andere: daartussen zit de telefoon.
 
-import { Brush, between, chance, clamp, dutchClock, fencePicture, lerp, lightAt, now, seasonOf, smooth, spring, sunAt } from "/assets/street/street.js";
-import { FRONT_DOOR, NOTICES, paintBirds, paintTown } from "/assets/home/town.js";
-import { eyes, neighbour } from "/assets/home/neighbours.js";
+import { Brush, between, chance, clamp, dutchClock, fencePicture, lerp, lightAt, now, seasonOf, smooth, spring, sunAt } from "/assets/street/street.js?v=de1f2fd5d2";
+import { FRONT_DOOR, NOTICES, paintBirds, paintTown } from "/assets/home/town.js?v=200e79a07e";
+import { eyes, neighbour } from "/assets/home/neighbours.js?v=56d3b54cd8";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];

@@ -104,7 +104,13 @@ function stamp(file, assets) {
   if (text !== readFileSync(path, "utf8")) write(file, text);
 }
 
-stamp("assets/home/home.js", ["assets/home/data/week.json", "assets/home/data/stad.json"]);
+// De homepage laadt modules die elkaar laden. Van binnen naar buiten dus, en overal hetzelfde nummer:
+// met twee nummers voor één bestand zou de browser het twee keer laden, en dan twee keer apart bijhouden.
+{
+  const street = ["assets/street/street.js", "assets/street/street.json"];
+  const modules = ["town", "neighbours", "region", "day", "scenes", "home"].map((name) => `assets/home/${name}.js`);
+  for (const module of modules) stamp(module, [...street, ...modules, "assets/home/data/week.json", "assets/places/plekken.json"]);
+}
 for (const script of ["signup", "links"]) {
   stamp(`assets/weekoverzicht/${script}.js`, ["assets/weekoverzicht/api.js"]);
 }
@@ -114,6 +120,7 @@ for (const page of [...pages, ...templates]) {
     "assets/css/tailwind.css",
     "assets/home/home.css",
     "assets/home/home.js",
+    "assets/street/street.json",
     "assets/places/kit.css",
     "assets/places/places.css",
     "assets/places/places.js",

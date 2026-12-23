@@ -4,10 +4,10 @@
 // Elk stuk heeft een eigen canvas en tekent alleen als het in beeld is. Met "Beweging uit" staat
 // alles stil; dan tekent een stuk alleen opnieuw als je ergens op tikt.
 
-import { Brush, between, chance, clamp, dutchMinutes, fencePicture, glance, lerp, lightAt, now, seasonOf, smooth, spring, sunAt } from "/assets/street/street.js";
-import { paintBirds, paintTown } from "/assets/home/town.js";
-import { eyes, neighbour, pointer } from "/assets/home/neighbours.js";
-import { region } from "/assets/home/region.js";
+import { Brush, between, chance, clamp, dutchMinutes, fencePicture, glance, lerp, lightAt, now, seasonOf, smooth, spring, sunAt } from "/assets/street/street.js?v=de1f2fd5d2";
+import { paintBirds, paintTown } from "/assets/home/town.js?v=200e79a07e";
+import { eyes, neighbour, pointer } from "/assets/home/neighbours.js?v=56d3b54cd8";
+import { region } from "/assets/home/region.js?v=3b4c104eca";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -127,7 +127,7 @@ const TOWNS = [["ella", "Groningen", 53.219, 6.567, "peach"], ["henk", "Enschede
 function land(canvas, { still, wake }) {
   let dots = null, layer = null, spot = null, dropped = -9, began = null, clock = 0, brushNow = null, places = null;
   const field = $("#q"), hits = $("[data-hits]");
-  fetch("/assets/home/data/week.json").then((answer) => answer.json()).then((week) => {
+  fetch("/assets/home/data/week.json?v=65af9d7061").then((answer) => answer.json()).then((week) => {
     const raw = Uint8Array.from(atob(week.points), (c) => c.charCodeAt(0));
     dots = new Int16Array(raw.buffer);
     if (brushNow) fitted(brushNow);
@@ -138,7 +138,7 @@ function land(canvas, { still, wake }) {
   new MutationObserver(async () => {
     const link = $("a", hits), path = link && new URL(link.href).pathname.slice(1);
     if (!path || hits.hidden) { if (spot) { spot = null; wake(); } return; }
-    places ??= fetch("/assets/places/plekken.json").then((answer) => answer.json()).catch(() => (places = null));
+    places ??= fetch("/assets/places/plekken.json?v=c8f26aba8f").then((answer) => answer.json()).catch(() => (places = null));
     const place = (await places)?.find(([p]) => p === path);
     if (!place || place[1] === spot?.name) return;
     spot = { name: place[1], at: where(place[3], place[4]) }; dropped = clock; wake();
@@ -258,7 +258,7 @@ function reactors(canvas, { reaction, still }) {
 // ---------------------------------------------------------------- boven de daken, achter de waslijn
 
 function roofs() {
-  const ROOFS = [["terrace5", -640], ["terrace2", -516], ["terrace7", -392], ["townhouse2", -286], ["terrace4", -176], ["terrace6", 14], ["terrace3", 138], ["terrace", 262], ["terrace5", 452], ["terrace7", 576], ["terrace2", 700]];
+  const ROOFS = [["terrace", -888], ["terrace3", -764], ["terrace5", -640], ["terrace2", -516], ["terrace7", -392], ["townhouse2", -286], ["terrace4", -176], ["terrace6", 14], ["terrace3", 138], ["terrace", 262], ["terrace5", 452], ["terrace7", 576], ["terrace2", 700], ["terrace4", 824]];
   return {
     paint(brush, t, spare) {
       const { width: W, height: H } = brush, k = clamp(W / 900, 1, 1.6), ground = H + 142 * k, date = new Date(), season = seasonOf(date), light = lightAt(34, season), X = (x) => W / 2 + x * k;

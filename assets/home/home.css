@@ -102,7 +102,7 @@ html:not(.is-waiting) .day:not(.is-live) .hero { padding-bottom: 72px; border-to
 .is-waiting .stop { display: none; }
 .hero-title { font: 800 clamp(42px, 6.1vw, 100px)/.96 var(--display); letter-spacing: -.026em; max-width: 11.4em; margin-bottom: .3em; text-wrap: balance; }
 .lead { font-size: clamp(18px, 1.55vw, 23px); line-height: 1.4; color: #fff; max-width: 30em; margin-bottom: clamp(18px, 2.4vh, 28px); }
-.hero-look { padding: 10px 8px; color: #fff; font-weight: 600; text-underline-offset: 3px; }
+.hero-look { padding: 10px 8px; margin-left: -8px; color: #fff; font-weight: 600; text-underline-offset: 3px; }
 /* Op een breed scherm past de vraag op één regel: dan blijft er meer straat over. */
 @media (min-width: 1100px) { .hero-title { font-size: clamp(56px, (100vw - 2 * var(--gutter) - 268px) / 14.4, 104px); max-width: none; white-space: nowrap; } .lead { max-width: none; } }
 
@@ -169,8 +169,9 @@ html:not(.is-waiting) .day:not(.is-live) .hero { padding-bottom: 72px; border-to
 
 /* De dag op de planken: waar je bent, en waar je heen kunt. */
 .is-live .hours { position: absolute; z-index: 3; left: 0; right: 0; bottom: clamp(14px, 2.6vh, 26px); display: flex; justify-content: center; gap: 4px; opacity: 0; font-size: 15px; font-weight: 600; }
-.hours a { padding: 8px 13px; border-radius: 13px; color: #fff; text-decoration: none; white-space: nowrap; transition: background-color var(--t2) linear, color var(--t2) linear; }
-.hours b { font-variant-numeric: tabular-nums; font-weight: 700; margin-right: 3px; }
+.hours a { padding: 8px clamp(5px, 1vw, 13px); border-radius: 13px; color: #fff; text-decoration: none; white-space: nowrap; transition: background-color var(--t2) linear, color var(--t2) linear; }
+/* De klok die over de uren glijdt (.clock-now) is iets breder dan het uur zelf. */
+.hours b { font-variant-numeric: tabular-nums; font-weight: 700; margin-right: 11px; }
 .hours a:hover { background: rgba(1, 43, 41, .4); }
 .hour-pin { display: none; }
 /* De klok loopt met je mee: op een breed scherm glijdt hij van halte naar halte, op een telefoon tikt hij door. */
@@ -369,3 +370,7 @@ html:not(.is-waiting) .day:not(.is-live) .hero { padding-bottom: 72px; border-to
 .is-still .say-time { visibility: visible; background: var(--teal); color: #fff; }
 .is-still .phone { position: relative; inset: auto; --pw: 300px; }
 @media (max-width: 899px) { .is-still .stop { flex-direction: column; justify-content: flex-start; padding: 36px var(--gutter) 90px; } .is-still .phone { --pw: 264px; } .is-still .stop-home { min-height: 36rem; } }
+
+/* Zonder JavaScript, of als de tekeningen niet laden, blijft er geen leeg vlak staan. */
+html:not(.is-drawn, .is-waiting) :is(canvas, .land-map) { display: none; }
+html:not(.is-drawn, .is-waiting) .react-wrap { padding-top: 0; }

@@ -97,23 +97,16 @@ for (const [name, options] of plain.length === 0 ? [] : Object.entries(views)) {
       });
       const label = `${name}${reduced ? " (beweging uit)" : ""} ${path}`;
       if (page.url().startsWith(base)) {
-        // Op de homepage verschijnen teksten pas bij een bepaald punt in het verhaal.
-        // Die worden getoetst op het moment dat ze in beeld staan; de rest van de pagina gewoon.
-        const scenes = (await page.$(".story.is-live"))
-          ? [
-              [".story", 0.3, ".layer-zoom"],
-              [".story", 0.9, ".layer-odh"],
-              [".finale", 1, ".finale-text"],
-            ]
-          : [];
-        await audit(page, label, { exclude: scenes.map(([, , sel]) => [sel]) });
-        for (const [section, at, sel] of scenes) {
-          await page.evaluate(([section, at]) => {
-            const el = document.querySelector(section);
-            window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY + at * (el.offsetHeight - window.innerHeight));
-          }, [section, at]);
-          await page.waitForTimeout(500);
-          await audit(page, label, { include: [[sel]] });
+        // Op de homepage staan de teksten van de wandeling op dezelfde plek, na elkaar in beeld.
+        // Elke halte wordt getoetst als je er staat; de rest van de pagina gewoon.
+        const stops = await page.$$eval(".day.is-live:not(.is-still) .stop", (all) => all.map((el) => el.dataset.stop));
+        await audit(page, label, { exclude: stops.map((name) => [`[data-stop="${name}"]`]) });
+        for (const name of stops) {
+          await page.evaluate((name) => {
+            window.scrollTo(0, document.querySelector(`[data-anchor="${name}"]`).getBoundingClientRect().top + window.scrollY);
+          }, name);
+          await page.waitForTimeout(900);
+          await audit(page, `${label}#${name}`, { include: [[`[data-stop="${name}"]`], [".hours"], [".clock-now"]] });
         }
       }
       for (const error of errors) fail(`${label}: console: ${error}`);
