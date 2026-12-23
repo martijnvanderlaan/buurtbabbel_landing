@@ -4,18 +4,23 @@
 //
 // Draait axe (WCAG 2.2 AA) op elke pagina, op computer- en telefoonbreedte, en
 // faalt bij een overtreding of een fout in de console. Daarna op elke stand van
-// het weekoverzicht (qa-weekoverzicht.mjs), licht en donker. Gebruikt de Chrome
-// die al op de machine staat (CHROME_PATH, anders het Chrome-kanaal van Playwright).
+// het weekoverzicht (qa-weekoverzicht.mjs) en op de buurtpagina's (qa-places.mjs,
+// met een eigen testserver), licht en donker. Gebruikt de Chrome die al op de
+// machine staat (CHROME_PATH, anders het Chrome-kanaal van Playwright).
+//
+// Eén onderdeel: PAGES=/privacy,/bronnen, PAGES=/weekoverzicht of PAGES=/in-de-buurt.
 
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { chromium } from "playwright-core";
+import { checkPlaces } from "./qa-places.mjs";
 import { pretend, scenes as weekoverzicht } from "./qa-weekoverzicht.mjs";
 
 const require = createRequire(import.meta.url);
 const axeSource = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 const base = (process.env.BASE_URL || "http://127.0.0.1:8123").replace(/\/$/, "");
-const pages = (process.env.PAGES ?? "/,/support,/privacy,/kindveiligheid,/account-verwijderen,/adverteren,/crawler,/agenda,/download").split(",").filter(Boolean);
+const pages = (process.env.PAGES ?? "/,/support,/privacy,/kindveiligheid,/account-verwijderen,/adverteren,/crawler,/bronnen,/agenda,/download").split(",").filter(Boolean);
+const wants = (path) => !process.env.PAGES || pages.includes(path);
 const views = {
   computer: { viewport: { width: 1280, height: 800 } },
   telefoon: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
@@ -63,10 +68,11 @@ async function audit(page, label, part = { exclude: [] }) {
   }
 }
 
-for (const [name, options] of Object.entries(views)) {
+const plain = pages.filter((path) => !["/weekoverzicht", "/in-de-buurt"].includes(path));
+for (const [name, options] of plain.length === 0 ? [] : Object.entries(views)) {
   for (const reduced of [false, true]) {
     const context = await browser.newContext({ ...options, reducedMotion: reduced ? "reduce" : "no-preference" });
-    for (const path of pages) {
+    for (const path of plain) {
       // Beweging uit alleen op de homepage: de andere pagina's hebben geen verhaal.
       if (reduced && path !== "/") continue;
       const { page, errors } = await openTab(context);
@@ -143,7 +149,7 @@ async function visit(context, name, { path, answers, only, steps }) {
   await page.close();
 }
 
-if (!process.env.PAGES || process.env.PAGES.includes("/weekoverzicht")) {
+if (wants("/weekoverzicht")) {
   const combinations = Object.entries(views).flatMap(([name, options]) => ["light", "dark"].map((scheme) => [name, options, scheme]));
   await Promise.all(combinations.map(async ([name, options, colorScheme]) => {
     const context = await browser.newContext({ ...options, colorScheme, reducedMotion: "reduce" });
@@ -151,6 +157,9 @@ if (!process.env.PAGES || process.env.PAGES.includes("/weekoverzicht")) {
     await context.close();
   }));
 }
+
+// ---------------------------------------------------------------- de buurtpagina's
+if (wants("/in-de-buurt")) await checkPlaces({ browser, views, openTab, audit, fail });
 
 await browser.close();
 if (failures) {

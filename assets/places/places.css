@@ -71,7 +71,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.0625rem/1.5 var(--body); }
+body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; margin: 0; background: var(--paper); color: var(--ink); font: 400 1.0625rem/1.5 var(--body); }
 h1, h2, h3, p, ul { margin: 0; }
 ul { padding: 0; list-style: none; }
 a { color: var(--link); text-underline-offset: .18em; }
@@ -85,7 +85,8 @@ svg { display: block; }
 
 /* ---------- de kop ---------- */
 
-.band { position: relative; overflow: hidden; background: var(--band); color: #fff; }
+.band { position: relative; flex: none; overflow: hidden; background: var(--band); color: #fff; }
+div.band { flex-grow: 1; }   /* staat er verder niets op de pagina, dan vult de kop hem */
 .band a { color: #fff; }
 .band :focus-visible { outline-color: #fff; }
 .band-in { position: relative; max-width: 70rem; margin: 0 auto; padding: .5rem 1.25rem 3rem; }
@@ -114,12 +115,11 @@ h1 { max-width: 18em; margin: .15rem 0 .5rem; font: 800 clamp(2.05rem, 1.45rem +
 
 .lead { max-width: 34rem; font-size: 1.125rem; text-wrap: pretty; }
 .band .onward { margin-top: 1rem; }
-.button-white, .button-white:hover { background: #fff; }
-.band .button-white { color: #04615C; }
+.band .button-white { background: #fff; color: #04615C; }
 
 /* ---------- de pagina ---------- */
 
-.page { position: relative; max-width: 70rem; margin: -1.75rem auto 0; padding: 0 .75rem 2.5rem; }
+.page { position: relative; flex: 1 0 auto; width: 100%; max-width: 70rem; margin: -1.75rem auto 0; padding: 0 .75rem 2.5rem; }
 .warning { margin-bottom: 1rem; padding: .9rem 1.15rem; border-radius: 1.25rem; background: var(--card); box-shadow: var(--shade); font-weight: 600; }
 
 .card { margin-bottom: 1rem; padding: 1.35rem 1.15rem 1.15rem; border-radius: 1.5rem; background: var(--card); box-shadow: var(--shade); }

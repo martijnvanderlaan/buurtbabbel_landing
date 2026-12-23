@@ -89,6 +89,10 @@ ErrorDocument 404 /niet-gevonden.php
     Header set X-Frame-Options "DENY"
     Header set Permissions-Policy "camera=(), geolocation=(), microphone=()"
   </FilesMatch>
+  # Op de homepage kun je de plek het dichtst bij jou zoeken. De browser vraagt het eerst aan jou.
+  <Files "index.html">
+    Header set Permissions-Policy "camera=(), geolocation=(self), microphone=()"
+  </Files>
   # Het weekoverzicht: hier staat een e-mailadres of een sleutel uit een mail op de pagina. Alleen
   # eigen scripts, en gegevens gaan nergens heen behalve naar onze backend en de telling.
   <FilesMatch "^weekoverzicht.*\.html$">

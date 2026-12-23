@@ -10,7 +10,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/places/html.php';
 
 http_response_code(404);
-bb_places_headers(false, 0);
+bb_places_headers(false, 0, true);
 
 $missing = trim(rawurldecode((string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH)), '/');
 $guess = preg_match('#^[^./]{2,60}(/[^./]{2,60})?$#u', $missing) === 1 ? str_replace('-', ' ', basename($missing)) : '';
@@ -33,6 +33,6 @@ bb_plain_band(
         }
         echo "    <p class=\"onward\"><a href=\"/\">Naar de homepage</a></p>\n";
     },
+    true,
 );
-echo "<main class=\"page\" id=\"inhoud\"></main>\n";
 bb_footer_html();

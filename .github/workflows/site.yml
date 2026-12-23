@@ -1,6 +1,7 @@
 # Controleert elke pull request en elke push naar main: is alles gebouwd, bestaat elk
-# bestand waar een pagina naar wijst, en doorstaan alle pagina's axe (WCAG 2.2 AA) zonder
-# fouten in de console, op computer- en telefoonbreedte.
+# bestand waar een pagina naar wijst, klopt wat er op een buurtpagina staat, komt elk adres
+# op een echte Apache goed uit, en doorstaan alle pagina's axe (WCAG 2.2 AA) zonder fouten
+# in de console, op computer- en telefoonbreedte.
 name: Site
 
 on:
@@ -28,6 +29,15 @@ jobs:
       - name: Gebouwd en verwijzingen kloppen
         working-directory: tools/site
         run: npm run check
+      - name: Wat er op een buurtpagina staat
+        run: php tools/site/test-places.php
+      - name: Adressen op een echte Apache
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -yqq apache2 libapache2-mod-php > /dev/null
+          node tools/site/fake-backend.mjs 8101 &
+          BB_API_BASE=http://127.0.0.1:8101 tools/site/apache.sh 8124 > /tmp/apache.log 2>&1 &
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8124/robots.txt > /dev/null && break; sleep 0.5; done
+          BASE_URL=http://127.0.0.1:8124 node tools/site/qa-routes.mjs || { tail -20 /tmp/apache.log; exit 1; }
       - name: Toegankelijkheid en console
         run: |
           php -S 127.0.0.1:8123 -t . tools/site/router.php > /tmp/php.log 2>&1 &

@@ -25,11 +25,11 @@ if (count($exact) === 1) {
 
 // Waar nu veel te doen is. Zonder antwoord van de backend blijft dat stuk weg; de rest werkt gewoon.
 $places = bb_fetch_places()['doc']['places'] ?? [];
-$known = array_values(array_filter($places, static fn (array $row): bool => bb_place((string) $row['path']) !== null));
-$busy = array_filter($known, static fn (array $row): bool => $row['kind'] === 'gemeente' && $row['activities'] >= 10 && $row['sources'] >= 3);
+$known = array_values(array_filter($places, static fn (array $row): bool => bb_place((string) ($row['path'] ?? '')) !== null));
+$busy = array_filter($known, static fn (array $row): bool => bb_place($row['path'])['kind'] === 'gemeente' && ($row['activities'] ?? 0) >= 10 && ($row['sources'] ?? 0) >= 3);
 usort($busy, static fn (array $a, array $b): int => $b['activities'] <=> $a['activities']);
 $busy = array_map(static fn (array $row): array => bb_place($row['path']), array_slice($busy, 0, 12));
-$index = $query === '' && array_filter($known, static fn (array $row): bool => $row['index'] === true) !== [];
+$index = $query === '' && array_filter($known, static fn (array $row): bool => ($row['index'] ?? false) === true) !== [];
 
 $provinces = [];
 foreach (bb_catalogue() as $path => $row) {

@@ -71,12 +71,12 @@ function bb_head(array $head): void
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/places/places.css?v=2c80e2e550">
+<link rel="stylesheet" href="/assets/places/places.css?v=b0c5aecabb">
 <?php if ($head['search'] ?? false): ?>
 <link rel="stylesheet" href="/assets/places/search.css?v=8a880aed22">
 <?php endif; ?>
 <script src="/assets/share/share.js?v=465743a8ce" defer></script>
-<script src="/assets/places/places.js?v=522dfe3bc2" defer></script>
+<script src="/assets/places/places.js?v=f5be933aa0" defer></script>
 <?php if ($head['mail'] ?? false): ?>
 <link rel="stylesheet" href="/assets/weekoverzicht/form.css?v=dc149de250">
 <script type="module" src="/assets/weekoverzicht/signup.js?v=1b5e8d4fad"></script>
@@ -443,19 +443,31 @@ function bb_search_html(string $query = '', ?array $hits = null): void
 <?php
 }
 
-/** De kop van een pagina die niet over één plek gaat. */
-function bb_plain_band(string $heading, string $lead, ?callable $more = null): void
+/**
+ * De kop van een pagina die niet over één plek gaat. Staat er verder niets op ($alone), dan is dit ook de
+ * inhoud: anders springt "Naar de inhoud" naar een lege plek.
+ */
+function bb_plain_band(string $heading, string $lead, ?callable $more = null, bool $alone = false): void
 {
     ?>
-<header class="band band-plain">
+<<?= $alone ? 'div' : 'header' ?> class="band band-plain">
   <div class="band-in">
     <img class="outline" src="<?= bb_h(bb_drawing('nederland')) ?>" alt="" width="1000" height="1000">
-<?php bb_bar(null); ?>
+<?php
+    echo $alone ? "    <header>\n" : '';
+    bb_bar(null);
+    echo $alone ? "    </header>\n    <main id=\"inhoud\">\n" : '';
+    ?>
     <h1><?= bb_h($heading) ?></h1>
     <p class="lead"><?= bb_h($lead) ?></p>
-<?php if ($more !== null) { $more(); } ?>
+<?php
+    if ($more !== null) {
+        $more();
+    }
+    echo $alone ? "    </main>\n" : '';
+    ?>
   </div>
-</header>
+</<?= $alone ? 'div' : 'header' ?>>
 <?php
 }
 
@@ -465,8 +477,7 @@ function bb_down_html(array $place): void
     bb_head(bb_place_meta($place, false) + ['canonical' => '/' . $place['path'], 'index' => true, 'page' => 'plaats_storing', 'data' => ['place' => $place['path'], 'placeKind' => $place['kind']]]);
     bb_plain_band('Even geen lijst', 'We kunnen de agenda van ' . bb_spoken($place) . ' nu niet laden. Probeer het over een paar minuten nog eens.', static function () use ($place): void {
         echo '    <p class="onward"><a class="button button-white" href="/' . bb_h($place['path']) . "\">Probeer opnieuw</a></p>\n";
-    });
-    echo "<main class=\"page\" id=\"inhoud\"></main>\n";
+    }, true);
     bb_footer_html();
 }
 
