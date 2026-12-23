@@ -51,6 +51,12 @@ const stays = async (page) => {
   if (moved > 0.1) throw new Error(`de pagina verspringt tijdens het laden: ${moved.toFixed(2)}`);
 };
 
+/** Een foutregel waar je zelf naar moet zoeken, is er voor de meesten niet. */
+const inWindow = async (page, text) => {
+  const line = await page.getByText(text).boundingBox({ timeout: 2000 });
+  if (line.y + line.height > page.viewportSize().height) throw new Error(`staat onder de rand van het scherm: ${text}`);
+};
+
 /** De balk met Bewaar blijft in beeld. Wie met Tab door de keuzes loopt, moet zien waar hij is. */
 const inSight = async (page) => {
   await page.evaluate(() => { scrollTo(0, 0); document.activeElement.blur(); });
@@ -92,7 +98,10 @@ export const scenes = [
       {
         do: async (page) => {
           await page.getByLabel("Je e-mailadres").fill("test@buurtbabbel.app");
-          await click("Meld me aan")(page);
+          // Het vinkje is het laatste wat je ziet, zoals op een telefoon.
+          await page.evaluate(() => scrollBy(0, document.querySelector("[name=consent]").getBoundingClientRect().bottom - innerHeight));
+          await page.keyboard.press("Enter");
+          await inWindow(page, "Zet dit vinkje aan");
         },
         also: "Zet dit vinkje aan",
       },
