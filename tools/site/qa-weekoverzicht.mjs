@@ -84,6 +84,7 @@ export const scenes = [
       {
         do: async (page) => {
           await page.getByLabel("Ja, stuur mij het weekoverzicht").check();
+          await page.getByText("Zet dit vinkje aan").waitFor({ state: "detached", timeout: 2000 });
           await click("Meld me aan")(page);
         },
         see: "Nog één stap: kijk in je mail",

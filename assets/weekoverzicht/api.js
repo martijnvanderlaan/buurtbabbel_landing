@@ -49,12 +49,12 @@ export const problem = (answer) => PROBLEMS[answer.code] ?? "Er ging iets mis bi
 const longDay = new Intl.DateTimeFormat("nl-NL", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 const dutchDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Amsterdam" });
 
-/** Een dag van de backend ("2026-12-24") als "vandaag", "morgen" of "donderdag 24 december". */
+/** Een dag van de backend ("2026-12-24") als "vandaag", "morgen" of "donderdag 24 december". Getal en maand blijven op één regel. */
 export function dayOf(date) {
   const now = Date.now();
   if (date === dutchDate.format(now)) return "vandaag";
   if (date === dutchDate.format(now + 24 * 60 * 60 * 1000)) return "morgen";
-  return longDay.format(new Date(`${date}T12:00:00Z`));
+  return longDay.format(new Date(`${date}T12:00:00Z`)).replace(/(\d) /, "$1\u00A0");
 }
 
 /** "Middelland, Rotterdam", of alleen de plaats als die hetzelfde heet. */

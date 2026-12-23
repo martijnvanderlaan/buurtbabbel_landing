@@ -7,7 +7,7 @@
 // een gekopieerd adres niets weggeeft. Openen verandert nooit iets: virusscanners openen elke
 // link in een mail. Alleen een knop telt.
 
-import { call, dayOf, placeOf, problem, send, whileBusy } from "/assets/weekoverzicht/api.js?v=e1ae65a94f";
+import { call, dayOf, placeOf, problem, send, whileBusy } from "/assets/weekoverzicht/api.js?v=8ed795d5f0";
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
