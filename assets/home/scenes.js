@@ -1,5 +1,5 @@
 // De getekende stukken na de wandeling: jouw voordeur, hoe ver je buurt reikt, de kaart van
-// Nederland, de buren bij het reageren en bij de vragen, en onderaan de straat van dit moment.
+// Nederland, de buren bij het reageren en bij de vragen, de post, en onderaan de straat van dit moment.
 //
 // Elk stuk heeft een eigen canvas en tekent alleen als het in beeld is. Met "Beweging uit" staat
 // alles stil; dan tekent een stuk alleen opnieuw als je ergens op tikt.
@@ -15,12 +15,17 @@ const { abs, floor, max, min, round, sin, PI } = Math;
 
 /** Alle stukken samen. [frame] tekent wat in beeld is, en zegt of er nog een beeld nodig is. */
 export function scenes({ door, reaction, still, wake }) {
-  const all = [["house-pic", house], ["reach-pic", reach], ["map", land], ["react-pic", reactors], ["wash-pic", roofs], ["asks-pic", asks], ["finale-street", finale]].map(([name, build]) => {
+  const all = [["house-pic", house], ["reach-pic", reach], ["map", land], ["react-pic", reactors], ["wash-pic", roofs], ["mail-pic", post], ["asks-pic", asks], ["finale-street", finale]].map(([name, build]) => {
     const canvas = $(`.${name}`);
     return { canvas, brush: new Brush(canvas), visible: false, ...build(canvas, { door, reaction, still, wake }) };
   });
   const watch = new IntersectionObserver((entries) => {
-    for (const e of entries) all.find((s) => s.canvas === e.target).visible = e.isIntersecting;
+    for (const e of entries) {
+      const s = all.find((s) => s.canvas === e.target);
+      s.visible = e.isIntersecting;
+      // Het blok "per mail" komt pas later op de pagina, en heeft dan nog geen maat.
+      if (s.visible && s.brush.fit(undefined, undefined, 2)) s.fitted?.(s.brush);
+    }
     wake();
   }, { rootMargin: "80px" });
   for (const s of all) watch.observe(s.canvas);
@@ -269,6 +274,28 @@ function roofs() {
       for (const [x, s] of [[-80, 0.9], [-70, 0.7], [364, 0.86]]) brush.draw(x === 364 ? "treeRound" : "tree", X(x), ground, s * k, { seed: 3 });
       ROOFS.forEach(([name, x], i) => brush.draw(name, X(x), ground, 0.44 * k, { seed: i }));
       brush.draw("catSit", X(66), ground - 179 * k, 0.44 * k, { seed: 3 });
+    },
+  };
+}
+
+// ---------------------------------------------------------------- de post, boven het aanmelden per mail
+
+/** Ella brengt de brief naar jouw voordeur, in de kleur die je eerder koos. De kat zit al klaar. */
+function post(canvas, { door, still }) {
+  return {
+    paint(brush, t, spare) {
+      const { width: W, height: H } = brush, s = (H - 30) / 300, ground = H - 30 - 17 * s, x = W * 0.55, date = new Date(), season = seasonOf(date), light = lightAt(34, season, door());
+      brush.begin({ light, date, time: t, spare });
+      brush.band(0, ground + 1, "wall1");
+      for (let i = 0; i < 22; i++) brush.band(ground - (24 + 250 * chance(i * 7 + 3)) * s, 7 * s, "wall1-@.34", W * chance(i * 5 + 1), W * chance(i * 5 + 1) + 26 * s);
+      brush.band(ground, H - ground, "pavement");
+      brush.draw("frontDoor", x, ground, s, { light, then: (pose) => pose.set({ paper: 0 }) });
+      brush.draw("boots", x + 98 * s, ground + 3 * s, s);
+      if (W > 460) brush.draw("laurel", x + 180 * s, ground + 3 * s, s, { animate: (pose) => pose.common(t, 7) });
+      // Ze houdt de brief omhoog; de kat houdt haar in de gaten.
+      const shows = still() ? 1 : now(t, 7, 3.2, 5), [ex, ey] = shows > 0 ? [0.75, 0] : look(canvas, x - 124 * s, ground - 190 * s, 2 * s, t, 71, still());
+      brush.draw("postie", x - 124 * s, ground + 12 * s, 2.02 * s, { animate: (pose) => pose.common(t, 71).look(ex, ey).set({ shoulder1: -16 * shows, talk: shows ? 0.5 + 0.5 * sin(t * 7) : 0, brow: 0.4 * shows }) });
+      brush.draw("catSit", x + 56 * s, ground + 14 * s, 1.7 * s, { animate: (pose) => pose.common(t, 9).look(-0.9, -0.5).set({ tilt: -0.3 }) });
     },
   };
 }

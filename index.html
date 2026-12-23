@@ -34,11 +34,11 @@ setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
 
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/home/home.css?v=a31e516d7b">
+<link rel="stylesheet" href="/assets/home/home.css?v=17e249e1fb">
 <link rel="stylesheet" href="/assets/weekoverzicht/form.css?v=a7cae1055f">
 <link rel="stylesheet" href="/assets/places/search.css?v=d17ff812bb">
 <link rel="preload" href="/assets/street/street.json?v=c82f94a931" as="fetch" type="application/json" crossorigin>
-<script type="module" src="/assets/home/home.js?v=ff22d134c9"></script>
+<script type="module" src="/assets/home/home.js?v=47f89290e9"></script>
 <script type="module" src="/assets/weekoverzicht/signup.js?v=de2767aaaa"></script>
 <script src="/assets/places/places.js?v=a6af6563d4" defer></script>
 
@@ -372,7 +372,10 @@ setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
       <p class="sub">Op vrijdagochtend krijg je één mail: activiteiten voor het weekend, vergunningen om de hoek en soms nieuws uit je gemeente. Is er te weinig te melden, dan slaan we een week over. Je hebt er geen app voor nodig.</p>
       <p class="mail-more"><a class="link" href="/weekoverzicht" data-cta="weekoverzicht">Zo ziet de mail eruit</a></p>
     </div>
-    <div data-bb-weekoverzicht data-bb-bare data-bb-from="website"></div>
+    <div class="mail-wrap">
+      <canvas class="mail-pic" aria-hidden="true"></canvas>
+      <div data-bb-weekoverzicht data-bb-bare data-bb-from="website"></div>
+    </div>
   </div>
 </section>
 

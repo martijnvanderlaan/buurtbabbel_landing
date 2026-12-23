@@ -9,7 +9,7 @@
 import { Brush, clamp, lerp, loadStreet, moonAt, paintTile, sunTimes } from "/assets/street/street.js?v=de1f2fd5d2";
 import { day } from "/assets/home/day.js?v=73fe33d8a5";
 import { followPointer } from "/assets/home/neighbours.js?v=56d3b54cd8";
-import { scenes } from "/assets/home/scenes.js?v=d334f0750b";
+import { scenes } from "/assets/home/scenes.js?v=83d8d3e984";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];

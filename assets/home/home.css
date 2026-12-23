@@ -292,8 +292,8 @@ html:not(.is-waiting) .day:not(.is-live) .hero { padding-bottom: 72px; border-to
 /* Aan de waslijn */
 .line { position: relative; background: #A6DBEE; overflow: clip; padding-bottom: clamp(56px, 7vw, 96px); }
 .is-drawn .line { padding-bottom: clamp(170px, 19vw, 270px); }
-/* Net als in de app ligt het papier over de straat heen. */
-.is-drawn .line + .band { position: relative; margin-top: -36px; border-radius: 36px 36px 0 0; background: var(--paper); }
+/* Net als in de app ligt het papier over de straat heen. Het blok "per mail" is er niet altijd. */
+.is-drawn .line + .band:not([hidden]), .is-drawn .line + [hidden] + .band { position: relative; margin-top: -36px; border-radius: 36px 36px 0 0; background: var(--paper); }
 .line > .wrap { position: relative; }
 .wash-pic { position: absolute; inset: 0; width: 100%; height: 100%; }
 .wash { position: relative; margin-top: clamp(28px, 4vw, 52px); padding: 0 var(--gutter); }
@@ -312,11 +312,14 @@ html:not(.is-waiting) .day:not(.is-live) .hero { padding-bottom: 72px; border-to
 .review figcaption { margin-top: 14px; font-size: 14px; color: var(--ink-meta); }
 @media (max-width: 899px) { .reviews { grid-template-columns: 1fr; gap: 40px; max-width: 26rem; } .review:nth-child(2) { margin-top: 0; } .review:nth-child(n+2) .rope { display: block; position: absolute; left: -80px; right: -80px; top: -16px; height: 15px; border-bottom: 3px solid var(--ink); border-radius: 0 0 50% 50% / 0 0 100% 100%; } }
 
-/* Per mail */
-.band-mail { background: var(--teal); color: #fff; }
-.band-mail .sub { color: #fff; }
-.band-mail .link { color: #fff; }
+/* Per mail: de post staat voor je deur, het formulier ligt eroverheen */
+.band-mail { background: var(--paper); }
+.band-mail:not([hidden]) + .asks { padding-top: 0; }
 .mail-more { margin-top: 22px; }
+.mail-wrap { position: relative; }
+.mail-pic { display: none; }
+.is-drawn .mail-pic { display: block; width: 100%; height: clamp(250px, 23vw, 320px); margin-bottom: -30px; border-radius: 30px 30px 0 0; }
+.is-drawn .mail-wrap > :last-child { position: relative; }
 
 /* Vragen */
 .asks { background: var(--paper); }
@@ -350,7 +353,7 @@ html:not(.is-waiting) .day:not(.is-live) .hero { padding-bottom: 72px; border-to
 .foot-sources, .foot-legal { color: var(--on-teal); max-width: 60em; }
 .motion-foot { justify-self: start; padding: 0; }
 .motion-foot:hover { background: none; text-decoration: underline; text-underline-offset: 4px; }
-.foot :focus-visible, .planks :focus-visible, .day :focus-visible, .band-mail :focus-visible { outline-color: #fff; }
+.foot :focus-visible, .planks :focus-visible, .day :focus-visible { outline-color: #fff; }
 
 .float-cta { position: fixed; z-index: 15; left: 16px; right: 16px; bottom: calc(14px + env(safe-area-inset-bottom)); display: grid; place-items: center; min-height: 54px; border-radius: 27px; background: var(--teal); color: #fff; font-weight: 700; text-decoration: none; box-shadow: 0 0 0 2px var(--card), 0 16px 32px -14px rgba(31, 24, 19, .6); transition: transform var(--t3) var(--std), opacity var(--t3) linear; }
 .float-cta[hidden] { display: none; }
