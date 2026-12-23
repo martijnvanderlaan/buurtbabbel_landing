@@ -563,6 +563,7 @@ function bb_footer_html(): void
 <footer class="foot">
   <nav aria-label="Over BuurtBabbel">
     <a href="/in-de-buurt">In de buurt</a>
+    <a href="/weekoverzicht">Weekoverzicht per mail</a>
     <a href="/bronnen">Bronnen</a>
     <a href="/privacy">Privacy</a>
     <a href="/support">Hulp en contact</a>

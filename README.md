@@ -90,7 +90,7 @@ Eén keer per week een mail met wat er speelt in je buurt. Wat erin komt, hoe hi
 - **Lokaal** praten de pagina's met `http://127.0.0.1:5080` (de backend uit de app-repo).
 - **Eerlijk vooraf**: na de postcode zegt het blok wat er deze week is, hoeveel daarvan in de eigen plaats (`eventsInTown`), en of dat genoeg is voor een mail. In vier van de tien plaatsen weten we zelf niets te doen; dan staat dat er.
 - **Het voorbeeld** op `/weekoverzicht` is een echte mail, iets ingekort. Ververs het vlak voor de opening en daarna een paar keer per jaar, met de voorvertoning uit `docs/weekoverzicht-beheer.md`. Neem geen krantenkoppen over.
-- `/weekoverzicht` heeft `noindex` tot de mail voor iedereen opengaat.
+- `/weekoverzicht` staat in de sitemap sinds de mail voor iedereen openging (januari 2027). De drie pagina's achter de links in de mail houden `noindex`.
 
 ## Homepage
 
@@ -179,6 +179,7 @@ De homepage "Het Middelpunt" staat live sinds 15 december 2026 (privacytekst 2.2
 - `assets/fonts/`: Gabarito en Figtree (SIL Open Font License, zie de OFL-bestanden), als woff2 met alleen Latijnse tekens. De gewichten die de site gebruikt, maak je opnieuw met `python3 tools/fonts/subset.py <map met de TTF's uit de app>` (zelfde tekenset als de bestaande bestanden).
 - `assets/share/qrcode.min.js`: QR Code Generator van Kazuhiko Arase (MIT), voor de QR-code op de computer.
 - `assets/share/uitnodiging.png`: de voorbeeldkaart van `/download`, gemaakt met dezelfde tekencode als de kaarten van de backend.
+- `assets/weekoverzicht/delen.png`: de voorbeeldkaart van `/weekoverzicht`, een schermafbeelding van `tools/site/src/weekoverzicht-delen.html` op 1200 bij 630 pixels, teruggebracht naar 128 kleuren.
 - `assets/home/data/week.json`: bekendmakingen uit het Gemeenteblad via overheid.nl (CC-0), alleen een afgerond punt per bekendmaking.
 - `assets/home/data/stad.json`: gebouwen en water rond Middelland uit BRT TOP10NL (PDOK, © Kadaster, CC-BY 4.0); de bron staat ook onderaan de homepage.
 - `assets/home/img/deelkaart-kerstborrel.webp`: de echte deelkaart van de backend voor "Kerstborrel bij de buurtboom".
