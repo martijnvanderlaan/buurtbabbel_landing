@@ -91,7 +91,7 @@ function bb_head(array $head): void
 <script src="/assets/places/places.js?v=64dc5c40a9" defer></script>
 <?php if ($head['mail'] ?? false): ?>
 <link rel="stylesheet" href="/assets/weekoverzicht/form.css?v=c86c2517b4">
-<script type="module" src="/assets/weekoverzicht/signup.js?v=100ad3c002"></script>
+<script type="module" src="/assets/weekoverzicht/signup.js?v=7772dc33cd"></script>
 <?php endif; ?>
 <?php if (($head['crumbs'] ?? []) !== []): ?>
 <script type="application/ld+json"><?= bb_breadcrumbs($head['crumbs']) ?></script>

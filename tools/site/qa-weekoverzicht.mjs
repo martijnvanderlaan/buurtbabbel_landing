@@ -5,6 +5,7 @@
 // doe iets, en kijk of de juiste kop in beeld staat. qa.mjs toetst daarna wat er te zien is.
 
 const PLACE = { place: "AAAAAAAAAAAAAAAAAAAAAA", name: "Middelland", town: "Rotterdam" };
+const OTHER = { place: "BBBBBBBBBBBBBBBBBBBBBB", name: "Lombok", town: "Utrecht" };
 const TOKEN = "#t=AQEBtest";
 
 const OPEN = { open: true, reason: null, nextMailOn: "2030-01-04", atOnce: false };
@@ -120,6 +121,24 @@ export const scenes = [
     path: `/weekoverzicht#van=app&buurt=${PLACE.place}`,
     answers: { ...open, [`GET /email/preview/${PLACE.place}`]: refuse(404, "place") },
     steps: [{ also: "Je postcode" }],
+  },
+  // Nog eens uit de app, met een andere buurt: Safari neemt hetzelfde tabblad, en dan verandert alleen de hash.
+  {
+    path: `/weekoverzicht#van=app&buurt=${PLACE.place}`,
+    answers: { ...open, [`GET /email/preview/${OTHER.place}`]: { ...PREVIEW, ...OTHER } },
+    steps: [
+      { also: "Middelland, Rotterdam" },
+      {
+        do: async (page) => {
+          await page.getByLabel("Je e-mailadres").fill("test@buurtbabbel.app");
+          await page.evaluate((place) => { location.hash = `van=app&buurt=${place}`; }, OTHER.place);
+          await page.getByText("Lombok, Utrecht").waitFor();
+          const [address, down] = await page.evaluate(() => [document.querySelector('.wo input[type="email"]').value, scrollY]);
+          if (address || down) throw new Error(`nog eens uit de app: "${address}" staat er nog, ${down} px naar beneden`);
+        },
+        also: "Lombok, Utrecht",
+      },
+    ],
   },
   // In het weekend: de anderen hebben de mail van deze week al.
   {
