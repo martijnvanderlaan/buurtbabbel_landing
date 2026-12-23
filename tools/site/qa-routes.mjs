@@ -21,6 +21,9 @@ const routes = [
   ["/privacy", { body: "Privacy", header: ["permissions-policy", "geolocation=()"] }],
   ["/privacy.html", to("/privacy")],
   ["/bronnen", { body: "Bronnen" }],
+  ["/adverteren", to("/", 302)], // voorlopig verborgen
+  ["/adverteren/", to("/", 302)],
+  ["/adverteren.html", to("/", 302)],
   ["/download/", { header: ["content-type", "text/html"] }],
   ["/weekoverzicht", { header: ["content-security-policy", "default-src 'none'"] }],
   ["/weekoverzicht/afmelden", { header: ["referrer-policy", "no-referrer"] }],

@@ -36,7 +36,10 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -yqq apache2 libapache2-mod-php > /dev/null
           node tools/site/fake-backend.mjs 8101 &
           BB_API_BASE=http://127.0.0.1:8101 tools/site/apache.sh 8124 > /tmp/apache.log 2>&1 &
-          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8124/robots.txt > /dev/null && break; sleep 0.5; done
+          # Allebei klaar? Zonder backend geven de buurtpagina's een 503, en dan vraagt PHP hem tien seconden niets.
+          for url in http://127.0.0.1:8101/ http://127.0.0.1:8124/robots.txt; do
+            for i in $(seq 1 20); do curl -s -o /dev/null "$url" && break; sleep 0.5; done
+          done
           BASE_URL=http://127.0.0.1:8124 node tools/site/qa-routes.mjs || { tail -20 /tmp/apache.log; exit 1; }
       - name: Toegankelijkheid en console
         run: |
