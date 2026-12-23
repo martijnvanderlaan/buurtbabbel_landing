@@ -80,7 +80,7 @@ function bb_head(array $head): void
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/places/places.css?v=10e7b95ff1">
+<link rel="stylesheet" href="/assets/places/places.css?v=819701d826">
 <?php if ($head['search'] ?? false): ?>
 <link rel="stylesheet" href="/assets/places/search.css?v=d17ff812bb">
 <?php endif; ?>
@@ -88,7 +88,7 @@ function bb_head(array $head): void
 <link rel="stylesheet" href="/assets/places/kit.css?v=7e2605bcb7">
 <?php endif; ?>
 <script src="/assets/share/share.js?v=0933ff6daf" defer></script>
-<script src="/assets/places/places.js?v=64dc5c40a9" defer></script>
+<script src="/assets/places/places.js?v=a6af6563d4" defer></script>
 <?php if ($head['mail'] ?? false): ?>
 <link rel="stylesheet" href="/assets/weekoverzicht/form.css?v=c86c2517b4">
 <script type="module" src="/assets/weekoverzicht/signup.js?v=7772dc33cd"></script>
@@ -496,12 +496,16 @@ function bb_plain_band(string $heading, string $lead, ?callable $more = null, bo
 <?php
 }
 
-/** De backend antwoordt niet en er is geen bewaarde kopie. */
+/**
+ * De backend antwoordt niet en er is geen bewaarde kopie. Meestal wordt hij net vervangen en is hij er binnen
+ * een minuut weer; places.js vraagt het na en laadt de pagina dan vanzelf.
+ */
 function bb_down_html(array $place): void
 {
     bb_head(bb_place_meta($place, false) + ['canonical' => '/' . $place['path'], 'index' => true, 'page' => 'plaats_storing', 'data' => ['place' => $place['path'], 'placeKind' => $place['kind']]]);
-    bb_plain_band('Even geen lijst', 'We kunnen de agenda van ' . bb_spoken($place) . ' nu niet laden. Probeer het over een paar minuten nog eens.', static function () use ($place): void {
+    bb_plain_band('Even geen lijst', 'We kunnen de agenda van ' . bb_spoken($place) . ' nu niet laden. Meestal is hij er binnen een minuut weer.', static function () use ($place): void {
         echo '    <p class="onward"><a class="button button-white" href="/' . bb_h($place['path']) . "\">Probeer opnieuw</a></p>\n";
+        echo "    <p class=\"again\" role=\"status\" data-again></p>\n";
     }, true);
     bb_footer_html();
 }

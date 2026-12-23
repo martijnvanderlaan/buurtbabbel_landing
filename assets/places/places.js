@@ -4,6 +4,7 @@
  *
  * - de knop die op een telefoon de app opent, en de knop om de pagina te delen;
  * - meezoeken terwijl je typt, en de plekken het dichtst bij jou. Je locatie blijft in je browser;
+ * - na "Even geen lijst" de pagina laden zodra de server weer antwoordt;
  * - tellen welk soort regel mensen openen (share.js doet het meten zelf).
  */
 (() => {
@@ -75,6 +76,20 @@
     const row = event.target.closest?.("a[data-row]");
     if (row) send("place_row_opened", { block: row.dataset.row, target_host: row.host || null });
   });
+
+  // "Even geen lijst": rustig navragen, vijf minuten lang. Eerst kijken en dan pas laden, zodat er niets knippert.
+  const again = $("[data-again]");
+  if (again) {
+    again.textContent = "Laat deze pagina open, dan komt de lijst vanzelf.";
+    let left = 30;
+    const ask = async () => {
+      const answer = await fetch(location.href, { cache: "no-store" }).catch(() => null);
+      if (answer?.ok) return location.reload();
+      if (--left > 0) return setTimeout(ask, 10000);
+      again.textContent = "Het duurt langer dan gewoonlijk. Probeer het later nog eens.";
+    };
+    setTimeout(ask, 10000);
+  }
 
   // ---------------------------------------------------------------- zoeken op plek
   const form = $("[data-place-search]");

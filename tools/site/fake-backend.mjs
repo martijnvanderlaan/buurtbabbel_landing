@@ -103,6 +103,7 @@ export function answers(today) {
     }),
     page("dongen", "gemeente", "Dongen", "in Dongen", { days: [onDay(4, 2, 12)], news: news(6), announced: announced.slice(0, 1), street }),
     page("texel", "gemeente", "Texel", "op Texel"),
+    page("delft", "gemeente", "Delft", "in Delft", { days: [onDay(0, 3, 2), onDay(1, 2, 6)] }),
     ["/public/places", {
       updatedAt: moment(today, "14:40:00"),
       places: [row("schiedam", "gemeente", "Schiedam", 80, true), row("rotterdam", "gemeente", "Rotterdam", 400), row("rotterdam/middelland", "wijk", "Middelland", 60), row("texel", "gemeente", "Texel", 0)],

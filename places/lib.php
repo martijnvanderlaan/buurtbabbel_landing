@@ -21,7 +21,7 @@ const BB_PLACES_ON = true;
 
 const BB_PLACE_FRESH = 300;       // zolang is een kopie vers
 const BB_PLACE_STALE = 172800;    // 48 uur: zolang tonen we hem als de backend niet antwoordt
-const BB_PLACE_PAUSE = 30;        // na een storing vraagt niemand de backend zolang opnieuw
+const BB_PLACE_PAUSE = 10;        // na een storing vraagt niemand de backend zolang opnieuw
 
 /** Nu, in Nederland. Alleen op een testserver (php -S) is de klok te verzetten, met BB_NOW. */
 function bb_now(): DateTimeImmutable
