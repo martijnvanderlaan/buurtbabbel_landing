@@ -1,7 +1,7 @@
 // Bekijk tekeningen zoals de site ze tekent: overdag, bij zonsondergang en 's avonds, in elk seizoen.
 //
 //   npm run bekijk -- uit.png                          alle tekeningen
-//   npm run bekijk -- uit.png terrace2 catSit tree      alleen deze, groot en in elk licht
+//   npm run bekijk -- uit.png terrace2 dog tree         alleen deze, groot en in elk licht
 //
 // Gebruikt de Chrome die al op de machine staat (CHROME_PATH) en playwright-core uit tools/site (npm ci).
 

@@ -3,15 +3,15 @@
 //   npm run export                                        voor de site (assets/street/street.json)
 //   node export.mjs <map van de app>/assets/street/street.json    voor de app
 //
-// In het bestand hebben kleuren en bewegingen een nummer (de lijsten tokens en params), en zijn paden
-// teruggebracht tot M, L, C, Q en Z. Een tekenaar hoeft daardoor weinig te kunnen: zie docs/street.md in
-// de app-repo voor wat elk veld betekent.
+// In het bestand hebben kleuren en bewegingen een nummer (de lijsten tokens en params), en zijn paden kort
+// opgeschreven (kort.js). Zie docs/street.md in de app-repo voor wat elk veld betekent.
 
 import { writeFileSync } from 'node:fs';
 import { A } from './atlas.js';
 import * as decor from './decor.js';
 import { PAL, tabel } from './kern.js';
 import { GROND, KLEUR, NAAM, ONDERWERP, PARAM } from './namen.js';
+import { kort } from './kort.js';
 import { norm } from './norm.js';
 import { TEGEL } from './onderwerp.js';
 
@@ -63,7 +63,7 @@ function tak(bron) {
   if (['r', 's', 'sx', 'sy'].some(veld => uit[veld] !== undefined)) for (const veld of ['px', 'py']) if (bron[veld]) uit[veld] = getal(bron[veld]);
   if (bron.als?.[0] === '!') uit.not = beweging(bron.als.slice(1));
   else if (bron.als) uit.if = beweging(bron.als);
-  if (bron.clip) uit.clip = norm(bron.clip);
+  if (bron.clip) uit.clip = kort(norm(bron.clip));
   if (bron.g) {
     const takken = bron.g
       .map(tak)
@@ -73,7 +73,7 @@ function tak(bron) {
   }
 
   vormen++;
-  if (bron.p) uit.p = norm(bron.p);
+  if (bron.p) uit.p = kort(norm(bron.p));
   else if (bron.c) uit.c = bron.c.map(rond);
   else if (bron.e) uit.e = bron.e.map(rond);
   else uit.b = bron.b.map(v => rond(v || 0));
@@ -117,7 +117,7 @@ function plaatje({ grond, i, schutting, buren, op = [] }) {
 const { SCHADUW, GLANS, STAND, KROON } = tabel();
 const { vandaag, hoek, agenda, nieuws, jij, afval, boeken, zaal } = decor.PLEK;
 const tekst = JSON.stringify({
-  version: 1,
+  version: 2,
   palette: Object.fromEntries(Object.entries(PAL).map(([naam, waarde]) => [KLEUR[naam], waarde])),
   light: { shade: SCHADUW, glow: GLANS, sky: STAND },
   crowns: { winter: KROON.winter, spring: KROON.lente, summer: KROON.zomer, autumn: KROON.herfst },

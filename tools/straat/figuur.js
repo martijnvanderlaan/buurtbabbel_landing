@@ -1,221 +1,147 @@
-// figuur.js: hele mensen op straat. Voeten op (0,0), lopen naar rechts. Zelfde hoofden als over de schutting.
-import { g, p, l, c, b, clip } from './kern.js';
-import { hoofd, BUREN } from './mens.js';
-const K = 0.47; // hoofd op straatmaat
-const been = (d, k, f, sch, o = {}) =>
-  g(
-    { r: [o.d0 || 0, d, 1] },
-    l('M0 0V22', f, 7.8),
-    g(
-      { y: 22, r: [o.k0 || 0, k, 1] },
-      l('M0 0V18', o.bloot ? o.bloot : f, o.bloot ? 5.4 : 6.6),
-      o.sok && l('M0 14V18', o.sok, 5.8),
-      g({ y: 22 }, p('M-3.8 -4.6H3C4.2 -2.8 8.8 -2 9.2 .5C9.4 1.7 8.6 2.1 7.6 2.1H-4C-4.8 2.1 -5.2 1.5 -5 .7Z', sch), b(-4.8, 1.1, 14.2, 1.9, 0.95, '*wit@.85')),
-    ),
-  );
-const arm = (a, u, m, h, o = {}, ...hou) =>
-  g({ r: [o.a0 || 0, a, 1] }, l('M0 0V14', m, 6.6), g({ y: 14, r: [o.u0 || 0, u, 1] }, l('M0 0V10.4', o.bloot ? h : m, o.bloot ? 5.2 : 6), c(0, 14.6, 3.5, h), hou));
-const LIJF = {
-  kort: [
-    'M-9.4 -75.4C-10.8 -66 -9.6 -54 -9.6 -43.6C-4 -41.4 4 -41.4 9.6 -43.6C9.6 -54 10.8 -66 9.4 -75.4C6.8 -79.4 -6.8 -79.4 -9.4 -75.4Z',
-    'M-9.4 -75.4C-10.8 -66 -9.6 -54 -9.6 -43.6C-8 -43 -6.6 -42.6 -5 -42.3C-5.4 -54 -5.6 -68 -4.4 -78.2C-6.8 -77.8 -8.4 -76.8 -9.4 -75.4Z',
-  ],
-  lang: [
-    'M-9.4 -75.4C-10.6 -62 -12 -44 -13.8 -25.6C-5 -23.8 5 -23.8 13.8 -25.6C12 -44 10.6 -62 9.4 -75.4C6.8 -79.4 -6.8 -79.4 -9.4 -75.4Z',
-    'M-9.4 -75.4C-10.6 -62 -12 -44 -13.8 -25.6C-11.6 -25 -9.4 -24.7 -7.2 -24.5C-6.2 -44 -5.8 -64 -4.4 -78.2C-6.8 -77.8 -8.4 -76.8 -9.4 -75.4Z',
-  ],
-  jurk: [
-    'M-8.8 -75.4C-10 -67 -9 -59 -9.2 -54C-12 -43 -15 -33 -16.8 -24.6C-8 -21.4 8 -21.4 16.8 -24.6C15 -33 12 -43 9.2 -54C9 -59 10 -67 8.8 -75.4C6.4 -79.2 -6.4 -79.2 -8.8 -75.4Z',
-    'M-8.8 -75.4C-10 -67 -9 -59 -9.2 -54C-12 -43 -15 -33 -16.8 -24.6C-14.2 -23.6 -11.4 -23 -8.6 -22.6C-6.6 -36 -4.6 -58 -4 -78C-6.4 -77.6 -7.8 -76.8 -8.8 -75.4Z',
-  ],
-};
-// o = een buur (zelfde opties), aangevuld met broek, schoen, jas ('kort'|'lang'|'rok'|'jurk'), klein (kind)
-export function figuur(o, st = {}) {
-  const h = o.huid,
-    H = hoofd(o),
-    m = o.mouw || o.trui,
-    br = o.broek || 'donker',
-    sc = o.schoen || 'zwart',
-    rok = o.jas === 'rok' || o.jas === 'jurk';
-  const bl = rok ? h : null,
-    kd = { x: [1.2, 'buk', 4], y: o.kind ? -95 : -92.6, s: o.kind ? 0.6 : 0.455, r: [0, 'kantel', 9, 'praat', 1.2], py: 18 };
-  const [lijfje, sch] = LIJF[o.jas === 'rok' ? 'kort' : o.jas || 'kort'];
-  const pat =
-    o.patroon === 'streep'
-      ? [-71, -64, -57, -50].map(y => b(-20, y, 40, 2.9, 0, o.trui2))
-      : o.patroon === 'blok'
-        ? [[-8, -1.6, 5].map(x => b(x, -84, 2.4, 60, 0, o.trui2 + '@.55')), [-71, -63, -55, -47].map(y => b(-20, y, 40, 2.4, 0, o.trui2 + '@.55'))]
-        : o.patroon === 'stip' || o.patroon === 'bloem'
-          ? [-7, -0.4, 6, 12.6].flatMap((x, i) => [-73, -64, -55, -46, -37, -28].map(y => c(x, y + (i % 2 ? 4 : 0), 1.35, o.trui2)))
-          : o.patroon === 'hes'
-            ? [b(-6.4, -84, 3.2, 44, 0, 'boter'), b(3.6, -84, 3.2, 44, 0, 'boter'), b(-20, -59, 40, 3.6, 0, 'boter')]
-            : null;
-  const been2 = st.zit ? null : been('d2', 'k2', bl || br + '-', sc + '-', { bloot: bl && bl + '-', sok: o.sok }),
-    been1 = st.zit ? null : been('d1', 'k1', bl || br, sc, { bloot: bl, sok: o.sok });
-  return g(
-    { y: [0, 'dein', -1], ...(o.kind ? { s: 0.7 } : o.oud ? { r: 3, py: 0 } : {}) },
-    st.achter,
-    g({ x: 0.6, y: -73.4, r: [st.a20 || 0, 'a2', 1] }, st.arm2 !== undefined ? st.arm2 : arm('nul', 'u2', m + '-', h + '-', {}, st.hand2)),
-    been2 && g({ x: 1.8, y: -46.5 }, been2),
-    been1 && g({ x: -1.8, y: -46.5 }, been1),
-    st.benen,
-    g(
-      { py: -46, r: [0, 'buk', 14] },
-      g(kd, H.achter),
-      b(-3.2, -86, 6.4, 11, 3.2, h + '-'),
-      o.jas === 'rok' && [
-        p('M-9.4 -48C-12 -39 -14 -32 -15 -24.6C-7 -21.6 7 -21.6 15 -24.6C14 -32 12 -39 9.4 -48Z', o.rok || br),
-        p('M-9.4 -48C-12 -39 -14 -32 -15 -24.6C-12.6 -23.7 -10 -23.1 -7.4 -22.8C-6.6 -32 -5.6 -41 -4.6 -48Z', (o.rok || br) + '-'),
-      ],
-      p(lijfje, o.trui),
-      pat && clip(lijfje, pat),
-      p(sch, o.trui + (pat ? '-@.5' : '-')),
-      o.kraag === 'overhemd' && p('M-5 -78L0 -72L5 -78L3.2 -81H-3.2Z', o.trui2 || '*wit'),
-      o.kraag === 'capuchon' && p('M-8 -76.6C-6.4 -81.6 6.4 -81.6 8 -76.6C5.6 -72 -5.6 -72 -8 -76.6Z', o.trui + '-'),
-      o.schort && [p('M-6 -69H6L7.6 -44V-28H-7.6V-44Z', o.schort), l('M-6 -69L-4 -79M6 -69L4 -79', o.schort, 1.3), b(-4.6, -46, 9.2, 7, 1.4, o.schort + '-')],
-      st.tas && p('M-13 -52H-1L1 -38H-15Z', st.tas),
-      st.tas && l('M-11 -52C-9 -62 -4 -68 1 -74', st.tas + '-', 1.7),
-      st.arm1 === undefined ? g({ x: -0.6, y: -73, r: [st.a10 || 0, 'a1', 1] }, arm('nul', 'u1', m, h, {}, st.hand)) : null,
-      o.sjaal &&
-        g(
-          { als: 'winter' },
-          p('M1 -75L8 -57L2.4 -55L-3 -74.6Z', o.sjaal + '-'),
-          l('M3.6 -58.2L4.6 -54M6.4 -59.2L7.6 -55.2', o.sjaal, 1),
-          p('M-8.6 -80.6C-5 -76 5 -76 8.6 -80.6C10.6 -76.6 8 -71.6 0 -71C-8 -71.6 -10.6 -76.6 -8.6 -80.6Z', o.sjaal),
-        ),
-      g(kd, H.kop),
-      st.voor,
-      st.arm1 && g({ x: -0.6, y: -73, r: [st.a10 || 0, 'a1', 1] }, st.arm1),
-    ),
-    st.na,
-  );
-}
+// figuur.js: de buren van top tot teen. Een loper bestaat uit losse lichaamsdelen die om heup, knie, schouder en elleboog
+// draaien; een doener staat al in zijn houding en beweegt alleen wat erbij hoort. Maten: 0,475 eenheid per centimeter,
+// dus een volwassene is 82 hoog en past door zijn eigen voordeur.
+import { readFileSync } from 'node:fs';
+import { b, c, e, g, l, p, rond } from './kern.js';
+import { stof, vlak, vlakken } from './mens.js';
 
-// ---------- fiets ----------
-const wiel = (x, r = 17) =>
-  g(
-    { x, y: -r },
-    { ...c(0, 0, r), k: 'donker', w: 2.8 },
-    { ...c(0, 0, r - 2.6), k: 'metaal@.7', w: 1 },
-    g(
-      { r: [0, 'wiel', 1] },
-      l(
-        [0, 30, 60, 90, 120, 150]
-          .map(a => {
-            const q = (a * Math.PI) / 180,
-              z = r - 3;
-            return `M${(-z * Math.cos(q)).toFixed(1)} ${(-z * Math.sin(q)).toFixed(1)}L${(z * Math.cos(q)).toFixed(1)} ${(z * Math.sin(q)).toFixed(1)}`;
-          })
-          .join(''),
-        'metaal@.6',
-        0.7,
-      ),
-    ),
-    c(0, 0, 2.2, 'donker'),
-  );
-const pedaal = z =>
-  g({ x: -1, y: -18, r: [z ? 180 : 0, 'crank', 1] }, l('M0 0V7', 'metaal', 2.2), g({ y: 7, r: [z ? -180 : 0, 'crank', -1] }, b(-4, -1.2, 8, 2.4, 1.2, 'donker')));
-export function fiets(kl = 'teal', o = {}) {
-  return {
-    achter: [pedaal(1)],
-    voor: [
-      wiel(-25),
-      wiel(26),
-      l('M-25 -17L-1 -18L-10 -44M-25 -17L-9 -40', kl, 3),
-      l('M-1 -18C6 -20 12 -30 20 -47', kl, 3.4),
-      l('M26 -17L19 -54', kl, 3),
-      l('M19 -54C15 -57 11 -57 8 -55', 'metaal', 2.4),
-      b(4, -57, 7, 3.6, 1.8, 'donker'),
-      p('M-42 -19A18 18 0 0 1 -22 -35.6', null, { k: kl + '-', w: 2.6 }),
-      p('M9.4 -23A18 18 0 0 1 32 -34', null, { k: kl + '-', w: 2.6 }),
-      b(-18, -47.4, 15, 4.4, 2.2, 'bruin'),
-      l('M-10 -44L-9.4 -40', 'metaal', 2.4),
-      o.krat && [b(14, -60, 24, 15, 2.4, o.krat), b(14, -60, 24, 15, 2.4, null, { k: o.krat + '-', w: 1.4 }), l('M15 -55H37M15 -50H37', o.krat + '-', 1.2)],
-      o.drager && l('M-24 -38H-42M-38 -38L-26 -18', 'metaal', 2),
-      c(33, -44, 2.6, '*boter'),
-      pedaal(0),
-    ],
+const lees = naam => JSON.parse(readFileSync(new URL(`./maquette/${naam}.json`, import.meta.url)));
+const LOPER = lees('lopers'), DOENER = lees('doeners'), DIER = lees('dieren');
+export const U = 0.475;
+export const LOPERS = Object.keys(LOPER);
+const plek = q => q.map(v => rond(v * U));
+
+/** Alles hierin is getekend in centimeters. */
+export const cm = (...k) => g({ s: U }, ...k);
+
+/** Een buur die over straat loopt. [arm1] en [arm2] zetten een arm vast: [schouder, elleboog]. [voor], [achter], [hand] en [om]: wat hij bij zich heeft. */
+export function loper(naam, { arm1, arm2, buk = 14, voor, achter, hand, om } = {}) {
+  const T = LOPER[naam], s = T.spil, D = (n, ver) => vlakken(T[n], U, ver);
+  const been = (i, ver) => {
+    const [x, y] = plek(s.heup[i]), n = i + 1;
+    return g({ x, y, r: [0, `d${n}`, 0.8] }, D('dij', ver), g({ y: rond(43 * U), r: [0, `k${n}`, 0.8] }, D('kuit', ver)));
   };
-}
-// benen op de pedalen: hoeken komen uit de regelaar (fd1,fk1,fd2,fk2)
-const trap = (o, z) => {
-  const bl = o.jas === 'rok' || o.jas === 'jurk',
-    br = (bl ? o.huid : o.broek || 'donker') + (z ? '-' : ''),
-    sc = (o.schoen || 'zwart') + (z ? '-' : '');
-  return g(
-    { x: -9, y: -47, r: [0, z ? 'fd2' : 'fd1', 1] },
-    l('M0 0V22', br, 7.8),
-    g(
-      { y: 22, r: [0, z ? 'fk2' : 'fk1', 1] },
-      l('M0 0V18', br, 6.4),
-      g({ y: 22, r: [0, z ? 'fv2' : 'fv1', 1] }, p('M-4 -4.6H3.4C4.6 -2.8 8.6 -2 9 .6C9.2 1.8 8.4 2.2 7.4 2.2H-4.2C-5 2.2 -5.4 1.6 -5.2 .8Z', sc)),
-    ),
+  const arm = (i, ver, vast) => {
+    const [x, y] = plek(s.schouder[i]), n = i + 1;
+    return g({ x, y, r: vast ? vast[0] : [ver ? 2 : -2, `a${n}`, 0.75] }, g({ y: rond(28 * U), r: vast ? vast[1] : [-6, `u${n}`, 0.9] }, D('onder', ver), ver ? null : hand), D('boven', ver));
+  };
+  const [px, py] = plek(s.nek), nek = { r: [0, 'kantel', 6, 'praat', 1], px, py };
+  const wie = g(
+    { y: [0, 'dein', -1], ...(T.kind ? { s: 0.76 } : {}) },
+    g({ r: [0, 'buk', buk], py: -43 }, arm(1, 1, arm2)),
+    been(1, 1),
+    been(0, 0),
+    g({ r: [0, 'buk', buk], py: -43 }, T.haarachter.length ? g(nek, D('haarachter')) : null, D('romp'), g({ als: 'winter' }, D('sjaal')), g(nek, D('hoofd')), om, arm(0, 0, arm1)),
   );
-};
-export function fietser(o, f = {}) {
-  const F = fiets(f.kleur || 'teal', f),
-    m = o.mouw || o.trui,
-    h = o.huid;
-  const lijf = figuur(o, {
-    zit: 1,
-    arm2: g({ r: -48 }, l('M0 0V14', m + '-', 7), g({ y: 14, r: -16 }, l('M0 0V12', m + '-', 6.4), c(0, 15, 3.5, h + '-'))),
-    arm1: g({ r: -44 }, l('M0 0V14', m, 7.2), g({ y: 14, r: -20 }, l('M0 0V12', m, 6.6), c(0, 15.4, 3.7, h))),
-  });
-  return g({ y: [0, 'dein', -0.5] }, f.achterop, F.achter, trap(o, 1), g({ x: -9, y: -1 }, g({ r: 6, py: -46 }, lijf)), f.krat && f.inhoud, F.voor, trap(o, 0), f.na);
+  return achter || voor ? g({}, achter, wie, voor) : wie;
 }
-export function bakfiets(o, kids = []) {
-  const m = o.trui,
-    h = o.huid,
-    lijf = figuur(o, { zit: 1, arm2: null, arm1: g({ r: -46 }, l('M0 0V14', m, 7.2), g({ y: 14, r: -18 }, l('M0 0V12', m, 6.6), c(0, 15.4, 3.7, h))) });
+
+/**
+ * Een buur die iets doet. [beweeg] zegt per onderdeel wat er beweegt: { onder: ['slok', -24] } draait de onderarm om de elleboog.
+ * [tussen] zet dingen tussen de onderdelen: { voor_onder: tekening }.
+ */
+export function doener(naam, { beweeg = {}, tussen = {}, kijk = 1 } = {}) {
+  const T = DOENER[naam], [px, py] = plek(T.nek), nek = { r: [0, 'kantel', 5, 'praat', 1], x: kijk ? [0, 'kx', 0.35] : 0, px, py };
   return g(
-    { y: [0, 'dein', -0.5] },
-    pedaal(1),
-    trap(o, 1),
-    g({ x: -9, y: -1 }, g({ r: 4, py: -46 }, lijf)),
-    wiel(-25),
-    g({ x: 78, y: 0 }, wiel(0, 13)),
-    l('M-25 -17L-1 -18L-10 -44M-1 -18L18 -16M19 -50L15 -16H74', 'teal', 3.4),
-    l('M19 -50C15 -53 11 -53 8 -51', 'metaal', 2.4),
-    b(-18, -47.4, 15, 4.4, 2.2, 'bruin'),
-    p('M-42 -19A18 18 0 0 1 -22 -35.6', null, { k: 'diep', w: 2.6 }),
-    kids.map((k, i) =>
-      g(
-        { x: 36 + i * 21, y: -26, s: 0.84 },
-        g(
-          { y: [0, 'dein', i ? 1.6 : -1.4] },
-          g({ y: -30, s: K, r: [i ? 4 : -4, 'kantel', 6] }, hoofd(k).achter),
-          p('M-9 8C-10 -10 -8 -18 -4 -19H4C8 -18 10 -10 9 8Z', k.trui),
-          g({ y: -30, s: K, r: [i ? 4 : -4, 'kantel', 6] }, hoofd(k).kop),
-        ),
-      ),
-    ),
-    p('M22 -36H76L70 -10H28Z', 'hout'),
-    p('M22 -36H76L75.4 -33H22.7Z', 'hout+'),
-    p('M22 -36L28 -10H38L33 -36Z', 'hout-'),
-    [
-      [44, 0],
-      [50, 0],
-      [56, 0],
-    ].map(([x], i) => c(x, -23, 1.9, 'diep')),
-    trap(o, 0),
-    pedaal(0),
+    {},
+    T.delen.map(d => {
+      const t = vlakken(d.d, U), spil = d.spil && plek(d.spil), stand = beweeg[d.naam];
+      const deel =
+        d.naam === 'sjaal' ? g({ als: 'winter' }, t)
+        : d.naam === 'hoofd' || d.naam === 'haarachter' ? g(nek, t)
+        : stand ? g(Array.isArray(stand) ? { r: [0, ...stand], px: spil?.[0], py: spil?.[1] } : { px: spil?.[0], py: spil?.[1], ...stand }, t)
+        : t;
+      return [tussen[`voor_${d.naam}`], deel, tussen[`na_${d.naam}`]];
+    }),
+  );
+}
+export const plekvan = (naam, wat) => DOENER[naam][wat] && plek(DOENER[naam][wat]);
+
+// ---------- op de fiets ----------
+// De motor rekent uit hoe de benen staan (Pose.cycle): heup 9 achter en 32,5 boven de trapas, een crank van 7 en twee keer 22 been.
+const AS = [-2, -15], HEUP = [AS[0] - 9, AS[1] - 32.5];
+const ACHTER = [-27, -17], VOOR = [25, -17];
+const buis = (d, kleur, w = 1.9) => l(d, kleur, w);
+const wiel = ([x, y], r = 17) =>
+  g(
+    { x, y },
+    l(`M${-r + 1} 0A${r - 1} ${r - 1} 0 0 1 ${r - 1} 0A${r - 1} ${r - 1} 0 0 1 ${-r + 1} 0Z`, 'band', 2),
+    g({ r: [0, 'wiel', 1] }, l([0, 36, 72, 108, 144].map(h => { const X = rond(Math.cos((h * Math.PI) / 180) * (r - 2)), Y = rond(Math.sin((h * Math.PI) / 180) * (r - 2)); return `M${-X} ${-Y}L${X} ${Y}`; }).join(''), 'metaal@.5', 0.45)),
+    c(0, 0, 1.7, 'metaal'),
+  );
+/** Een been op de trapper. Boven- en onderbeen zijn even lang gemaakt, zodat de voet precies op de trapper komt. */
+function trapbeen(naam, i, ver) {
+  const T = LOPER[naam], D = n => vlakken(T[n], U, ver), n = i + 1;
+  return g({ x: HEUP[0] + (ver ? 1 : 0), y: HEUP[1], r: [0, `fd${n}`, 1] }, g({ sy: 1.077 }, D('dij')), g({ y: 22, r: [6, `fk${n}`, 1] }, g({ sy: 0.955 }, D('kuit'))));
+}
+const trapper = ver => g({ x: AS[0], y: AS[1], r: [ver ? 180 : 0, 'crank', 1] }, buis('M0 0V7', 'metaal', 1.5), b(-2.6, 6.2, 5.2, 1.5, 0.6, 'band'));
+const spatbord = ([x, y], van, tot, kleur, r = 18.4) => {
+  const q = h => `${rond(x + Math.cos((h * Math.PI) / 180) * r)} ${rond(y + Math.sin((h * Math.PI) / 180) * r)}`;
+  return buis(`M${q(van)}A${r} ${r} 0 0 1 ${q(tot)}`, kleur, 1.5);
+};
+/** Het frame: laag voor een gewone stadsfiets, met een stang voor een herenfiets. */
+const frame = (kleur, stang) => [
+  buis(`M${ACHTER}L-9 -38.5`, `${kleur}-`, 1.4),
+  spatbord(ACHTER, 176, 306, kleur),
+  spatbord(VOOR, 212, 350, kleur),
+  buis('M-11.2 -44L-2 -15', kleur, 2.2),
+  stang ? [buis('M-9.6 -39.5L15 -40.5', kleur, 2.1), buis('M16 -36L-2 -15', kleur, 2.1)] : buis('M15.6 -38C9 -26 3 -20 -5 -24M16.6 -33C11 -21 5 -16 -2 -15', kleur, 2.1),
+  buis('M14.6 -44L17 -34C18.4 -28 22 -22 25 -17', kleur, 2.1),
+  p('M-27 -20.4L-3 -19.2A4.4 4.4 0 0 1 -3 -10.8L-27 -13.6A3.4 3.4 0 0 1 -27 -20.4Z', 'donker'),
+];
+const stuur = [buis('M14.6 -44L13.4 -51.5', 'metaal', 1.7), buis('M15.4 -52C15.6 -55 11 -54.4 5.6 -53.4', 'metaal', 1.6), buis('M8.4 -53.9L4.4 -53.2', 'band', 2.4)];
+const zadel = p('M-19.4 -45.8C-17 -47.4 -12 -46.6 -5.4 -45.8C-6.2 -44.4 -11 -44.2 -12.4 -43.4C-14.6 -42.6 -19 -43 -19.4 -45.8Z', 'bruin');
+const drager = [b(-42, -37.4, 24, 1.6, 0.6, 'metaal'), buis('M-37 -36L-28 -18', 'metaal', 1)];
+const koplamp = [b(16.4, -45.6, 4.4, 4.4, 1.6, 'metaal'), c(21, -43.4, 1.7, '*licht'), c(25, -42.6, 9, '*licht@.28', { o: [0, 'lamp', 1] })];
+
+function berijder(nummer, naam) {
+  const T = DOENER[`fietser${nummer}`], deel = n => vlakken(T.delen.find(d => d.naam === n)?.d, U), [px, py] = plek(T.nek);
+  const op = (...k) => g({ x: HEUP[0], y: rond(HEUP[1] + 104 * U) }, ...k), nek = { r: [0, 'kantel', 5, 'praat', 1], x: [0, 'kx', 0.3], px, py };
+  return { achter: [op(deel('ver')), trapbeen(naam, 1, 1), trapper(1)], voor: [trapbeen(naam, 0, 0), trapper(0), op(g(nek, deel('haarachter')), deel('lijf'), g({ als: 'winter' }, deel('sjaal')), g(nek, deel('hoofd')), deel('na'))] };
+}
+/** Een buur op een stadsfiets. */
+export function fietser(nummer, naam, kleur, { stang = 0, krat = 0 } = {}) {
+  const B = berijder(nummer, naam);
+  return g({ y: [0, 'dein', -0.5] }, B.achter, wiel(ACHTER), wiel(VOOR), drager, frame(kleur, stang), stuur, koplamp, krat ? [b(17, -57, 17, 11.6, 0.8, 'hout'), b(17, -57, 3.6, 11.6, 0.8, 'hout-'), b(17, -53.4, 17, 0.8, 0, 'hout-'), b(17, -49.8, 17, 0.8, 0, 'hout-')] : null, zadel, B.voor);
+}
+/** Dezelfde fiets zonder iemand erop. */
+export const losfiets = (kleur, stang = 0) => g({}, wiel(ACHTER), wiel(VOOR), drager, frame(kleur, stang), stuur, koplamp, zadel, trapper(0));
+/** De bakfiets: twee kinderen voorin, die net over de rand kijken. */
+export function bakfiets(nummer, naam, kleur, kinderen) {
+  const B = berijder(nummer, naam), hoofdje = (n, x) => { const T = LOPER[n], [px, py] = plek(T.spil.nek); return g({ x, y: 5, s: 0.76 }, g({ r: [0, 'kantel', 5], px, py }, vlakken(T.haarachter, U)), vlakken(T.romp, U), g({ als: 'winter' }, vlakken(T.sjaal, U)), g({ r: [0, 'kantel', 7], px, py }, vlakken(T.hoofd, U))); };
+  return g(
+    { y: [0, 'dein', -0.4] },
+    B.achter, wiel(ACHTER), wiel([76, -11], 11), drager,
+    buis(`M${ACHTER}L-9 -38.5`, `${kleur}-`, 1.4), spatbord(ACHTER, 176, 306, kleur), buis('M-11.2 -44L-2 -15', kleur, 2.2), buis('M15.6 -40C9 -26 3 -20 -5 -24', kleur, 2.1), buis('M14.6 -44L17 -20L-2 -15M17 -14H60L70 -26L76 -11', kleur, 2.2),
+    p('M-27 -20.4L-3 -19.2A4.4 4.4 0 0 1 -3 -10.8L-27 -13.6A3.4 3.4 0 0 1 -27 -20.4Z', 'donker'),
+    stuur, zadel, kinderen.map((n, i) => hoofdje(n, 31 + i * 20)),
+    p('M20 -41H69L64 -14H22Z', 'hout'), p('M20 -41H28L28.6 -14H22Z', 'hout-'), b(19, -42.4, 51, 2.6, 1, 'hout'), b(19, -40, 51, 1, 0, 'hout-'),
+    c(71.4, -30, 1.7, '*licht'), c(76, -29, 9, '*licht@.28', { o: [0, 'lamp', 1] }),
+    B.voor,
   );
 }
 
-export const F = {
-  // straatkleding bij de buren
-  bep: { ...BUREN.bep, oud: 1, jas: 'rok', broek: 'pruim', rok: 'pruim', schoen: 'bruin' },
-  ruud: { ...BUREN.ruud, broek: 'kobalt' },
-  yas: { ...BUREN.yas, jas: 'lang', broek: 'zwart' },
-  dwight: { ...BUREN.dwight, broek: 'zwart', schoen: 'wit' },
-  noor: { ...BUREN.noor, broek: 'teal', schoen: 'zalm' },
-  mei: { ...BUREN.mei, broek: 'zwart', schoen: 'wit' },
-  piet: { ...BUREN.piet, broek: 'bruin', schoen: 'bladd' },
-  ayse: { ...BUREN.ayse, jas: 'jurk', schort: 'wit', schoen: 'teal' },
-  sem: { ...BUREN.sem, broek: 'zalm', schoen: 'wit' },
-  joost: { ...BUREN.joost, broek: 'donker', schoen: 'bruin' },
-  priya: { ...BUREN.priya, jas: 'jurk', schoen: 'zalm' },
-  ella: { ...BUREN.ella, broek: 'zwart', schoen: 'zalm' },
-  win: { ...BUREN.win, jas: 'jurk', schoen: 'zon' },
-  henk: { ...BUREN.henk, broek: 'lei', schoen: 'bruin' },
-};
+// ---------- dieren ----------
+/** De hond van Henk. Hij kwispelt, en zet zijn poten om en om als hij meeloopt. */
+export function hond() {
+  const s = DIER.hond.spil, D = n => vlakken(DIER.hond[n], U);
+  const poot = (soort, i) => { const [px, py] = plek(s[soort][i]); return g({ r: [0, (soort === 'voor') === !i ? 'h1' : 'h2', 1], px, py }, D(soort + (i + 1))); };
+  const [sx, sy] = plek(s.staart), [kx, ky] = plek(s.kop), [ox, oy] = plek(s.oog);
+  return g({}, g({ r: [0, 'staart', 9], px: sx, py: sy }, D('staart')), poot('achter', 1), poot('voor', 1), D('lijf'), poot('achter', 0), poot('voor', 0), g({ r: [0, 'kantel', 5], px: kx, py: ky }, D('kop'), g({ sy: [1, 'knip', -0.9], py: oy }, c(ox, oy, 0.62, 'm_inkt'))));
+}
+/** Henk met zijn hond aan de lijn. De lijn loopt van zijn hand naar de halsband. */
+export function uitlaten() {
+  const [sx, sy] = plek(LOPER.henk.spil.schouder[0]), [hx, hy] = plek(DIER.hond.spil.halsband), x = 34, rad = Math.PI / 180, boven = 16, onder = 30;
+  const arm = 28 * U, hand = [sx + arm * Math.sin(boven * rad) + 12.4 * Math.sin((boven + onder) * rad), sy + arm * Math.cos(boven * rad) + 12.4 * Math.cos((boven + onder) * rad)];
+  return g({}, loper('henk', { arm1: [-boven, -onder] }), g({ x }, hond()), l(`M${rond(hand[0])} ${rond(hand[1])}Q${rond((hand[0] + x + hx) / 2)} ${rond((hand[1] + hy) / 2 + 5)} ${rond(x + hx)} ${rond(hy)}`, 'm_roest', 0.9));
+}
+/** De bak van opzij. [kant] kantelt hem om zijn wiel: 1 is hoe hij rijdt, 0 is hoe hij staat. */
+export const bakzij = bak => g({ px: 9, py: -4.3, r: [0, 'kant', 25] }, bak);
+/** Een buur die de bak naar de weg rijdt. De handgreep ligt in de hand achter de rug: gekanteld komt die precies daar uit. */
+export const BAKARM = [32, -8], BAKPLEK = -43;
+export const bakweg = (naam, bak) => g({}, g({ x: BAKPLEK - 9, px: 9, py: -4.3, r: 25 }, bak), loper(naam, { arm1: BAKARM }));
+export function eend() {
+  const s = DIER.eend.spil, [px, py] = plek(s.kop), [ox, oy] = plek(s.oog);
+  return g({ y: [0, 'tik', 0.35], s: 1.25 }, vlakken(DIER.eend.lijf, U), g({ r: [0, 'kantel', 5, 'tik', 1.5], px, py }, vlakken(DIER.eend.kop, U), c(ox, oy, 0.42, 'm_inkt')));
+}
+export { b, e, stof, vlak };

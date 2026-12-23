@@ -197,9 +197,37 @@ export function lightAt(elevation, season, door = "#0B7670") {
 // ---------------------------------------------------------------- tekenen
 
 const paths = new Map();
+/**
+ * Een pad uit street.json: het pad zelf en het vak eromheen. Hoe het is opgeschreven staat in tools/straat/kort.js: per stuk
+ * een soort (0 verplaats, 1 lijn, 2 en 3 krommes, 4 sluit), en dan elk punt als stap vanaf het vorige, in tienden.
+ */
 function pathOf(d) {
   let p = paths.get(d);
-  if (!p) paths.set(d, (p = new Path2D(d)));
+  if (p) return p;
+  const path = new Path2D(), box = [Infinity, Infinity, -Infinity, -Infinity];
+  let i = 0, x = 0, y = 0, x0 = 0, y0 = 0;
+  const digit = () => { const c = d.charCodeAt(i++) - 35; return c > 57 ? c - 1 : c; };
+  const step = () => {
+    let n = 0, f = 1, c = digit();
+    for (; c >= 45; c = digit()) { n += (c - 45) * f; f *= 45; }
+    n += c * f;
+    return n % 2 ? -(n + 1) / 2 : n / 2;
+  };
+  const point = () => {
+    x += step(); y += step();
+    const q = [x / 10, y / 10];
+    box[0] = min(box[0], q[0]); box[1] = min(box[1], q[1]); box[2] = max(box[2], q[0]); box[3] = max(box[3], q[1]);
+    return q;
+  };
+  while (i < d.length) {
+    const kind = digit();
+    if (kind === 0) { path.moveTo(...point()); x0 = x; y0 = y; }
+    else if (kind === 1) path.lineTo(...point());
+    else if (kind === 2) path.bezierCurveTo(...point(), ...point(), ...point());
+    else if (kind === 3) path.quadraticCurveTo(...point(), ...point());
+    else { path.closePath(); x = x0; y = y0; }
+  }
+  paths.set(d, (p = { path, box }));
   return p;
 }
 function value(binding, pose, otherwise) {
@@ -214,7 +242,7 @@ const moved = (n) => n.x !== undefined || n.y !== undefined || n.r !== undefined
 
 function shapeOf(n) {
   if (n.q) return n.q;
-  if (n.p) return (n.q = pathOf(n.p));
+  if (n.p) return (n.q = pathOf(n.p).path);
   const q = new Path2D();
   if (n.c) q.arc(n.c[0], n.c[1], n.c[2], 0, 2 * PI);
   else if (n.e) q.ellipse(n.e[0], n.e[1], n.e[2], n.e[3], 0, 0, 2 * PI);
@@ -241,7 +269,7 @@ function paintNode(ctx, n, pose, light, alpha) {
       if (sx !== 1 || sy !== 1) ctx.scale(sx || 1e-4, sy || 1e-4);
       ctx.translate(-px, -py);
     }
-    if (n.clip) ctx.clip(pathOf(n.clip));
+    if (n.clip) ctx.clip(pathOf(n.clip).path);
   }
   if (n.g) for (const child of n.g) paintNode(ctx, child, pose, light, a);
   else {
@@ -278,21 +306,6 @@ function paramsOf(name) {
 }
 
 // Het vak om een tekening, om te weten of hij in beeld is en hoe groot zijn plaatje moet zijn.
-const NUMBER = /-?\d*\.?\d+/g;
-const pathBoxes = new Map();
-function pathBox(d) {
-  let box = pathBoxes.get(d);
-  if (!box) {
-    const n = d.match(NUMBER).map(Number);
-    box = [Infinity, Infinity, -Infinity, -Infinity];
-    for (let i = 0; i + 1 < n.length; i += 2) {
-      box[0] = min(box[0], n[i]); box[1] = min(box[1], n[i + 1]);
-      box[2] = max(box[2], n[i]); box[3] = max(box[3], n[i + 1]);
-    }
-    pathBoxes.set(d, box);
-  }
-  return box;
-}
 function transformed(box, m) {
   const xs = [], ys = [];
   for (const x of [box[0], box[2]]) for (const y of [box[1], box[3]]) { xs.push(m[0] * x + m[2] * y + m[4]); ys.push(m[1] * x + m[3] * y + m[5]); }
@@ -314,13 +327,13 @@ function boundsOf(n, pose, m = [1, 0, 0, 1, 0, 0]) {
       if (b) box = box ? [min(box[0], b[0]), min(box[1], b[1]), max(box[2], b[2]), max(box[3], b[3])] : b;
     }
   } else {
-    let b = n.p ? pathBox(n.p) : n.c ? [n.c[0] - n.c[2], n.c[1] - n.c[2], n.c[0] + n.c[2], n.c[1] + n.c[2]]
+    let b = n.p ? pathOf(n.p).box : n.c ? [n.c[0] - n.c[2], n.c[1] - n.c[2], n.c[0] + n.c[2], n.c[1] + n.c[2]]
       : n.e ? [n.e[0] - n.e[2], n.e[1] - n.e[3], n.e[0] + n.e[2], n.e[1] + n.e[3]] : [n.b[0], n.b[1], n.b[0] + n.b[2], n.b[1] + n.b[3]];
     if (n.k !== undefined) b = [b[0] - n.w, b[1] - n.w, b[2] + n.w, b[3] + n.w];
     box = transformed(b, m);
   }
   if (n.clip && box) {
-    const c = transformed(pathBox(n.clip), m);
+    const c = transformed(pathOf(n.clip).box, m);
     box = [max(box[0], c[0]), max(box[1], c[1]), min(box[2], c[2]), min(box[3], c[3])];
     if (box[0] >= box[2] || box[1] >= box[3]) return null;
   }
@@ -355,8 +368,8 @@ export function now(t, period, takes, seed) {
 }
 const bump = (loop, at) => { const d = abs(loop - at), near = min(d, 1 - d); return near > 0.09 ? 0 : 1 - near / 0.09; };
 
-const MOVING = new Set("church turbine adPillar digger drawbridge musician note reader coffee coffeeLeft gardener painter billposter surveyor cook chat yoga hopscotch football cat catSit catWalk catSleep dog gull mallard greatTit nestBox sunflower ivy grass wheelchair rollator pram postie bike1 bike2 bike3 bike4 cargoBike".split(" "));
-const SOMEBODY = new Set("ball billposter cargoBike chat coffee coffeeLeft cook dog football gardener hopscotch musician painter postie pram reader rollator surveyor wheelchair yoga bike1 bike2 bike3 bike4".split(" "));
+const SOMEBODY = new Set("ball billposter binRoll caller cargoBike chat coffee coffeeLeft cook dog dogWalk football gardener hopscotch listener mapReader musician painter postie pram reader rollator surveyor talker wheelchair yoga bike1 bike2 bike3 bike4".split(" "));
+const MOVING = new Set([...SOMEBODY, ..."adPillar church digger drawbridge frontDoor grass laurel mallard mug note potPlant reeds townHall".split(" ")].filter((name) => name !== "ball"));
 const moves = (name) => MOVING.has(name) || /^(tree|walk_|stall|hollyhock)/.test(name);
 const isSomebody = (name) => SOMEBODY.has(name) || name.startsWith("walk_");
 
@@ -376,6 +389,13 @@ export class Pose {
 
   stand() { return this.set({ thigh1: 3, thigh2: -3, knee1: 2, knee2: 2, shoulder1: 4, shoulder2: -4, elbow1: -10, elbow2: -10, bob: 0 }); }
 
+  /** Iemand die blijft staan. Met 'talk' in zijn stand is hij aan het woord, zonder knikt hij af en toe. */
+  standing(t, seed) {
+    const talks = this.get("talk") > 0, says = talks ? now(t, 5.2, 3, seed) : 0;
+    this.common(t, seed).look(0.5 + 0.2 * glance(t, seed));
+    return this.set({ talk: says * (0.5 + 0.5 * wave(t, 0.42)), elbow1: this.get("elbow1") + (talks ? 7 * says * wave(t, 1.3) : 0), tilt: talks ? 0.15 * wave(t, 4) : 0.5 * now(t, 4.6, 0.9, seed) });
+  }
+
   /** Lopen: een linker en een rechter stap is 1. */
   walk(t) {
     const s = sin(t * 2 * PI), c = cos(t * 2 * PI);
@@ -390,7 +410,7 @@ export class Pose {
     const crank = (t * 360) % 360;
     this.set({ wheel: (t * 612) % 360, crank, bob: 0.6 * sin(t * 4 * PI) });
     for (const side of [1, 2]) {
-      const a = (crank + (side === 2 ? 180 : 0)) * RAD, px = 7 - 7 * sin(a), py = 26.6 + 7 * cos(a);
+      const a = (crank + (side === 2 ? 180 : 0)) * RAD, px = 9 - 7 * sin(a), py = 32.5 + 7 * cos(a);
       const bend = Math.acos(min(43.8, Math.hypot(px, py)) / 44), lean = Math.atan2(-px, py);
       this.set({ [`cycleThigh${side}`]: (lean - bend) / RAD, [`cycleKnee${side}`]: (2 * bend) / RAD, [`cycleFoot${side}`]: -(lean + bend) / RAD });
     }
@@ -401,12 +421,14 @@ export class Pose {
   travel(name, way, t, seed) {
     this.common(t, seed).look(0.45 + 0.25 * glance(t, seed));
     if (/^bike|^cargoBike/.test(name)) return this.cycle(way / 180);
-    if (name === "dog" || name === "catWalk") {
+    if (name.startsWith("dog")) {
       const swing = 20 * sin((way / 26) * 2 * PI);
-      return this.set({ pawA: swing, pawB: -swing, tail: sin(t * 9), bob: abs(sin((way / 13) * 2 * PI)) });
+      this.set({ pawA: swing, pawB: -swing, tail: sin(t * 7) });
+      return name === "dogWalk" ? this.walk(way / 58) : this;
     }
     if (name === "wheelchair") return this.set({ wheel: ((way / 113) * 360) % 360, push: sin((way / 60) * 2 * PI) });
-    this.walk(way / 72);
+    this.walk(way / (/_(noor|sem)$/.test(name) ? 44 : 58));
+    if (name === "binRoll") return this.set({ bend: 0.35 });
     return name === "pram" || name === "rollator" ? this.set({ shoulder1: 0, shoulder2: 0 }) : this;
   }
 
@@ -415,11 +437,10 @@ export class Pose {
     this.common(t, seed);
     const seen = glance(t, seed);
     switch (name) {
-      case "turbine": return this.set({ blade: (this.get("blade") + t * 42) % 360 });
       case "adPillar": return this.set({ pillar: (t / 40) % 1 });
       case "digger": return this.set({ dig: wave(t, 5.5, chance(seed)) });
       case "drawbridge": return this.set({ bridge: this.get("bridge") > 0 ? 0.92 + 0.08 * wave(t, 6) : now(t, 26, 9, seed) });
-      case "musician": return this.set({ strum: wave(t, 0.62), tilt: 0.5 * wave(t, 1.24) }).look(0.25 * wave(t, 5));
+      case "musician": return this.set({ strum: wave(t, 0.76), tilt: 0.4 * wave(t, 3.04) }).look(0.25 * wave(t, 5));
       case "reader": return this.set({ tilt: 0.2 }).look(0.15 + 0.3 * wave(t, 5.2, chance(seed)), 0.5);
       case "coffee": case "coffeeLeft": {
         const sip = now(t, 7.5, 1.9, seed);
@@ -428,21 +449,27 @@ export class Pose {
       case "cook": return this.set({ stir: wave(t, 1.7) }).look(0.4 + 0.2 * seen, 0.2);
       case "gardener": return this.set({ pour: wave(t, 4) }).look(0.55, 0.45);
       case "painter": case "billposter": return this.set({ brush: wave(t, 1.5) }).look(0.6, -0.4);
-      case "surveyor": return this.look(0.5 + 0.2 * seen, 0.35 * clamp(wave(t, 6)));
-      case "chat": return this.set({ talk: now(t, 3.2, 1.7, seed), tilt: 0.4 * wave(t, 4) }).look(0.55);
+      case "surveyor": {
+        // kijkt op naar het werk, en schrijft het dan op
+        const writes = now(t, 6.4, 3.4, seed);
+        return this.set({ brush: writes * wave(t, 0.5), tilt: 0.6 * writes }).look(0.5, 0.6 * writes - 0.2);
+      }
+      case "mapReader": return this.set({ brush: wave(t, 4.6), tilt: -0.3 }).look(0.5 + 0.2 * seen, -0.4);
+      case "caller": return this.look(0.55 + 0.15 * seen).set({ tilt: 0.25 * wave(t, 5) });
+      case "frontDoor": return this.set({ ring: this.get("ring") || now(t, 6.5, 1.3, 1) * (0.6 + 0.4 * wave(t, 0.24)) });
+      case "talker": case "chat": return this.set({ talk: now(t, 3.2, 1.7, seed), tilt: 0.4 * wave(t, 4) }).look(0.55);
       case "hopscotch": {
-        const up = sin(((t / 1.1) % 1) * PI);
-        return this.set({ hop: up, thigh1: 34 * up, knee1: 70, knee2: 14 * (1 - up), shoulder1: -28 * up, shoulder2: 28 * up });
+        // drie sprongen, en dan even staan
+        const at = t % 5.2, up = at < 2.7 ? sin(((at / 0.9) % 1) * PI) : 0;
+        return this.set({ hop: up }).look(0.4 + 0.2 * seen);
       }
       case "football": {
-        const at = (t / 2.6) % 1, way = at < 0.5 ? at * 2 : 2 - at * 2;
-        return this.set({ ballX: -1 + 2 * smooth(way), ballY: 0.8 * sin(way * PI), thigh1: -26 * bump(at, 0) - 26 * bump(at, 0.5), knee1: 14, thigh2: 8, knee2: 6 }).look(0.4);
+        const at = (t / 3.4) % 1, way = at < 0.5 ? at * 2 : 2 - at * 2;
+        return this.set({ ballX: -1 + 2 * smooth(way), ballY: 0.7 * sin(way * PI), thigh1: -30 * bump(at, 0), thigh2: 6 * bump(at, 0.5) }).look(0.4);
       }
-      case "cat": case "catSit": return this.set({ tilt: 0.3 * seen }).look(seen);
-      case "dog": return this.set({ tail: wave(t, 0.55) });
-      case "gull": return this.set({ flap: 0.4 * wave(t, 1.1) });
+      case "dog": return this.set({ tail: wave(t, 0.7) });
+      case "dogWalk": return this.stand().set({ tail: wave(t, 0.7) }).look(0.35 + 0.3 * seen, 0.2);
       case "wheelchair": return this.set({ wheel: 0, push: 0 }).look(0.3 * seen);
-      case "sunflower": return this;
       default:
         this.look(0.35 + 0.4 * seen).set({ tilt: 0.15 * wave(t, 5, chance(seed + 5)) });
         return name.startsWith("walk_") ? this.stand() : this;
@@ -579,22 +606,22 @@ export class Brush {
   // -------------------------------------------------------------- lucht en grond
 
   /** De lucht met de zon of de maan erin, tot aan [ground]. [k] vergroot zon en maan mee met de straat. */
-  sky(ground, { k = 1, sunFrom = 0.12, sunTo = 0.88, course = 0, elevation = this.light.elevation, date = this.date, low = 40 } = {}) {
+  sky(ground, { k = 1, sunFrom = 0.12, sunTo = 0.88, course = 0, elevation = this.light.elevation, date = this.date, low = 40, moonLow = low } = {}) {
     const { ctx, width, light } = this, sky = ctx.createLinearGradient(0, min(0, ground - 1), 0, ground);
     light.sky.forEach((c, i) => sky.addColorStop([0, 0.55, 1][i], css(c)));
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, width, max(0, ground) + 2);
-    const room = max(40 * k, ground - (low + 74) * k), heightOf = (e) => ground - low * k - Math.sqrt(clamp(e / 62)) * room;
+    const heightOf = (e, from) => ground - from * k - Math.sqrt(clamp(e / 62)) * max(40 * k, ground - (from + 74) * k);
     const disc = (x, y, r, color) => { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * PI); ctx.fill(); };
     if (elevation > -2) {
-      const x = width * lerp(sunFrom, sunTo, (clamp(course, -1, 1) + 1) / 2), y = heightOf(max(0, elevation)) + (elevation < 0 ? -elevation * 12 * k : 0);
+      const x = width * lerp(sunFrom, sunTo, (clamp(course, -1, 1) + 1) / 2), y = heightOf(max(0, elevation), low) + (elevation < 0 ? -elevation * 12 * k : 0);
       disc(x, y, 58 * k, "rgba(255,227,154,.25)");
       disc(x, y, 30 * k, "#FFC83D");
       return;
     }
     const moon = moonAt(date);
     if (moon.elevation < 4 || elevation > -5) return;
-    const x = width * lerp(sunFrom, sunTo, (moon.course + 1) / 2), y = heightOf(moon.elevation), fade = between(-5, -8, elevation);
+    const x = width * lerp(sunFrom, sunTo, (moon.course + 1) / 2), y = heightOf(moon.elevation, moonLow), fade = between(-5, -8, elevation);
     ctx.save();
     ctx.globalAlpha = fade;
     disc(x, y, 40 * k, "rgba(255,241,207,.08)");
@@ -617,44 +644,23 @@ export class Brush {
 
 // ---------------------------------------------------------------- de schutting
 
-/** De planken van een schutting met ronde koppen, in het zeegroen van het merk. */
+/** Een schutting van rechte planken met een deksel, in het zeegroen van het merk. */
 export function fence(ctx, x, y, width, height, plank, { color = [11, 118, 112], grain = true, shift = 0 } = {}) {
-  const night = [1, 43, 41], count = max(3, round(width / plank)), w = width / count, r = w * 0.42, shoulder = y + r;
+  const night = [1, 43, 41], light = [255, 255, 255], count = max(3, round(width / plank)), w = width / count, k = w / 44, cap = 10 * k;
   const tint = (t) => css(mix(color, night, t));
-  ctx.fillStyle = tint(0.22);
-  ctx.fillRect(x, shoulder - w * 0.09, width, w * 0.12);
-  ctx.fillRect(x, shoulder, width, height - r);
+  // rechte planken, de ene een tint donkerder dan de andere, met een smalle naad ertussen
   for (let i = 0; i < count; i++) {
-    const left = x + i * w, n = i + shift, gap = min(0.8, w * 0.02);
-    ctx.fillStyle = tint(grain ? chance(n * 17 + 5) * 0.07 : 0);
-    ctx.beginPath();
-    ctx.roundRect(left + gap, y, w - 2 * gap, height, [r, r, 0, 0]);
-    ctx.fill();
-    if (!grain) continue;
-    const k = w / 44;
-    ctx.lineCap = "round";
-    ctx.strokeStyle = "rgba(255,255,255,.18)";
-    ctx.lineWidth = 2 * k;
-    ctx.beginPath();
-    ctx.ellipse(left + w / 2, y + 2.4 * k + w * 0.4, w / 2 - 4 * k, w * 0.4, 0, PI * 1.16, PI * 1.58);
-    ctx.stroke();
-    const dark = mix(color, night, 0.5);
-    ctx.strokeStyle = css(dark, 0.2);
-    ctx.lineWidth = 1.1 * k;
-    for (let j = 0; j < max(2, height / (150 * k)); j++) {
-      const gx = left + w * (0.24 + 0.5 * chance(n * 9 + j * 3 + 1)), from = y + w * 0.6 + chance(n * 7 + j) * (height - w), long = min((26 + chance(n * 5 + j + 2) * 60) * k, y + height - from);
-      if (long < 12 * k) continue;
-      ctx.beginPath();
-      ctx.moveTo(gx, from);
-      ctx.quadraticCurveTo(gx + (j % 2 ? -2.4 : 2.4) * k, from + long / 2, gx, from + long);
-      ctx.stroke();
-    }
-    ctx.fillStyle = css(dark, 0.42);
-    for (const nx of [left + w * 0.3, left + w * 0.7]) { ctx.beginPath(); ctx.arc(nx, y + w * 0.78, 1.3 * k, 0, 2 * PI); ctx.fill(); }
+    ctx.fillStyle = tint(grain ? 0.02 + chance((i + shift) * 17 + 5) * 0.05 : 0.02);
+    ctx.fillRect(x + i * w - 0.3, y + cap * 0.6, w + 0.6, height);
   }
+  ctx.fillStyle = tint(0.16);
+  for (let i = 0; i < count; i++) ctx.fillRect(x + i * w - 0.6 * k, y + cap, 1.2 * k, height);
+  // het deksel om op te leunen, met zijn schaduw eronder en de zon erop
+  ctx.fillStyle = css(mix(color, night, 0.62), 0.34);
+  ctx.fillRect(x, y + cap, width, 5 * k);
+  ctx.fillStyle = tint(-0.06); ctx.fillRect(x, y, width, cap);
+  ctx.fillStyle = css(mix(color, light, 0.2)); ctx.fillRect(x, y, width, 2.6 * k);
 }
-
-/** Een schutting als plaatje, zodat de pagina hem alleen hoeft te verschuiven. */
 export function fencePicture(width, height, plank, ratio, options) {
   const image = document.createElement("canvas");
   image.width = round(width * ratio);
@@ -665,9 +671,14 @@ export function fencePicture(width, height, plank, ratio, options) {
   return image;
 }
 
+/** Legt zo'n plaatje van [wide] breed naast elkaar, vanaf [from] tot de rand op [width]. Elk stuk loopt een pixel door, zodat er nooit een naad te zien is. */
+export function layFence(ctx, image, { from, top, wide, high, width }) {
+  for (let x = from; x < width; x += wide) ctx.drawImage(image, x, top, wide + 1, high);
+}
+
 // ---------------------------------------------------------------- een plaatje uit de app
 
-const WALKS = /^(walk_|bike|postie|pram|rollator)/;
+const WALKS = /^(walk_|dogWalk|binRoll|bike|postie|pram|rollator)/;
 
 /** Tekent een van de plaatjes van de app (street.json, scenes) op het hele canvas van [brush]. */
 export function paintScene(brush, name, { elevation = 30, course = -0.35, date = new Date(), time = 2.4, zoom = 1, season = seasonOf(date), door, live = true } = {}) {
@@ -692,7 +703,7 @@ export function paintScene(brush, name, { elevation = 30, course = -0.35, date =
     const still = WALKS.test(thing.art);
     brush.draw(thing.art === "home" ? "homeTerrace" : thing.art, middle + thing.x * s, ground + thing.y * s, thing.s * s, {
       set: thing.set, seed: i,
-      animate: !still ? undefined : thing.set ? (pose) => pose.common(time, i) : (pose) => pose.travel(thing.art, 9.4 + i, time, i),
+      animate: !still ? undefined : thing.set ? (pose) => (thing.art.startsWith("bike") ? pose.common(time, i).cycle(0.02) : pose.standing(time, i)) : (pose) => pose.travel(thing.art, 9.4 + i, time, i),
     });
   });
   if (!floored) floorIt();

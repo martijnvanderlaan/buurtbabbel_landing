@@ -1,752 +1,153 @@
-// ding.js: alles wat er verder in een Nederlandse straat staat, groeit, rijdt en vliegt.
-import { g, p, l, c, e, b, clip, rr, toeval, rond } from './kern.js';
-import { maan } from './mens.js';
-import { figuur, F } from './figuur.js';
+// ding.js: wat er op straat staat. Getekend in centimeters, recht van voren, in twee tinten per kleur: de zon staat
+// rechtsboven, dus links zit de schaduw. Geen omlijning, geen grapjes: een ding is meteen wat het is.
+import { b, c, clip, e, g, l, p, rond } from './kern.js';
+import { cm, eend, hond, loper } from './figuur.js';
 
-// ---------- groen ----------
-// boom: kroon is een stip of de punt uit het logo (punt naar de stam)
-export function boom(o = {}) {
-  const s = o.s || 1,
-    k = o.blad || 'kroon',
-    v = o.vorm || 'punt';
-  const kroon =
-    v === 'punt'
-      ? 'M0 -52C-30 -84 -62 -104 -62 -144A62 62 0 0 1 62 -144C62 -104 30 -84 0 -52Z'
-      : v === 'rond'
-        ? 'M0 -212A64 64 0 1 1 -.1 -212Z'
-        : 'M0 -236C26 -236 38 -200 38 -148C38 -104 24 -72 0 -72C-24 -72 -38 -104 -38 -148C-38 -200 -26 -236 0 -236Z';
-  const cy = v === 'punt' ? -144 : v === 'rond' ? -148 : -150,
-    sm = v === 'zuil' ? 0.62 : 1,
-    rk = v === 'zuil' ? 1.12 : 1;
-  // kaal: dezelfde boom in de winter, met een nest en een vetbol voor de mezen
-  const tak = g(
-    { sx: sm, sy: rk, px: 0, py: -60 },
-    l('M0 -40V-128M0 -76C-10 -92 -24 -104 -30 -124M0 -92C10 -104 22 -120 27 -142M0 -116C-6 -132 -14 -142 -17 -160M0 -124C4 -140 11 -152 13 -170', 'stam', 5.2),
-    l(
-      'M-30 -124C-36 -132 -43 -136 -49 -139M-30 -124C-31 -136 -33 -146 -37 -156M27 -142C34 -148 41 -151 49 -153M27 -142C27 -154 28 -164 32 -174M-17 -160C-23 -168 -27 -176 -29 -186M-17 -160C-15 -172 -14 -182 -10 -192M13 -170C8 -180 5 -190 5 -202M13 -170C18 -180 22 -188 29 -194M-20 -106C-30 -108 -38 -110 -46 -115M17 -116C27 -118 36 -121 44 -127',
-      'stam',
-      2.8,
-    ),
-    l(
-      'M-37 -156C-41 -162 -44 -166 -48 -169M32 -174C36 -180 40 -184 45 -187M-29 -186C-33 -191 -36 -194 -40 -197M5 -202C3 -206 2 -210 2 -215M-49 -139L-57 -138M49 -153L57 -152M29 -194L35 -201',
-      'stam',
-      1.7,
-    ),
-  );
-  return g(
-    { s },
-    p('M-5.4 0C-4.6 -20 -4.6 -40 -4 -96H4C4.6 -40 4.6 -20 5.4 0Z', 'stam'),
-    p('M-5.4 0C-4.6 -20 -4.6 -40 -4 -96H-1C-1.4 -40 -1.6 -20 -1.6 0Z', 'stam-'),
-    g(
-      { als: 'kaal', r: [0, 'wind', 1.4], py: -40 },
-      tak,
-      o.nest !== 0 &&
-        g({ x: -20 * sm, y: -164 * (v === 'zuil' ? 1.06 : 1) }, p('M-10 -3C-7 6 7 6 10 -3C5 0 -5 0 -10 -3Z', 'houtd'), l('M-9 -2L8 2M-8 2L9 -2', 'stam-', 1.2)),
-      g({ x: 38 * sm, y: -124, r: [0, 'wind', 9, 'tik', 4] }, l('M0 0V11', 'donker', 0.9), c(0, 15, 4.6, 'zand'), l('M-3 13L3 17M-3 17L3 13', 'hout', 0.9)),
-      o.vogel && g({ x: 26, y: -178 }, vogeltje()),
-    ),
-    g(
-      { als: '!kaal', r: [0, 'wind', 2.2], py: -50 },
-      p(kroon, k),
-      clip(
-        kroon,
-        p(maan(v === 'zuil' ? 70 : 66, 26, -22, 70, 0, cy), k + '-'),
-        [
-          [-20, 30],
-          [22, 8],
-          [-34, -6],
-          [6, -28],
-          [30, 36],
-          [-6, 52],
-        ].map(([x, y], i) => l(`M${x - 6} ${cy + y}q6 -7 12 0`, i % 2 ? k + '+' : k + '-', 2.6)),
-      ),
-      l(v === 'punt' ? 'M0 -56V-104M0 -84L-16 -102M0 -92L14 -112' : 'M0 -80V-118M0 -96L-14 -112M0 -102L12 -118', 'stam-', 3),
-      g(
-        { als: 'bloesem' },
-        [
-          [-34, -120],
-          [-14, -166],
-          [20, -182],
-          [38, -140],
-          [4, -130],
-          [-44, -156],
-          [24, -112],
-          [-4, -196],
-          [46, -166],
-          [-26, -140],
-          [12, -152],
-        ].map(([x, y], i) => (v === 'zuil' && Math.abs(x) > 26 ? null : c(x, y + (v === 'punt' ? 0 : -4), i % 3 ? 3.4 : 4.4, i % 2 ? 'wit' : 'roze'))),
-      ),
-      g(
-        { als: 'vallen' },
-        [
-          [-30, 0, 'kroon'],
-          [18, -26, 'kroonl'],
-          [36, 14, 'kroond'],
-        ].map(([x, y, q], i) =>
-          g(
-            { x: [x, 'blaadje', 14 * (i % 2 ? -1 : 1)], y: [-60 + y, 'blaadje', 62], r: [0, 'blaadje', 220], o: [1, 'blaadje', -0.7] },
-            p('M0 -4C3 -3 4 1 0 5C-4 1 -3 -3 0 -4Z', q),
-          ),
-        ),
-      ),
-      o.vogel && g({ x: v === 'zuil' ? 40 : 40, y: v === 'zuil' ? -190 : -200 }, vogeltje()),
-    ),
-  );
-}
-export const vogeltje = () =>
-  g(
-    { y: [0, 'tik', -1.6] },
-    p('M-9 -2C-6 -10 4 -11 7 -6L12 -5L7.6 -2.6C6 3 -4 4 -9 1L-15 2Z', 'kobalt'),
-    p('M-7 -2C-4 -6 2 -6 3 -2C0 1 -4 1 -7 -2Z', 'blauw'),
-    c(5, -6, 0.9, 'wit'),
-  );
-export const struik = (w = 70, h = 34, k = 'blad', bl) => {
-  const n = Math.max(3, Math.round(w / 17));
-  return g(
-    {},
-    Array.from({ length: n }, (_, i) => c(8 + (i * (w - 16)) / (n - 1), -h + 13 + (i % 2) * 5, 13 + (i % 3) * 1.6, i % 2 ? k : k + '+')),
-    b(0, -h + 12, w, h - 12, 5, k),
-    p(`M0 -6V${-h + 18}H${w * 0.24}V0H5A5 5 0 0 1 0 -6Z`, k + '-'),
-    bl &&
-      g(
-        { als: 'bloei' },
-        Array.from({ length: n + 1 }, (_, i) => c(7 + (i * (w - 14)) / n, -h + 9 + (i % 2) * 11, 3.4, i % 2 ? bl : bl + '+')),
-      ),
-  );
-};
-export const stokroos = (k = 'roze', s = 1) =>
-  g(
-    { s, r: [0, 'wind', 4], als: 'bloei' },
-    l('M0 0C1 -24 -1 -50 0 -78', 'bladd', 2.4),
-    p('M0 -8C-14 -8 -16 -20 -14 -24C-6 -24 0 -16 0 -8ZM0 -16C12 -16 15 -27 13 -31C5 -31 0 -24 0 -16Z', 'blad'),
-    [
-      [0, -34, 7],
-      [-2, -46, 6.4],
-      [2, -57, 5.6],
-      [0, -67, 4.4],
-      [0, -75, 3.2],
-    ].map(([x, y, r], i) => [c(x, y, r, i % 2 ? k : k + '+'), r > 4 && c(x, y, r * 0.34, 'boter')]),
-  );
-export const pol = (k = 'gras') => g({ r: [0, 'wind', 6] }, l('M0 0L-6 -13M0 0L-1.6 -17M0 0L4 -15M0 0L8 -10', k, 2.4));
+const vl = (x, y, w, h, f, r = 0, o) => b(rond(x), rond(y), rond(w), rond(h), r, f, o);
+/** Een vlak met zijn schaduwkant: [d] centimeter breed aan de linkerkant. */
+export const blok = (x, y, w, h, f, d = w * 0.22, r = 0) => [vl(x, y, w, h, f, r), vl(x, y, d, h, `${f}-`, r)];
+const LAMP = { o: [0, 'lamp', 1] };
 
-// ---------- straatmeubilair ----------
-export const lantaarn = (h = 190) =>
-  g(
-    {},
-    p(`M-3 0L-1.8 ${-h}H1.8L3 0Z`, 'metaal'),
-    b(-5, -9, 10, 9, 2, 'metaal-'),
-    l(`M0 ${-h}C0 ${-h - 12} 8 ${-h - 15} 22 ${-h - 15}`, 'metaal', 3.4),
-    p(`M14 ${-h - 17.4}H42C44 ${-h - 17.4} 44 ${-h - 11} 41 ${-h - 10}H18C15 ${-h - 10} 13 ${-h - 13} 14 ${-h - 17.4}Z`, 'metaal-'),
-    b(18, -h - 11, 22, 3, 1.5, '*#FFF1C9'),
-    g({ o: [-0.1, 'lamp', 0.34] }, p(`M20 ${-h - 9}H39L96 0H-40Z`, '*#FFE7A6@.5')),
+// ---------- straat ----------
+export const lantaarn = () =>
+  cm(
+    p('M-9 0L-7 -34H7L9 0Z', 'donker'), p('M-9 0L-7 -34H-2L-2.6 0Z', 'donker-'), p('M-4.4 -34L-2.8 -372H2.8L4.4 -34Z', 'donker'), p('M-4.4 -34L-2.8 -372H-.6L-1 -34Z', 'donker-'), vl(-6.4, -104, 12.8, 4, 'donker'),
+    c(0, -400, 120, '*licht@.14', LAMP), c(0, -400, 62, '*licht@.2', LAMP),
+    p('M-9 -376L-17 -420H17L9 -376Z', 'mist'), p('M-9 -376L-17 -420H-6L-3 -376Z', 'munt'), p('M-9 -376L-17 -420H17L9 -376Z', '*licht', LAMP), vl(-11, -378, 22, 5, 'donker', 1.5), p('M-21 -420C-15 -434 -6 -438 0 -440C6 -438 15 -434 21 -420Z', 'donker'), p('M-21 -420C-15 -434 -6 -438 0 -440C-4 -434 -7 -428 -8 -420Z', 'donker-'), c(0, -442, 3, 'donker'),
   );
 export const bank = () =>
-  g(
-    {},
-    b(-46, -46, 92, 8, 3, 'hout'),
-    b(-46, -34, 92, 7, 3, 'hout'),
-    b(-50, -24, 100, 8, 3, 'hout+'),
-    l('M-36 -46V0M36 -46V0', 'donker', 4),
-    l('M-40 0H-28M28 0H40', 'donker', 4),
+  cm(
+    [-62, 57].map(x => [vl(x, -86, 5, 86, 'donker'), vl(x - 4, -4, 13, 4, 'donker', 1)]),
+    [[-88, 11], [-74, 11]].map(([y, h]) => blok(-80, y, 160, h, 'hout', 26, 1)), blok(-82, -49, 164, 7, 'hout', 26, 1), vl(-80, -42, 160, 4, 'hout--'),
   );
-export const paaltje = () => g({}, b(-5.4, -34, 10.8, 34, 4, 'diep'), b(-5.4, -28, 10.8, 4, 0, 'wit'), b(-5.4, -34, 3, 34, 2, 'diep-'));
-// peperbus: de zuil met affiches. Draait langzaam: param 'zuil' 0..1
-export function peperbus(vel = []) {
-  const kl = [
-      ['zalm', 'boter'],
-      ['teal', 'wit'],
-      ['lila', 'pruim'],
-      ['zon', 'kobalt'],
-      ['roze', 'teal'],
-      ['blauw', 'wit'],
-    ],
-    W = 50;
-  const af = (i, x) => {
-    const [a, q] = kl[i % 6];
-    return g(
-      { x },
-      b(0, 0, 44, 66, 2, a),
-      i % 6 === 0
-        ? [c(22, 27, 13, q), b(8, 48, 28, 4, 2, q), b(12, 55, 20, 3.4, 1.7, q)]
-        : i % 6 === 1
-          ? [c(11, 26, 5.4, q), p('M18 30A5.6 5.6 0 1 1 26 30L22 34.6Z', q), c(33, 26, 5.4, q), b(8, 47, 28, 4, 2, q)]
-          : i % 6 === 2
-            ? [p('M10 40C10 18 34 18 34 40Z', q), c(22, 17, 6, 'perzik'), b(8, 50, 28, 4, 2, 'wit')]
-            : i % 6 === 3
-              ? [p('M22 9L27 21L40 22L30 30L33 43L22 36L11 43L14 30L4 22L17 21Z', q), b(8, 52, 28, 4, 2, q)]
-              : i % 6 === 4
-                ? [b(12, 10, 20, 28, 9, q), l('M22 38V44M15 46H29', q, 2.6), b(8, 53, 28, 4, 2, q)]
-                : [p('M6 42L18 20L26 32L32 24L40 42Z', q), c(32, 14, 5, 'zon'), b(8, 50, 28, 4, 2, q)],
-    );
-  };
-  const rij = y =>
-    g(
-      { y },
-      clip(
-        rr(-W, 0, W * 2, 68, 1),
-        g(
-          { x: [-W + 3, 'zuil', -282] },
-          Array.from({ length: 9 }, (_, i) => af(i + (y < -110 ? 2 : 0), i * 47)),
-        ),
-      ),
-    );
-  return g(
-    {},
-    b(-W - 5, -16, W * 2 + 10, 16, 3, 'diep'),
-    b(-W, -178, W * 2, 162, 2, 'creme'),
-    rij(-172),
-    rij(-98),
-    p(`M${-W} -178H${-W + 18}V-16H${-W}Z`, 'pruim@.20'),
-    b(W - 12, -178, 12, 162, 0, 'wit@.22'),
-    b(-W - 9, -190, W * 2 + 18, 14, 4, 'teal'),
-    p(`M${-W - 2} -190C${-W} -226 -24 -238 0 -240C24 -238 ${W} -226 ${W + 2} -190Z`, 'teal'),
-    p(`M0 -240C24 -238 ${W} -226 ${W + 2} -190H20C26 -212 16 -232 0 -240Z`, 'zee'),
-    c(0, -245, 6.4, 'zon'),
+/** De peperbus draait langzaam: drie affiches gaan om en om langs. */
+export const peperbus = () => {
+  const vel = (x, kleur, ...k) => g({ x }, vl(-37, -222, 74, 116, kleur), k), regels = (kleur, y0, n) => Array.from({ length: n }, (_, i) => vl(-26, y0 + i * 9, i === n - 1 ? 30 : 52, 3.4, kleur, 1));
+  const rij = x0 => g({ x: x0 }, vel(-94, 'teal', c(0, -178, 22, 'boter'), c(9, -178, 22, 'teal'), regels('creme@.8', -138, 3)), vel(0, 'boter', p('M-26 -150C-10 -196 10 -196 26 -150Z', 'zalm'), regels('donker@.7', -138, 3)), vel(94, 'zalm', [0, 1, 2].map(i => vl(-24 + i * 18, -206 + i * 8, 12, 50 - i * 8, 'creme')), regels('creme@.85', -138, 3)));
+  return cm(
+    vl(-72, -262, 144, 250, 'creme'), clip('M-68 -262H68V-12H-68Z', g({ x: [0, 'zuil', -282] }, rij(0), rij(282))), vl(-72, -262, 32, 250, 'donker@.2'), vl(56, -262, 16, 250, 'wit@.14'),
+    blok(-80, -16, 160, 16, 'diep', 34, 1), blok(-82, -274, 164, 14, 'teal', 34, 1), p('M-70 -274C-62 -312 -30 -326 0 -328C30 -326 62 -312 70 -274Z', 'teal'), p('M-70 -274C-62 -312 -30 -326 0 -328C-26 -316 -38 -300 -42 -274Z', 'teal-'), vl(-5, -340, 10, 14, 'teal', 2), c(0, -344, 7, 'teal'),
   );
-}
-export const brievenbus = k =>
-  g(
-    {},
-    b(-5, -20, 10, 20, 1, 'metaal'),
-    b(-27, -86, 54, 68, 7, k || 'zalm'),
-    p('M-27 -79A7 7 0 0 1 -20 -86H-14V-18H-20A7 7 0 0 1 -27 -25Z', (k || 'zalm') + '-'),
-    b(-21, -76, 19, 5, 2.5, 'inkt@.6'),
-    b(3, -76, 19, 5, 2.5, 'inkt@.6'),
-    b(-20, -64, 17, 15, 2, 'wit@.85'),
-    b(4, -64, 17, 15, 2, 'wit@.85'),
-    b(-23, -90, 46, 7, 3.4, (k || 'zalm') + '+'),
-  );
+};
+export const brievenbus = () =>
+  cm(vl(-26, -44, 6, 44, 'donker'), vl(20, -44, 6, 44, 'donker'), blok(-34, -118, 68, 76, 'zalm', 14, 5), p('M-36 -114C-36 -124 -30 -128 -22 -128H22C30 -128 36 -124 36 -114Z', 'zalm'), p('M-36 -114C-36 -124 -30 -128 -22 -128H-14C-20 -126 -22 -122 -22 -114Z', 'zalm-'), vl(-17, -102, 20, 4, 'inkt', 1), vl(9, -102, 20, 4, 'inkt', 1), vl(-14, -84, 38, 24, 'creme', 1.5), [0, 1, 2].map(i => vl(-9, -79 + i * 6, i === 2 ? 16 : 28, 2, 'donker@.6')));
 export const minibieb = () =>
-  g(
-    {},
-    b(-4, -40, 8, 40, 1, 'hout-'),
-    b(-27, -92, 54, 54, 3, 'zalm'),
-    b(-22, -87, 44, 44, 2, 'pruim'),
-    b(-22, -66, 44, 3, 0, 'zalm-'),
-    [
-      [-20, 5, 'blauw', 17],
-      [-14, 4.6, 'boter', 15],
-      [-8.6, 6, 'teal', 18],
-      [-1.6, 5, 'wit', 16],
-      [4.4, 4, 'roze', 17],
-      [9.4, 6, 'zon', 14],
-    ].map(([x, w, k, h]) => [b(x, -66 - h, w, h, 1, k), b(x + (w > 5 ? 0.6 : -0.4), -43 - h + 1, w, h - 1, 1, k + '-')]),
-    p('M-34 -90L0 -114L34 -90L31 -84L0 -105L-31 -84Z', 'teal'),
+  cm(
+    blok(-5, -84, 10, 84, 'hout', 3), blok(-36, -146, 72, 64, 'teal', 12), p('M-44 -144L0 -176L44 -144Z', 'diep'), p('M-44 -144L0 -176L-10 -144Z', 'diep-'), vl(-29, -140, 58, 52, 'boter'), vl(-29, -140, 58, 5, 'boter-'),
+    [[-139, ['zalm', 'kobalt', 'creme', 'oker', 'zee', 'pruim', 'zalm']], [-113, ['oker', 'creme', 'teal', 'roest', 'blauw', 'oker', 'kobalt']]].map(([y, rij], r) => rij.map((k, i) => { const h = [19, 16, 20, 17, 19, 15, 18][(i + r * 3) % 7]; return vl(-26 + i * 7.6, y + 24 - h, 6, h, k); })),
+    vl(-29, -115, 58, 2.6, 'hout'), vl(-29, -89.6, 58, 2.6, 'hout'), p('M-29 -98L-2 -140H14L-29 -74Z', 'wit@.2'), l('M-29 -140H29V-87H-29Z', 'hout', 4), vl(20, -118, 2.6, 9, 'creme', 1),
   );
-export const wijkcontainer = (k = 'lei') =>
-  g(
-    {},
-    b(-25, -3, 50, 6, 2, 'beton-'),
-    b(-25, -3, 50, 2.4, 1.2, 'beton+'),
-    b(-16, -60, 32, 58, 4, k),
-    b(-16, -60, 9, 58, 4, k + '-'),
-    p('M-18 -56C-18 -71 18 -71 18 -56Z', k + '+'),
-    p('M-18 -56C-18 -64 -12 -67.4 -6 -67.2C-10 -64.6 -10.6 -60 -10.6 -56Z', k),
-    b(-11, -51, 22, 15, 3, 'donker'),
-    b(-11, -51, 22, 6, 2.6, 'metaal'),
-    l('M-6 -47.6H6', 'wit@.85', 2.2),
-    b(-8.4, -29, 16.8, 15, 2.4, 'wit'),
-    c(-3.8, -21.5, 1.7, 'teal'),
-    c(3.8, -21.5, 1.7, 'teal'),
-    p('M-1.7 -22.6A1.7 1.7 0 0 1 1.7 -22.6C1.7 -21.4 .6 -20.6 0 -19.4C-.6 -20.6 -1.7 -21.4 -1.7 -22.6Z', 'teal'),
+
+/** Het bord met de plattegrond van de buurt: straten, een park, water, en een stip waar je bent. */
+export const kaartbord = () =>
+  cm(
+    [-56, 50].map(x => blok(x, -196, 6, 196, 'donker', 2)), vl(-66, -198, 132, 104, 'donker', 3), vl(-60, -192, 120, 92, 'creme'),
+    clip('M-60 -192H60V-100H-60Z', p('M-60 -124C-30 -118 -8 -130 14 -122C34 -114 48 -118 60 -124V-112C46 -106 32 -102 12 -110C-8 -118 -32 -106 -60 -112Z', 'blauw'), p('M-46 -184H-12V-156H-46Z', 'munt'), l('M-60 -148H60M-4 -192V-124M30 -192V-122M-60 -170H-46M-12 -170H60', 'boter-', 3.4), [[4, -184, 20, 9], [36, -184, 18, 9], [4, -163, 20, 10], [36, -163, 18, 10], [-54, -142, 16, 12], [-32, -142, 22, 12], [6, -141, 18, 11]].map(q => vl(...q, 'kozijnd'))),
+    c(18, -148, 5, 'teal'), c(18, -148, 2, 'wit'), vl(-66, -94, 132, 3, 'donker-'),
   );
-export const kliko = (k = 'bladd', o = {}) =>
-  g(
-    { r: o.r || 0 },
-    c(9, -5.6, 5.6, 'donker'),
-    p('M-15 -58H17L13 -3H-11Z', k),
-    p('M-15 -58H-5L-3 -3H-11Z', k + '-'),
-    p('M-18 -64H20C22 -64 22 -57 19 -57H-17C-20 -57 -20 -64 -18 -64Z', o.deksel || k + '+'),
-    l('M4 -34H10M7 -38V-30', 'wit@.7', 2),
-    b(-4, -48, 14, 3, 1.5, k + '-'),
+
+// ---------- markt en feest ----------
+/** Een marktkraam: een houten frame, een zeil in één kleur, en iemand erachter. */
+export function kraam({ kleur, wie, ware }) {
+  const kist = (x, f) => [blok(x, -100, 62, 16, 'hout', 11), [0, 1, 2, 3, 4].map(i => [p(`M${x + 3 + i * 11.4} -100a6 6.4 0 0 1 11.4 0Z`, f), p(`M${x + 3 + i * 11.4} -100a6 6.4 0 0 1 3.6 -5.6V-100Z`, `${f}-`)])];
+  const emmer = (x, f, hoog = 0) => [[-9, 0, 9, -5, 5].map((dx, i) => [l(`M${x} -98L${x + dx} ${-118 - (i % 3) * 5 - hoog}`, 'bladd', 1.6), c(x + dx, -120 - (i % 3) * 6 - hoog, 6.4, f), c(x + dx - 1, -120 - (i % 3) * 6 - hoog, 2, 'boter')]), p(`M${x - 10} -102H${x + 10}L${x + 7.6} -84H${x - 7.6}Z`, 'metaal'), p(`M${x - 10} -102H${x - 4}L${x - 3} -84H${x - 7.6}Z`, 'metaal-')];
+  const op =
+    ware === 'fruit' ? [kist(-112, 'oker'), kist(-44, 'zalm'), kist(52, 'blad')]
+    : ware === 'bloem' ? [emmer(-104, 'zalm'), emmer(-76, 'boter', 8), emmer(-46, 'roze'), emmer(62, 'lila', 6), emmer(94, 'zalm')]
+    : [
+        p('M-110 -84C-122 -100 -112 -112 -104 -116V-122H-92V-116C-84 -112 -74 -100 -86 -84Z', 'teal'), p('M-110 -84C-122 -100 -112 -112 -104 -116V-122H-100V-116C-108 -108 -112 -98 -102 -84Z', 'teal-'),
+        blok(-62, -90, 34, 6, 'kobalt'), blok(-60, -96, 30, 6, 'boter'), blok(-61, -102, 32, 6, 'zalm'), vl(62, -88, 22, 4, 'hout'), l('M73 -88V-108', 'hout', 3), p('M58 -108H88L81 -130H65Z', 'boter'), p('M58 -108H68L70 -130H65Z', 'boter-'), blok(98, -108, 20, 24, 'creme', 5, 2),
+      ];
+  return cm(
+    [-126, 121].map(x => blok(x, -252, 6, 252, 'hout', 2)),
+    g({ x: 18, s: 1 / 0.475 }, clip('M-40 -110H40V-34H-40Z', wie)), blok(-134, -84, 268, 8, 'hout', 50), p('M-128 -76H128V-2H-128Z', 'creme'), p('M-128 -76H-78V-2H-128Z', 'creme-'), vl(-128, -76, 256, 7, 'creme-'), op,
+    p('M-150 -216L-128 -262H128L150 -216Z', kleur), p('M-150 -216L-128 -262H-74L-86 -216Z', `${kleur}-`), vl(-150, -217, 300, 17, `${kleur}-`), vl(-150, -200, 300, 2, `${kleur}--`),
   );
-export const tafel = (w = 80, k = 'hout') => g({}, l(`M${-w / 2 + 8} -40L${-w / 2 + 2} 0M${w / 2 - 8} -40L${w / 2 - 2} 0`, k + '-', 4), b(-w / 2, -44, w, 7, 3, k));
+}
+export const podium = () =>
+  cm(
+    [-214, 204].map(x => blok(x, -330, 10, 268, 'metaal', 3)), blok(-222, -342, 444, 14, 'metaal', 60), vl(-204, -328, 408, 266, 'diep'), vl(-204, -328, 408, 16, 'diep-'), [0, 1, 2, 3, 4, 5].map(i => vl(-204 + i * 68, -328, 16, 266, 'diep-')),
+    [-132, 0, 132].map(x => [vl(x - 2, -330, 4, 8, 'donker'), p(`M${x - 9} -324H${x + 9}L${x + 13} -304H${x - 13}Z`, 'donker'), vl(x - 13, -305, 26, 4, 'boter', 1), p(`M${x - 13} -301H${x + 13}L${x + 62} -62H${x - 62}Z`, '*licht@.13', LAMP)]),
+    [-186, 140].map(x => [blok(x, -158, 46, 96, 'donker', 10, 2), c(x + 23, -92, 15, 'antra-'), c(x + 23, -92, 6, 'donker'), c(x + 23, -134, 9, 'antra-')]),
+    blok(-232, -64, 464, 10, 'hout', 70), blok(-226, -54, 452, 54, 'antra', 70), vl(-226, -54, 452, 6, 'antra-'),
+    [0, 1, 2].map(i => vl(-30 - i * 5, -42 + i * 14, 60 + i * 10, 14, i % 2 ? 'hout' : 'hout-')),
+  );
+/** Een muzieknoot die opstijgt en vervaagt. */
+export const noot = () => g({}, p('M-6 0C-10 0 -11 -4.4 -7.4 -6C-6 -6.6 -4.6 -6.6 -3.4 -6V-22L9 -25V-6C9 -2.6 7 -1 4 -1C0 -1 -1 -5.6 2.6 -7C4 -7.6 5.4 -7.4 6.4 -7V-17.6L-.8 -15.8V-5C-.8 -1.6 -3 0 -6 0Z', 'teal'));
+
+// ---------- terras ----------
+export const stoel = z => cm(g({ sx: z }, l('M-19 -46L-24 0M19 -46L22 0', 'donker', 3), l('M-20 -46L-26 -86', 'donker', 3), blok(-23, -50, 46, 5, 'hout', 10, 1.5), p('M-29 -88H-22L-20.6 -66H-27Z', 'hout')));
 export const terrasje = () =>
-  g(
-    {},
-    l('M0 0V-150', 'metaal', 3.4),
-    g(
-      { r: [0, 'wind', 1.5], py: -120 },
-      p('M-70 -112C-60 -152 60 -152 70 -112C46 -120 24 -118 0 -112C-24 -118 -46 -120 -70 -112Z', 'zalm'),
-      p('M-35 -117C-30 -140 -10 -146 0 -146C10 -146 30 -140 35 -117C24 -118 12 -115 0 -112C-12 -115 -24 -118 -35 -117Z', 'wit'),
-      p('M35 -117C30 -140 10 -146 0 -146C30 -148 62 -138 70 -112C58 -116 46 -118 35 -117Z', 'zalm-'),
-    ),
-    b(-30, -46, 60, 6, 3, 'teal'),
-    l('M0 -40V-4M-15 0H15', 'teal', 4),
-    g({ x: -12, y: -46 }, b(-4, -12, 8, 12, 2, 'boter'), b(-4, -14, 8, 4, 2, 'wit')),
-    g({ x: 12, y: -46 }, b(-6, -8, 12, 8, 3, 'wit'), l('M6 -6C9 -6 9 -2 6 -2', 'wit', 1.6)),
+  cm(
+    vl(-1.6, -236, 3.2, 166, 'hout'),
+    g({ als: '!winter' }, p('M-92 -190L0 -240L92 -190L62 -184L30 -190L0 -184L-30 -190L-62 -184Z', 'teal'), p('M-92 -190L0 -240L-30 -190L-62 -184Z', 'teal-'), p('M0 -240L30 -190L62 -184L92 -190Z', 'teal+'), c(0, -242, 3, 'hout')),
+    g({ als: 'winter' }, p('M-9 -128C-11 -170 -5 -214 0 -240C5 -214 11 -170 9 -128L0 -122Z', 'teal'), p('M-9 -128C-11 -170 -5 -214 0 -240C-2 -204 -3 -164 -2 -124Z', 'teal-'), vl(-9, -166, 18, 4, 'creme')),
+    vl(-3, -72, 6, 66, 'donker'), p('M-20 0C-20 -6 -8 -7 0 -7C8 -7 20 -6 20 0Z', 'donker'), blok(-36, -77, 72, 5, 'creme', 16, 2),
   );
-export const stoel = (z = 1, k = 'teal') =>
-  g({ sx: z }, l('M-9 -26L-12 0M9 -26L12 0', k + '-', 3), b(-12, -29, 24, 5, 2.4, k), l('M-10 -28L-15 -58', k, 3.4), b(-19, -62, 6, 22, 3, k));
 
-// ---------- markt, muziek, werk ----------
-export function kraam(o = {}) {
-  const w = 170,
-    a = o.a || 'zalm',
-    q = o.q || 'wit',
-    n = 9,
-    s = (w + 28) / n;
-  const ware = o.ware || 'fruit';
+// ---------- er wordt gewerkt ----------
+export const steiger = () =>
+  cm(
+    [0, 1, 2].map(i => [l(`M${[-250, 0, -250][i]} ${-8 - i * 205}L${[0, 250, 0][i]} ${-205 - i * 205}`, 'metaal@.7', 4)]),
+    [-250, 0, 250].map(x => [vl(x - 4, -730, 8, 726, 'metaal'), vl(x - 4, -730, 3, 726, 'metaal-'), vl(x - 11, -4, 22, 4, 'donker')]),
+    [0, 1, 2].map(i => { const y = -205 - i * 205; return [vl(-256, y - 106, 512, 5, 'metaal'), vl(-256, y - 60, 512, 5, 'metaal'), blok(-262, y - 16, 524, 12, 'oker', 80), blok(-262, y - 4, 524, 9, 'hout', 80), vl(-256, y + 5, 512, 4, 'hout--')]; }),
+  );
+export const pion = () => cm(blok(-20, -5, 40, 5, 'zalm', 9, 1), p('M-14 -5L-3.4 -52H3.4L14 -5Z', 'zalm'), p('M-14 -5L-3.4 -52H-1L-5 -5Z', 'zalm-'), p('M-10.4 -21L-7.4 -34H7.4L10.4 -21Z', 'wit'), p('M-10.4 -21L-7.4 -34H-2.6L-3.8 -21Z', 'wit-'));
+export const hekje = () => {
+  const plank = y => { const d = `M-72 ${y}H72V${y + 20}H-72Z`; return [p(d, 'wit'), clip(d, [-3, -2, -1, 0, 1, 2].map(i => p(`M${i * 28 + 4} ${y + 20}L${i * 28 + 24} ${y}H${i * 28 + 38}L${i * 28 + 18} ${y + 20}Z`, 'zalm')), vl(-72, y, 26, 20, 'donker@.16'))]; };
+  return cm([-54, 49].map(x => [vl(x, -104, 5, 102, 'donker'), vl(x - 13, -4, 31, 4, 'donker', 1.5)]), plank(-102), plank(-62));
+};
+/** Een minigraver. De arm zakt, schept en komt weer omhoog. */
+export const graver = () =>
+  cm(
+    g({ x: 44, y: -92, r: [0, 'graaf', 5] },
+      p('M-8 6L34 -70C40 -80 52 -84 62 -78L128 -26L120 -14L62 -56C56 -60 52 -58 50 -54L10 14Z', 'oker'), p('M-8 6L34 -70C40 -80 52 -84 62 -78L68 -73C56 -76 48 -72 44 -64L4 10Z', 'oker-'),
+      g({ x: 122, y: -20, r: [0, 'graaf', 8] }, p('M-8 -8H8L16 78H4Z', 'oker'), p('M-8 -8H-2L8 78H4Z', 'oker-'), g({ x: 10, y: 76, r: [0, 'graaf', 14] }, p('M-10 -4H12L16 14C14 30 -2 34 -16 30L-26 22C-14 20 -10 8 -10 -4Z', 'antra'), p('M-26 22L-16 30C-12 31 -8 31.4 -4 31L-12 22Z', 'antra-')))),
+    vl(-86, -36, 164, 36, 'donker', 18), vl(-76, -27, 144, 18, 'antra-', 9), [-62, -31, 0, 31, 56].map(x => c(x, -18, 7, 'donker')), vl(-34, -48, 62, 14, 'donker'),
+    blok(-94, -96, 152, 50, 'oker', 34, 5), vl(-94, -58, 152, 6, 'oker--'), p('M-20 -96V-186C-20 -190 -17 -192 -14 -192H38C42 -192 45 -190 46 -186L54 -96Z', 'oker'), p('M-12 -104V-184H36L43 -104Z', 'glas'), p('M-12 -128L20 -184H34L-12 -104Z', 'glasl'), vl(12, -186, 4, 84, 'oker'), vl(-24, -198, 76, 8, 'antra', 2), vl(-80, -128, 34, 32, 'antra', 2), vl(-70, -146, 6, 20, 'antra'),
+  );
+/** Een hoop zand, met een schep erin. */
+export const zandhoop = () => cm(l('M22 -34L58 -128', 'hout', 5), vl(50, -134, 18, 5, 'hout', 2), p('M-110 0C-86 -8 -58 -52 -22 -62C0 -66 14 -58 34 -40C56 -22 86 -8 112 0Z', 'gzand'), p('M-110 0C-86 -8 -58 -52 -22 -62C-34 -44 -44 -20 -40 0Z', 'gzandd'));
+
+/** Een Hollandse ophaalbrug, wit geschilderd. Param 'brug' doet hem open. De maat is die van een huis. */
+export const brug = () => {
+  const L = 150, H = 168, om = -58, wit = (x, y, w, h, d = w * 0.3) => blok(x, y, w, h, 'creme', d);
   return g(
     {},
-    l(`M8 0V-150M${w - 8} 0V-150`, 'hout-', 4.4),
-    o.wie && g({ x: w / 2 - 4, y: -24 }, o.wie),
-    b(4, -58, w - 8, 14, 3, 'hout+'),
-    b(8, -46, w - 16, 44, 1, o.kleed || 'teal'),
-    Array.from({ length: 6 }, (_, i) => b(12 + i * 26, -46, 2, 44, 0, (o.kleed || 'teal') + '-')),
-    ware === 'fruit'
-      ? [0, 1, 2, 3].map(i =>
-          g(
-            { x: 14 + i * 37, y: -56 },
-            p('M-2 0L2 -13H30L34 0Z', 'hout'),
-            [4, 11, 18, 25, 8, 15, 22].map((x, j) => c(x + 1, j < 4 ? -14 : -20, 4.6, ['zalm', 'zon', 'bladl', 'roze'][i] + (j % 3 === 1 ? '+' : ''))),
-          ),
-        )
-      : ware === 'bloem'
-        ? [0, 1, 2, 3, 4].map(i =>
-            g(
-              { x: 20 + i * 32, y: -57 },
-              l('M0 0L-6 -20M0 0L0 -26M0 0L7 -20', 'blad', 2),
-              [
-                [-7, -22],
-                [0, -29],
-                [8, -22],
-              ].map(([x, y], j) => c(x, y, 5.4, ['roze', 'zon', 'wit', 'zalm', 'lila'][(i + j) % 5])),
-              p('M-9 -2H9L7 12H-7Z', 'blauw'),
-            ),
-          )
-        : [0, 1, 2, 3, 4].map(i =>
-            g(
-              { x: 22 + i * 31, y: -58 },
-              i % 3 === 0
-                ? [b(-9, -18, 18, 18, 2, 'lila'), b(-5, -26, 10, 9, 2, 'boter')]
-                : i % 3 === 1
-                  ? [c(0, -10, 10, 'zon'), c(0, -10, 5, 'zon-')]
-                  : [p('M-10 0L-7 -22H7L10 0Z', 'roze'), l('M-4 -22C-4 -30 4 -30 4 -22', 'zalm', 2)],
-            ),
-          ),
-    p(`M2 -176H${w - 2}L${w + 14} -140H-14Z`, q),
-    Array.from({ length: Math.ceil(n / 2) }, (_, i) => {
-      const j = i * 2,
-        t = (w - 4) / n;
-      return p(`M${2 + j * t} -176H${2 + (j + 1) * t}L${-14 + (j + 1) * s} -140H${-14 + j * s}Z`, a);
-    }),
-    Array.from({ length: n }, (_, i) => p(`M${-14 + i * s} -140.4H${-14 + (i + 1) * s}V-134A${s / 2} ${s / 2} 0 0 1 ${-14 + i * s} -134Z`, (i % 2 ? q : a) + '-')),
-  );
-}
-export const gitaar = () =>
-  g(
-    {},
-    l('M0 0L26 -15', 'houtd', 3.6),
-    b(23, -20, 9, 7, 2, 'bruin'),
-    c(-11, 6, 9.4, 'hout'),
-    c(-3, 1.4, 7.4, 'hout'),
-    c(-6.4, 3.4, 3, 'bruin'),
-    l('M-14 8L24 -14', 'creme', 0.8),
-  );
-export function muzikant(o = F.dwight) {
-  return figuur(o, {
-    arm1: g({ r: -28 }, l('M0 0V13', o.trui, 6.6), g({ y: 13, r: [-62, 'tokkel', 12] }, l('M0 0V11', o.trui, 6), c(0, 14, 3.5, o.huid))),
-    arm2: g({ r: -52 }, l('M0 0V14', o.trui + '-', 6.6), g({ y: 14, r: -52 }, l('M0 0V12', o.trui + '-', 6), c(0, 15, 3.5, o.huid + '-'))),
-    voor: g({ x: 5, y: -56 }, gitaar()),
-  });
-}
-export const noot = (k = 'teal') => g({}, l('M0 0V-20C6 -16 10 -14 9 -8', k, 2.8), e(-4, 1, 5.4, 4, k));
-export const podium = (w = 240) =>
-  g(
-    {},
-    b(0, -26, w, 26, 2, 'hout'),
-    Array.from({ length: Math.round(w / 24) }, (_, i) => b(i * 24 + 23, -26, 1.6, 26, 0, 'houtd')),
-    b(-4, -31, w + 8, 7, 3, 'hout+'),
-  );
-export function steiger(w = 150, v = 3) {
-  const H = v * 118;
-  return g(
-    {},
-    Array.from({ length: v }, (_, i) =>
-      g(
-        { y: -i * 118 },
-        l(`M0 0V-118M${w} 0V-118M${w / 2} 0V-118`, 'metaal', 3.4),
-        l(`M0 -4L${w / 2} -112M${w / 2} -4L${w} -112`, 'metaal@.7', 2),
-        i > 0 && [b(-6, -5, w + 12, 7, 2, 'hout+'), l(`M0 -46H${w}M0 -24H${w}`, 'metaal', 2.6)],
-      ),
-    ),
-    b(-6, -H - 5, w + 12, 7, 2, 'hout+'),
-    l(`M0 ${-H}V${-H - 46}M${w} ${-H}V${-H - 46}M${w / 2} ${-H}V${-H - 46}M0 ${-H - 42}H${w}M0 ${-H - 22}H${w}`, 'metaal', 2.8),
-  );
-}
-export const pion = () => g({}, b(-12, -4, 24, 4, 1.6, 'zalm-'), p('M-3 -34H3L9 -4H-9Z', 'zalm'), p('M-5.4 -21H5.4L7.2 -12.6H-7.2Z', 'wit'));
-export const hekje = (n = 3) =>
-  g(
-    {},
-    Array.from({ length: n }, (_, i) =>
-      g(
-        { x: i * 62 },
-        l('M3 0V-46M55 0V-46', 'metaal', 3),
-        b(0, -50, 58, 13, 3, 'wit'),
-        [0, 1, 2].map(j => p(`M${4 + j * 20} -37L${13 + j * 20} -50H${23 + j * 20}L${14 + j * 20} -37Z`, 'zalm')),
-        b(0, -29, 58, 7, 3, 'wit'),
-      ),
-    ),
-  );
-export function graver() {
-  // minikraan die een kuil graaft
-  return g(
-    {},
-    b(-34, -14, 74, 14, 7, 'donker'),
-    [-24, -8, 10, 28].map(x => c(x, -7, 4.4, 'metaal')),
-    p('M-34 -20H22V-44H-34Z', 'zon'),
-    p('M-34 -20H-22V-44H-34Z', 'zon-'),
-    p('M-6 -44V-84H22L28 -44Z', 'zon+'),
-    p('M0 -78H18L23 -48H0Z', 'glas'),
-    p('M4 -48L14 -78H18L10 -48Z', 'glasl'),
-    b(-10, -88, 36, 6, 3, 'donker'),
-    g(
-      { x: 24, y: -40, r: [0, 'graaf', 8] },
-      l('M0 0L38 -52', 'zon-', 9),
-      g({ x: 38, y: -52, r: [0, 'graaf', 16] }, l('M0 0L26 40', 'zon', 7.4), g({ x: 26, y: 40, r: [0, 'graaf', 26] }, p('M-7 -2H9L12 12C4 20 -8 18 -11 8Z', 'donker'))),
-    ),
-  );
-}
-export const brug = () =>
-  g(
-    {},
-    b(-150, -16, 110, 16, 2, 'beton'),
-    b(40, -16, 110, 16, 2, 'beton'),
-    l('M-46 0V-128M-30 0V-128', 'wit', 6),
-    l('M-50 -128H-26', 'wit', 6),
-    g({ x: -38, y: -128, r: [0, 'brug', 38] }, l('M-46 0H56', 'wit', 6), b(-60, -10, 26, 20, 3, 'diep'), l('M56 0V100', 'metaal', 1.8)),
-    g({ x: -38, y: -14, r: [0, 'brug', -52] }, b(0, -4, 84, 8, 2, 'wit'), l('M4 -26H80M4 -26V-4M30 -26V-4M56 -26V-4M80 -26V-4', 'wit', 2.6)),
-    g({ x: -92, y: -16 }, l('M0 0V-52', 'metaal', 3), b(-7, -76, 14, 26, 4, 'donker'), c(0, -69, 4, '*#FF6B5E'), g({ o: [1, 'tik', -0.7] }, c(0, -57, 4, '*#FFB24D'))),
-  );
-// ---------- dieren ----------
-export const hond = (k = 'hout', o = {}) =>
-  g(
-    { y: [0, 'dein', -0.6] },
-    g({ px: -19, py: -22, r: [0, 'staart', 26] }, l('M-18 -22C-25 -26 -26 -32 -24 -36', k, 4)),
-    [
-      [-14, 'h1'],
-      [-9, 'h2'],
-      [9, 'h2'],
-      [14, 'h1'],
-    ].map(([x, q], i) => g({ x, y: -14, r: [0, q, 1] }, l('M0 0V11.6', i % 2 ? k + '-' : k, 4.6))),
-    b(-20, -28, 38, 16, 8, k),
-    p('M8 -26C8 -36 14 -42 22 -42C30 -42 32 -36 38 -34C40 -30 36 -26 30 -26C26 -20 18 -16 12 -18Z', k),
-    p('M14 -41C9 -42 6 -34 8 -26C12 -24 16 -30 18 -38Z', k + '-'),
-    c(26, -36, 1.4, 'inkt'),
-    c(38, -32.6, 2.2, 'inkt'),
-    b(9, -26, 13, 4, 2, 'teal'),
-    o.lijn && l('M15 -25C-6 -44 -20 -40 -34 -44', 'zalm', 1.6),
-  );
-export const kat = (k = 'zwart', o = {}) => {
-  // o.grond: zit op de grond, met de staart om zich heen
-  if (o.grond)
-    return g(
-      {},
-      p('M-12 0C-15 -14 -11 -26 -4 -30H4C11 -26 15 -14 12 0Z', k),
-      g({ px: 12, py: -3, r: [0, 'staart', 9] }, l('M8 -3C19 0 27 -5 23 -14', k, 4.6)),
-      g({ y: -36, r: [0, 'kantel', 8], x: [0, 'kx', 2] }, kattenkop(k)),
-      b(-7, -30, 14, 4, 2, 'teal'),
-      c(0, -26, 2, 'zon'),
-      l('M-4 -1V-9M4 -1V-9', k + '+', 1.3),
-    ); // zit of loopt over de schutting, (0,0) = rand
-  if (o.loop)
-    return g(
-      {},
-      g({ px: -20, py: -19, r: [0, 'staart', 14] }, l('M-19 -19C-30 -21 -33 -32 -28 -41', k, 4.2)),
-      [
-        [-15, 'h1'],
-        [-10, 'h2'],
-        [9, 'h2'],
-        [14, 'h1'],
-      ].map(([x, q]) => g({ x, y: -13, r: [0, q, 1] }, l('M0 0V11.4', k, 4.4))),
-      b(-21, -25, 39, 14, 7, k),
-      g({ x: 21, y: -28 }, kattenkop(k)),
-      b(13, -24, 8, 4, 2, 'teal', { r: 0 }),
-    );
-  if (o.slaap)
-    return g(
-      {},
-      p('M-24 0C-28 -14 -14 -21 2 -20C18 -19 27 -11 25 0Z', k),
-      g({ px: 22, py: -4, r: [0, 'staart', 6] }, l('M22 -4C32 -3 34 6 28 12', k, 4.4)),
-      g({ x: -15, y: -9, r: -8 }, kattenkop(k, 1)),
-      l('M-4 -14C2 -17 10 -16 14 -12', k + '+', 1.4),
-    );
-  return g(
-    {},
-    g({ px: 10, py: -4, r: [0, 'staart', 12] }, l('M9 -4C20 -2 22 10 16 20', k, 4.6)),
-    p('M-12 0C-15 -14 -11 -26 -4 -30H4C11 -26 15 -14 12 0Z', k),
-    g({ y: -36, r: [0, 'kantel', 8], x: [0, 'kx', 2] }, kattenkop(k)),
-    b(-7, -30, 14, 4, 2, 'teal'),
-    c(0, -26, 2, 'zon'),
-    l('M-4 -1V-9M4 -1V-9', k + '+', 1.3),
+    // de wal links en rechts, van baksteen
+    [[-330, 330], [L + 6, 260]].map(([x, w]) => [vl(x, -4, w, 70, 'gbak'), vl(x, 4, w, 5, 'gbakd'), vl(x + (x < 0 ? w - 12 : 0), -4, 12, 70, 'gbakd'), vl(x - 3, -11, w + 6, 8, 'dorpel'), vl(x - 3, -4, w + 6, 2, 'kozijnd')]),
+    // de verre poot van de poort
+    vl(2, -H, 7, H - 10, 'creme-'),
+    // het val draait om zijn voet; de ketting blijft recht hangen
+    g({ px: 0, py: -8, r: [0, 'brug', om] }, vl(-2, -14, L + 6, 6, 'hout'), vl(-2, -8, L + 6, 8, 'creme-'), [0.12, 0.34, 0.56, 0.78, 0.99].map(q => vl(L * q - 1.6, -46, 3.2, 33, 'creme')), vl(0, -48, L, 3.4, 'creme'), vl(0, -32, L, 2.2, 'creme-'), g({ x: L - 4, y: -12, r: [0, 'brug', -om] }, l(`M0 0V${-H + 6}`, 'donker', 1.5))),
+    // de poort en de balans met het tegengewicht
+    wit(-12, -H, 13, H - 10, 4.4), p('M-12 -58L-44 -11H-34L-12 -43Z', 'creme-'), vl(-20, -H - 9, 36, 10, 'creme'), vl(-20, -H - 1, 36, 2.6, 'creme-'),
+    g({ x: -4, y: -H - 14, r: [0, 'brug', om] }, vl(-96, -5, L + 100, 9, 'creme'), vl(-96, 1.6, L + 100, 2.6, 'creme-'), blok(-122, -10, 42, 22, 'antra', 11, 1.5), c(0, 0, 5, 'antra')),
   );
 };
-const kattenkop = (k, dicht) =>
-  g(
-    {},
-    p('M-10 -3C-11.6 -11 -10.6 -15 -9.6 -17L-4 -11.6H4L9.6 -17C10.6 -15 11.6 -11 10 -3C10 5 5 8 0 8C-5 8 -10 5 -10 -3Z', k),
-    p('M-9 -13.6L-5.6 -10.4L-9 -8.4ZM9 -13.6L5.6 -10.4L9 -8.4Z', 'roze'),
-    dicht
-      ? l('M-6.4 -1C-5 .6 -3 .6 -2 -1M2 -1C3 .6 5 .6 6.4 -1', 'wit@.8', 1.4)
-      : g(
-          { sy: [1, 'knip', -0.9], py: -1.6, x: [0, 'gx', 0.8] },
-          e(-4.2, -1.6, 2.1, 2.6, '*#F5E27C'),
-          e(4.2, -1.6, 2.1, 2.6, '*#F5E27C'),
-          e(-4.2, -1.6, 0.8, 2.2, 'inkt'),
-          e(4.2, -1.6, 0.8, 2.2, 'inkt'),
-        ),
-    p('M-1.4 2.2H1.4L0 3.8Z', 'roze'),
-    l('M-6 3.4L-13 2M-6 4.8L-12.6 6M6 3.4L13 2M6 4.8L12.6 6', 'wit@.5', 0.8),
-  );
-export const meeuw = (k = 'wit') =>
-  g(
-    {},
-    g({ sy: [1, 'vlerk', 1] }, l('M0 0C-6 -9 -14 -10 -20 -5', k, 3.6), l('M0 0C6 -9 14 -10 20 -5', k, 3.6)),
-    e(0, 1, 6, 2.8, k),
-    c(6.6, 0, 2.6, k),
-    l('M9 .4L12 1.2', 'zon', 1.8),
-  );
-export const zwaluw = () => g({}, p('M0 0C-6 -3 -14 -3 -20 2C-13 0 -7 1 -2 4L-9 10L2 6L10 11L5 4C10 1 15 1 21 4C15 -2 7 -3 0 0Z', 'donker'));
-export const eend = (k = 'wit') =>
-  g(
-    { y: [0, 'tik', -1.4] },
-    p('M-18 -8C-16 -2 -8 1 2 1C12 1 17 -4 16 -11C8 -8 -6 -13 -11 -14C-14 -14 -18 -12 -18 -8Z', k),
-    c(14, -18, 6.6, 'bladd'),
-    p('M19 -19H28C28 -16 23 -15 19 -16Z', 'zon'),
-    c(16, -19.6, 1, 'wit'),
-    l('M-12 -8C-6 -4 2 -5 6 -8', k + '-', 1.8),
-  );
-// ---------- lucht en verte ----------
-export const wolk = (s = 1, k = 'wit') =>
-  g(
-    { s },
-    p('M-46 0C-60 0 -62 -20 -46 -22C-44 -38 -22 -42 -14 -30C-6 -46 22 -44 24 -26C40 -30 52 -16 44 -4C42 0 38 0 34 0Z', k + '@.92'),
-    p('M-46 0C-54 0 -57 -7 -55 -13C-40 -4 10 -6 47 -12C46 -4 42 0 34 0Z', 'lila@.22'),
-  );
-export const molen = h =>
-  g(
-    {},
-    p(`M-3.4 0L-1.6 ${-h}H1.6L3.4 0Z`, 'wit'),
-    g(
-      { y: -h, r: [0, 'wiek', 1] },
-      [0, 120, 240].map(a => g({ r: a }, p('M0 0C5 -8 4 -30 1 -74C-1 -76 -2 -50 -2.4 0Z', 'wit'))),
-    ),
-    c(0, -h, 3.6, 'wit-'),
-  );
-export const kerk = (k = 'gevel7') =>
-  g(
-    {},
-    b(-26, -196, 52, 196, 0, k),
-    p('M-26 0V-196H-12V0Z', k + '-'),
-    b(-31, -202, 62, 9, 2, k + '-'),
-    p('M-24 -202L0 -304L24 -202Z', 'lei'),
-    p('M0 -304L24 -202H8Z', 'lei+'),
-    l('M0 -304V-324M-5 -316H5', 'zon', 2.4),
-    c(0, -168, 15, 'creme'),
-    { ...c(0, -168, 15), k: 'zon', w: 2 },
-    g({ y: -168, r: [0, 'uurw', 1] }, l('M0 0V-7', 'inkt', 2.4)),
-    g({ y: -168, r: [0, 'minw', 1] }, l('M0 0V-11', 'inkt', 1.7)),
-    p('M-8 -112V-130C-8 -140 8 -140 8 -130V-112ZM-8 -60V-80C-8 -90 8 -90 8 -80V-60Z', k + '-'),
-    p('M26 0V-92L64 -124L112 -92V0Z', k),
-    p('M20 -90L64 -130L118 -90L112 -86H26Z', 'lei'),
-    [44, 76].map(x => p(`M${x} -22V-56C${x} -66 ${x + 18} -66 ${x + 18} -56V-22Z`, 'glas-')),
-  );
-// verre huizen in één kleur
-export function verte(w, z = 1, k = 'gevel7', vl = []) {
-  const r = toeval(z),
-    n = [];
-  let x = -20;
-  while (x < w + 20) {
-    const t = r(),
-      bw = 54 + r() * 60,
-      h = 90 + r() * 110;
-    if (t < 0.4) n.push(p(`M${rond(x)} 0V${rond(-h)}L${rond(x + bw / 2)} ${rond(-h - bw * 0.42)}L${rond(x + bw)} ${rond(-h)}V0Z`, k));
-    else if (t < 0.72) n.push(b(rond(x), rond(-h - 70), rond(bw), rond(h + 70), 0, k), b(rond(x + 8), rond(-h - 80), 16, 12, 0, k));
-    else n.push(p(`M${rond(x)} 0V${rond(-h + 10)}H${rond(x + bw)}V0Z`, k), c(rond(x + bw / 2), rond(-h + 6), rond(bw * 0.5), k));
-    n.push(
-      ...(t < 0.72
-        ? Array.from({ length: Math.floor(h / 34) }, (_, i) =>
-            [0, 1].map(j => (r() < 0.55 ? b(rond(x + 10 + j * (bw / 2 - 4)), rond(-h + 16 + i * 30), rond(bw / 2 - 16), 12, 1, k + '-@.4') : null)),
-          )
-        : []),
-    );
-    x += bw * (0.84 + r() * 0.2);
-  }
-  return g({}, n);
-}
 
-// ---------- op en achter de schutting ----------
-// de deur van dichtbij, met een bel. Param 'bel' 0..1: hij gaat. 'krant' schuift de krant door de brievenbus
-export const voordeur = (k = 'deur') => {
-  const rand = rr(-62, -236, 124, 236, 6);
-  return g(
-    {},
-    b(-160, -300, 320, 300, 0, 'gevel1'),
-    Array.from({ length: 30 }, (_, i) => b(-152 + ((i * 61) % 300), -290 + ((i * 37) % 280), 26, 7, 1.6, 'gevel1-@.34')),
-    b(-74, -276, 148, 276, 5, 'creme'),
-    b(-62, -266, 124, 24, 3, 'glas'),
-    p('M-40 -242L-20 -266H6L-14 -242Z', 'glasl@.75'),
-    g({ o: [-0.2, 'lamp', 1.4] }, b(-62, -266, 124, 24, 3, '*#FFDFA0')),
-    p(rand, k),
-    clip(rand, b(-62, -236, 22, 236, 0, k + '-'), b(-62, -14, 124, 14, 0, k + '-')),
-    b(-30, -216, 68, 74, 5, k + '-'),
-    b(-26, -212, 60, 66, 3, 'glas'),
-    clip(
-      rr(-26, -212, 60, 66, 3),
-      p('M-14 -146L18 -212H34L2 -146Z', 'glasl@.75'),
-      g({ o: [-0.2, 'lamp', 1.4] }, b(-26, -212, 60, 66, 3, '*#FFDFA0')),
-      p('M-26 -212H4C2 -190 -8 -168 -26 -160Z', 'wit@.92'),
-      p('M34 -212H4C6 -190 16 -168 34 -160Z', 'wit@.8'),
-    ),
-    b(-26, -118, 60, 14, 4, 'boter-'),
-    b(-22, -114, 52, 6, 3, 'inkt@.7'),
-    g({ y: [0, 'krant', -10] }, p('M-14 -112H20L24 -92C12 -88 -6 -88 -18 -92Z', 'wit'), b(-10, -108, 14, 4, 1, 'teal'), l('M-10 -100H16M-10 -96H12', 'metaal@.6', 1.4)),
-    c(48, -112, 7.4, 'zon'),
-    c(46.4, -113.6, 2.4, '*#FFF3C4'),
-    b(-26, -84, 60, 52, 4, k + '-'),
-    b(-22, -80, 52, 44, 3, k),
-    g(
-      { x: 98, y: -138 },
-      b(-15, -26, 30, 52, 8, 'wit'),
-      b(-15, -26, 30, 52, 8, null, { k: 'kant-', w: 1.6 }),
-      c(0, 8, 9, 'teal'),
-      g({ s: [1, 'bel', -0.14], px: 0, py: 8 }, c(0, 8, 6, 'zee')),
-      g({ x: 0, y: -11 }, c(-6.6, 0, 2.3, 'teal'), p('M-1.7 1.7A2.4 2.4 0 1 1 1.7 1.7L0 3.6Z', 'teal'), c(6.6, 0, 2.3, 'teal')),
-      g({ y: 8, o: [0, 'bel', 1] }, l('M16 -12C21 -6 21 6 16 12M24 -18C33 -8 33 8 24 18M-16 -12C-21 -6 -21 6 -16 12M-24 -18C-33 -8 -33 8 -24 18', 'zalm', 3.4)),
-    ),
-    b(-84, -8, 168, 8, 2, 'beton-'),
-    b(-52, -13, 104, 6, 2, 'pruim'),
-    g({ x: 0, y: -10 }, c(-9, 0, 1.6, 'boter'), c(0, 0, 1.6, 'boter'), c(9, 0, 1.6, 'boter')),
+// ---------- afval ----------
+export const kliko = kleur =>
+  cm(
+    c(-19, -9, 9, 'band'), c(19, -9, 9, 'band'), c(19, -9, 3, 'metaal'), p('M-24 -4L-29 -94H29L24 -4Z', kleur), p('M-24 -4L-29 -94H-15L-13 -4Z', `${kleur}-`), vl(-29, -94, 58, 6, `${kleur}-`), p('M-33 -94C-33 -103 -30 -107 -24 -107H24C30 -107 33 -103 33 -94Z', kleur), p('M-33 -94C-33 -103 -30 -107 -24 -107H-14C-18 -105 -19 -100 -19 -94Z', `${kleur}-`), vl(-14, -110, 28, 4, `${kleur}--`, 1.6), vl(-9, -66, 26, 26, 'creme@.9', 2), c(4, -53, 7, `${kleur}`),
   );
-};
-// de laurier in een pot en de laarzen naast de deur: op de maat van de voordeur
-export const laurier = () =>
-  g(
-    {},
-    p('M-30 -52H30L24 0H-24Z', 'zalm'),
-    p('M-30 -52H-10L-8 0H-24Z', 'zalm-'),
-    b(-34, -60, 68, 13, 4, 'zalm+'),
-    b(-34, -60, 24, 13, 4, 'zalm'),
-    b(-3.6, -100, 7.2, 42, 2, 'stam'),
-    g(
-      { r: [0, 'wind', 1.4], py: -60 },
-      c(0, -134, 44, 'blad'),
-      clip(
-        cirkel(0, -134, 44),
-        p(maan(46, 18, -14, 48, 0, -134), 'blad-'),
-        [
-          [-16, -150],
-          [8, -160],
-          [22, -140],
-          [-4, -128],
-          [14, -116],
-          [-24, -122],
-          [-2, -146],
-          [28, -124],
-        ].map(([x, y], i) => l(`M${x - 5} ${y}q5 -6 10 0`, i % 2 ? 'bladl@.8' : 'bladd@.7', 2.2)),
-      ),
-    ),
+/** Dezelfde bak van opzij, met het wiel onder de handgreep: zo rijd je hem naar de weg. */
+export const klikozij = kleur =>
+  cm(
+    p('M-24 -5L-29 -94H27L22 -5Z', kleur), p('M-24 -5L-29 -94H-14L-12 -5Z', `${kleur}-`), vl(-29, -94, 56, 6, `${kleur}-`), p('M-33 -94C-33 -101 -29 -105 -22 -105L28 -107C32 -107 34 -103 34 -94Z', kleur), p('M-33 -94C-33 -101 -29 -105 -22 -105H-12C-16 -103 -17 -99 -17 -94Z', `${kleur}-`), vl(27, -103, 9, 5, `${kleur}--`, 2), c(19, -9, 10, 'band'), c(19, -9, 3.6, 'metaal'),
   );
-const laars = (x, m, k) =>
-  g(
-    { x, s: m },
-    p('M-9 -46H9V-16C9 -12 23 -12 23 -4V0H-9Z', k),
-    p('M-9 -46H-2V0H-9Z', k + '-'),
-    b(-10.4, -49, 20.8, 7, 2, k + '+'),
-    b(-10, -3.4, 34, 4.4, 1.6, 'donker'),
+/** De ondergrondse container op de hoek: een zuil met een klep. */
+export const wijkcontainer = (kleur = 'antra') =>
+  cm(
+    blok(-96, -7, 192, 7, 'metaal', 34, 1), p('M-46 -7V-138C-46 -146 -42 -150 -34 -150H34C42 -150 46 -146 46 -138V-7Z', kleur), p('M-46 -7V-138C-46 -146 -42 -150 -34 -150H-22C-26 -148 -28 -144 -28 -138V-7Z', `${kleur}-`), vl(-28, -132, 62, 44, 'metaal', 3), vl(-28, -132, 62, 7, 'metaal-', 3), vl(-13, -112, 32, 6, 'inkt', 3), vl(-20, -76, 46, 34, 'creme', 2), c(3, -59, 10, 'teal'), vl(-16, -26, 38, 7, 'donker', 2),
   );
-export const laarzen = () => g({}, laars(8, 1, 'zon'), laars(-8, 1, 'zon'), laars(48, 0.64, 'zalm'), laars(37, 0.64, 'zalm'));
-export const nestkast = () =>
-  g(
-    {},
-    b(-2.4, -14, 4.8, 14, 1, 'houtd'),
-    p('M-15 -46L0 -58L15 -46V-12H-15Z', 'zon'),
-    p('M-15 -46L0 -58V-12H-15Z', 'zon-@.45'),
-    p('M-20 -44L0 -61L20 -44L17 -40L0 -54L-17 -40Z', 'zalm'),
-    c(0, -34, 7, 'inkt'),
-    g(
-      { y: [2.5, 'tik', -2.5] },
-      clip(
-        cirkel(0, -34, 7),
-        c(0, -30, 7, 'boter'),
-        p('M-7 -32C-5 -39 5 -39 7 -32L4 -31C2 -33 -2 -33 -4 -31Z', 'kobalt'),
-        c(-2.6, -31.6, 1, 'inkt'),
-        c(2.6, -31.6, 1, 'inkt'),
-        p('M-1.4 -30H1.4L0 -28Z', 'donker'),
-      ),
-    ),
-    l('M0 -22V-17', 'houtd', 2),
-  );
-const cirkel = (x, y, r) => `M${x - r} ${y}A${r} ${r} 0 1 1 ${x + r} ${y}A${r} ${r} 0 1 1 ${x - r} ${y}Z`;
-export const mees = () =>
-  g(
-    { y: [0, 'tik', -1.4] },
-    l('M-2 -1V0M3 -1V0', 'donker', 1.6),
-    p('M-16 -3L-8 -10C-6 -18 6 -20 10 -13C14 -6 8 -1 1 -1C-5 -1 -8 -2 -16 -3Z', 'boter'),
-    p('M-16 -3L-8 -10C-5 -13 0 -13 2 -9C1 -5 -5 -3 -16 -3Z', 'kobalt'),
-    p('M-1 -17.6C4 -20.6 12 -18 11.4 -12.6L7 -12C4 -13 0 -14 -1 -17.6Z', 'zwart'),
-    e(5.4, -12.8, 3, 2, 'wit'),
-    c(8, -14.8, 0.9, 'wit'),
-    p('M11.4 -14.4L15 -13L11.4 -12Z', 'donker'),
-  );
-// klimop blijft het hele jaar groen; in de lente en de zomer staan er bloemen in
-export const klimop = () =>
-  g(
-    {},
-    l('M0 0C-3 -22 6 -36 0 -58C-5 -76 6 -88 2 -104M0 -30C10 -36 16 -46 18 -58M1 -60C-10 -66 -15 -76 -16 -88', 'bladd', 2.4),
-    [
-      [0, -12, 8, 20],
-      [-6, -24, 7, -40],
-      [7, -34, 8, 34],
-      [18, -46, 7, 20],
-      [-2, -46, 8, -20],
-      [19, -60, 6.4, -10],
-      [6, -62, 7, 40],
-      [-12, -68, 7, -30],
-      [-4, -80, 7, 10],
-      [-17, -88, 6, -20],
-      [6, -90, 6.6, 30],
-      [1, -104, 6, 0],
-    ].map(([x, y, s, r], i) =>
-      g(
-        { x, y, s: s / 8, r: [r, 'wind', i % 2 ? 6 : -6] },
-        p('M0 9C-3 5 -9 5 -9 -1C-9 -5 -5 -5 -4 -5C-4 -9 -2 -10 0 -11C2 -10 4 -9 4 -5C5 -5 9 -5 9 -1C9 5 3 5 0 9Z', i % 3 ? 'bladd' : 'blad'),
-        l('M0 7V-6', 'bladl@.7', 1),
-      ),
-    ),
-    g(
-      { als: 'bloei' },
-      [
-        [10, -44],
-        [-8, -56],
-        [-2, -94],
-        [16, -70],
-      ].map(([x, y], i) => [c(x, y, 4, i % 2 ? 'wit' : 'roze'), c(x, y, 1.5, 'zon')]),
-    ),
-  );
-// de zonnebloem kijkt naar de zon
-export const zonnebloem = () =>
-  g(
-    { r: [0, 'wind', 3], als: 'bloei' },
-    l('M0 0C2 -40 -2 -80 0 -118', 'bladd', 4),
-    p('M0 -30C-18 -34 -26 -48 -26 -56C-12 -56 0 -46 0 -30ZM0 -54C18 -58 26 -72 26 -80C12 -80 0 -70 0 -54Z', 'blad'),
-    g(
-      { y: -126, x: [0, 'zonx', 3], r: [0, 'zonx', 14] },
-      Array.from({ length: 14 }, (_, i) => g({ r: (i * 360) / 14 }, p('M0 -10C-5 -16 -4 -24 0 -28C4 -24 5 -16 0 -10Z', i % 2 ? 'zon' : 'zon+'))),
-      c(0, 0, 13, 'houtd'),
-      c(0, 0, 8.6, 'bruin'),
-    ),
-  );
-// een vlieger, een postduif en een ballonnetje dat ontsnapt zijn er niet bij: alles wat hier staat, kan er ook echt zijn
-export const kubb = () =>
-  g(
-    {},
-    [
-      [-40, 0],
-      [-24, 2],
-      [-8, 0],
-    ].map(([x, y]) => g({ x, y }, b(-3.4, -17, 6.8, 17, 1, 'hout'), b(-3.4, -17, 2.4, 17, 1, 'hout-'))),
-    g({ x: 14 }, b(-5, -26, 10, 26, 1, 'hout'), p('M-5 -26L-5 -31L-2 -28L0 -32L2 -28L5 -31V-26Z', 'zon'), b(-5, -26, 3, 26, 1, 'hout-')),
-  );
+/** Een volle vuilniszak naast de container. */
+export const zak = () => cm(p('M-24 0C-32 -18 -26 -42 -9 -50L-13 -60C-6 -56 6 -56 13 -60L9 -50C26 -42 32 -18 24 0Z', 'donker'), p('M-24 0C-32 -18 -26 -42 -9 -50L-13 -60L-4 -57C-8 -40 -14 -18 -10 0Z', 'donker-'), vl(-9, -52, 18, 4, 'zalm', 2));
+
+// ---------- los spul ----------
+export const bal = () => g({ r: [0, 'balx', 200] }, c(0, 0, 5.2, 'wit'), p('M-5.2 0A5.2 5.2 0 0 0 1.4 5C-1.6 3.4 -3.6 .4 -3 -4.2A5.2 5.2 0 0 0 -5.2 0Z', 'wit-'), p('M-1.6 -1.8L1.6 -1.8L2.6 1.2L0 3L-2.6 1.2Z', 'donker'), p('M3.4 -3.9L5 -1.4L3.6 -1.2L2.2 -3.2Z', 'donker'), p('M-3.4 -3.9L-2.2 -3.2L-3.6 -1.2L-5 -1.4Z', 'donker'));
+export { eend, hond, loper, e };
+
+/** Een mok op de rand van de schutting, met damp zolang hij warm is. */
+export const mok = () =>
+  g({}, g({ y: -21, o: [0.75, 'tik', 0.25] }, l('M-3 0C-6 -5 1 -8 -2 -13M3 1C0 -4 7 -7 4 -12', 'wit@.85', 1.7)), p('M7 -14C14.4 -14.6 14.4 -4 7 -4.6', null, { k: 'wit-', w: 2.6 }), p('M-8 -18H8V-3C8 -1.4 6.6 0 5 0H-5C-6.6 0 -8 -1.4 -8 -3Z', 'wit'), p('M-8 -18H-3V0H-5C-6.6 0 -8 -1.4 -8 -3Z', 'wit-'), b(-8, -11, 16, 3.4, 0, 'teal'), b(-8, -11, 5, 3.4, 0, 'teal-'));

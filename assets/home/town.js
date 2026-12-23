@@ -1,111 +1,141 @@
 // De plattegrond van de straat op de homepage: wat waar staat, wie er bezig is en wie er langskomt.
-// Een regel is [tekening, plek, voet, maat, houding]. Plek in straateenheden, net als in de app
-// (app/assets/street/street.json, "street"): een mens is ongeveer 45 eenheden hoog.
+// Alles staat op één maat (S): een buur past door de voordeur waar hij voor staat. Plek in straateenheden, net als
+// in de app (app/assets/street/street.json, "street"): een buur is 38 eenheden hoog, een voordeur 48.
+//
+// Zo blijft het rustig: per halte één gebouw waar het om gaat, één buur die iets doet, en de rest is lucht.
 
-import { between, chance, smooth } from "/assets/street/street.js?v=de1f2fd5d2";
+import { between, chance, lerp, smooth } from "/assets/street/street.js?v=4016f7d50b";
 
-const { abs, floor, min, sin } = Math;
+const { abs, max, min, sin } = Math;
+
+/** De maat van huizen, mensen en spullen. Een boom mag groter: die groeit door. */
+export const S = 0.47;
+const TREE = 0.6;
 
 /** Wat ver weg staat schuift langzamer mee: [depth] is het deel van de wandeling dat het meedoet. */
-export const FAR = [
-  { depth: 0.06, items: [["cloud", -210, -206, 0.7], ["cloud", 26, -172, 0.52], ["cloud", 210, -214, 0.62], ["cloud", 372, -184, 0.5], ["cloud", 520, -216, 0.7], ["cloud", 700, -190, 0.56]] },
-  { depth: 0.16, items: [["skyline2", -452, 0, 0.5], ["skyline", 28, 0, 0.5], ["skyline2", 508, 0, 0.5], ["skyline", 988, 0, 0.5], ["turbine", -40, 0, 0.56], ["turbine", -8, 0, 0.45, { blade: 70 }], ["turbine", 452, 0, 0.5, { blade: 30 }], ["turbine", 826, 0, 0.52, { blade: 50 }]] },
-  { depth: 0.34, items: [["church", -128, 0, 0.56], ["treeColumn", -30, 0, 0.42], ["treeColumn", -12, 0, 0.36], ["treeColumn", 262, 0, 0.44], ["treeColumn", 284, 0, 0.38], ["church", 600, 0, 0.52], ["treeColumn", 700, 0, 0.4], ["treeColumn", 930, 0, 0.42], ["treeColumn", 952, 0, 0.36], ["church", 1220, 0, 0.54], ["treeColumn", 1320, 0, 0.4], ["treeColumn", 1500, 0, 0.42]] },
+const FAR = [
+  { depth: 0.16, items: [["skyline2", -612, 0, 0.5], ["skyline", -292, 0, 0.5], ["skyline2", 28, 0, 0.5], ["skyline", 348, 0, 0.5], ["skyline2", 668, 0, 0.5], ["skyline", 988, 0, 0.5]] },
+  { depth: 0.34, items: [["church", -38, 0, 0.5], ["church", 676, 0, 0.46], ["church", 1196, 0, 0.5]] },
 ];
 
-export const HOUSES = [
+/** De wolken drijven langzaam over, en hangen altijd boven de daken. */
+const CLOUDS = { depth: 0.06, wide: 1160, items: [[-230, -268, 0.6], [70, -286, 0.5], [440, -262, 0.62], [720, -282, 0.5]] };
+
+const HOUSES = [
   // Vandaag: het stukje straat voor je schutting
-  ["terrace7", -548, 0, 0.44], ["terrace2", -424, 0, 0.44], ["terrace5", -302, 0, 0.44], ["terrace", -180, 0, 0.44], ["flats", 26, 0, 0.47], ["newbuild", 244, 0, 0.46], ["newbuild2", 364, 0, 0.46],
-  // Om de hoek: hier wordt gebouwd
-  ["terrace4", 560, 0, 0.44], ["townhouse", 692, 0, 0.46], ["terrace6", 980, 0, 0.44], ["townhouse2", 1104, 0, 0.46], ["terrace3", 1208, 0, 0.44],
-  // Agenda: het plein
-  ["communityHouse", 1452, 0, 0.5], ["terrace5", 1900, 0, 0.44], ["townhouse", 2026, 0, 0.46],
+  ["terrace3", -642.5], ["terrace7", -525], ["terrace2", -407.5], ["terrace5", -290], ["terrace", -172.5], ["flats", 26], ["newbuild", 250], ["newbuild2", 365.5],
+  // Om de hoek: hier staat een huis in de steigers
+  ["townhouse", 562], ["terrace3", 752], ["terrace6", 962],
+  // Agenda: het plein, met het raadhuis en het buurthuis
+  ["townHall", 1216], ["terrace4", 1380], ["communityHouse", 1560], ["terrace5", 1892], ["terrace2", 2009.5],
   // Nieuws: de hoek met de winkel
-  ["flats2", 2168, 0, 0.42], ["shop", 2384, 0, 0.48], ["terrace7", 2612, 0, 0.44], ["townhouse2", 2738, 0, 0.46], ["terrace2", 2840, 0, 0.44],
+  ["flats2", 2176], ["shop", 2392], ["terrace7", 2650], ["terrace", 2767.5], ["terrace3", 2885],
   // Jouw huis, tussen de heggen
-  ["terrace4", 3012, 0, 0.48], ["homeTerrace", 3240, 0, 0.5, { away: 1 }], ["terrace6", 3470, 0, 0.48],
-  // Afval: de bakken aan de weg
-  ["detached", 3800, 0, 0.46], ["terrace3", 4010, 0, 0.44], ["flats2", 4150, 0, 0.44], ["terrace", 4340, 0, 0.44], ["newbuild2", 4470, 0, 0.46],
+  ["terrace4", 3036], ["homeTerrace", 3240, { away: 1 }], ["terrace6", 3448],
+  // Delen en afval: de avond
+  ["detached", 3782], ["terrace3", 4002], ["terrace7", 4119.5], ["terrace5", 4237], ["flats2", 4410],
 ];
 
-export const THINGS = [
-  ["treeRound", -46, 2, 0.62], ["lamppost", 6, 3, 0.74], ["tree", 224, 2, 0.6], ["shrub2", 206, 2, 0.7], ["shrub", -318, 2, 0.6],
-  ["treeColumn", 500, 0, 0.52], ["bookExchange", 536, 3, 0.62], ["scaffold", 690, 2, 0.62], ["treeTaped", 938, 2, 0.6], ["barrier", 866, 6, 0.62], ["cone", 852, 8, 0.62], ["cone", 956, 8, 0.62], ["digger", 822, 5, 0.66], ["cafeTable", 1030, 5, 0.5], ["chairRight", 1056, 5, 0.5],
-  ["treeRound", 1400, 1, 0.6], ["lamppost", 1434, 3, 0.74], ["tree", 1868, 1, 0.62], ["stage", 1586, 6, 0.5], ["adPillar", 1752, 4, 0.62], ["stall", 1806, 5, 0.52], ["stallFlowers", 1922, 5, 0.52], ["stallGoods", 2042, 5, 0.52],
-  ["treeRound", 2140, 1, 0.56], ["postbox", 2352, 4, 0.62], ["lamppost", 2370, 3, 0.74], ["bench", 2574, 4, 0.54], ["treeRound", 2596, 1, 0.56], ["shrub2", 2716, 2, 0.7],
-  ["tree", 2968, 1, 0.66], ["shrub2", 3142, 2, 0.86], ["shrub", 3206, 2, 0.8], ["lamppost", 3222, 3, 0.74], ["shrub2", 3352, 2, 0.8], ["shrub", 3420, 2, 0.8], ["treeColumn", 3450, 1, 0.56],
-  ["treeRound", 3596, 1, 0.62], ["shrub2", 3612, 2, 0.8], ["bench", 3640, 4, 0.54], ["lamppost", 3676, 3, 0.74], ["shrub2", 3734, 2, 0.8], ["tree", 3772, 1, 0.6],
-  ["treeColumn", 3992, 1, 0.54], ["binGreen", 4062, 6, 0.6], ["binGreen", 4092, 6, 0.6], ["binGreen", 4122, 6, 0.6], ["lamppost", 4146, 3, 0.74], ["treeRound", 4330, 1, 0.6], ["container", 4306, 6, 0.66],
+/** Wat er verder staat: [tekening, plek, voet, maat]. */
+const THINGS = [
+  ["tree", 226, 2, TREE], ["shrub2", 196, 3], ["treeRound", 520, 1, TREE], ["lamppost", 552, 3],
+  ["treeTaped", 708, 2, TREE], ["scaffold", 811, 2], ["barrier", 906, 7], ["cone", 880, 9], ["cone", 932, 9], ["treeColumn", 1094, 1, TREE], ["tree", 1346, 1, TREE],
+  ["treeRound", 1522, 1, TREE], ["adPillar", 1800, 5], ["treeRound", 1856, 1, TREE],
+  ["tree", 2371, 1, TREE], ["bench", 2362, 5], ["postbox", 2546, 5], ["treeColumn", 2610, 1, TREE],
+  ["shrub2", 3158, 2], ["tree", 3190, 1, TREE], ["shrub", 3192, 2], ["shrub2", 3362, 2], ["lamppost", 3414, 3],
+  ["treeRound", 3606, 1, TREE], ["bench", 3646, 4], ["lamppost", 3684, 3], ["shrub2", 3726, 2],
+  ["treeColumn", 3974, 1, TREE], ["lamppost", 4180, 3], ["tree", 4376, 1, TREE],
 ];
 /** Alleen in de zomer. */
-export const BLOOMING = [["hollyhock", 3216, 2, 0.6], ["hollyhock2", 3392, 2, 0.6], ["hollyhock", 532, 2, 0.6], ["sunflower", 3230, 2, 0.6], ["sunflower", -326, 2, 0.6]];
+const BLOOMING = [["hollyhock", 3228, 2, 0.6], ["hollyhock2", 3370, 2, 0.6], ["hollyhock", 566, 2, 0.6]];
 
-/** Wie er bezig is, en tussen welke uren. Buiten die uren zijn ze thuis. "warm": alleen in lente en zomer. */
-export const BUSY = [
-  ["painter", 268, 6, 0.47, 9, 17], ["chat", 66, 7, 0.47, 9, 17], ["catSit", 176, 6, 0.4, 0, 24], ["gardener", -254, 6, 0.47, 9, 18, "warm"],
-  ["surveyor", 912, 7, 0.47, 9, 16], ["reader", 2574, 5, 0.47, 9, 18], ["musician", 1650, -5, 0.47, 12, 17], ["chat", 1716, 8, 0.47, 12, 17], ["hopscotch", 1530, 8, 0.47, 12, 17], ["football", 1880, 10, 0.47, 12, 17],
-  ["yoga", 1980, 8, 0.47, 12, 15], ["postie", 2452, 7, 0.47, 9, 17], ["chat", 3712, 7, 0.47, 18, 22],
+/** Wie er bezig is, en tussen welke uren. Buiten die uren zijn ze thuis. */
+const BUSY = [
+  ["surveyor", 744, 8, 9, 16.5], ["musician", 1628, 6, 12, 17], ["chat", 1700, 9, 12, 17], ["reader", 2360, 6, 9, 18.5], ["chat", 3700, 9, 17.5, 21.6],
 ];
 
-/** Wie er langskomt: [tekening, van, tot, eenheden per tel (negatief: naar links), vanaf, tot uur, op het fietspad, maat]. */
-export const PASSING = [
-  ["bike1", -900, 1300, 96, 7, 19, true], ["cargoBike", -700, 1500, -78, 8, 18, true], ["walk_ella", -600, 700, 26, 7, 18], ["walk_henk", -500, 900, -20, 8, 18], ["dog", -471, 929, -20, 8, 18, false, 0.5],
-  ["bike2", 300, 2300, 104, 8, 19, true], ["walk_joost", 300, 1300, 24, 8, 16], ["pram", 500, 1700, -22, 9, 17], ["walk_yas", 1200, 2300, 24, 10, 18], ["walk_sem", 1250, 2200, 31, 10, 18], ["rollator", 1300, 2100, -14, 10, 17],
-  ["bike3", 1500, 3300, -98, 9, 21, true], ["walk_mei", 1900, 3000, 25, 10, 19], ["walk_dwight", 2000, 2900, -26, 10, 20], ["bike4", 2900, 4700, 92, 16, 23, true], ["walk_priya", 3500, 4500, -24, 17, 22], ["walk_win", 3500, 4400, 23, 17, 22],
-  ["dog", 3529, 4429, 23, 17, 22, false, 0.5], ["bike1", 2900, 4600, -100, 17, 23, true], ["walk_ruud", 3500, 4300, 24, 18, 23],
+/** Wie er langskomt: [tekening, van, tot, eenheden per tel (negatief: naar links), vanaf, tot uur, op het fietspad]. */
+const PASSING = [
+  ["walk_henk", -700, 1100, -17, 7, 18.4], ["walk_ella", -900, 1300, 21, 7, 18.4], ["bike1", -900, 3000, 62, 7, 18.4, true],
+  ["walk_yas", 1100, 2900, 20, 9, 18.4], ["pram", 1000, 2900, -17, 9, 17.4], ["walk_sem", 1300, 2300, 23, 13, 18.4], ["cargoBike", 200, 3000, -50, 8, 18.4, true],
+  ["dogWalk", 2900, 4600, 15, 18, 24], ["bike4", 2800, 4900, -58, 18, 24, true],
 ];
 
 /** De bekendmakingen van de halte Om de hoek, boven de plek waar het gebeurt. Dezelfde als in de app op de telefoon ernaast. */
 export const NOTICES = [
-  { x: 606, y: -208, what: "Woning splitsen", far: "150 m" }, { x: 752, y: -206, what: "Gevel aanpassen", far: "200 m" }, { x: 838, y: -92, what: "Verkeersbesluit", far: "400 m" },
-  { x: 940, y: -148, what: "Bomen kappen", far: "400 m" }, { x: 1032, y: -210, what: "Terras", far: "250 m" },
+  { x: 708, y: -132, what: "Bomen kappen", far: "400 m" }, { x: 811, y: -226, what: "Gevel aanpassen", far: "200 m" }, { x: 906, y: -36, what: "Verkeersbesluit", far: "400 m", left: true },
 ];
 
 /** Jouw voordeur, in straateenheden: het midden van de drempel, de breedte en de hoogte. */
-export const FRONT_DOOR = { x: 3240 + 190 * 0.5, w: 48 * 0.5, h: 98 * 0.5 };
+export const FRONT_DOOR = { x: 3240 + 204 * S, w: 52 * S, h: 102 * S };
+
+/** Waar de bakken staan op de avond voor het ophalen, en waar de laatste vandaan komt. */
+const BINS = { from: 3990, places: [4116, 4134, 4152], foot: 8 };
 
 /**
  * Tekent de straat rond [cam]: ver weg, de stoep, de huizen en wie er om [hour] uur buiten is.
  * [cam] komt op [middle] en de grond op [ground]. [opened] hoort van elk huis dat het er staat,
- * zodat de voordeur daar meteen overheen kan.
+ * zodat de voordeur daar meteen overheen kan. [bins] is hoe lang geleden de buurvrouw met de bak op pad ging.
  */
-export function paintTown(brush, { cam, k, zoom = 1, middle, ground, hour, season, time: t, opened }) {
+export function paintTown(brush, { cam, k, zoom = 1, middle, ground, hour, season, time: t, opened, bins = 99 }) {
   const kz = k * zoom, { width } = brush, X = (x) => middle + (x - cam) * kz, Y = (y) => ground + y * kz;
+  if (zoom < 3) CLOUDS.items.forEach(([x, y, s], i) => {
+    const at = ((((x + 360 + t * 0.4) % CLOUDS.wide) + CLOUDS.wide) % CLOUDS.wide) - 360;
+    brush.draw("cloud", middle + (at - cam * CLOUDS.depth) * k, ground + y * k, s * k, { seed: i, alpha: brush.light.elevation < -4 ? 0.4 : 1 });
+  });
   for (const { depth, items } of FAR) {
     const z = 1 + (zoom - 1) * depth, from = middle - cam * depth * k * z;
-    if (z < 6) items.forEach(([name, x, y, s, set], i) => brush.draw(name, from + x * k * z, ground + y * k * z, s * k * z, { set, seed: i }));
+    if (z >= 6) continue;
+    items.forEach(([name, x, y, s], i) => {
+      // Op een smal scherm is naast de zon geen ruimte voor de kerk.
+      if (name === "church" && x < 0 && width < 900) return;
+      brush.draw(name, from + x * k * z, ground + y * k * z, s * k * z, { seed: i });
+    });
   }
   brush.street(ground, kz, 200);
-  if (zoom < 3) for (let i = -1, first = floor((cam - middle / kz) / 60) * 60; i < width / (60 * kz) + 1; i++) brush.band(ground + 31 * kz, 1.6 * kz, "white@.55", X(first + i * 60), X(first + i * 60 + 26));
 
-  const put = ([name, x, y, s, set], seed, more) => { if (abs(x - cam) * k < width * 1.4) brush.draw(name, X(x), Y(y), s * kz, { set, seed, ...more }); };
-  HOUSES.forEach((house, i) => { put(house, i); opened?.(house[0], X, Y, kz); });
-  if (season === "summer") BLOOMING.forEach((b, i) => put(b, i));
-  THINGS.forEach((thing, i) => put(thing, i));
+  const put = (name, x, y, s, seed, more) => { if (abs(x - cam) * k < width * 1.4) brush.draw(name, X(x), Y(y), s * kz, { seed, ...more }); };
+  HOUSES.forEach(([name, x, set], i) => { put(name, x, 0, S, i, { set }); opened?.(name, X, Y, kz); });
+  if (season === "summer") BLOOMING.forEach(([name, x, y, s], i) => put(name, x, y, s, i));
+  THINGS.forEach(([name, x, y, s = S], i) => put(name, x, y, s, i));
   if (zoom > 5) return { X, Y, kz };
-  const warm = season === "spring" || season === "summer";
-  BUSY.forEach(([name, x, y, s, from, to, only], i) => {
-    if (hour < from || hour >= to || (only && !warm)) return;
-    put([name, x, y, s], i + 40);
+
+  // Wie komt of gaat, doet dat rustig: niemand staat er ineens.
+  const there = (from, to) => min(between(from, from + 0.14, hour), 1 - between(to - 0.14, to, hour));
+  BUSY.forEach(([name, x, y, from, to], i) => {
+    const alpha = there(from, to);
+    if (alpha <= 0) return;
+    put(name, x, y, S, i + 40, { alpha });
     if (name === "musician") for (const j of [0, 1, 2]) {
-      const u = (t / 3.4 + j / 3) % 1;
-      brush.draw("note", X(x + 20 + 16 * u + 5 * sin(t * 1.6 + j * 2)), Y(y - 40 - 56 * u), 0.62 * kz, { alpha: min(1, u * 5) * (1 - smooth(between(0.6, 1, u))) });
+      const u = (t / 4.2 + j / 3) % 1;
+      brush.draw("note", X(x + 18 + 16 * u + 4 * sin(t * 1.3 + j * 2)), Y(y - 34 - 46 * u), 0.52 * kz, { alpha: alpha * min(1, u * 5) * (1 - smooth(between(0.6, 1, u))) });
     }
   });
-  PASSING.forEach(([name, from, to, speed, first, last, wheels, size = wheels ? 0.5 : 0.47], i) => {
-    if (hour < first || hour >= last) return;
-    const long = to - from, way = t * abs(speed) + chance(i * 13 + 5) * long, x = speed > 0 ? from + (way % long) : to - (way % long);
-    put([name, x, wheels ? 27 : 9 + (i % 3), speed > 0 ? size : -size], i + 80, { animate: (pose) => pose.travel(name, way / size, t, i) });
+  if (hour > 17) rollBin(t);
+  PASSING.forEach(([name, from, to, speed, first, last, wheels], i) => {
+    const alpha = there(first, last), long = to - from, way = t * abs(speed) + chance(i * 13 + 5) * long, x = speed > 0 ? from + (way % long) : to - (way % long);
+    if (alpha > 0) put(name, x, wheels ? 27 : 9 + (i % 3) * 1.5, speed > 0 ? S : -S, i + 80, { alpha, animate: (pose) => pose.travel(name, way / S, t, i) });
   });
   return { X, Y, kz };
-}
 
-/** Meeuwen in de winter, zwaluwen in de zomer. 's Avonds slapen ze. */
-export function paintBirds(brush, { k, ground, season, time: t, high = 1 }) {
-  if (brush.light.elevation < 1) return;
-  const wide = brush.width / k + 120, name = season === "summer" ? "swallow" : "gull";
-  [[0, 214, 15, 0.62], [58, 226, 13.4, 0.5], [31, 200, 14.2, 0.44], [330, 236, -11, 0.4]].forEach(([from, up, speed, s], i) => {
-    const x = (((from + t * speed) % wide) + wide) % wide;
-    brush.draw(name, (x - 60) * k, ground - (up + 7 * sin(t * 0.7 + i * 2)) * k * high, (speed < 0 ? -s : s) * k, { seed: i });
-  });
+  /** Een buurvrouw rijdt de laatste bak naar de weg, laat hem rechtop vallen en loopt door. */
+  function rollBin(t) {
+    const { from, places: [last, ...rest], foot } = BINS, dusk = there(17.4, 30);
+    rest.forEach((x, i) => put("binSide", x, foot, S, i, { alpha: dusk }));
+    // Zo ver rijdt de bak achter haar aan: de handgreep ligt dan precies in haar hand.
+    const behind = 52 * S, speed = 25, walk = (last + behind - from) / speed, u = bins - walk;
+    if (bins <= 0) return;
+    const at = u < 0 ? from + bins * speed : last + behind, drop = min(1, max(0, u / 0.34)), bounce = u > 0.34 && u < 0.8 ? 0.1 * abs(sin(((u - 0.34) / 0.23) * Math.PI)) * (1 - (u - 0.34) / 0.46) : 0;
+    put("binSide", at - behind, foot, S, 9, { alpha: dusk * min(1, bins * 3), animate: (pose) => pose.set({ tip: 1 - drop * drop + bounce }) });
+    const on = max(0, u - 0.9), x = at + on * speed * smooth(min(1, on / 0.5)), far = x - from;
+    if (x > cam + (width - middle) / k + 60) return;
+    const lets = smooth(min(1, max(0, u / 0.4)));
+    put("walk_win", x, foot + 1, S, 9, {
+      alpha: dusk * min(1, bins * 3),
+      animate: (pose) => {
+        if (u < 0 || on > 0) pose.travel("walk_win", far / S, t, 9); else pose.standing(t, 9);
+        if (u < 0.4) pose.set({ shoulder1: lerp(45, 0, lets), elbow1: lerp(-2, 0, lets), bend: 0.35 * (1 - lets) });
+      },
+    });
+  }
 }

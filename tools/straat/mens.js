@@ -1,614 +1,88 @@
-// mens.js: de buren. Hoofd = stip. Baard en hoofddoek = punt. Drie hoofden = het logo.
-import { g, p, l, c, e, b, clip, rond } from './kern.js';
-const R = 21;
-const f1 = rond;
-// halve maan: het deel van cirkel (0,0,r) dat buiten de cirkel (dx,dy,q) valt
-export function maan(r, dx, dy, q = r, x = 0, y = 0) {
-  const d = Math.hypot(dx, dy),
-    a = (r * r - q * q + d * d) / (2 * d),
-    h = Math.sqrt(Math.max(0, r * r - a * a)),
-    ux = dx / d,
-    uy = dy / d;
-  const x1 = a * ux - h * uy,
-    y1 = a * uy + h * ux,
-    x2 = a * ux + h * uy,
-    y2 = a * uy - h * ux;
-  return `M${f1(x + x1)} ${f1(y + y1)}A${r} ${r} 0 ${a > 0 ? 1 : 0} 1 ${f1(x + x2)} ${f1(y + y2)}A${q} ${q} 0 ${a - d < 0 && a < d ? 0 : 1} 0 ${f1(x + x1)} ${f1(y + y1)}Z`;
+// mens.js: de veertien buren op de schutting. Ze zijn geboetseerd (zie maquette/), hier krijgen ze hun bewegingen:
+// ademen, knipperen, rondkijken, praten, zwaaien, en omhoog komen of wegduiken achter de schutting.
+import { readFileSync } from 'node:fs';
+import { b, g, l, p, rond } from './kern.js';
+
+const lees = naam => JSON.parse(readFileSync(new URL(`./maquette/${naam}.json`, import.meta.url)));
+const GETAL = /-?\d*\.?\d+/g;
+
+/** Een pad uit centimeters naar straatmaat. */
+export const maat = (d, s) => d.replace(GETAL, v => ` ${rond(v * s)}`);
+
+/** De kleur van een stof: 'roest' in het licht, 'roest-' in de schaduw, 'roest~' voor een boord. Nog een - erbij: aan de verre kant. */
+export function stof(naam) {
+  const schaduw = naam.length - naam.replace(/-+$/, '').length;
+  const kaal = naam.slice(0, naam.length - schaduw).replace('~', '_boord');
+  return `m_${kaal}${schaduw ? '_s' : ''}${'-'.repeat(Math.max(0, schaduw - 1))}`;
 }
 
-// ---------- haar: achter het hoofd, en ervoor ----------
-// k = haarkleur. Alles in hoofdmaten (straal 21).
-const HAAR = {
-  kaal: k => ({
-    achter: [],
-    voor: k ? [p('M-21.6 6C-24 -1 -22.6 -8 -19 -10.6C-19.6 -5 -19.4 0 -18.6 5Z', k), p('M21.6 6C24 -1 22.6 -8 19 -10.6C19.6 -5 19.4 0 18.6 5Z', k)] : [],
-  }),
-  kort: k => ({
-    achter: [],
-    voor: [
-      p('M-22 -1C-24.5 -17 -14 -26.5 2 -26C16 -25.5 24.4 -15 22 -1C20.6 -4.6 19.6 -8 18.4 -11.4C10 -9.4 -4 -9.6 -13.6 -13C-16.8 -10 -19.6 -6 -22 -1Z', k),
-      p('M-13.6 -13C-6 -17.6 6 -18 18.4 -11.4C10 -9.4 -4 -9.6 -13.6 -13Z', k + '-'),
-      l('M4 -22.8C10 -21.8 15 -18.6 17.4 -14.6', k + '+', 2.2),
-    ],
-  }),
-  kuif: k => ({
-    achter: [],
-    voor: [
-      p(
-        'M-21.8 -1C-24 -13 -20 -20 -13 -23C-9 -31 6 -34 19 -29C16.6 -27.6 17.6 -25 20.4 -23.4C24.6 -17 23.4 -8 21.8 -1C20.4 -6 19 -9.6 17 -12.4C8 -8.6 -4 -9.6 -11.6 -14.6C-16 -11 -19.6 -6 -21.8 -1Z',
-        k,
-      ),
-      p('M-13 -23C-9 -31 6 -34 19 -29C10 -29.6 -2 -27 -7.6 -19.6C-11 -20.4 -12.4 -21.6 -13 -23Z', k + '+'),
-    ],
-  }),
-  fade: k => ({
-    achter: [],
-    voor: [
-      p(
-        'M-21.4 -4C-23 -20 -12 -27.4 0 -27.4C12 -27.4 23 -20 21.4 -4L19.6 -4C19.2 -8.6 17.4 -12.4 14.6 -14.4C6 -16 -6 -16 -14.6 -14.4C-17.4 -12.4 -19.2 -8.6 -19.6 -4Z',
-        k,
-      ),
-    ],
-  }),
-  bob: k => ({
-    achter: [p('M-25.6 14C-28.6 -12 -20 -27.4 0 -27.4C20 -27.4 28.6 -12 25.6 14C25 18.6 20 20 16 19H-16C-20 20 -25 18.6 -25.6 14Z', k)],
-    voor: [
-      p('M-21.6 -5.6C-21 -19 -12 -25 0 -25C12 -25 21 -19 21.6 -5.6C14 -8.2 -14 -8.2 -21.6 -5.6Z', k),
-      p('M-22.6 -8C-19.4 -6 -18 2 -19.2 13.6C-22 15.4 -25 14.6 -25.6 12C-26.6 3 -25.4 -4 -22.6 -8Z', k),
-      p('M22.6 -8C19.4 -6 18 2 19.2 13.6C22 15.4 25 14.6 25.6 12C26.6 3 25.4 -4 22.6 -8Z', k),
-      l('M-10 -20C-3 -23.4 6 -23 11.6 -19.4', k + '+', 2.2),
-    ],
-  }),
-  lang: k => ({
-    achter: [p('M-24.4 0C-26.4 -19 -14 -28 0 -28C14 -28 26.4 -19 24.4 0C23.8 13 28 23 24 38C14 43 -14 43 -24 38C-28 23 -23.8 13 -24.4 0Z', k)],
-    voor: [
-      p('M-1.4 -21C-9 -21.6 -14.6 -12 -20 4C-23.4 5.4 -24.6 1 -23.6 -5C-21.4 -19 -12 -26.4 -1.4 -26.4Z', k),
-      p('M-1.4 -21C6 -21.6 15 -14 20 4C23.4 5.4 24.6 1 23.6 -5C21.4 -19 12 -26.4 -1.4 -26.4Z', k),
-      l('M4 -22.6C11 -20.4 16.6 -14.6 19 -7', k + '+', 2.2),
-    ],
-  }),
-  knot: k => ({
-    achter: [
-      c(2, -29, 9.6, k),
-      p('M-22.8 0C-24.6 -16.6 -14 -25.8 0 -25.8C14 -25.8 24.6 -16.6 22.8 0Z', k),
-      l('M-3 -30C-1 -34.4 6 -34.6 8.6 -30.6M-2 -26.4C1 -23.6 6 -24 8 -26.6', k + '-', 1.6),
-    ],
-    voor: [
-      p('M-22 -1C-23.4 -17 -12 -25.4 0 -25.4C12 -25.4 23.4 -17 22 -1C18.6 -8 14 -14.4 1 -15.6C-11 -14.8 -18 -8.6 -22 -1Z', k),
-      l('M-14.6 -13.6C-10 -18.8 -5 -21 1 -21.4M7 -20.6C12 -19 16 -15.6 18 -11', k + '-', 1.4),
-    ],
-  }),
-  krul: k => ({
-    achter: [
-      [-17, -13, 9.6],
-      [-8, -21, 10.4],
-      [4, -23, 10.8],
-      [15, -16.6, 10],
-      [21, -5, 8],
-      [-22, -3, 7.6],
-    ].map(a => c(...a, k)),
-    voor: [
-      [-15.6, -14.4, 6.8],
-      [-6.6, -17.6, 7],
-      [3.4, -18, 7.2],
-      [12.6, -14.6, 6.8],
-      [18.4, -7.6, 5],
-    ]
-      .map(a => c(...a, k))
-      .concat([l('M-10 -24.6C-7.6 -27 -4.4 -27 -2.6 -25M4 -28C7 -29.6 10 -28.6 11.4 -26.4', k + '+', 1.8)]),
-  }),
-  afro: k => ({
-    achter: [c(0, -9, 32, k)],
-    voor: [
-      p('M-21.2 -3C-22 -16 -12 -22.6 0 -22.6C12 -22.6 22 -16 21.2 -3C18.6 -9.4 15.6 -13 12.6 -13.6C5 -15.6 -5 -15.6 -12.6 -13.6C-15.6 -13 -18.6 -9.4 -21.2 -3Z', k),
-      l('M10 -36.6C19 -33 25.6 -26.6 28 -18', k + '+', 2.4),
-    ],
-  }),
-  bolletjes: k => ({
-    achter: [
-      c(-19.6, -20, 11.4, k),
-      c(19.6, -20, 11.4, k),
-      l('M-25.6 -25.6C-23.6 -28.4 -20.6 -29.2 -18 -28.6M13.6 -25.6C15.6 -28.4 18.6 -29.2 21.2 -28.6', k + '+', 1.8),
-    ],
-    voor: [
-      p('M-21.6 -2C-22.6 -16 -12 -23.6 0 -23.6C12 -23.6 22.6 -16 21.6 -2C18.6 -9.6 12 -14.4 0 -14.4C-12 -14.4 -18.6 -9.6 -21.6 -2Z', k),
-      l('M0 -23.4V-14.6', k + '+', 1.2),
-    ],
-  }),
-  staart: k => ({
-    achter: [
-      g(
-        { px: 17, py: -13, r: [0, 'wind', 9, 'tik', 3] },
-        p('M13 -18C30 -21 37 -6 33.6 13C32.6 19 28.4 20.6 28.4 15C28.4 2 25 -6 14 -9Z', k),
-        l('M22 -14.6C28.6 -10 31 -2 30.6 7', k + '+', 1.8),
-      ),
-    ],
-    voor: [p('M-22 -1C-24 -17 -12 -26 0 -26C12.6 -26 23.8 -17 21.8 -3C16 -11 6 -15 -3 -13.6C-12 -12 -18 -7 -22 -1Z', k), c(18.6, -14.4, 3.6, 'zalm')],
-  }),
-  vlecht: k => ({
-    achter: [
-      g(
-        { r: [0, 'wind', 5], px: -18, py: 8 },
-        [
-          [-20.6, 12, 5.6],
-          [-21.6, 20.6, 5.2],
-          [-21.8, 28.6, 4.6],
-          [-21.4, 35.4, 3.8],
-        ].map(a => c(...a, k)),
-        c(-21, 40, 2.6, 'zalm'),
-      ),
-      g(
-        { r: [0, 'wind', 5], px: 18, py: 8 },
-        [
-          [20.6, 12, 5.6],
-          [21.6, 20.6, 5.2],
-          [21.8, 28.6, 4.6],
-          [21.4, 35.4, 3.8],
-        ].map(a => c(...a, k)),
-        c(21, 40, 2.6, 'zalm'),
-      ),
-      p('M-23 4C-25 -17 -13 -26.6 0 -26.6C13 -26.6 25 -17 23 4Z', k),
-    ],
-    voor: [
-      p('M-22 0C-23.6 -17 -12 -25.6 0 -25.6V-14.6C-9 -13.6 -17 -8 -22 0Z', k),
-      p('M22 0C23.6 -17 12 -25.6 0 -25.6V-14.6C9 -13.6 17 -8 22 0Z', k),
-      l('M0 -25V-15', k + '-', 1.2),
-    ],
-  }),
-  doek: k => ({
-    dicht: true,
-    achter: [
-      p('M-26 2C-28 -20 -14 -29 0 -29C14 -29 28 -20 26 2C25.4 13 30 22 34 31C18 39 -18 39 -34 31C-30 22 -25.4 13 -26 2Z', k),
-      p('M-26 2C-25.4 13 -30 22 -34 31C-26 35 -14 37 -4 37.4C-16 30 -23 18 -26 2Z', k + '-'),
-    ],
-    voor: [
-      p(
-        'M-25.4 0C-26 -19 -13 -28 0 -28C13 -28 26 -19 25.4 0C25 12 14 21 0 29C-14 21 -25 12 -25.4 0ZM-16.8 1C-16.6 10 -8 17.4 0 20.4C8 17.4 16.6 10 16.8 1C17 -10 9 -16.4 0 -16.4C-9 -16.4 -17 -10 -16.8 1Z',
-        k,
-        { eo: 1 },
-      ),
-      l('M-19.6 12C-12 21 -4 25 7 25.6M-14.6 -20C-19 -15.6 -21.6 -9 -21.6 -2', k + '-', 1.5),
-      p('M2 24.4C13 21 21 15 24.4 7C27 17 22 26 8 30Z', k + '+'),
-    ],
-  }),
-  pet: (k, o) => ({
-    achter: [p('M-22 2C-23.6 -8 -22 -14 -18 -17H18C22 -14 23.6 -8 22 2C19 6 18 -2 17 -6H-17C-18 -2 -19 6 -22 2Z', k)],
-    voor: [
-      p('M-22.6 -8C-24 -24 -12 -30 1 -30C15 -30 24 -22.6 22.4 -8C10 -11.4 -10 -11.4 -22.6 -8Z', o.pet),
-      p('M1 -30C15 -30 24 -22.6 22.4 -8C18 -9.2 13.4 -10 8.6 -10.3C14 -15 11 -26 1 -30Z', o.pet + '+'),
-      g(
-        { sx: [1, 'kx', 0.0], x: [0, 'kx', 5] },
-        p('M-13 -9.6C-4 -15.4 21 -14.6 29.4 -5.6C30.6 -3.4 28 -2.4 25.4 -3.2C15 -6.4 -2 -7.4 -12 -6.4C-15 -6.4 -15.4 -8.4 -13 -9.6Z', o.pet + '-'),
-      ),
-      c(0, -29.6, 2, o.pet + '-'),
-    ],
-  }),
-  helm: (k, o) => ({
-    achter: [],
-    voor: [
-      p('M-23 -7C-24 -25 -12 -31.6 0 -31.6C12 -31.6 24 -25 23 -7Z', o.pet),
-      p('M0 -31.6C12 -31.6 24 -25 23 -7H12C14 -17 10 -27 0 -31.6Z', o.pet + '+'),
-      p('M-27 -8.4C-14 -12 14 -12 27 -8.4C29 -5 27 -3.6 24 -4C10 -7 -10 -7 -24 -4C-27 -3.6 -29 -5 -27 -8.4Z', o.pet + '-'),
-      b(-3.4, -34, 6.8, 23, 3.2, o.pet + '-'),
-    ],
-  }),
-  hoed: (k, o) => ({
-    achter: [p('M-23 8C-25 -10 -20 -14 -16 -16H16C20 -14 25 -10 23 8C22 16 19 14 18 4L17 -8H-17L-18 4C-19 14 -22 16 -23 8Z', k)],
-    voor: [
-      p('M-18 -10C-19 -27 -11 -33 0 -33C11 -33 19 -27 18 -10Z', o.pet),
-      p('M4 -32.6C13 -31 19 -25 18 -10H9C11 -18 10 -27 4 -32.6Z', o.pet + '+'),
-      e(0, -9.6, 34, 6.4, o.pet),
-      p('M-34 -9.6C-28 -5 28 -5 34 -9.6C31 -1.6 -31 -1.6 -34 -9.6Z', o.pet + '-'),
-      p('M-18.2 -14.4C-10 -11.4 10 -11.4 18.2 -14.4V-10C10 -7.4 -10 -7.4 -18.2 -10Z', 'teal'),
-    ],
-  }),
-};
+/** Eén vlak of lijn uit de maquette. [ver]: aan de kant die van ons af staat, dus een tint donkerder. */
+export function vlak(q, s, ver = 0) {
+  if (q.kleur === 'glas') return p(maat(q.d, s), 'wit@.18');
+  const kleur = stof(q.kleur + (ver ? '-' : ''));
+  return 'lijn' in q ? l(maat(q.d, s), kleur, rond(Math.max(0.5, q.lijn * s))) : p(maat(q.d, s), kleur, { eo: 1 });
+}
+export const vlakken = (rij, s, ver) => (rij || []).map(q => vlak(q, s, ver));
 
-// ---------- gezicht ----------
-function gezicht(o) {
-  const h = o.huid,
-    i = 'inkt',
-    wb = o.brauw || (o.haar === 'doek' || o.haar === 'helm' ? 'bruin' : o.hk) || 'bruin';
-  const oog = o.oog || 'stip';
-  const ogen =
-    oog === 'lach'
-      ? [l('M-11 -.4C-9.6 -3.6 -5.4 -3.6 -4 -.4M4 -.4C5.4 -3.6 9.6 -3.6 11 -.4', i, 2)]
-      : oog === 'dicht'
-        ? [l('M-11 -1.6C-9.6 .8 -5.4 .8 -4 -1.6M4 -1.6C5.4 .8 9.6 .8 11 -1.6', i, 1.9)]
-        : [
-            g(
-              { x: [0, 'gx', 1.7], y: [0, 'gy', 1.4] },
-              g({ sy: [1, 'knip', -0.9], py: -1 }, e(-7.5, -1, 2.25, 2.7, i), e(7.5, -1, 2.25, 2.7, i), c(-6.7, -2, 0.75, '*wit@.9'), c(8.3, -2, 0.75, '*wit@.9')),
-            ),
-          ];
-  const snor = o.snor && p('M0 6.6C-3 4.4 -8.6 4.8 -12.4 9.4C-8 10.6 -3 10.2 0 8.6C3 10.2 8 10.6 12.4 9.4C8.6 4.8 3 4.4 0 6.6Z', o.snor);
-  const mond = [
-    g(
-      { o: [1, 'praat', -5] },
-      l(
-        o.mond === 'scheef' ? 'M-4.6 9.4C-1 11.2 3.6 10.4 6.4 7.2' : o.mond === 'plat' ? 'M-4.4 9.4H4.4' : 'M-6 8.6C-3.4 12.2 3.4 12.2 6 8.6',
-        o.baard ? h + '--' : 'mond',
-        2,
-      ),
-    ),
-    g(
-      { o: [0, 'praat', 5], sy: [0.35, 'praat', 0.65], py: 8 },
-      p('M-6.4 7.6C-3 6.8 3 6.8 6.4 7.6C6.4 13 3.4 15.4 0 15.4C-3.4 15.4 -6.4 13 -6.4 7.6Z', 'mond'),
-      p('M-5.4 7.6C-2.6 7 2.6 7 5.4 7.6C5 9.4 -5 9.4 -5.4 7.6Z', '*wit'),
-      e(0, 13.6, 3.2, 1.7, 'tong'),
-    ),
-  ];
-  return g(
-    { x: [0, 'kx', 5.6], y: [0, 'ky', 4] },
-    !o.baard && [e(-12, 5.4, 4, 2.8, 'zalm@.34'), e(12, 5.4, 4, 2.8, 'zalm@.34')],
-    ogen,
-    g(
-      { y: [0, 'brauw', -2.6] },
-      l(
-        o.brauwvorm === 'dik'
-          ? 'M-12 -7.4C-9.6 -9.6 -6 -9.6 -3.6 -8M3.6 -8C6 -9.6 9.6 -9.6 12 -7.4'
-          : 'M-11.4 -7.6C-9.4 -9.2 -6.4 -9.2 -4.4 -8.2M4.4 -8.2C6.4 -9.2 9.4 -9.2 11.4 -7.6',
-        wb,
-        o.brauwvorm === 'dik' ? 2.8 : 1.9,
-      ),
-    ),
-    g({ sx: [0, 'kx', 1.15], x: [0, 'kx', 0.8] }, l('M0 -1C2.8 1.6 3.4 4.2 .4 4.8', h + '--', 1.8)),
-    g({ o: [1, 'kx2', -1.6] }, l('M-2.2 4.2C-1 5.4 1 5.4 2.2 4.2', h + '--', 1.8)),
-    mond,
-    snor,
-    o.bril && [
-      c(-7.6, -1, 7, '*wit@.2'),
-      c(7.6, -1, 7, '*wit@.2'),
-      { ...c(-7.6, -1, 7), k: o.bril, w: 1.9 },
-      { ...c(7.6, -1, 7), k: o.bril, w: 1.9 },
-      l('M-1 -2C-.4 -2.8 .4 -2.8 1 -2M-14.6 -2L-19.6 -3.4M14.6 -2L19.6 -3.4', o.bril, 1.9),
-    ],
-    o.zonbril && [
-      p('M-14.6 -5H-1.6C-1.2 2 -4 5.4 -8 5.4C-12 5.4 -15 2 -14.6 -5ZM14.6 -5H1.6C1.2 2 4 5.4 8 5.4C12 5.4 15 2 14.6 -5Z', 'zwart'),
-      l('M-2 -4.4H2M-14.6 -4L-19.6 -4.6M14.6 -4L19.6 -4.6', 'zwart', 2),
-      l('M-12 -2.6L-8.4 -2.6M4.6 -2.6L8 -2.6', '*wit@.5', 1.6),
-    ],
-    o.rimpel && l('M-14.8 -1.6L-17 -2.8M-14.8 1L-17 1.4M14.8 -1.6L17 -2.8M14.8 1L17 1.4', h + '-', 1.3),
+/** Wie er mee mag doen, in vaste volgorde. */
+const TEKENING = lees('buren');
+export const BUREN = Object.keys(TEKENING);
+
+const U = 1.58; // eenheden per centimeter op de schutting
+const GELAAT = new Set('neus oog lid brauw rimpel plooi mond lip glas bril poot snor'.split(' '));
+
+export function buur(naam) {
+  const T = TEKENING[naam];
+  const deel = n => T.delen.filter(q => q.deel === n);
+  const teken = rij => vlakken(rij, U);
+  const [nek, oog, mond, spil] = [T.nek, T.oog, T.mond, T.spil].map(q => q && q.map(v => rond(v * U)));
+  const hoofd = deel('hoofd'), praat = deel('praat'), welke = (...n) => hoofd.filter(q => n.includes(q.naam));
+  const eerste = hoofd.findIndex(q => GELAAT.has(q.naam));
+  const huid = hoofd.filter((q, i) => !GELAAT.has(q.naam) && (i < eerste || q.naam === 'oor'));
+  const haar = hoofd.filter(q => !GELAAT.has(q.naam) && !huid.includes(q));
+  const knip = { sy: [1, 'knip', -0.92], py: oog[1] + 1.2 };
+
+  // Het gezicht schuift een fractie mee als iemand opzij kijkt; de ogen gaan nog iets verder.
+  const gezicht = g(
+    { x: [0, 'kx', 1.15], y: [0, 'ky', 0.7] },
+    teken(welke('neus', 'rimpel', 'plooi')),
+    g({ ...knip, x: [0, 'gx', 0.75], y: [0, 'gy', 0.55] }, teken(welke('oog'))),
+    g({ x: [0, 'gx', 0.3], y: [0, 'gy', 0.3, 'knip', 1.5] }, teken(welke('lid'))),
+    g({ y: [0, 'brauw', -1.5] }, teken(welke('brauw'))),
+    praat.length
+      ? [g({ o: [1, 'praat', -6] }, teken(welke('mond', 'lip'))), g({ o: [0, 'praat', 6], sy: [0.45, 'praat', 0.6], py: mond[1] }, teken(praat))]
+      : teken(welke('mond', 'lip')),
+    teken(welke('snor', 'glas', 'bril', 'poot')),
   );
-}
-const BAARD = {
-  punt: k => p('M-21.4 -1C-22.6 13 -11 22 0 33C11 22 22.6 13 21.4 -1C18.4 5 14 6.8 8 5.6C3 4.6 -3 4.6 -8 5.6C-14 6.8 -18.4 5 -21.4 -1Z', k),
-  vol: k => p('M-21.4 -2C-23 14 -14 25.6 0 25.6C14 25.6 23 14 21.4 -2C18.4 5 14 6.8 8 5.6C3 4.6 -3 4.6 -8 5.6C-14 6.8 -18.4 5 -21.4 -2Z', k),
-  stoppel: k => p('M-21 1C-20.6 13 -11 21 0 21C11 21 20.6 13 21 1C18 6.6 13.6 7.6 8 6.4C3 5.4 -3 5.4 -8 6.4C-13.6 7.6 -18 6.6 -21 1Z', k + '@.34'),
-};
+  const nekt = { x: [0, 'leun', 3], r: [0, 'kantel', 7, 'praat', 1.1], px: nek[0], py: nek[1] };
+  const arm = teken(deel('voor')), houding = T.houding, kant = T.kant;
+  // Wie fluistert of iets uitlegt, beweegt zijn hand mee.
+  const hand = !arm.length ? [] : houding === 'fluister' || houding === 'praat' ? [g({ r: [0, 'praat', houding === 'praat' ? 2.4 : -1.6], px: kant * 26, py: -6 }, arm)] : arm;
+  const zwaai = deel('zwaai').length ? g({ r: [0, 'zwaai', 7], px: spil[0], py: spil[1] }, teken(deel('zwaai'))) : null;
+  const [links, rechts] = rust(T);
 
-// hoofd: middelpunt (0,0)
-export function hoofd(o) {
-  const h = o.huid,
-    H = HAAR[o.haar || 'kort'](o.hk, o);
-  const oor = !H.dicht && [
-    g(
-      { x: [0, 'kx', -3.2] },
-      c(-20.6, 1.4, 4.6, h + '-'),
-      c(20.6, 1.4, 4.6, h),
-      c(20.8, 1.6, 2.1, h + '-'),
-      o.oorbel && [c(-20.8, 8.4, 2.4, o.oorbel), c(20.8, 8.4, 2.4, o.oorbel)],
-      o.gehoor && [c(20.6, -1.6, 2.6, 'kobalt'), l('M20 -3C17 -6 15 -4 14.6 0', 'kobalt', 1.3)],
-    ),
+  const achter = [
+    g(nekt, teken(deel('haarachter'))),
+    teken(deel('lijf')),
+    g({ als: 'winter' }, teken(deel('sjaal'))),
+    g(nekt, teken(huid), gezicht, teken(haar)),
+    b(links + 3, -2.6, rechts - links - 6, 12, 0, stof(T.lijf + '-')),
+    houding === 'rand' ? null : hand,
+    zwaai,
   ];
   return {
-    achter: g({ x: [0, 'kx', -1.6] }, H.achter),
-    kop: [
-      oor,
-      c(0, 0, R, h),
-      p(maan(R, 6.4, -5.2, 22), h + '-'),
-      o.baard && g({ x: [0, 'kx', 2.4] }, BAARD[o.baardvorm || 'vol'](o.baard)),
-      gezicht(o),
-      g({ x: [0, 'kx', 1.9], y: [0, 'ky', 0.8] }, H.voor),
-      o.koptel && [
-        l('M-22.6 -2C-24 -22 -12 -29.6 0 -29.6C12 -29.6 24 -22 22.6 -2', o.koptel, 3.6),
-        b(-27.4, -7, 8.6, 16, 4.3, o.koptel + '-'),
-        b(18.8, -7, 8.6, 16, 4.3, o.koptel),
-      ],
-    ],
+    achter: g({ y: [0, 'duik', 108, 'adem', -0.9], r: [0, 'leun', 4], py: 30 }, achter),
+    voor: g({ y: [0, 'duik', 108], o: [1, 'duik', -11] }, b(links - 2.5, 0.1, rechts - links, 2.3, 1.1, 'randje@.26'), houding === 'rand' ? hand : null),
   };
 }
 
-// ---------- kleren van een borstbeeld ----------
-function romp(o) {
-  const k = o.trui,
-    vorm = 'M-37 44C-38 14 -35 -10 -24 -16.6C-18 -20 -11 -22 -7.6 -23.4H7.6C11 -22 18 -20 24 -16.6C35 -10 38 14 37 44Z';
-  const pat = {
-    streep: () =>
-      clip(
-        vorm,
-        [-14, -5, 4, 13, 22, 31].map(y => b(-40, y, 80, 4.4, 0, o.trui2)),
-      ),
-    blok: () =>
-      clip(
-        vorm,
-        [-30, -18, -6, 6, 18, 30].map(x => b(x - 2.2, -26, 4.4, 72, 0, o.trui2 + '@.55')),
-        [-14, -2, 10, 22].map(y => b(-40, y, 80, 4.4, 0, o.trui2 + '@.55')),
-      ),
-    stip: () =>
-      clip(
-        vorm,
-        [-28, -14, 0, 14, 28].flatMap((x, i) => [-12, 2, 16, 30].map(y => c(x + (i % 2 ? 0 : 0), y + (i % 2 ? 7 : 0), 2.7, o.trui2))),
-      ),
-    bloem: () =>
-      clip(
-        vorm,
-        [
-          [-26, -4],
-          [-12, 6],
-          [4, -8],
-          [20, 2],
-          [28, -10],
-          [-20, 16],
-          [12, 18],
-        ].map(([x, y]) =>
-          [0, 72, 144, 216, 288].map(a => c(x + 3 * Math.cos((a * Math.PI) / 180), y + 3 * Math.sin((a * Math.PI) / 180), 2, o.trui2)).concat(c(x, y, 1.6, 'zon')),
-        ),
-      ),
-    hes: () => clip(vorm, b(-27, -26, 7, 72, 0, 'boter'), b(20, -26, 7, 72, 0, 'boter'), b(-40, 6, 80, 7, 0, 'boter')),
-  }[o.patroon];
-  return [
-    b(-8, -34, 16, 20, 7, o.huid + '-'),
-    p(vorm, k),
-    p('M-37 44C-38 14 -35 -10 -24 -16.6C-21 -18.4 -18 -19.6 -15 -20.6C-24 -6 -25 20 -23 44Z', k + '-'),
-    pat && pat(),
-    o.kraag === 'boord'
-      ? p('M-11.6 -23C-8 -14.6 8 -14.6 11.6 -23L8.4 -26C5 -19.6 -5 -19.6 -8.4 -26Z', o.trui2 || k + '+')
-      : o.kraag === 'overhemd'
-        ? [p('M-12 -22.6L-7.4 -27L0 -17L7.4 -27L12 -22.6L6.6 -10.4L0 -17L-6.6 -10.4Z', o.trui2 || '*wit'), l('M0 -15V40', (o.trui2 || k) + '-', 1.3)]
-        : o.kraag === 'capuchon'
-          ? [
-              p('M-19 -20C-15 -30 15 -30 19 -20C14 -9 -14 -9 -19 -20Z', k + '-'),
-              p('M-9 -24.6C-5 -16.6 5 -16.6 9 -24.6L8 -29H-8Z', o.huid + '-'),
-              l('M-5 -13.4V-3M5 -13.4V-4.6', '*wit', 1.7),
-            ]
-          : o.kraag === 'v'
-            ? [p('M-9.4 -23.6L0 -7L9.4 -23.6L7.6 -26H-7.6Z', o.huid), p('M-9.4 -23.6L0 -7L-2 -25H-8.4Z', o.huid + '-')]
-            : o.kraag === 'col'
-              ? b(-10.4, -30, 20.8, 11, 5.4, k + '+')
-              : p('M-9 -23C-6 -16.6 6 -16.6 9 -23L7.6 -27H-7.6Z', o.huid + '-'),
-    o.sjaal &&
-      g(
-        { als: 'winter' },
-        p('M3 -12L17 16L7 21L-5 -9Z', o.sjaal + '-'),
-        l('M9.6 16.6L11.4 21.6M13.6 14.8L15.6 19.6', o.sjaal, 1.6),
-        p('M-17.6 -26C-10 -17 10 -17 17.6 -26C21.6 -18 17 -8.6 0 -7.8C-17 -8.6 -21.6 -18 -17.6 -26Z', o.sjaal),
-        l('M-12 -16.4C-5 -12.6 5 -12.6 12 -16.4', o.sjaal + '+', 1.4),
-      ),
-  ];
-}
-// hand met vingers over de rand; x = midden
-const vingers = (x, h, n = 4) =>
-  g(
-    { x },
-    b(-9.4, -7, 18.8, 10, 5, h),
-    [0, 1, 2, 3].slice(0, n).map(i => b(-9.4 + i * 4.75, -4.6 + (i === 0 || i === 3 ? 0.9 : 0), 4.45, 14.6 - (i === 3 ? 2.2 : i === 0 ? 1 : 0), 2.2, h)),
-    l('M-4.7 .4V6.6M0 0V7M4.75 .4V6.6', h + '-', 0.9),
-    l('M-6.4 -6C-2 -7.4 3 -7.4 7 -6', h + '+', 1.2),
-  );
-
-// ---------- een buur over de schutting ----------
-// geeft { achter, voor }: achter de rand en wat eroverheen hangt. (0,0) = midden op de rand.
-export function buur(o) {
-  const H = hoofd(o),
-    h = o.huid,
-    m = o.mouw || o.trui,
-    y0 = o.kind ? -40 : -50,
-    s = o.kind ? 0.9 : 1;
-  const beweeg = { y: [0, 'duik', 96, 'adem', -1.1], r: [0, 'leun', 5], py: 30 };
-  const kop = { x: [0, 'leun', 4], y: y0, r: [0, 'kantel', 9, 'praat', 1.2], px: 0, py: 18, s };
-  const po = o.houding || 'leun';
-  const V = [],
-    A = [];
-  if (po === 'leun') {
-    // armen over elkaar op de rand
-    V.push(
-      b(-37, -13, 58, 15.6, 7.8, m + '-'),
-      b(-21, -10, 59, 16, 8, m),
-      b(-21, 2.6, 59, 3.4, 1.7, m + '-'),
-      g({ x: -24, y: -2 }, b(-9, -7.4, 16, 13.4, 6.4, h), l('M-8.4 -2.6H-2M-8.6 1H-2.4', h + '-', 1.1)),
-      b(-19.4, -9.6, 3.4, 15.2, 1.7, m + '+'),
-    );
-  } else if (po === 'vingers') V.push(vingers(-22, h), vingers(22, h));
-  else if (po === 'fluister') {
-    // hand naast de mond
-    const z = o.kant || 1;
-    A.push(
-      g(
-        { sx: z },
-        g(
-          { r: [0, 'praat', 3], px: 32, py: -8 },
-          l('M31 -6L41 -20L30 -37', m, 13),
-          l('M31 -6L41 -20', m + '-', 13),
-          g(
-            { x: 26.4, y: -47, r: -14 },
-            b(-6, -10, 11, 20, 5.4, h),
-            b(-6, -15.4, 3.4, 12, 1.7, h),
-            b(-2.3, -17, 3.4, 13, 1.7, h),
-            b(1.5, -15.6, 3.4, 12, 1.7, h),
-            l('M-2.4 -9V-3M1.4 -9V-3', h + '-', 0.9),
-            b(-9, -4, 7, 4, 2, h),
-          ),
-        ),
-      ),
-    );
-    V.push(
-      g(
-        { sx: z },
-        b(-37, -11, 46, 16, 8, m),
-        b(-37, 1.6, 46, 3.4, 1.7, m + '-'),
-        g({ x: 11, y: -3 }, b(-6, -7.4, 17, 13.4, 6.4, h), l('M4 -2.6H10.4M3.6 1H10.6', h + '-', 1.1)),
-      ),
-    );
-  } else if (po === 'zwaai') {
-    const z = o.kant || 1;
-    A.push(
-      g(
-        { sx: z },
-        l('M29 -8L42 -24', m + '-', 13),
-        g(
-          { x: 42, y: -24, r: [8, 'zwaai', 20] },
-          l('M0 0L-1 -27', m, 13),
-          g(
-            { y: -36 },
-            b(-7, -7, 14, 15, 6.6, h),
-            [-5.2, -1.7, 1.8, 5.2].map((x, i) => g({ x, y: -5, r: (i - 1.5) * 7 }, b(-1.8, i === 0 || i === 3 ? -9 : -11, 3.6, 13, 1.8, h))),
-            g({ x: -7, y: 0, r: -42 }, b(-1.8, -8, 3.7, 10, 1.8, h)),
-          ),
-        ),
-      ),
-    );
-    V.push(
-      g(
-        { sx: z },
-        b(-37, -11, 46, 16, 8, m),
-        b(-37, 1.6, 46, 3.4, 1.7, m + '-'),
-        g({ x: 11, y: -3 }, b(-6, -7.4, 17, 13.4, 6.4, h), l('M4 -2.6H10.4M3.6 1H10.6', h + '-', 1.1)),
-      ),
-    );
-  } else if (po === 'mok') {
-    const z = o.kant || 1;
-    V.push(
-      g(
-        { sx: z },
-        b(-37, -11, 44, 16, 8, m),
-        b(-37, 1.6, 44, 3.4, 1.7, m + '-'),
-        g({ x: 9, y: -3 }, b(-6, -7.4, 17, 13.4, 6.4, h), l('M4 -2.6H10.4M3.6 1H10.6', h + '-', 1.1)),
-        l('M36 -5L25 -8', m, 14),
-        g(
-          { x: 21, y: -10 },
-          { ...c(-9.6, -1.6, 5), k: 'wit-', w: 2.8 },
-          b(-8, -11, 17, 18, 4, 'wit'),
-          p('M-8 -7V3A4 4 0 0 0 -4 7H-2V-11H-4A4 4 0 0 0 -8 -7Z', 'wit-'),
-          [
-            [-2.4, 1.6],
-            [0.8, 1.6],
-            [4, 1.6],
-          ].map(([x]) => c(x, -2, 1.3, 'teal')),
-          b(2, -5, 9.6, 11, 4.6, h),
-          l('M3 -1.4H9.6M3 2H9.6', h + '-', 1),
-          g({ o: [0.5, 'tik', 0.3], y: [0, 'tik', -2] }, l('M-2 -16C-5 -20 1 -22 -2 -27M4 -16C1 -20 7 -22 4 -27', '*wit@.7', 2)),
-        ),
-      ),
-    );
-  } else if (po === 'plant') {
-    // iets aanreiken
-    const z = o.kant || 1;
-    V.push(
-      g(
-        { sx: z },
-        b(-37, -11, 42, 16, 8, m),
-        b(-37, 1.6, 42, 3.4, 1.7, m + '-'),
-        g({ x: 7, y: -3 }, b(-6, -7.4, 17, 13.4, 6.4, h)),
-        l('M34 -8L30 -10', m, 14),
-        g(
-          { x: 27, y: -14, r: [0, 'tik', 1.5] },
-          [
-            [-5, -21, -24],
-            [4, -25, 8],
-            [10, -17, 34],
-            [-1, -30, -6],
-            [-10, -13, -50],
-          ].map(([x, y, r], i) => g({ x, y, r }, p('M0 12C-8 4 -7 -8 0 -14C7 -8 8 4 0 12Z', i % 2 ? 'blad' : 'bladl'), l('M0 10V-8', i % 2 ? 'bladd' : 'blad', 1.2))),
-          p('M-11 -8H11L8.4 11A3 3 0 0 1 5.6 13.4H-5.6A3 3 0 0 1 -8.4 11Z', 'zalm'),
-          p('M-11 -8H-3L-3 13.4H-5.6A3 3 0 0 1 -8.4 11Z', 'zalm-'),
-          b(-12.6, -11, 25.2, 6, 2.6, 'zalm+'),
-          b(-15, 1, 9, 11, 4.4, h),
-        ),
-      ),
-    );
+/** Waar de armen op de schutting liggen, van links tot rechts. */
+function rust(T) {
+  const X = [];
+  for (const q of T.delen) {
+    if (q.deel !== 'lijf' && q.deel !== 'voor') continue;
+    const w = q.d.match(GETAL).map(Number);
+    for (let i = 0; i + 1 < w.length; i += 2) if (w[i + 1] > -2.2 && w[i + 1] < 0.6) X.push(w[i]);
   }
-  return {
-    achter: g(
-      beweeg,
-      g(kop, H.achter),
-      romp(o),
-      A.length && !['fluister', 'zwaai'].includes(po) ? A : null,
-      g(kop, H.kop),
-      ['fluister', 'zwaai'].includes(po) ? A : null,
-    ),
-    voor: g({ y: [0, 'duik', 96], o: [1, 'duik', -11] }, V),
-  };
+  return X.length ? [rond(Math.min(...X) * U + 1.5), rond(Math.max(...X) * U - 1.5)] : [-34, 34];
 }
-
-export const BUREN = {
-  bep: {
-    sjaal: 'teal',
-    huid: 'h1',
-    haar: 'knot',
-    hk: 'grijs',
-    brauw: 'grijs-',
-    bril: 'pruim',
-    trui: 'lila',
-    trui2: 'wit',
-    kraag: 'overhemd',
-    oorbel: 'zon',
-    rimpel: 1,
-    houding: 'fluister',
-    kant: 1,
-  },
-  ruud: {
-    sjaal: 'zon',
-    huid: 'h2',
-    haar: 'kort',
-    hk: 'kast',
-    baard: 'kast',
-    baardvorm: 'punt',
-    trui: 'wit',
-    trui2: 'kobalt',
-    patroon: 'streep',
-    kraag: 'boord',
-    brauwvorm: 'dik',
-  },
-  yas: { sjaal: 'lila', huid: 'h3', haar: 'doek', hk: 'perzik', trui: 'teal', brauw: 'bruin' },
-  dwight: { sjaal: 'zon', huid: 'h5', haar: 'fade', hk: 'zwart', trui: 'blauw', trui2: 'wit', kraag: 'v', koptel: 'zalm', brauwvorm: 'dik', brauw: 'zwart' },
-  noor: { sjaal: 'teal', huid: 'h4', haar: 'bolletjes', hk: 'zwart', trui: 'zon', kind: 1, houding: 'vingers' },
-  mei: { sjaal: 'kobalt', huid: 'h1', haar: 'bob', hk: 'zwart', trui: 'roze', kraag: 'col', houding: 'mok' },
-  piet: {
-    sjaal: 'zalm',
-    huid: 'h1',
-    haar: 'kaal',
-    hk: 'wittig',
-    snor: 'wittig',
-    brauw: 'grijs',
-    trui: 'blad',
-    trui2: 'boter',
-    patroon: 'blok',
-    kraag: 'overhemd',
-    rimpel: 1,
-    houding: 'plant',
-  },
-  ayse: { sjaal: 'teal', huid: 'h2', haar: 'krul', hk: 'zwart', trui: 'perzik', trui2: 'wit', patroon: 'stip', oorbel: 'teal', oog: 'lach' },
-  sem: { sjaal: 'zalm', huid: 'h1', haar: 'kuif', hk: 'blond', brauw: 'blond-', trui: 'munt', trui2: 'teal', patroon: 'streep', kind: 1, houding: 'zwaai', kant: 1 },
-  joost: {
-    sjaal: 'teal',
-    huid: 'h2',
-    haar: 'helm',
-    hk: 'bruin',
-    pet: 'zon',
-    baard: 'bruin',
-    baardvorm: 'stoppel',
-    trui: 'zalm',
-    patroon: 'hes',
-    kraag: 'boord',
-    trui2: 'donker',
-    mouw: 'donker',
-  },
-  priya: { sjaal: 'zon', huid: 'h3', haar: 'lang', hk: 'zwart', trui: 'lila', trui2: 'wit', patroon: 'bloem', kraag: 'v', oorbel: 'zon' },
-  ella: { sjaal: 'boter', huid: 'h1', haar: 'staart', hk: 'rood', brauw: 'rood-', trui: 'teal', kraag: 'capuchon', houding: 'zwaai', kant: -1 },
-  win: { sjaal: 'kobalt', huid: 'h5', haar: 'afro', hk: 'zwart', trui: 'roze', trui2: 'wit', patroon: 'bloem', oorbel: 'zon', oog: 'lach' },
-  henk: {
-    sjaal: 'teal',
-    huid: 'h2',
-    haar: 'pet',
-    hk: 'grijs',
-    brauw: 'grijs',
-    pet: 'lei',
-    trui: 'boter',
-    kraag: 'overhemd',
-    trui2: 'wit',
-    bril: 'bruin',
-    gehoor: 1,
-    rimpel: 1,
-  },
-};

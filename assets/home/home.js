@@ -6,10 +6,10 @@
 // assets/street/street.js.
 // Zonder JavaScript, of als de tekeningen niet laden, staat alles als gewone tekst op de pagina.
 
-import { Brush, clamp, lerp, loadStreet, moonAt, paintTile, sunTimes } from "/assets/street/street.js?v=de1f2fd5d2";
-import { day } from "/assets/home/day.js?v=73fe33d8a5";
-import { followPointer } from "/assets/home/neighbours.js?v=56d3b54cd8";
-import { scenes } from "/assets/home/scenes.js?v=83d8d3e984";
+import { Brush, clamp, lerp, loadStreet, moonAt, paintTile, sunTimes } from "/assets/street/street.js?v=4016f7d50b";
+import { day } from "/assets/home/day.js?v=0664d0c144";
+import { followPointer } from "/assets/home/neighbours.js?v=a326a43896";
+import { scenes } from "/assets/home/scenes.js?v=053de23a3c";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -204,7 +204,7 @@ function loop(time) {
   dirty = false;
   if (!reduced && daySection.getBoundingClientRect().bottom > 0) {
     stage.read(position);
-    if (stage.frame((time - t0) / 1000, dt)) dirty = true;
+    if (stage.frame((time - t0) / 1000)) dirty = true;
   }
   if (drawn.frame(reduced ? 2.4 : (time - t0) / 1000)) dirty = true;
   chrome();
@@ -231,7 +231,7 @@ for (const a of $$('a[href^="#"]')) a.addEventListener("click", (e) => {
 });
 
 setReduced(reduced);
-loadStreet("/assets/street/street.json?v=bb03dc399d").then(async () => {
+loadStreet("/assets/street/street.json?v=fdf23d4d6e").then(async () => {
   stage = day({ root: daySection, next: $("#anoniem"), lines, door: () => door, seen, still: () => reduced });
   drawn = scenes({ door: () => door, reaction, still: () => reduced, wake });
   root.classList.add("is-drawn");
@@ -243,7 +243,7 @@ loadStreet("/assets/street/street.json?v=bb03dc399d").then(async () => {
   const anchor = document.getElementById(location.hash.slice(1));
   if (anchor?.dataset.anchor) stage.goTo(anchor.dataset.anchor);
   if (FILMING) {
-    window.__bb = { show: (p, t, dt = 1 / 30) => { stage.read(p); stage.frame(t, dt, Infinity); chrome(); }, stage, drawn, relayout, reduced: setReduced };
+    window.__bb = { show: (p, t) => { stage.read(p); stage.frame(t, Infinity); chrome(); }, stage, drawn, relayout, reduced: setReduced };
     window.__bbReady = true;
     return;
   }

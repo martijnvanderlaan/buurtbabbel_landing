@@ -1,7 +1,7 @@
 // De buren die over een schutting kijken: waar ze naar kijken en hoe ze op de rand leunen.
 // Voor de wandeling (day.js) en voor de stukken daarna (scenes.js).
 
-import { between, clamp, glance, lerp } from "/assets/street/street.js?v=de1f2fd5d2";
+import { between, clamp, glance, lerp, now } from "/assets/street/street.js?v=4016f7d50b";
 
 const { sin } = Math;
 
@@ -23,13 +23,13 @@ export function eyes(x, y, scale, t, seed, still = false) {
 
 /**
  * Tekent een buur tot aan de rand op [y]. Geeft terug wat ervoor hoort: handen en armen op de rand.
- * [up] is hoe ver iemand boven de rand uit is (0 is weggedoken), [hop] een sprongetje in pixels.
+ * [up] is hoe ver iemand boven de rand uit is (0 is weggedoken), [nods] hoe ver de kin zakt bij het knikken. De armen blijven altijd op de rand.
  */
-export function neighbour(brush, who, x, y, scale, { t, seed, light, up = 1, looks, talks = false, hop = 0, pose: more }) {
+export function neighbour(brush, who, x, y, scale, { t, seed, light, up = 1, looks, nods = 0, talks = false, pose: more }) {
   if (up <= 0.01 || x < -90 * scale || x > brush.width + 90 * scale) return null;
   const [ex, ey] = looks;
-  const animate = (pose) => pose.common(t, seed).look(ex * 0.75, ey * 0.6)
-    .set({ gazeX: ex, gazeY: ey, duck: 1 - up, tilt: 0.3 * sin(t * 0.8 + seed * 2), talk: talks ? 0.5 + 0.5 * sin(t * 7.4 + seed) : 0, wave: sin(t * 5.2), ...more });
-  brush.draw(`back_${who}`, x, y - hop, 1.02 * scale, { light, animate });
-  return () => brush.draw(`front_${who}`, x, y - hop, 1.02 * scale, { light, animate });
+  const animate = (pose) => pose.common(t, seed).look(ex * 0.75, ey * 0.6 + nods * 0.5)
+    .set({ gazeX: ex, gazeY: ey, duck: 1 - up, tilt: 0.3 * sin(t * 0.8 + seed * 2), talk: talks ? 0.5 + 0.5 * sin(t * 7.4 + seed) : 0, wave: now(t, 8, 2.8, seed) * sin(t * 4.4), ...more });
+  brush.draw(`back_${who}`, x, y, 1.02 * scale, { light, animate });
+  return () => brush.draw(`front_${who}`, x, y, 1.02 * scale, { light, animate });
 }

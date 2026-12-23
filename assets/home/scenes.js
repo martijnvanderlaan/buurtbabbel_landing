@@ -4,14 +4,14 @@
 // Elk stuk heeft een eigen canvas en tekent alleen als het in beeld is. Met "Beweging uit" staat
 // alles stil; dan tekent een stuk alleen opnieuw als je ergens op tikt.
 
-import { Brush, between, chance, clamp, dutchMinutes, fencePicture, glance, lerp, lightAt, now, seasonOf, smooth, spring, sunAt } from "/assets/street/street.js?v=de1f2fd5d2";
-import { paintBirds, paintTown } from "/assets/home/town.js?v=200e79a07e";
-import { eyes, neighbour, pointer } from "/assets/home/neighbours.js?v=56d3b54cd8";
-import { region } from "/assets/home/region.js?v=3b4c104eca";
+import { Brush, between, chance, clamp, dutchMinutes, fencePicture, layFence, lightAt, now, seasonOf, smooth, spring, sunAt } from "/assets/street/street.js?v=4016f7d50b";
+import { FRONT_DOOR, paintTown, S } from "/assets/home/town.js?v=9604a058a8";
+import { eyes, neighbour, pointer } from "/assets/home/neighbours.js?v=a326a43896";
+import { region } from "/assets/home/region.js?v=e91ce65ff5";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const { abs, floor, max, min, round, sin, PI } = Math;
+const { abs, floor, max, min, round, sign, sin, PI } = Math;
 
 /** Alle stukken samen. [frame] tekent wat in beeld is, en zegt of er nog een beeld nodig is. */
 export function scenes({ door, reaction, still, wake }) {
@@ -44,6 +44,7 @@ export function scenes({ door, reaction, still, wake }) {
 // ---------------------------------------------------------------- jouw voordeur
 
 /** Kies je een andere kleur, dan gaat er een roller over de deur: links naar beneden en rechts weer omhoog. */
+const WALL = "wallStone";
 function house(canvas, { door, still, wake }) {
   let color = door(), before = color, painted = -9, rang = -9, clock = 0;
   canvas.addEventListener("click", () => { rang = clock; wake(); });
@@ -54,8 +55,7 @@ function house(canvas, { door, still, wake }) {
     const { width: W, height: H, ctx } = brush, s = max(H / 322, W / 420), ground = H - 30 * s, x = W / 2, date = new Date(), season = seasonOf(date);
     const fresh = lightAt(34, season, color), old = lightAt(34, season, before), half = 62 * s, high = 236 * s;
     brush.begin({ light: fresh, date, time: t, spare });
-    brush.band(0, ground + 1, "wall1");
-    for (let i = 0; i < 16; i++) { const side = i % 2 ? 1 : -1; brush.band(ground - (30 + 290 * chance(i * 7 + 3)) * s, 7 * s, "wall1-@.34", x + side * (150 + 60 * chance(i * 5 + 1)) * s, x + (side * (150 + 60 * chance(i * 5 + 1)) + 26) * s); }
+    brush.band(0, ground + 1, WALL); brush.band(ground - 26 * s, 26 * s, `${WALL}-`);
     brush.band(ground, 17 * s, "pavement"); brush.band(ground + 17 * s, 4 * s, "kerb"); brush.band(ground + 21 * s, 20 * s, "bikePath");
 
     const since = t - rang, ringing = since < 1.3 && !still();
@@ -81,10 +81,8 @@ function house(canvas, { door, still, wake }) {
       }
       ctx.globalAlpha = 1;
     }
-    brush.draw("laurel", x - 136 * s, ground + 3 * s, s, { animate: (pose) => pose.common(t, 5) });
-    brush.draw("boots", x + 98 * s, ground + 3 * s, s);
-    const [ex, ey] = ringing ? [-0.8, -0.5] : look(canvas, x + 170 * s, ground - 70 * s, 2 * s, t, 3, still());
-    brush.draw("catSit", x + 172 * s, ground + 12 * s, 1.9 * s, { animate: (pose) => pose.common(t, 3).look(ex, ey).set({ tilt: 0.3 * ex }) });
+    brush.draw("laurel", x - 142 * s, ground + 5 * s, s, { animate: (pose) => pose.common(t, 5) });
+    brush.draw("boots", x + 104 * s, ground + 5 * s, s);
 
     function roller(cx, y) {
       const w = half * 0.94;
@@ -126,7 +124,7 @@ function reach(canvas, { door, still, wake }) {
 // ---------------------------------------------------------------- de kaart
 
 /** Waar de buren op de kaart wonen. Tik op een buur en je zoekt daar. */
-const TOWNS = [["ella", "Groningen", 53.219, 6.567, "peach"], ["henk", "Enschede", 52.221, 6.894, "butter"], ["yas", "Utrecht", 52.093, 5.119, "mint"], ["dwight", "Rotterdam", 51.922, 4.481, "butter"], ["win", "Eindhoven", 51.441, 5.478, "blue"], ["piet", "Middelburg", 51.499, 3.614, "mint"], ["mei", "Alkmaar", 52.632, 4.75, "pink"], ["ruud", "Maastricht", 50.849, 5.691, "butter"]];
+const TOWNS = [["ella", "Groningen", 53.219, 6.567, "tintPeach"], ["henk", "Enschede", 52.221, 6.894, "tintButter"], ["yas", "Utrecht", 52.093, 5.119, "tintGreen"], ["dwight", "Rotterdam", 51.922, 4.481, "tintButter"], ["win", "Eindhoven", 51.441, 5.478, "tintBlue"], ["piet", "Middelburg", 51.499, 3.614, "tintGreen"], ["mei", "Alkmaar", 52.632, 4.75, "tintPink"], ["ruud", "Maastricht", 50.849, 5.691, "tintButter"]];
 
 /** Nederland, getekend door één week bekendmakingen: elke stip is er een. Zoek je een plek, dan valt daar een speld. */
 function land(canvas, { still, wake }) {
@@ -189,8 +187,8 @@ function land(canvas, { still, wake }) {
       if (!still()) ctx.rotate(0.04 * sin(t * 1.3 + i * 1.9));
       ctx.fillStyle = "#0B7670"; pin(ctx, r); ctx.fill();
       ctx.beginPath(); ctx.arc(0, 0, r * 0.86, 0, 2 * PI); ctx.fillStyle = light.named(tint); ctx.fill(); ctx.clip();
-      const f = (r * 0.86) / 33;
-      ctx.translate(0, 44 * f); ctx.scale(f, f);
+      const f = (r * 0.86) / 38;
+      ctx.translate(0, 53 * f); ctx.scale(f, f);
       brush.figure(`back_${who}`, (pose) => pose.common(t, i + 21).look(ex * 0.75, ey * 0.6).set({ gazeX: ex, gazeY: ey, talk: now(t, 9, 1.6, i + 4) > 0.2 ? 0.5 + 0.5 * sin(t * 8) : 0, tilt: 0.3 * sin(t * 0.8 + i) }), { alpha: faded ? 0.25 : 1 });
       ctx.restore();
     });
@@ -217,17 +215,17 @@ function land(canvas, { still, wake }) {
 
 // ---------------------------------------------------------------- de buren die reageren
 
-/** Tik je op een reactie, dan doen de buren boven de kaart hem na. */
+/** Tik je op een reactie, dan doen de buren boven de kaart mee. */
 function reactors(canvas, { reaction, still }) {
   const CAST = ["ruud", "noor", "priya"];
   let seen = reaction.at, since = -9;
   const ACTS = {
-    like: (t) => ({ brow: 0.6, lookY: 0.35 * sin(t * 9) }),
-    celebrate: (t, i) => ({ brow: 0.7, talk: 0.6, hop: abs(sin(t * 7 + i)) * 12 }),
+    like: (t) => ({ brow: 0.5, lookY: 0.32 * sin(t * 7) }),
+    celebrate: (t, i) => ({ brow: 0.6, talk: 0.6, nods: abs(sin(t * 5 + i)) }),
     support: (t, i) => ({ lean: [1, 0, -1][i] * 0.9, tilt: [1, 0.4, -1][i] * 0.7 }),
     love: (t, i) => ({ blink: 1, tilt: i % 2 ? 0.7 : -0.7, brow: 0.3 }),
     sad: () => ({ brow: -0.9, gazeY: 0.9, lookY: 0.9, tilt: -0.5 }),
-    funny: (t, i) => ({ talk: 0.7 + 0.3 * sin(t * 17 + i), blink: 0.9, brow: 0.5, hop: abs(sin(t * 11 + i)) * 5 }),
+    funny: (t, i) => ({ talk: 0.7 + 0.3 * sin(t * 13 + i), blink: 0.9, brow: 0.4, nods: 0.6 * abs(sin(t * 8 + i)) }),
   };
   return {
     paint(brush, t, spare) {
@@ -238,10 +236,10 @@ function reactors(canvas, { reaction, still }) {
       // De kaart is hun schutting: wat onder de rand zit, zie je niet.
       ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, edge + 0.5); ctx.clip();
       const fronts = CAST.map((who, i) => {
-        const x = W * [0.17, 0.5, 0.83][i], { hop = 0, ...act } = share > 0 ? ACTS[reaction.kind](t, i) : {}, set = {};
+        const x = W * [0.17, 0.5, 0.83][i], { nods = 0, ...act } = share > 0 ? ACTS[reaction.kind](t, i) : {}, set = {};
         for (const name in act) set[name] = act[name] * share;
         const down = 0.3 * between(0, 0.6, now(t, 8, 2.6, i + 2));
-        return neighbour(brush, who, x, edge, s, { t, seed: i + 31, light, looks: share > 0 ? [0, 0.1] : look(canvas, x, edge - 50 * s, s, t, i + 31, still()), hop: hop * s * share, pose: { tilt: 0.3 * sin(t * 0.8 + i * 2) * (1 - share), brow: down, ...set } });
+        return neighbour(brush, who, x, edge, s, { t, seed: i + 31, light, looks: share > 0 ? [0, 0.1] : look(canvas, x, edge - 50 * s, s, t, i + 31, still()), nods: nods * share, pose: { tilt: 0.3 * sin(t * 0.8 + i * 2) * (1 - share), brow: down, ...set } });
       });
       ctx.restore();
       for (const front of fronts) front?.();
@@ -263,39 +261,35 @@ function reactors(canvas, { reaction, still }) {
 // ---------------------------------------------------------------- boven de daken, achter de waslijn
 
 function roofs() {
-  const ROOFS = [["terrace", -888], ["terrace3", -764], ["terrace5", -640], ["terrace2", -516], ["terrace7", -392], ["townhouse2", -286], ["terrace4", -176], ["terrace6", 14], ["terrace3", 138], ["terrace", 262], ["terrace5", 452], ["terrace7", 576], ["terrace2", 700], ["terrace4", 824]];
+  const ROOFS = ["terrace3", "terrace5", "terrace2", "terrace7", "terrace4", "terrace6", "terrace3", "terrace", "terrace5", "terrace7", "terrace2", "terrace4", "terrace6", "terrace"], WIDE = 250 * S;
   return {
     paint(brush, t, spare) {
-      const { width: W, height: H } = brush, k = clamp(W / 900, 1, 1.6), ground = H + 142 * k, date = new Date(), season = seasonOf(date), light = lightAt(34, season), X = (x) => W / 2 + x * k;
+      const { width: W, height: H } = brush, k = clamp(W / 900, 1, 1.6), ground = H + 150 * k, date = new Date(), season = seasonOf(date), light = lightAt(34, season), X = (x) => W / 2 + x * k;
       brush.begin({ light, date, time: t, course: 0.6, spare });
       brush.sky(H, { k, course: 0.68, elevation: W < 700 ? 12 : 46, low: 150 });
-      [[-0.44, 0.2, 0.9], [-0.1, 0.12, 0.66], [0.2, 0.26, 0.8], [0.46, 0.1, 0.7]].forEach(([x, y, s], i) => brush.draw("cloud", W * (0.5 + (((x + 0.6 + t * 0.0016 * (1 + i * 0.3)) % 1.3) - 0.6)), H * y + 30, s * k));
-      paintBirds(brush, { k, ground: H + 20, season, time: t, high: H / 420 / k });
-      for (const [x, s] of [[-80, 0.9], [-70, 0.7], [364, 0.86]]) brush.draw(x === 364 ? "treeRound" : "tree", X(x), ground, s * k, { seed: 3 });
-      ROOFS.forEach(([name, x], i) => brush.draw(name, X(x), ground, 0.44 * k, { seed: i }));
-      brush.draw("catSit", X(66), ground - 179 * k, 0.44 * k, { seed: 3 });
+      [[-0.44, 0.16, 0.8], [0.12, 0.1, 0.62], [0.5, 0.24, 0.7]].forEach(([x, y, s], i) => brush.draw("cloud", W * (0.5 + (((x + 0.6 + t * 0.0014 * (1 + i * 0.3)) % 1.3) - 0.6)), H * y + 30, s * k));
+      brush.draw("church", X(-34), ground, 0.86 * k);
+      // Twee rijen daken, met ertussen een straat.
+      ROOFS.forEach((name, i) => brush.draw(name, X((i - 7) * WIDE + (i < 7 ? -66 : 24)), ground, S * k, { seed: i }));
     },
   };
 }
 
 // ---------------------------------------------------------------- de post, boven het aanmelden per mail
 
-/** Ella brengt de brief naar jouw voordeur, in de kleur die je eerder koos. De kat zit al klaar. */
+/** De postbode brengt de brief naar jouw voordeur, in de kleur die je eerder koos. */
 function post(canvas, { door, still }) {
   return {
     paint(brush, t, spare) {
       const { width: W, height: H } = brush, s = (H - 30) / 300, ground = H - 30 - 17 * s, x = W * 0.55, date = new Date(), season = seasonOf(date), light = lightAt(34, season, door());
       brush.begin({ light, date, time: t, spare });
-      brush.band(0, ground + 1, "wall1");
-      for (let i = 0; i < 22; i++) brush.band(ground - (24 + 250 * chance(i * 7 + 3)) * s, 7 * s, "wall1-@.34", W * chance(i * 5 + 1), W * chance(i * 5 + 1) + 26 * s);
+      brush.band(0, ground + 1, WALL); brush.band(ground - 26 * s, 26 * s, `${WALL}-`);
       brush.band(ground, H - ground, "pavement");
       brush.draw("frontDoor", x, ground, s, { light, then: (pose) => pose.set({ paper: 0 }) });
-      brush.draw("boots", x + 98 * s, ground + 3 * s, s);
-      if (W > 460) brush.draw("laurel", x + 180 * s, ground + 3 * s, s, { animate: (pose) => pose.common(t, 7) });
-      // Ze houdt de brief omhoog; de kat houdt haar in de gaten.
+      if (W > 460) brush.draw("laurel", x + 178 * s, ground + 5 * s, s, { animate: (pose) => pose.common(t, 7) });
+      // Af en toe steekt de postbode de brief naar voren: is die voor jou?
       const shows = still() ? 1 : now(t, 7, 3.2, 5), [ex, ey] = shows > 0 ? [0.75, 0] : look(canvas, x - 124 * s, ground - 190 * s, 2 * s, t, 71, still());
-      brush.draw("postie", x - 124 * s, ground + 12 * s, 2.02 * s, { animate: (pose) => pose.common(t, 71).look(ex, ey).set({ shoulder1: -16 * shows, talk: shows ? 0.5 + 0.5 * sin(t * 7) : 0, brow: 0.4 * shows }) });
-      brush.draw("catSit", x + 56 * s, ground + 14 * s, 1.7 * s, { animate: (pose) => pose.common(t, 9).look(-0.9, -0.5).set({ tilt: -0.3 }) });
+      brush.draw("postie", x - 128 * s, ground + 12 * s, 2.16 * s, { animate: (pose) => pose.common(t, 71).stand().look(ex, ey).set({ shoulder1: -10 * shows, talk: shows ? 0.5 + 0.5 * sin(t * 7) : 0 }) });
     },
   };
 }
@@ -313,8 +307,8 @@ function asks(canvas, { still, wake }) {
       const { width: W, height: H, ctx } = brush, s = clamp(H / 190, 1, 1.5), top = H - 62 * s, date = new Date(), season = seasonOf(date), light = lightAt(34, season);
       brush.begin({ light, date, time: t, course: 0.4, spare });
       brush.sky(top, { k: s, course: 0.45, elevation: 34, low: 60 });
-      brush.draw("cloud", W * 0.3, top - 104 * s, 0.8 * s); brush.draw("cloud", W * 0.86, top - 128 * s, 0.6 * s);
-      brush.draw("skyline", W / 2 - 330 * s, top + 4 * s, 0.42 * s); brush.draw("church", W * 0.42, top + 4 * s, 0.46 * s); brush.draw("treeRound", W * 0.5, top + 6 * s, 0.7 * s); brush.draw("treeColumn", W * 0.95, top + 6 * s, 0.7 * s, { seed: 2 });
+      for (const [name, x] of [["skyline", -400], ["skyline2", -80]]) brush.draw(name, W / 2 + x * s, top + 4 * s, 0.5 * s);
+      brush.draw("church", W * 0.46, top + 4 * s, 0.4 * s);
       const box = asked && canvas.getBoundingClientRect(), item = asked?.getBoundingClientRect();
       const fronts = CAST.map(([who, at], i) => {
         const x = W * at, to = item && [clamp((item.left + 80 - box.left - x) / (200 * s), -1, 1), clamp((item.top + 30 - box.top - top + 50 * s) / (200 * s), -1, 1)];
@@ -322,7 +316,6 @@ function asks(canvas, { still, wake }) {
       });
       ctx.drawImage(planks(brush, s), 0, top, W, H - top);
       for (const front of fronts) front?.();
-      brush.draw("catSleep", W * 0.5, top + 1.5 * s, 0.9 * s, { seed: 4 });
     },
   };
   function planks(brush, s) {
@@ -334,9 +327,10 @@ function asks(canvas, { still, wake }) {
 
 // ---------------------------------------------------------------- het slot: de straat van dit moment
 
-/** De straat zoals hij er nu uitziet, met alle buren. In het midden is een plek vrij: die is voor jou. */
+/** De straat zoals hij er nu uitziet. In het midden van de schutting is een plek vrij, en de koffie staat klaar: die is voor jou. */
 function finale(canvas, { door, still, wake }) {
-  const CAST = ["bep", "dwight", "yas", "sem", "noor", "piet", "priya", "joost", "mei", "henk", "ella", "ruud", "win", "ayse"], section = canvas.parentElement;
+  // Twee keer twee buren op een breed scherm, op een telefoon aan elke kant een. Plek is het deel van de breedte vanaf het midden.
+  const CAST = { wide: [["henk", -0.35], ["ella", -0.215], ["bep", 0.2], ["win", 0.335]], tall: [["ella", -0.31], ["bep", 0.31]] }, section = canvas.parentElement;
   let k = 1, kn = 1, plank = 44, top = 0, picture = null, address = "", lit = "", began = null, cheer = -9, clock = 0;
   for (const link of $$(".store, .qr", section)) link.addEventListener("pointerenter", () => { cheer = clock; wake(); });
 
@@ -370,20 +364,18 @@ function finale(canvas, { door, still, wake }) {
     planks(brush, close);
     brush.begin({ light, date, clock: minutes, time: t, course, spare });
     brush.sky(ground, { k, course, elevation, date, sunFrom: 0.12, sunTo: 0.88, low: 130 });
-    paintBirds(brush, { k, ground, season, time: t });
-    paintTown(brush, { cam: W / k > 760 ? 2790 : 3226, k, middle: W / 2, ground, hour: minutes / 60, season, time: t });
+    paintTown(brush, { cam: FRONT_DOOR.x, k, middle: W * (W < 700 ? 0.6 : 0.53), ground, hour: minutes / 60, season, time: t });
 
-    const spots = floor(W / (74 * kn) + 0.15), half = min(7, floor((spots - 1) / 2)), step = W / (2 * half + 1), cheers = t - cheer < 1.8, fronts = [];
-    for (let i = 0; i < 2 * half; i++) {
-      const side = i % 2 ? 1 : -1, place = floor(i / 2) + 1, x = W / 2 + side * place * step, who = CAST[i];
-      const up = still() ? 1 : smooth((t - began - 0.3 - place * 0.12) / 0.5), away = performance.now() - pointer.at > 4000;
-      // Als er niets beweegt, kijken ze af en toe naar de lege plek.
-      const looks = !still() && away && now(t, 11, 3.4, i) > 0.3 ? [-side * 0.9, 0.15] : look(canvas, x, top - 60 * kn, kn, t, i + 61, still());
-      fronts.push(neighbour(brush, who, x, top, kn, { t, seed: i + 61, light: close, up, looks, talks: cheers, hop: cheers ? abs(sin(t * 9 + i)) * 9 * kn : 0, pose: { brow: cheers ? 0.8 : 0 } }));
-    }
-    for (let x = picture.from; x < W; x += picture.wide) ctx.drawImage(picture.whole, x, top, picture.wide, picture.high);
+    const cheers = t - cheer < 1.8, away = still() || performance.now() - pointer.at > 4000, cast = W < 700 ? CAST.tall : CAST.wide;
+    const fronts = cast.map(([who, at], i) => {
+      const x = W * (0.5 + at), side = sign(at), up = still() ? 1 : smooth((t - began - 0.3 - i * 0.14) / 0.6), talks = !still() && !cheers && floor(t / 5.4) % cast.length === i && t % 5.4 < 2.2;
+      // Als er niets beweegt, kijken ze af en toe naar de lege plek. Wijs je de knop aan, dan kijken ze allemaal.
+      const looks = cheers || (away && !still() && now(t, 11, 3.4, i) > 0.3) ? [-side * 0.9, 0.15] : look(canvas, x, top - 60 * kn, kn, t, i + 61, still());
+      return neighbour(brush, who, x, top, kn, { t, seed: i + 61, light: close, up, looks, talks, nods: cheers ? abs(sin((t - cheer) * 5.2)) : 0, pose: { brow: cheers ? 0.7 : 0 } });
+    });
+    layFence(ctx, picture.whole, { ...picture, top, width: W });
     for (const front of fronts) front?.();
-    brush.draw(cheers || elevation > -4 ? "catSit" : "catSleep", W / 2, top + 1.5 * kn, 0.9 * kn, { light: close, animate: (pose) => pose.common(t, 3).look(glance(t, 3)).set({ tilt: 0.3 * glance(t, 3) }) });
+    brush.draw("mug", W / 2, top + 1.5 * kn, 1.15 * kn, { light: close, animate: (pose) => pose.common(t, 3) });
   }
   return { fitted, paint };
 }
