@@ -100,6 +100,27 @@ export const scenes = [
       },
     ],
   })),
+  // Uit de app: de buurt is al bekend, tenzij wij hem niet kennen.
+  {
+    path: `/weekoverzicht#van=app&buurt=${PLACE.place}`,
+    answers: open,
+    steps: [
+      { also: "Middelland, Rotterdam" },
+      {
+        do: async (page) => {
+          await page.getByLabel("Je e-mailadres").fill("test@buurtbabbel.app");
+          await page.getByLabel("Ja, stuur mij het weekoverzicht").check();
+          await click("Meld me aan")(page);
+        },
+        see: "Nog één stap: kijk in je mail",
+      },
+    ],
+  },
+  {
+    path: `/weekoverzicht#van=app&buurt=${PLACE.place}`,
+    answers: { ...open, [`GET /email/preview/${PLACE.place}`]: refuse(404, "place") },
+    steps: [{ also: "Je postcode" }],
+  },
   // In het weekend: de anderen hebben de mail van deze week al.
   {
     path: "/weekoverzicht",
