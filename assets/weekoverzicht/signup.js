@@ -78,7 +78,7 @@ const markup = (id, level) => `
     </div>
   </div>`;
 
-function mount(box, { state, testing, nextMailOn }) {
+function mount(box, { state, testing, nextMailOn, atOnce }) {
   const id = ++blocks;
   const from = box.dataset.bbFrom || "website";
   const bare = "bbBare" in box.dataset;
@@ -91,7 +91,8 @@ function mount(box, { state, testing, nextMailOn }) {
   let place = null;
 
   part("test").hidden = !testing;
-  if (nextMailOn) part("first").textContent = `Je eerste overzicht komt ${dayOf(nextMailOn)}.`;
+  if (atOnce) part("first").textContent = "Het overzicht van deze week krijg je dan meteen.";
+  else if (nextMailOn) part("first").textContent = `Je eerste overzicht komt ${dayOf(nextMailOn)}.`;
   if (bare) {
     part("head").remove();
   } else {
@@ -249,22 +250,27 @@ function exampleOf({ title, meta }) {
   const name = document.createElement("strong");
   const about = document.createElement("span");
   name.textContent = title;
-  about.textContent = meta;
+  about.textContent = whole(meta);
   line.append(name, about);
   return line;
 }
+
+/** Houdt een getal bij zijn woord op dezelfde regel: "do 24 dec", "1,6 km". De mail doet dat ook. */
+const whole = (text) => text
+  .replace(/(\d) (?=(?:km|m|uur|jan|feb|mrt|apr|mei|jun|jul|aug|sep|okt|nov|dec)\b)/g, "$1\u00A0")
+  .replace(/\b(ma|di|wo|do|vr|za|zo) (?=\d)/g, "$1\u00A0");
 
 // De andere pagina's met een blok melden hun bezoek zelf.
 if (document.body.dataset.page === "weekoverzicht") send("$pageview");
 
 const boxes = [...document.querySelectorAll("[data-bb-weekoverzicht]")];
 if (boxes.length > 0) {
-  const { open, reason, nextMailOn } = (await call("GET", "/email/signup")).data ?? { reason: "paused" };
+  const { open, reason, nextMailOn, atOnce } = (await call("GET", "/email/signup")).data ?? { reason: "paused" };
   const testing = reason === "test" && new URLSearchParams(location.search).has("proef");
   const state = open || testing ? "open" : reason;
   for (const box of boxes) {
     if (state !== "open" && !("bbTell" in box.dataset)) continue;
-    mount(box, { state, testing, nextMailOn });
+    mount(box, { state, testing, nextMailOn, atOnce });
     box.closest("[data-bb-weekoverzicht-around]")?.removeAttribute("hidden");
   }
 }
