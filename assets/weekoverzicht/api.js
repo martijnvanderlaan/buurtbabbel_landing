@@ -60,6 +60,30 @@ export function dayOf(date) {
 /** "Middelland, Rotterdam", of alleen de plaats als die hetzelfde heet. */
 export const placeOf = ({ name, town }) => (town && town !== name ? `${name}, ${town}` : name);
 
+/**
+ * Laat van deze delen van een pagina er één zien; zet daarna de aandacht erop.
+ *
+ * Wat plaatsmaakt is meteen uit beeld, maar bestaat nog een tel. Verdwijnt de knop waar iemand net
+ * op drukte in hetzelfde moment als de aandacht verspringt, dan is een schermlezer de draad kwijt
+ * en leest hij het nieuwe deel niet voor: zo gehoord met Orca, in Firefox en in Chrome.
+ *
+ * Een deel is een section, een form, een knop of iets met een role. Een kale div kent een
+ * schermlezer niet: Firefox maakt hem dan bij het verbergen opnieuw, met de knop erin.
+ */
+export function showOnly(parts, shown) {
+  for (const part of parts) {
+    if (part === shown) {
+      part.classList.remove("wo-leaving");
+      part.hidden = false;
+    } else if (!part.hidden) {
+      part.classList.add("wo-leaving");
+      setTimeout(() => {
+        if (part.classList.contains("wo-leaving")) part.hidden = true; // anders is het intussen weer nodig
+      }, 100);
+    }
+  }
+}
+
 /** Een knop die bezig is: hij zegt het, en een tweede klik doet niets. */
 export async function whileBusy(button, label, work) {
   if (button.getAttribute("aria-disabled") === "true") return;

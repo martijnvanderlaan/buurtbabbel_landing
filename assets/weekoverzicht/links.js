@@ -7,7 +7,7 @@
 // een gekopieerd adres niets weggeeft. Openen verandert nooit iets: virusscanners openen elke
 // link in een mail. Alleen een knop telt.
 
-import { call, dayOf, placeOf, problem, send, whileBusy } from "/assets/weekoverzicht/api.js?v=8ed795d5f0";
+import { call, dayOf, placeOf, problem, send, showOnly, whileBusy } from "/assets/weekoverzicht/api.js?v=16a98bd0f9";
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -29,10 +29,14 @@ let shown = null;
 
 /** Laat één stand van de pagina zien; na een klik gaat de aandacht naar de kop ervan. */
 function show(state, { quietly = false } = {}) {
-  for (const section of $$("[data-state]")) section.hidden = section.dataset.state !== state;
+  const states = $$("[data-state]");
   shown = $(`[data-state="${state}"]`);
   complain("");
-  if (quietly) return;
+  if (quietly) {
+    for (const each of states) each.hidden = each !== shown;
+    return;
+  }
+  showOnly(states, shown);
   shown.querySelector("h1").focus({ preventScroll: true });
   scrollTo({ top: 0 });
 }
@@ -124,9 +128,9 @@ function unsubscribePage() {
   for (const button of $$("[data-reason]")) {
     button.addEventListener("click", () => {
       send("weekoverzicht_left", { reason: button.dataset.reason });
-      $("[data-reasons]").hidden = true;
-      $("[data-thanks]").hidden = false;
-      $("[data-thanks]").focus();
+      const thanks = $("[data-thanks]");
+      showOnly([$("[data-reasons]"), thanks], thanks);
+      thanks.focus();
     });
   }
 
@@ -216,9 +220,10 @@ function settingsPage() {
   // Wat er staat, is weer anders dan wat we hebben bewaard.
   form.addEventListener("input", () => say(""));
 
-  $("[data-move]").addEventListener("click", (event) => {
-    event.currentTarget.hidden = true;
-    $("[data-moving]").hidden = false;
+  // De knop "Andere postcode", en het veld dat ervoor in de plaats komt.
+  const [move, moving] = [$("[data-move]"), $("[data-moving]")];
+  move.addEventListener("click", () => {
+    showOnly([move, moving], moving);
     postcode.focus();
   });
 
@@ -244,10 +249,9 @@ function settingsPage() {
     }
     place = answer.data.place;
     fill({ place: placeOf(answer.data) });
-    $("[data-moving]").hidden = true;
-    $("[data-move]").hidden = false;
-    $("[data-move]").focus();
-    say("Klik op Bewaar, dan geldt je nieuwe plek.");
+    showOnly([move, moving], move);
+    move.focus();
+    say(`Klik op Bewaar, dan is ${placeOf(answer.data)} je nieuwe plek.`);
   }
 
   on("save", "Even bewaren…", async () => {
