@@ -51,6 +51,21 @@ const stays = async (page) => {
   if (moved > 0.1) throw new Error(`de pagina verspringt tijdens het laden: ${moved.toFixed(2)}`);
 };
 
+/** De balk met Bewaar blijft in beeld. Wie met Tab door de keuzes loopt, moet zien waar hij is. */
+const inSight = async (page) => {
+  await page.evaluate(() => { scrollTo(0, 0); document.activeElement.blur(); });
+  for (let i = 0; i < 40; i++) {
+    await page.keyboard.press("Tab");
+    const under = await page.evaluate(() => {
+      const at = document.activeElement;
+      if (at === document.body || at.closest(".save")) return null;
+      const [place, bar] = [at.getBoundingClientRect(), document.querySelector(".save").getBoundingClientRect()];
+      return place.bottom > bar.top && place.top < bar.bottom ? at.closest("label")?.innerText ?? at.innerText : null;
+    });
+    if (under) throw new Error(`met Tab onder de balk: ${under}`);
+  }
+};
+
 const open = {
   "GET /email/signup": OPEN,
   "POST /email/place": PLACE,
@@ -215,6 +230,7 @@ export const scenes = [
     steps: [
       { see: "Je weekoverzicht", also: "Middelland, Rotterdam" },
       { do: (page) => page.getByText("Welke soorten activiteiten").first().click(), also: "Kunst en cultuur" },
+      { do: inSight },
       {
         do: async (page) => {
           await click("Andere postcode")(page);

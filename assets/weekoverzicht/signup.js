@@ -173,7 +173,7 @@ function mount(box, { state, testing, nextMailOn, atOnce }) {
     event.preventDefault();
     wrong(postcode, "");
     if (!POSTCODE.test(postcode.value)) {
-      wrong(postcode, "Vul je postcode in: vier cijfers en twee letters, zoals 3021 CA.");
+      wrong(postcode, "Vul je postcode in: vier cijfers en twee letters, zoals 3021\u00A0CA.");
       return;
     }
     whileBusy(event.submitter ?? placeForm.querySelector("button"), "Even kijken…", async () => {

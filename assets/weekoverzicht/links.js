@@ -236,7 +236,7 @@ function settingsPage() {
     const answer = await call("POST", "/email/place", { body: { postcode: postcode.value.trim() } });
     if (!answer.ok) {
       wrong.textContent = answer.code === "place"
-        ? "Deze postcode kennen we niet. Het zijn vier cijfers en twee letters, zoals 3021 CA."
+        ? "Deze postcode kennen we niet. Het zijn vier cijfers en twee letters, zoals 3021\u00A0CA."
         : problem(answer);
       postcode.setAttribute("aria-invalid", "true");
       postcode.focus();

@@ -182,12 +182,15 @@ h2 { font-size: clamp(30px, 4vw, 44px); line-height: 1.05; margin-bottom: 14px; 
 .group .wo-check small { font-weight: 400; }
 .group .wo-hint { margin: 2px 0 6px; }
 .group .wo-row { margin-top: 10px; }
+.group .wo-row .wo-button { margin-top: 0; }
+.group [data-moving] { margin-top: 14px; }
 .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
 .two .wo-check:nth-of-type(2) { border-top: 0; }
 .more { margin-top: 6px; border-top: 1px solid var(--wo-line); }
 .more summary { padding: 14px 0 10px; color: var(--wo-link); font-weight: 600; cursor: pointer; }
 /* De knop blijft in beeld. De tekst erboven begint pas waar de achtergrond dicht is: anders loopt hij door de keuzes heen. */
 .save { position: sticky; bottom: 0; margin: -14px calc(-1 * var(--gutter)) 0; padding: 26px var(--gutter) max(14px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--wo-paper) 22px); }
+html:has(.save) { scroll-padding-bottom: 160px; }   /* met Tab komt een keuze boven de balk in beeld, niet eronder */
 .save .wo-button { width: 100%; margin: 0; }
 .save p { padding: 0 4px; text-align: center; }
 .saved { margin: 0; color: var(--wo-link); font-weight: 700; text-wrap: balance; }
