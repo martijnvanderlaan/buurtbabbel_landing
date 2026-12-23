@@ -85,6 +85,9 @@ a { color: var(--brand-deep); }
 .source { margin: 0; font-weight: 700; }
 .source a { text-decoration: none; }
 .source a::after { content: " \2197"; }
+.more { margin: 14px 0 0; font-weight: 700; }         /* naar een andere pagina van deze site */
+.more a { display: inline-block; padding: 6px 0; }
+.more-alone { margin: 0; padding: 4px 0; text-align: center; }
 
 .list { list-style: none; margin: 0; padding: 0; }
 .list li + li { border-top: 1px solid var(--line); }

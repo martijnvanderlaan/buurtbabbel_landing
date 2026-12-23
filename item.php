@@ -9,7 +9,7 @@ declare(strict_types=1);
  * er waarschijnlijk niet op en gaat de bezoeker door naar de store.
  */
 
-require __DIR__ . '/share/lib.php';
+require __DIR__ . '/places/lib.php';
 
 // Soort en code komen uit het pad (/e/<code> of /n/<code>), niet uit de querystring:
 // die hangt .htaccess erachter (QSA), dus een eigen ?c= of ?k= zou anders voorgaan.
@@ -77,6 +77,8 @@ $isPast = $found && $kind === 'event' && $status === 'past';
 // Uit het weekoverzicht per mail. Wie dat leest, heeft de app vaak niet en wil naar de activiteit
 // zelf: de site van de organisator staat voorop, dan de agenda, en de app pas daarna.
 $fromMail = $found && $kind === 'event' && ($_GET['via'] ?? null) === 'mail';
+// De buurtpagina van de plek waar dit speelt: ook zonder app is daar de rest te zien.
+$placePage = $found && BB_PLACES_ON ? bb_place_named((string) ($item['place'] ?? ''), (string) ($item['city'] ?? '')) : null;
 
 // Tekst onder de titel in WhatsApp, iMessage en andere voorbeeldkaarten.
 if ($found) {
@@ -88,7 +90,7 @@ if ($found) {
     $image = BB_API . '/public/items/' . rawurlencode($code) . '/card.png';
     $imageAlt = trim($title . ($lead !== '' ? ', ' . $lead : ''));
 } else {
-    $description = 'Alle events en nieuws uit je buurt op één plek. Gratis, zonder account.';
+    $description = 'Events, nieuws en wat de gemeente van plan is, bij jou in de buurt. Gratis, zonder account.';
     $image = BB_SITE . '/assets/share/uitnodiging.png?v=2';
     $imageAlt = 'BuurtBabbel: weet wat er speelt in je buurt';
 }
@@ -148,8 +150,8 @@ $pageTitle = $found ? $title . ' · BuurtBabbel' : ($gone ? 'Niet meer beschikba
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/share/share.css?v=3">
-<script src="/assets/share/share.js?v=3" defer></script>
+<link rel="stylesheet" href="/assets/share/share.css?v=deba21e1aa">
+<script src="/assets/share/share.js?v=465743a8ce" defer></script>
 </head>
 <body data-page="<?= $isOpenHost ? 'open_fallback' : 'share_item' ?>">
 <?= bb_json_block($data) ?>
@@ -233,7 +235,12 @@ $pageTitle = $found ? $title . ' · BuurtBabbel' : ($gone ? 'Niet meer beschikba
       <li><a data-cta="upcoming_item" href="<?= bb_h($nextUrl) ?>"><span class="list-title"><?= bb_h((string) ($next['title'] ?? '')) ?></span><span class="list-meta"><?= bb_h((string) ($next['when'] ?? '')) ?></span></a></li>
 <?php endforeach; ?>
     </ul>
+<?php if ($placePage !== null): ?>
+    <p class="more"><a data-cta="place_page" href="/<?= bb_h($placePage['path']) ?>">Alles <?= bb_h($placePage['in']) ?></a></p>
+<?php endif; ?>
   </section>
+<?php elseif ($placePage !== null): ?>
+  <p class="more more-alone"><a data-cta="place_page" href="/<?= bb_h($placePage['path']) ?>">Kijk wat er nog meer speelt <?= bb_h($placePage['in']) ?></a></p>
 <?php endif; ?>
 
   <section class="cta">
@@ -258,6 +265,9 @@ $pageTitle = $found ? $title . ' · BuurtBabbel' : ($gone ? 'Niet meer beschikba
 <?php if ($gone): ?>
     <h1 class="title">Dit is niet meer beschikbaar</h1>
     <p class="body">Het <?= $kind === 'news' ? 'bericht' : 'event' ?> is verlopen of verwijderd. In BuurtBabbel zie je wat er nu speelt in je buurt.</p>
+<?php if (BB_PLACES_ON): ?>
+    <p class="more"><a data-cta="place_search" href="/in-de-buurt">Zoek je stad, dorp of wijk</a></p>
+<?php endif; ?>
 <?php else: ?>
     <h1 class="title">Even geen verbinding</h1>
     <p class="body">We kunnen dit <?= $kind === 'news' ? 'bericht' : 'event' ?> nu niet laden. Probeer het zo nog eens, of bekijk het in de app.</p>
@@ -271,7 +281,7 @@ $pageTitle = $found ? $title . ' · BuurtBabbel' : ($gone ? 'Niet meer beschikba
     </div>
   </section>
 <?php endif; ?>
-  <p class="about"><?= bb_mark_svg('#0B7670', 34) ?><span>BuurtBabbel: alle events en nieuws uit je buurt op één plek. Gratis, zonder account.</span></p>
+  <p class="about"><?= bb_mark_svg('#0B7670', 34) ?><span>BuurtBabbel: events, nieuws en wat de gemeente van plan is, bij jou in de buurt. Gratis, zonder account.</span></p>
 </main>
 <footer class="foot">
   <a href="/">buurtbabbel.app</a><span aria-hidden="true"> · </span><a href="/privacy">Privacy</a>
