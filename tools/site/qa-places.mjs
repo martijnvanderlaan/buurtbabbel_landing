@@ -77,6 +77,7 @@ export async function checkPlaces({ browser, views, openTab, audit, fail }) {
 
     backend.broken = true;
     await badAnswers({ evening, days, check });
+    await comesBack({ browser, base: evening, backend, dir, check }).catch((error) => fail(`buurtpagina's, comesBack: ${String(error).split("\n")[0]}`));
     await lookAt(evening, ["/schiedam", "/zwolle"]);
   } finally {
     sites.forEach((one) => one.stop());
@@ -134,6 +135,25 @@ async function badAnswers({ evening, days, check }) {
   check("het overzicht blijft bij een storing", (await get(`${evening}/in-de-buurt`)).status === 200);
   const tooOld = await get(`${days}/schiedam`);
   check(`een lijst van drie dagen oud is ${tooOld.status}`, tooOld.status === 503);
+}
+
+/** "Even geen lijst" maakt plaats voor de pagina zodra de backend weer antwoordt, zonder dat iemand iets doet. */
+async function comesBack({ browser, base, backend, dir, check }) {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const heading = () => page.textContent("h1");
+  await page.clock.install();
+  await page.goto(`${base}/delft`);
+  check("zonder lijst staat er dat hij vanzelf komt", (await page.textContent("[data-again]")).includes("vanzelf"));
+  await Promise.all([page.waitForResponse((answer) => answer.status() === 503), page.clock.runFor(10_000)]);
+  check(`zolang de backend zwijgt blijft het "Even geen lijst" (${await heading()})`, (await heading()) === "Even geen lijst");
+
+  backend.broken = false;
+  rmSync(join(dir, "buurtbabbel-places-1", "backend-pause")); // anders vraagt de site het pas na tien echte seconden
+  await Promise.all([page.waitForEvent("load"), page.clock.runFor(10_000)]);
+  check(`daarna komt de pagina vanzelf (${await heading()})`, (await heading()).includes("in Delft"));
+  backend.broken = true;
+  await context.close();
 }
 
 async function look(context, label, url, { openTab, audit, fail }) {

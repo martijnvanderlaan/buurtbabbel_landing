@@ -115,6 +115,7 @@ h1 { max-width: 18em; margin: .15rem 0 .5rem; font: 800 clamp(2.05rem, 1.45rem +
 
 .lead { max-width: 34rem; font-size: 1.125rem; text-wrap: pretty; }
 .band .onward { margin-top: 1rem; }
+.again { max-width: 34rem; margin-top: .75rem; font-size: 1rem; }
 .band .button-white { background: #fff; color: #04615C; }
 
 /* ---------- de pagina ---------- */
