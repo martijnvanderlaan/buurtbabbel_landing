@@ -231,7 +231,7 @@ for (const a of $$('a[href^="#"]')) a.addEventListener("click", (e) => {
 });
 
 setReduced(reduced);
-loadStreet("/assets/street/street.json?v=c82f94a931").then(async () => {
+loadStreet("/assets/street/street.json?v=bb03dc399d").then(async () => {
   stage = day({ root: daySection, next: $("#anoniem"), lines, door: () => door, seen, still: () => reduced });
   drawn = scenes({ door: () => door, reaction, still: () => reduced, wake });
   root.classList.add("is-drawn");

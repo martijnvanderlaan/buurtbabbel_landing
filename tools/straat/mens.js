@@ -527,7 +527,7 @@ export function buur(o) {
       g(kop, H.kop),
       ['fluister', 'zwaai'].includes(po) ? A : null,
     ),
-    voor: g({ y: [0, 'duik', 96], o: [1, 'duik', -3] }, V),
+    voor: g({ y: [0, 'duik', 96], o: [1, 'duik', -11] }, V),
   };
 }
 
