@@ -35,6 +35,14 @@ const fromApp = arrival.get("van") === "app";
 const followed = /^[\w-]{22}$/.test(arrival.get("buurt") ?? "") ? arrival.get("buurt") : null;
 if (fromApp || followed) history.replaceState(null, "", location.pathname + location.search);
 
+// Wie in de app nog eens op de regel tikt, komt in Safari op hetzelfde tabblad uit. Alleen het stuk
+// achter het # is dan anders, en dat laadt niets: hij zou de vorige buurt zien. Dus opnieuw, van boven af.
+addEventListener("hashchange", () => {
+  if (!location.hash.startsWith("#van=app")) return;
+  history.scrollRestoration = "manual";
+  location.reload();
+});
+
 const PLACE_PROBLEMS = {
   place: "Deze postcode kennen we niet. Klopt hij? Het zijn vier cijfers en twee letters.",
 };
