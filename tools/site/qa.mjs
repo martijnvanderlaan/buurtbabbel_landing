@@ -135,6 +135,8 @@ async function visit(context, name, { path, answers, only, steps }) {
       label = `${name} ${path} "${also ?? see}"`;
       if (see) await page.getByRole("heading", { name: see, exact: true }).waitFor({ timeout: 5000 });
       if (also) await page.getByText(also).first().waitFor({ timeout: 5000 });
+      // Wat plaatsmaakte, is een tel later echt weg (showOnly in assets/weekoverzicht/api.js).
+      await page.waitForFunction(() => !document.querySelector(".wo-leaving:not([hidden])"), null, { timeout: 5000 });
       await page.evaluate(() => document.fonts.ready);
       await audit(page, label, only ? { include: [[only]] } : undefined);
       const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

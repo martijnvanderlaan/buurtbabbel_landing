@@ -18,7 +18,7 @@
 // proef is het alleen te zien met ?proef achter het adres; dan krijgen alleen onze eigen
 // testadressen mail.
 
-import { call, dayOf, placeOf, problem, send, whileBusy } from "/assets/weekoverzicht/api.js?v=8ed795d5f0";
+import { call, dayOf, placeOf, problem, send, showOnly, whileBusy } from "/assets/weekoverzicht/api.js?v=16a98bd0f9";
 
 /** Welke tekst bij het vinkje staat; docs/weekoverzicht.md in de app-repo houdt elke versie bij. */
 const TEXT_VERSION = "2026-12";
@@ -72,8 +72,8 @@ const markup = (id, level) => `
       <p class="wo-wrong" id="wo-postcode-wrong-${id}" role="alert"></p>
     </form>
     <form data-part="address" novalidate hidden>
-      <div class="wo-found" data-part="found" role="group" aria-label="Je buurt" tabindex="-1">
-        <p class="wo-place"><strong data-part="name"></strong> <button class="wo-link" type="button" data-part="other">Andere postcode</button></p>
+      <div class="wo-found" data-part="found" role="group" aria-labelledby="wo-name-${id}" tabindex="-1">
+        <p class="wo-place"><strong id="wo-name-${id}" data-part="name"></strong> <button class="wo-link" type="button" data-part="other">Andere postcode</button></p>
         <p class="wo-count" data-part="count" role="status"></p>
         <ul class="wo-examples" data-part="examples" hidden></ul>
         <p class="wo-elsewhere" data-part="elsewhere" hidden>In <span data-part="town"></span> zelf vonden we deze week geen activiteiten. Ken je een agenda die we missen? Mail de link naar <a class="wo-link" href="mailto:contact@buurtbabbel.app">contact@buurtbabbel.app</a>.</p>
@@ -121,9 +121,7 @@ function mount(box, { state, testing, nextMailOn, atOnce }) {
   }
 
   // Eén van de drie: de postcode, het adres, of wat je nu moet doen.
-  function only(shown) {
-    for (const each of [placeForm, addressForm, done]) each.hidden = each !== shown;
-  }
+  const only = (shown) => showOnly([placeForm, addressForm, done], shown);
 
   function wrong(field, text) {
     const line = box.querySelector(`#${field.getAttribute("aria-describedby").split(" ").pop()}`);
