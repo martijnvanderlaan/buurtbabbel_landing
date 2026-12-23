@@ -74,6 +74,11 @@ a { color: var(--brand-deep); }
   letter-spacing: -0.01em;
   margin: 0 0 8px;
   overflow-wrap: anywhere;
+  /* "Kerstvakantieprogramma" past op een telefoon niet op één regel: breken op een lettergreep,
+     maar alleen in woorden die echt lang zijn. Safari kent daarvoor alleen zijn eigen namen. */
+  -webkit-hyphens: auto; hyphens: auto;
+  hyphenate-limit-chars: 16 9 7;
+  -webkit-hyphenate-limit-before: 9; -webkit-hyphenate-limit-after: 7;
 }
 .subtitle { font: 800 21px/1.2 "Gabarito", "Figtree", system-ui, sans-serif; margin: 0 0 10px; }
 .meta { margin: 0 0 12px; color: var(--ink-meta); font-weight: 600; }
@@ -85,7 +90,7 @@ a { color: var(--brand-deep); }
 .source { margin: 0; font-weight: 700; }
 .source a { text-decoration: none; }
 .source a::after { content: " \2197"; }
-.more { margin: 14px 0 0; font-weight: 700; }         /* naar een andere pagina van deze site */
+.more { margin: 14px 0 0; font-weight: 700; text-wrap: balance; }   /* naar een andere pagina van deze site */
 .more a { display: inline-block; padding: 6px 0; }
 .more-alone { margin: 0; padding: 4px 0; text-align: center; }
 

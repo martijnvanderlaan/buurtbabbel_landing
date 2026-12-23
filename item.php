@@ -150,7 +150,7 @@ $pageTitle = $found ? $title . ' · BuurtBabbel' : ($gone ? 'Niet meer beschikba
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/share/share.css?v=deba21e1aa">
+<link rel="stylesheet" href="/assets/share/share.css?v=7ca524f655">
 <script src="/assets/share/share.js?v=0933ff6daf" defer></script>
 </head>
 <body data-page="<?= $isOpenHost ? 'open_fallback' : 'share_item' ?>">
