@@ -1,0 +1,535 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * Buurtpagina's: van blokken (places/page.php) naar HTML.
+ *
+ * Alle tekst van buiten gaat door bb_h(). Een adres van buiten wordt alleen een
+ * link als bb_web_url() het goedkeurt. De pagina werkt zonder JavaScript: alles
+ * wat openklapt is <details>, en elke regel is een gewone link.
+ */
+
+require_once __DIR__ . '/page.php';
+
+const BB_POSTHOG_KEY = 'phc_t4n24ihnpAisjjniwUQ6CgUPYaKo7XC8wq4tEny8yikF';
+const BB_CONTACT = 'contact@buurtbabbel.app';
+const BB_DRAWINGS = '00dd6d6fd5';   // versie van alle tekeningen samen; npm run build houdt hem bij
+
+function bb_mailto(string $subject, string $body = ''): string
+{
+    return 'mailto:' . BB_CONTACT . '?subject=' . rawurlencode($subject) . ($body === '' ? '' : '&body=' . rawurlencode($body));
+}
+
+/** Koppen die elke pagina van dit deel van de site stuurt. */
+function bb_places_headers(bool $index, int $seconds, bool $askLocation = false): void
+{
+    // Op een testserver praat het aanmeldblok van het weekoverzicht met de backend op deze computer.
+    $api = BB_API . (PHP_SAPI === 'cli-server' ? ' http://127.0.0.1:5080' : '');
+    header('Content-Type: text/html; charset=utf-8');
+    header("Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://eu.i.posthog.com "
+        . $api . "; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+    header('Permissions-Policy: camera=(), microphone=(), geolocation=' . ($askLocation ? '(self)' : '()'));
+    header('Cache-Control: ' . ($seconds > 0 ? 'public, max-age=' . $seconds : 'no-store'));
+    if (!$index) {
+        header('X-Robots-Tag: noindex');
+    }
+}
+
+/** @param array{title: string, description: string, canonical: ?string, index: bool, page: string, share?: string, mail?: bool, search?: bool, data?: array<string, mixed>, crumbs?: list<array{name: string, path: ?string}>} $head */
+function bb_head(array $head): void
+{
+    $canonical = $head['canonical'] === null ? null : BB_SITE . $head['canonical'];
+    ?>
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title><?= bb_h($head['title']) ?></title>
+<meta name="description" content="<?= bb_h($head['description']) ?>">
+<meta name="robots" content="<?= $head['index'] ? 'index, follow, max-image-preview:large' : 'noindex, follow' ?>">
+<meta name="theme-color" content="#0B7670">
+<?php if ($canonical !== null): ?>
+<link rel="canonical" href="<?= bb_h($canonical) ?>">
+<meta property="og:url" content="<?= bb_h($canonical) ?>">
+<?php endif; ?>
+<link rel="icon" href="/assets/share/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/share/icon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BuurtBabbel">
+<meta property="og:locale" content="nl_NL">
+<meta property="og:title" content="<?= bb_h($head['share'] ?? $head['title']) ?>">
+<meta property="og:description" content="<?= bb_h($head['description']) ?>">
+<meta property="og:image" content="<?= BB_SITE ?>/assets/share/uitnodiging.png?v=2">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="BuurtBabbel: weet wat er speelt in je buurt">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/places/places.css?v=2c80e2e550">
+<?php if ($head['search'] ?? false): ?>
+<link rel="stylesheet" href="/assets/places/search.css?v=8a880aed22">
+<?php endif; ?>
+<script src="/assets/share/share.js?v=465743a8ce" defer></script>
+<script src="/assets/places/places.js?v=522dfe3bc2" defer></script>
+<?php if ($head['mail'] ?? false): ?>
+<link rel="stylesheet" href="/assets/weekoverzicht/form.css?v=dc149de250">
+<script type="module" src="/assets/weekoverzicht/signup.js?v=1b5e8d4fad"></script>
+<?php endif; ?>
+<?php if (($head['crumbs'] ?? []) !== []): ?>
+<script type="application/ld+json"><?= bb_breadcrumbs($head['crumbs']) ?></script>
+<?php endif; ?>
+</head>
+<body data-page="<?= bb_h($head['page']) ?>">
+<?= bb_json_block(['page' => $head['page'], 'posthogKey' => BB_POSTHOG_KEY] + ($head['data'] ?? [])) ?>
+
+<a class="skip" href="#inhoud">Naar de inhoud</a>
+<?php
+}
+
+function bb_breadcrumbs(array $crumbs): string
+{
+    $items = [];
+    foreach ($crumbs as $i => $crumb) {
+        $items[] = array_filter([
+            '@type' => 'ListItem', 'position' => $i + 1, 'name' => $crumb['name'],
+            'item' => $crumb['path'] === null ? null : BB_SITE . $crumb['path'],
+        ], static fn (mixed $value): bool => $value !== null);
+    }
+    return (string) json_encode(
+        ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => $items],
+        JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
+    );
+}
+
+/** De balk met het merk, in de zeegroene kop van elke pagina. */
+function bb_bar(?string $openHref): void
+{
+    ?>
+    <div class="bar">
+      <a class="brand" href="/" aria-label="BuurtBabbel, naar de homepage"><?= bb_mark_svg('currentColor', 44) ?><span class="wordmark">buurtbabbel</span></a>
+<?php if ($openHref !== null): ?>
+      <a class="bar-open" id="bb-open-top" data-cta="open_app_top" href="<?= bb_h($openHref) ?>">Open de app</a>
+<?php endif; ?>
+    </div>
+<?php
+}
+
+/** Het adres van de tekening van een plek: de eigen vorm tussen die van de buren. "nederland" is het hele land. */
+function bb_drawing(string $path): string
+{
+    return '/assets/places/vorm/' . str_replace('/', '-', $path) . '.svg?v=' . BB_DRAWINGS;
+}
+
+// ---------------------------------------------------------------- een regel
+
+function bb_row_html(array $row, string $block): void
+{
+    $when = $row['when'] ?? $row['time'] ?? null;
+    ?>
+          <li class="row<?= ($row['time'] ?? null) !== null ? ' row-timed' : '' ?>">
+<?php if ($when !== null): ?>
+            <p class="row-when"><?php if (($row['datetime'] ?? null) !== null): ?><time datetime="<?= bb_h($row['datetime']) ?>"><?= bb_h($when) ?></time><?php else: ?><?= bb_h($when) ?><?php endif; ?></p>
+<?php endif; ?>
+            <div class="row-body">
+<?php if ($row['url'] !== null): ?>
+              <a class="row-title" href="<?= bb_h($row['url']) ?>" rel="noopener" data-row="<?= bb_h($block) ?>"<?= ($row['lang'] ?? null) !== null ? ' lang="' . bb_h($row['lang']) . '"' : '' ?>><?= bb_h($row['title']) ?></a>
+<?php else: ?>
+              <p class="row-title"<?= ($row['lang'] ?? null) !== null ? ' lang="' . bb_h($row['lang']) . '"' : '' ?>><?= bb_h($row['title']) ?></p>
+<?php endif; ?>
+<?php
+    $facts = array_map('bb_h', $row['meta']);
+    if ($row['source'] !== null) {
+        $facts[] = '<span class="row-source">' . bb_h($row['source']) . '</span>';
+    }
+    if ($facts !== [] || $row['labels'] !== []): ?>
+              <p class="row-meta"><?= $facts === [] ? '' : '<span>' . implode(' <span aria-hidden="true">·</span> ', $facts) . '</span>' ?><?php foreach ($row['labels'] as $label): ?> <span class="tag"><?= bb_h($label) ?></span><?php endforeach; ?></p>
+<?php endif; ?>
+<?php if ($row['due'] !== null): ?>
+              <p class="row-due"><?= bb_h($row['due']) ?></p>
+<?php endif; ?>
+            </div>
+          </li>
+<?php
+}
+
+function bb_rows_html(array $rows, string $block): void
+{
+    if ($rows === []) {
+        return;
+    }
+    echo "        <ul class=\"rows\">\n";
+    foreach ($rows as $row) {
+        bb_row_html($row, $block);
+    }
+    echo "        </ul>\n";
+}
+
+function bb_parts_html(array $parts, string $block): void
+{
+    foreach ($parts as $part) {
+        if ($part['heading'] !== null) {
+            echo '        <p class="untimed">' . bb_h($part['heading']) . "</p>\n";
+        }
+        bb_rows_html($part['rows'], $block);
+    }
+}
+
+function bb_fold(string $label, ?int $count, callable $body): void
+{
+    ?>
+        <details class="fold">
+          <summary><span><?= bb_h($label) ?><?php if ($count !== null): ?> <span class="fold-count">(<?= $count ?>)</span><?php endif; ?></span></summary>
+<?php $body(); ?>
+        </details>
+<?php
+}
+
+function bb_group_html(array $group, string $block, array $page, int $level = 3): void
+{
+    if ($group['heading'] !== null) {
+        echo "        <h{$level} class=\"day\">" . bb_h($group['heading']) . "</h{$level}>\n";
+    }
+    if ($group['note'] !== null) {
+        echo '        <p class="note">' . bb_h($group['note']) . "</p>\n";
+    }
+    bb_parts_html($group['parts'], $block);
+    if ($group['more'] !== null) {
+        bb_fold($group['more']['label'], null, static fn () => bb_parts_html($group['more']['parts'], $block));
+    }
+    if ($group['left'] > 0) {
+        bb_left_html($group['left'], $page);
+    }
+}
+
+/** In een grote stad past niet alles op één pagina. */
+function bb_left_html(int $left, array $page, string $where = ''): void
+{
+    echo '        <p class="note">En nog ' . $left . ' andere' . match (true) {
+        $page['wijken'] => '. <a href="#verder">Kies je wijk</a> om te zien wat dichtbij is.',
+        default => ($where === '' ? '. Zoveel past er niet op één pagina.' : $where),
+    } . "</p>\n";
+}
+
+// ---------------------------------------------------------------- een blok
+
+function bb_block_html(array $block, array $page): void
+{
+    $id = $block['id'];
+    ?>
+    <section class="card card-<?= bb_h($block['type']) ?>" aria-labelledby="<?= bb_h($id) ?>"<?= $block['type'] === 'street' ? ' data-nosnippet' : '' ?>>
+      <h2 id="<?= bb_h($id) ?>" tabindex="-1"><?= bb_h($block['heading']) ?></h2>
+<?php if (($block['intro'] ?? null) !== null): ?>
+      <p class="intro"><?= bb_h($block['intro']) ?></p>
+<?php endif; ?>
+<?php
+    switch ($block['type']) {
+        case 'agenda':
+            foreach ($block['groups'] as $group) {
+                bb_group_html($group, $id, $page);
+            }
+            if (isset($block['link'])) {
+                echo '        <p class="onward"><a href="/' . bb_h($block['link']['path']) . '">' . bb_h($block['link']['label']) . "</a></p>\n";
+            }
+            break;
+        case 'folds':
+            foreach ($block['folds'] as $fold) {
+                bb_fold($fold['label'], $fold['count'], static function () use ($fold, $id, $page): void {
+                    foreach ($fold['groups'] as $group) {
+                        bb_group_html($group, $id, $page);
+                    }
+                });
+            }
+            break;
+        case 'news':
+        case 'announced':
+            bb_rows_html($block['rows'], $id);
+            if ($block['more'] !== null) {
+                bb_fold($block['more']['label'], null, static fn () => bb_rows_html($block['more']['rows'], $id));
+            }
+            break;
+        case 'street':
+            bb_street_html($block, $page);
+            break;
+        case 'tip':
+            echo '        <p class="onward"><a class="button" data-cta="tip" href="' . bb_h(bb_mailto('Tip: agenda ' . $page['place']['in'])) . "\">Geef een tip</a></p>\n";
+            break;
+        case 'follow':
+            bb_follow_html($page);
+            break;
+    }
+    echo "    </section>\n";
+}
+
+function bb_street_html(array $block, array $page): void
+{
+    bb_rows_html($block['rows'], $block['id']);
+    if ($block['more'] !== null) {
+        bb_fold($block['more']['label'], null, static fn () => bb_rows_html($block['more']['rows'], $block['id']));
+    }
+    if ($block['building'] !== null) {
+        if ($block['building']['streets'] === []) {
+            echo '        <p class="note">' . bb_h($block['building']['label']) . ".</p>\n";
+        } else {
+            bb_fold($block['building']['label'], null, static function () use ($block): void {
+                echo '          <p class="streets">' . implode(', ', array_map('bb_h', $block['building']['streets'])) . ".</p>\n";
+            });
+        }
+    }
+    if ($block['left'] > 0) {
+        bb_left_html($block['left'], $page, '. Die staan op <a href="https://www.overheid.nl/berichten-over-uw-buurt" rel="noopener">overheid.nl</a>.');
+    }
+    ?>
+        <p class="small">BuurtBabbel is geen overheid en vat dit kort samen. Alleen de tekst op <a href="https://www.overheid.nl/berichten-over-uw-buurt" rel="noopener">overheid.nl</a> geldt. Gaat er iets over jou of je huis? <a href="/bronnen#weghalen">Zo is het weg</a>.</p>
+<?php
+}
+
+function bb_follow_html(array $page): void
+{
+    $links = $page['links'];
+    ?>
+      <p class="intro">In de app zie je elke dag wat er nieuw is om je heen, tot op de straat. Gratis voor iPhone en Android, zonder account.</p>
+      <p class="actions">
+        <a class="button" id="bb-open" data-cta="follow_place" href="<?= bb_h($links['download']) ?>">Volg <?= bb_h(bb_spoken($page['place'])) ?> in de app</a>
+      </p>
+      <div class="desktop" id="bb-desktop" hidden>
+        <div class="qr" id="bb-qr" data-url="<?= bb_h(BB_SITE . $links['download']) ?>" role="img" aria-label="QR-code naar de app"></div>
+        <div>
+          <p>Scan met je telefoon, of kies je store:</p>
+          <p class="stores">
+            <a class="store" data-cta="app_store" data-platform="ios" href="<?= bb_h($links['appStore']) ?>">App Store</a>
+            <a class="store" data-cta="play_store" data-platform="android" href="<?= bb_h($links['play']) ?>">Google Play</a>
+          </p>
+        </div>
+      </div>
+      <p class="share" id="bb-share" hidden>
+        <button class="button button-quiet" type="button" data-title="<?= bb_h($page['question']) ?>" data-url="<?= bb_h(BB_SITE . '/' . $page['place']['path']) ?>">Deel deze pagina</button>
+        <span class="share-done" role="status"></span>
+      </p>
+<?php
+}
+
+// ---------------------------------------------------------------- de hele pagina
+
+/** De links naar de app: een plek met een code gaat in de app meteen open met de vraag om hem te volgen. */
+function bb_app_links(array $place, ?string $code): array
+{
+    $query = array_filter(['b' => $code, 'utm_medium' => 'buurtpagina', 'utm_campaign' => 'buurtpagina']);
+    $link = '/download' . ($code === null ? '' : '?b=' . $code);
+    $play = bb_play_url('buurtpagina', 'buurtpagina', $link);
+    return [
+        'download' => '/download?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986),
+        'open' => 'https://' . BB_OPEN_HOST . '/download?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986),
+        'intent' => bb_android_intent_url($link, $play),
+        'appStore' => bb_app_store_url('buurtpagina'),
+        'play' => $play,
+    ];
+}
+
+/**
+ * Op een breed scherm staan er twee kolommen naast elkaar. Wat later is, komt onder de kortste: anders
+ * blijft er bij een drukke stad een halve pagina leeg. De hoogte is een schatting in regels.
+ */
+function bb_later_right(array $groups): bool
+{
+    $lines = static function (array $blocks): float {
+        $sum = 0.0;
+        foreach ($blocks as $block) {
+            $sum += 1.5 + (($block['intro'] ?? null) === null ? 0 : 1) + ($block['type'] === 'follow' ? 5 : 0) + 0.8 * count($block['folds'] ?? []);
+            $sum += count($block['rows'] ?? []) + (($block['more'] ?? null) === null ? 0 : 0.8) + (($block['building'] ?? null) === null ? 0 : 2);
+            foreach ($block['groups'] ?? [] as $group) {
+                $sum += ($group['heading'] === null ? 0 : 0.7) + ($group['more'] === null ? 0 : 0.8);
+                foreach ($group['parts'] as $part) {
+                    $sum += count($part['rows']) + ($part['heading'] === null ? 0 : 0.6);
+                }
+            }
+        }
+        return $sum;
+    };
+    return $lines($groups['now']) > $lines($groups['side']);
+}
+
+function bb_place_html(array $page): void
+{
+    $place = $page['place'];
+    $parent = bb_parent($place);
+    $crumbs = [['name' => 'In de buurt', 'path' => '/in-de-buurt']];
+    if ($parent !== null) {
+        $crumbs[] = ['name' => $parent['name'], 'path' => '/' . $parent['path']];
+    }
+    $meta = bb_place_meta($place, $page['index']);
+    bb_head($meta + [
+        'share' => $page['question'],
+        'canonical' => '/' . $place['path'], 'index' => $page['index'], 'page' => 'plaats', 'mail' => true,
+        'crumbs' => [...$crumbs, ['name' => $place['name'], 'path' => null]],
+        'data' => ['place' => $place['path'], 'placeKind' => $place['kind'], 'links' => $page['links']],
+    ]);
+    ?>
+<header class="band">
+  <div class="band-in">
+    <img class="outline" src="<?= bb_h(bb_drawing($place['path'])) ?>" alt="" width="1000" height="1000">
+<?php bb_bar('#volg'); ?>
+    <nav class="crumbs" aria-label="Kruimelpad"><?= implode(' <span aria-hidden="true">/</span> ', array_map(static fn (array $c): string => '<a href="' . bb_h($c['path']) . '">' . bb_h($c['name']) . '</a>', $crumbs)) ?></nav>
+    <h1><?= bb_h($page['question']) ?></h1>
+    <p class="updated"><time datetime="<?= bb_h($page['today']) ?>"><?= bb_h($page['todayName']) ?></time><?= $page['updated']['text'] === '' ? '' : ', ' . bb_h($page['updated']['text']) ?></p>
+<?php if ($page['jumps'] !== []): ?>
+    <nav class="jumps" aria-label="Ga naar">
+      <ul>
+<?php foreach ($page['jumps'] as $jump): ?>
+        <li><a href="#<?= bb_h($jump['id']) ?>"><?= bb_h($jump['label']) ?></a></li>
+<?php endforeach; ?>
+      </ul>
+    </nav>
+<?php endif; ?>
+  </div>
+</header>
+<main class="page page-<?= bb_h($page['layout']) ?>" id="inhoud">
+<?php if ($page['updated']['warning'] !== null): ?>
+  <p class="warning"><?= bb_h($page['updated']['warning']) ?></p>
+<?php endif; ?>
+  <div class="cols<?= bb_later_right($page['groups']) ? ' cols-later-right' : '' ?>">
+<?php foreach ($page['groups'] as $name => $blocks): if ($blocks === []) { continue; } ?>
+    <div class="col col-<?= bb_h($name) ?>">
+<?php foreach ($blocks as $block) { bb_block_html($block, $page); } ?>
+    </div>
+<?php endforeach; ?>
+  </div>
+<?php
+    bb_mail_html($page);
+    bb_onward_html($page, $parent);
+    bb_about_html($place);
+    ?>
+</main>
+<?php
+    bb_footer_html();
+}
+
+/**
+ * Het weekoverzicht per mail (assets/weekoverzicht/signup.js). Het blok blijft weg zolang aanmelden dicht
+ * is. Een wijk of dorp geeft zijn eigen code mee. Een hele gemeente is te groot voor één mail over je
+ * buurt, dus daar vraagt het blok een postcode.
+ */
+function bb_mail_html(array $page): void
+{
+    $place = $page['place'];
+    $about = $place['kind'] === 'gemeente' || $page['code'] === null ? ''
+        : ' data-bb-place="' . bb_h($page['code']) . '" data-bb-name="' . bb_h($place['name']) . '"';
+    echo "  <div class=\"mail\" data-bb-weekoverzicht-around hidden>\n    <div data-bb-weekoverzicht data-bb-from=\"buurtpagina\"{$about}></div>\n  </div>\n";
+}
+
+/** Zoeken op stad, dorp of wijk. Zonder JavaScript een gewoon formulier; places.js zoekt mee terwijl je typt. */
+function bb_search_html(string $query = '', ?array $hits = null): void
+{
+    ?>
+    <form class="search" action="/in-de-buurt" role="search" data-place-search>
+      <label for="q">Stad, dorp of wijk</label>
+      <div class="search-field">
+        <input id="q" name="q" type="search" value="<?= bb_h($query) ?>" maxlength="60" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" required>
+        <button class="search-go" type="submit">Zoek</button>
+      </div>
+      <p class="search-status" role="status"><?= $hits === null ? '' : ($hits === [] ? 'Die plek kennen we niet. Probeer de naam van je stad of gemeente.' : 'Bedoel je een van deze plekken?') ?></p>
+      <ul class="hits" data-hits<?= ($hits ?? []) === [] ? ' hidden' : '' ?>>
+<?php foreach ($hits ?? [] as $hit): ?>
+        <li><a href="/<?= bb_h($hit['path']) ?>"><?= bb_h($hit['name']) ?> <span><?= bb_h($hit['where']) ?></span></a></li>
+<?php endforeach; ?>
+      </ul>
+      <button class="search-near" type="button" data-near hidden>Gebruik mijn locatie</button>
+    </form>
+<?php
+}
+
+/** De kop van een pagina die niet over één plek gaat. */
+function bb_plain_band(string $heading, string $lead, ?callable $more = null): void
+{
+    ?>
+<header class="band band-plain">
+  <div class="band-in">
+    <img class="outline" src="<?= bb_h(bb_drawing('nederland')) ?>" alt="" width="1000" height="1000">
+<?php bb_bar(null); ?>
+    <h1><?= bb_h($heading) ?></h1>
+    <p class="lead"><?= bb_h($lead) ?></p>
+<?php if ($more !== null) { $more(); } ?>
+  </div>
+</header>
+<?php
+}
+
+/** De backend antwoordt niet en er is geen bewaarde kopie. */
+function bb_down_html(array $place): void
+{
+    bb_head(bb_place_meta($place, false) + ['canonical' => '/' . $place['path'], 'index' => true, 'page' => 'plaats_storing', 'data' => ['place' => $place['path'], 'placeKind' => $place['kind']]]);
+    bb_plain_band('Even geen lijst', 'We kunnen de agenda van ' . bb_spoken($place) . ' nu niet laden. Probeer het over een paar minuten nog eens.', static function () use ($place): void {
+        echo '    <p class="onward"><a class="button button-white" href="/' . bb_h($place['path']) . "\">Probeer opnieuw</a></p>\n";
+    });
+    echo "<main class=\"page\" id=\"inhoud\"></main>\n";
+    bb_footer_html();
+}
+
+/** Verder kijken: de wijken of dorpen van deze gemeente, de buren en de weg naar elke andere plek. */
+function bb_onward_html(array $page, ?array $parent): void
+{
+    $place = $page['place'];
+    $list = static function (array $links): void {
+        echo "      <ul class=\"links\">\n";
+        foreach ($links as $link) {
+            echo '        <li><a href="/' . bb_h($link['path']) . '">' . bb_h($link['name']) . "</a></li>\n";
+        }
+        echo "      </ul>\n";
+    };
+    ?>
+  <section class="onward-block" aria-labelledby="verder">
+    <h2 id="verder" tabindex="-1"><?= $page['wijken'] ? 'Kies je wijk' : 'Verder kijken' ?></h2>
+<?php if ($page['within'] !== []): ?>
+<?php if (!$page['wijken']): ?>
+    <h3><?= bb_h('Plaatsen ' . $place['in']) ?></h3>
+<?php endif; ?>
+<?php $list($page['within']); ?>
+<?php endif; ?>
+<?php if ($page['nearby'] !== []): ?>
+    <h3><?= $place['kind'] === 'wijk' ? 'Wijken ernaast' : 'In de omgeving' ?></h3>
+<?php $list($page['nearby']); ?>
+<?php endif; ?>
+    <p class="onward">
+<?php if ($parent !== null): ?>
+      <a href="/<?= bb_h($parent['path']) ?>">Heel <?= bb_h($parent['name']) ?></a>
+<?php endif; ?>
+      <a href="/in-de-buurt">Andere plek zoeken</a>
+    </p>
+  </section>
+<?php
+}
+
+function bb_about_html(array $place): void
+{
+    ?>
+  <section class="about" aria-labelledby="over">
+    <h2 id="over">Over deze lijst</h2>
+    <p>BuurtBabbel leest agenda's, lokale nieuwssites en de bekendmakingen van de gemeente, en zet ze bij elkaar. De bron staat er altijd bij. Kijk voor je vertrekt even bij de bron: tijden kunnen veranderen.</p>
+    <p><strong>Mis je iets?</strong> Staat jouw buurthuis, kerk of club er niet tussen? <a data-cta="tip" href="<?= bb_h(bb_mailto('Tip: ' . $place['name'])) ?>">Geef een tip</a>, dan kijken wij of het erbij kan.</p>
+    <p><strong>Klopt er iets niet?</strong> <a data-cta="correction" href="<?= bb_h(bb_mailto('Klopt niet: ' . $place['name'], BB_SITE . '/' . $place['path'] . "\n\n")) ?>">Mail het ons</a>. Dan passen we het aan of halen we het weg.</p>
+    <p class="small">Vorm van de plek: CBS en Kadaster, <a href="https://creativecommons.org/licenses/by/4.0/deed.nl" rel="noopener">CC BY 4.0</a>, door ons vereenvoudigd. <a href="/bronnen">Alle bronnen</a>.</p>
+  </section>
+<?php
+}
+
+function bb_footer_html(): void
+{
+    ?>
+<footer class="foot">
+  <nav aria-label="Over BuurtBabbel">
+    <a href="/in-de-buurt">In de buurt</a>
+    <a href="/bronnen">Bronnen</a>
+    <a href="/privacy">Privacy</a>
+    <a href="/support">Hulp en contact</a>
+  </nav>
+  <p>BuurtBabbel is geen overheidssite en hoort niet bij een gemeente. BuurtBabbel is van Thinkaholic, Coolsingel 104, 3011 AG Rotterdam, KvK 65338340.</p>
+</footer>
+</body>
+</html>
+<?php
+}

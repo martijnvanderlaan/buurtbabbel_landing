@@ -1,0 +1,299 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * Buurtpagina's: welke plekken er zijn en wat de backend over een plek weet.
+ *
+ * De backend (docs/buurtpaginas.md in de app-repo) bepaalt wat er op een pagina
+ * staat, de site bepaalt hoe het eruitziet en welke dagwoorden erbij horen.
+ * Elke plek heeft een eigen kopie op schijf: vijf minuten vers, en als de
+ * backend niet antwoordt nog 48 uur te gebruiken. Zo is een pagina er ook als
+ * de backend even weg is, en vraagt een robot de backend niet leeg.
+ *
+ * Deze map is niet rechtstreeks op te vragen (places/.htaccess).
+ */
+
+require_once __DIR__ . '/../share/lib.php';
+
+// Noodstop: false haalt alle buurtpagina's van de site (404) en leegt de sitemap.
+const BB_PLACES_ON = true;
+
+const BB_PLACE_FRESH = 300;       // zolang is een kopie vers
+const BB_PLACE_STALE = 172800;    // 48 uur: zolang tonen we hem als de backend niet antwoordt
+const BB_PLACE_PAUSE = 30;        // na een storing vraagt niemand de backend zolang opnieuw
+
+/** Nu, in Nederland. Alleen op een testserver (php -S) is de klok te verzetten, met BB_NOW. */
+function bb_now(): DateTimeImmutable
+{
+    $test = in_array(PHP_SAPI, ['cli', 'cli-server'], true) ? getenv('BB_NOW') : false;
+    return new DateTimeImmutable($test ?: 'now', new DateTimeZone('Europe/Amsterdam'));
+}
+
+// ---------------------------------------------------------------- plekken
+
+/** @return array<string, array{0: string, 1: string, 2: string, 3: string, 4: float, 5: float}> */
+function bb_catalogue(): array
+{
+    static $catalogue = null;
+    return $catalogue ??= require __DIR__ . '/catalogus.php';
+}
+
+/**
+ * Een plek uit de lijst. Alles wat van buiten komt (het adres) wordt hier opgezocht, zodat er in een
+ * kop, link of doorverwijzing alleen woorden uit onze eigen lijst staan.
+ *
+ * @return ?array{path: string, kind: string, name: string, in: string, province: string, latitude: float, longitude: float}
+ */
+function bb_place(string $path): ?array
+{
+    $row = bb_catalogue()[$path] ?? null;
+    return $row === null ? null : [
+        'path' => $path, 'kind' => $row[0], 'name' => $row[1], 'in' => $row[2],
+        'province' => $row[3], 'latitude' => $row[4], 'longitude' => $row[5],
+    ];
+}
+
+/** De gemeente waar een plaats of wijk in ligt. */
+function bb_parent(array $place): ?array
+{
+    return $place['kind'] === 'gemeente' ? null : bb_place(strstr($place['path'], '/', true) ?: '');
+}
+
+/**
+ * De pagina bij de namen die de backend aan een bericht geeft ("Oud-Charlois", "Rotterdam"). Zijn er twee
+ * plekken met die naam (Bergen), dan liever geen link dan de verkeerde.
+ */
+function bb_place_named(string $name, string $town): ?array
+{
+    $name = bb_search_key($name);
+    $town = bb_search_key($town);
+    $named = [];
+    $inTown = [];
+    foreach (bb_catalogue() as $path => $row) {
+        $key = bb_search_key($row[1]);
+        if ($key === $name && $town !== '' && $row[0] !== 'gemeente') {
+            $parent = bb_catalogue()[strstr($path, '/', true)];
+            if (bb_search_key($parent[1]) === $town) {
+                return bb_place($path);
+            }
+        }
+        if ($row[0] !== 'wijk' && $key !== '') {
+            if ($key === $name) {
+                $named[] = $path;
+            } elseif ($key === $town) {
+                $inTown[] = $path;
+            }
+        }
+    }
+    $found = $named !== [] ? $named : $inTown;
+    return count($found) === 1 ? bb_place($found[0]) : null;
+}
+
+/** Zo noem je de plek in een zin: "Schiedam", "het Oude Westen", "de Kop van Zuid". */
+function bb_spoken(array $place): string
+{
+    return substr($place['in'], 3);
+}
+
+/** Waar iets vandaan komt: "uit Schiedam", "uit het Oude Westen", "van Katendrecht". */
+function bb_from(array $place): string
+{
+    return (str_starts_with($place['in'], 'op ') ? 'van ' : 'uit ') . bb_spoken($place);
+}
+
+function bb_ucfirst(string $text): string
+{
+    // "'s avonds" en "'s-Gravendeel": de hoofdletter staat na het koppelteken of hoort er niet.
+    return str_starts_with($text, "'") ? $text : mb_strtoupper(mb_substr($text, 0, 1)) . mb_substr($text, 1);
+}
+
+/**
+ * Waar een adres heen moet dat zelf geen pagina is: een oude schrijfwijze, een opgeheven gemeente,
+ * of alleen de naam van de wijk (/middelland), als er maar één zo heet.
+ */
+function bb_place_redirect(string $path): ?string
+{
+    static $moved = null;
+    $moved ??= require __DIR__ . '/omleidingen.php';
+    if (isset($moved[$path])) {
+        return $moved[$path];
+    }
+    if ($path === '' || str_contains($path, '/')) {
+        return null;
+    }
+    $found = array_values(array_filter(array_keys(bb_catalogue()), static fn (string $known): bool => str_ends_with($known, '/' . $path)));
+    return count($found) === 1 ? $found[0] : null;
+}
+
+/** Een naam om op te zoeken: kleine letters zonder accenten, streepjes en leestekens. */
+function bb_search_key(string $text): string
+{
+    $text = mb_strtolower(trim($text));
+    $text = strtr($text, [
+        'á' => 'a', 'à' => 'a', 'â' => 'a', 'ä' => 'a', 'é' => 'e', 'è' => 'e', 'ê' => 'e', 'ë' => 'e', 'í' => 'i', 'ï' => 'i', 'î' => 'i',
+        'ó' => 'o', 'ò' => 'o', 'ô' => 'o', 'ö' => 'o', 'ú' => 'u', 'û' => 'u', 'ü' => 'u', 'ç' => 'c', 'ñ' => 'n', 'ij' => 'ij', '’' => '', "'" => '',
+    ]);
+    $text = preg_replace('/[^a-z0-9]+/u', ' ', $text) ?? '';
+    return trim(preg_replace('/\bst\b/', 'sint', $text) ?? '');
+}
+
+/** Een adres in de schrijfwijze van de lijst: /Den%20Haag wordt den-haag, /súdwest-fryslân sudwest-fryslan. */
+function bb_slug_path(string $path): string
+{
+    return implode('/', array_map(static fn (string $part): string => str_replace(' ', '-', bb_search_key($part)), explode('/', trim($path, '/'))));
+}
+
+/**
+ * Plekken bij een zoekwoord: eerst wie precies zo heet, dan wie zo begint, dan waar het woord in zit.
+ * Een dorp zonder eigen pagina wijst naar zijn gemeente.
+ *
+ * @return list<array{path: string, name: string, where: string, exact: bool}>
+ */
+function bb_search(string $query, int $max = 12): array
+{
+    $wanted = bb_search_key($query);
+    if (strlen($wanted) < 2) {
+        return [];
+    }
+    $hits = [];
+    $add = static function (string $path, string $name, string $where, int $kind) use (&$hits, $wanted): void {
+        $key = bb_search_key($name);
+        $bare = preg_replace('/^(de|het|den|s) /', '', $key);
+        $rank = match (true) {
+            $key === $wanted, $bare === $wanted => 0,
+            str_starts_with($key, $wanted), str_starts_with((string) $bare, $wanted) => 1,
+            str_contains(' ' . $key, ' ' . $wanted) => 2,
+            strlen($wanted) >= 4 && str_contains($key, $wanted) => 3,
+            default => null,
+        };
+        if ($rank !== null) {
+            $hits[] = [$rank, $kind, $name, ['path' => $path, 'name' => $name, 'where' => $where, 'exact' => $rank === 0]];
+        }
+    };
+    foreach (bb_catalogue() as $path => $row) {
+        $gemeente = $row[0] === 'gemeente' ? null : bb_place(strstr($path, '/', true) ?: '');
+        $add($path, $row[1], $gemeente === null ? $row[3] : $gemeente['name'], $row[0] === 'gemeente' ? 0 : 1);
+    }
+    $twice = array_count_values(array_column(array_filter(bb_catalogue(), static fn (array $row): bool => $row[0] === 'gemeente'), 1));
+    foreach (require __DIR__ . '/dorpen.php' as [$name, $path]) {
+        [, $gemeente, , $province] = bb_catalogue()[$path];
+        $add($path, $name, 'gemeente ' . $gemeente . ($twice[$gemeente] > 1 ? ', ' . $province : ''), 2);
+    }
+    usort($hits, static fn (array $a, array $b): int => [$a[0], $a[1], $a[2]] <=> [$b[0], $b[1], $b[2]]);
+    return array_slice(array_column($hits, 3), 0, $max);
+}
+
+// ---------------------------------------------------------------- wat de backend weet
+
+/**
+ * Eén pagina.
+ *
+ * @return array{state: string, doc: ?array<string, mixed>, at: ?int}
+ *   state: fresh, stale (backend weg, oude kopie), unknown (404 van de backend) of down (geen kopie: 503)
+ */
+function bb_fetch_place(string $path): array
+{
+    return bb_read_through($path, '/public/places/' . $path, static fn (array $doc): bool => isset($doc['place']['path'], $doc['validUntil'], $doc['days']));
+}
+
+/** Alle plekken met hun aantallen, voor het overzicht en de sitemap. */
+function bb_fetch_places(): array
+{
+    return bb_read_through('', '/public/places', static fn (array $doc): bool => isset($doc['places'][0]['path']));
+}
+
+function bb_read_through(string $key, string $apiPath, callable $isRight): array
+{
+    $file = bb_places_dir() . '/' . hash('sha256', $key) . '.json';
+    $copy = bb_read_copy($file);
+    if ($copy !== null && bb_is_fresh($copy)) {
+        return ['state' => 'fresh'] + $copy;
+    }
+    $pause = bb_places_dir() . '/backend-pause';
+    clearstatcache(true, $pause);
+    if (time() - (int) @filemtime($pause) < BB_PLACE_PAUSE) {
+        return bb_old_copy($copy);
+    }
+
+    // Eén bezoeker vraagt het na. De anderen krijgen zolang de oude kopie, of wachten als die er niet is.
+    $lock = @fopen($file . '.lock', 'c');
+    if ($lock !== false && !flock($lock, LOCK_EX | LOCK_NB)) {
+        if ($copy === null) {
+            flock($lock, LOCK_EX);
+            $copy = bb_read_copy($file);
+        }
+        return $copy !== null && bb_is_fresh($copy) ? ['state' => 'fresh'] + $copy : bb_old_copy($copy);
+    }
+
+    [$status, $body] = bb_api_get($apiPath);
+    $doc = $status === 200 ? json_decode($body, true) : null;
+    if (is_array($doc) && $isRight($doc)) {
+        $copy = ['at' => bb_now()->getTimestamp(), 'doc' => $doc];
+        $tmp = $file . '.' . bin2hex(random_bytes(4));
+        if (@file_put_contents($tmp, json_encode($copy, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) !== false) {
+            @rename($tmp, $file);
+        }
+        return ['state' => 'fresh'] + $copy;
+    }
+    if ($status === 404) {
+        @unlink($file);
+        return ['state' => 'unknown', 'doc' => null, 'at' => null];
+    }
+    @touch($pause);
+    return bb_old_copy($copy);
+}
+
+function bb_is_fresh(array $copy): bool
+{
+    $now = bb_now()->getTimestamp();
+    $until = $copy['doc']['validUntil'] ?? null;
+    return $now - $copy['at'] < BB_PLACE_FRESH && ($until === null || $now < (int) strtotime((string) $until));
+}
+
+function bb_old_copy(?array $copy): array
+{
+    return $copy !== null && bb_now()->getTimestamp() - $copy['at'] < BB_PLACE_STALE
+        ? ['state' => 'stale'] + $copy
+        : ['state' => 'down', 'doc' => null, 'at' => null];
+}
+
+/** @return ?array{at: int, doc: array<string, mixed>} */
+function bb_read_copy(string $file): ?array
+{
+    $raw = @file_get_contents($file);
+    $copy = $raw === false ? null : json_decode($raw, true);
+    return is_array($copy) && is_int($copy['at'] ?? null) && is_array($copy['doc'] ?? null) ? $copy : null;
+}
+
+/** Een eigen map: de opruimer van de deelpagina's gooit elk bestand ouder dan vijf minuten weg. */
+function bb_places_dir(): string
+{
+    static $dir = null;
+    if ($dir === null) {
+        $dir = rtrim(sys_get_temp_dir(), '/') . '/buurtbabbel-places-1';
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0700, true);
+        }
+    }
+    return $dir;
+}
+
+/** @return array{0: int, 1: string} */
+function bb_api_get(string $path): array
+{
+    $curl = curl_init(BB_API . $path);
+    curl_setopt_array($curl, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 1,
+        CURLOPT_TIMEOUT => 2,
+        CURLOPT_FOLLOWLOCATION => false,
+        CURLOPT_ENCODING => '',
+        CURLOPT_HTTPHEADER => ['Accept: application/json'],
+        CURLOPT_USERAGENT => 'buurtbabbel-place-page/1',
+    ]);
+    $body = curl_exec($curl);
+    $status = (int) curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
+    curl_close($curl);
+    return [$status, is_string($body) ? $body : ''];
+}

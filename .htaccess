@@ -19,9 +19,9 @@ RewriteRule (^|/)\. - [F,L]
 <Files "README.md">
   Require all denied
 </Files>
-# Bouwgereedschap, CI en de instelling voor previews op Vercel staan in de repo,
-# maar horen niet op de site.
-RewriteRule ^(tools|\.github|vercel\.json)(/|$) - [F,L]
+# Bouwgereedschap, CI, de instelling voor previews op Vercel en de code achter de
+# buurtpagina's staan in de repo, maar horen niet op de site.
+RewriteRule ^(tools|places|share|\.github|vercel\.json)(/|$) - [F,L]
 
 # open.buurtbabbel.app is alleen voor de knop "Bekijk in de app" (iOS opent
 # een link naar hetzelfde domein in de browser, dus de knop wijst naar dit
@@ -34,6 +34,10 @@ RewriteRule ^(tools|\.github|vercel\.json)(/|$) - [F,L]
 </IfModule>
 RewriteCond %{HTTP_HOST} ^open\.buurtbabbel\.app$ [NC]
 RewriteCond %{REQUEST_URI} !^/(e/|n/|download|item\.php$|assets/|favicon)
+RewriteRule ^ https://buurtbabbel.app%{REQUEST_URI} [R=301,L]
+
+# De site heeft één adres. www liet tot nu toe dezelfde pagina's nog eens zien.
+RewriteCond %{HTTP_HOST} ^www\.buurtbabbel\.app$ [NC]
 RewriteRule ^ https://buurtbabbel.app%{REQUEST_URI} [R=301,L]
 
 # Gedeelde events (/e/<code>) en nieuws (/n/<code>): de deelpagina.
@@ -64,6 +68,17 @@ RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{DOCUMENT_ROOT}/$1.html -f [OR]
 RewriteCond %{REQUEST_FILENAME}.html -f
 RewriteRule ^([^/]+?)/?$ $1.html [L]
+
+# Buurtpagina's: /in-de-buurt, /schiedam en /rotterdam/middelland. Elk adres van één of twee delen
+# dat geen bestand of map is, gaat naar plaats.php; de lijst in places/ beslist of het bestaat.
+RewriteRule ^in-de-buurt/?$ in-de-buurt.php [L]
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^[^/.]+(/[^/.]+)?/?$ plaats.php [L]
+
+# Al het andere dat niet bestaat: een Nederlandse pagina waarop je je plek kunt zoeken.
+ErrorDocument 404 /niet-gevonden.php
 
 # Vaste beveiligingsheaders voor de gewone pagina's. De deelpagina's (item.php) zetten
 # hun eigen, strengere headers in share/lib.php.
