@@ -90,8 +90,8 @@ function bb_head(array $head): void
 <script src="/assets/share/share.js?v=0933ff6daf" defer></script>
 <script src="/assets/places/places.js?v=64dc5c40a9" defer></script>
 <?php if ($head['mail'] ?? false): ?>
-<link rel="stylesheet" href="/assets/weekoverzicht/form.css?v=dc149de250">
-<script type="module" src="/assets/weekoverzicht/signup.js?v=1b5e8d4fad"></script>
+<link rel="stylesheet" href="/assets/weekoverzicht/form.css?v=c86c2517b4">
+<script type="module" src="/assets/weekoverzicht/signup.js?v=2e5fdde720"></script>
 <?php endif; ?>
 <?php if (($head['crumbs'] ?? []) !== []): ?>
 <script type="application/ld+json"><?= bb_breadcrumbs($head['crumbs']) ?></script>

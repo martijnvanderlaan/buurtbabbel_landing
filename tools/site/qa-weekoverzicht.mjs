@@ -11,6 +11,7 @@ const OPEN = { open: true, reason: null, nextMailOn: "2030-01-04", atOnce: false
 const PREVIEW = {
   ...PLACE,
   events: 21,
+  eventsInTown: 21,
   notices: 2,
   news: 1,
   reachMeters: 3000,
@@ -79,6 +80,26 @@ export const scenes = [
       },
     ],
   },
+  // Wat er te doen is, is voor een deel of helemaal buiten de eigen plaats.
+  ...[
+    [{ events: 12, eventsInTown: 5 }, "Deze week: 12 activiteiten (5 in Rotterdam), 2 vergunningen en 1 nieuwsbericht. Daar kiezen we er hoogstens 10 uit, zoals:"],
+    [{ events: 3, eventsInTown: 0 }, "Deze week: 3 activiteiten in de omgeving, 2 vergunningen en 1 nieuwsbericht. Zoals:"],
+    [{ events: 3, eventsInTown: 0 }, "In Rotterdam zelf vonden we deze week geen activiteiten."],
+    [{ events: 0, eventsInTown: 0, news: 0, worthSending: false }, "Deze week: geen activiteiten, wel 2 vergunningen. Dat is te weinig voor een mail."],
+    [{ events: 0, eventsInTown: 0, notices: 0, news: 0, worthSending: false, examples: [] }, "Deze week vonden we hier niets."],
+  ].map(([week, text]) => ({
+    path: "/weekoverzicht",
+    answers: { ...open, [`GET /email/preview/${PLACE.place}`]: { ...PREVIEW, ...week } },
+    steps: [
+      {
+        do: async (page) => {
+          await page.getByLabel("Je postcode").fill("3021 CA");
+          await click("Kijk wat er speelt")(page);
+        },
+        also: text,
+      },
+    ],
+  })),
   // In het weekend: de anderen hebben de mail van deze week al.
   {
     path: "/weekoverzicht",
@@ -101,6 +122,11 @@ export const scenes = [
     path: "/weekoverzicht",
     answers: { "GET /email/signup": { open: false, reason: "off", nextMailOn: null, atOnce: false } },
     steps: [{ see: "Op vrijdag in je mail: wat er speelt in je buurt", also: "Aanmelden kan op dit moment niet" }],
+  },
+  {
+    path: "/weekoverzicht",
+    answers: { "GET /email/signup": { open: false, reason: "no-room", nextMailOn: null, atOnce: false } },
+    steps: [{ also: "Het weekoverzicht zit vol" }],
   },
   { path: "/weekoverzicht", answers: {}, steps: [{ also: "Aanmelden kan nu even niet" }] },
   { path: "/", answers: open, only: "#weekoverzicht", steps: [{ see: "Liever per mail?", also: "Je postcode" }] },
@@ -171,8 +197,8 @@ export const scenes = [
     },
     steps: [
       { see: "Wil je je afmelden?", also: "Het gaat om t•••@buurtbabbel.app." },
-      { do: click("Eén keer in de twee weken"), see: "Voortaan om de week", also: "vrijdag 4 januari" },
-      { do: click("Toch elke week"), see: "Goed, dat is teruggezet" },
+      { do: click("Eén keer in de twee weken"), see: "Voortaan één mail in de twee weken", also: "vrijdag 4 januari" },
+      { do: click("Toch elke week"), see: "Gelukt, alles is weer zoals het was" },
     ],
   },
   {

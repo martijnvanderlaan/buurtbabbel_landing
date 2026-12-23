@@ -15,7 +15,7 @@
 // proef is het alleen te zien met ?proef achter het adres; dan krijgen alleen onze eigen
 // testadressen mail.
 
-import { call, dayOf, placeOf, problem, send, whileBusy } from "/assets/weekoverzicht/api.js?v=800769acbc";
+import { call, dayOf, placeOf, problem, send, whileBusy } from "/assets/weekoverzicht/api.js?v=e1ae65a94f";
 
 /** Welke tekst bij het vinkje staat; docs/weekoverzicht.md in de app-repo houdt elke versie bij. */
 const TEXT_VERSION = "2026-12";
@@ -40,7 +40,7 @@ let blocks = 0;
 const markup = (id, level) => `
   <div class="wo-head" data-part="head">
     <h2 class="wo-title" id="wo-title-${id}" data-part="title"></h2>
-    <p class="wo-lead">Activiteiten voor het weekend, vergunningen dicht bij huis en nieuws uit je plaats. Je krijgt nooit meer dan één mail per week. Is er te weinig te melden, dan slaan we een week over. Je hebt er geen app voor nodig.</p>
+    <p class="wo-lead">Activiteiten voor het weekend, vergunningen dicht bij huis en soms nieuws uit je gemeente. Je krijgt nooit meer dan één mail per week. Is er te weinig te melden, dan slaan we een week over. Je hebt er geen app voor nodig.</p>
   </div>
   <div class="wo-card">
     <p class="wo-test" data-part="test" hidden>Proef: alleen onze eigen testadressen krijgen een mail.</p>
@@ -59,6 +59,7 @@ const markup = (id, level) => `
         <p class="wo-place"><strong data-part="name"></strong> <button class="wo-link" type="button" data-part="other">Andere postcode</button></p>
         <p class="wo-count" data-part="count" role="status"></p>
         <ul class="wo-examples" data-part="examples" hidden></ul>
+        <p class="wo-elsewhere" data-part="elsewhere" hidden>In <span data-part="town"></span> zelf vonden we deze week geen activiteiten. Ken je een agenda die we missen? Mail de link naar <a class="wo-link" href="mailto:contact@buurtbabbel.app">contact@buurtbabbel.app</a>.</p>
       </div>
       <label class="wo-label" for="wo-email-${id}">Je e-mailadres</label>
       <input class="wo-input" id="wo-email-${id}" name="email" type="email" maxlength="254" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-describedby="wo-email-wrong-${id}">
@@ -67,7 +68,7 @@ const markup = (id, level) => `
       <p class="wo-wrong" id="wo-consent-wrong-${id}" role="alert"></p>
       <button class="wo-button wo-wide" type="submit">Meld me aan</button>
       <p class="wo-wrong" data-part="general" role="alert"></p>
-      <p class="wo-small">Gratis en zonder reclame. Afmelden kan in elke mail. <a class="wo-link" href="/weekoverzicht#wat-we-bewaren">Wat we van je bewaren</a></p>
+      <p class="wo-small">Gratis, en niemand kan een plek kopen. Afmelden kan in elke mail. <a class="wo-link" href="/weekoverzicht#wat-we-bewaren">Wat we van je bewaren</a></p>
     </form>
     <div data-part="done" hidden>
       <h${level} class="wo-title" tabindex="-1" data-part="done-title">Nog één stap: kijk in je mail</h${level}>
@@ -124,6 +125,7 @@ function mount(box, { state, testing, nextMailOn, atOnce }) {
     part("name").textContent = placeOf(found);
     part("count").textContent = "";
     part("examples").hidden = true;
+    part("elsewhere").hidden = true;
     only(addressForm);
   }
 
@@ -141,6 +143,8 @@ function mount(box, { state, testing, nextMailOn, atOnce }) {
     part("first").hidden = !answer.data.worthSending; // dan is die dag niet te beloven
     examples.replaceChildren(...answer.data.examples.map(exampleOf));
     examples.hidden = answer.data.examples.length === 0;
+    part("town").textContent = answer.data.town;
+    part("elsewhere").hidden = !isAllElsewhere(answer.data);
     send("weekoverzicht_place", { from, result: answer.data.worthSending ? "enough" : "too_little" });
   }
 
@@ -225,25 +229,34 @@ const CLOSED = {
   off: "Aanmelden kan op dit moment niet. Kijk hier binnenkort nog eens.",
   paused: "Aanmelden kan nu even niet. Probeer het later nog eens.",
   full: "Aanmelden lukt vandaag niet meer. Probeer het morgen weer.",
+  "no-room": "Het weekoverzicht zit vol: er is nu geen plek voor nieuwe lezers. Kijk hier over een paar weken nog eens.",
 };
 
-/** "Deze week: 12 activiteiten, 3 vergunningen en 1 nieuwsbericht. ..." */
-function weekInWords({ events, notices, news, worthSending }) {
-  const counts = [
-    [events, "activiteit", "activiteiten"],
-    [notices, "vergunning", "vergunningen"],
-    [news, "nieuwsbericht", "nieuwsberichten"],
-  ].filter(([n]) => n > 0).map(([n, one, more]) => `${n} ${n === 1 ? one : more}`);
-  if (counts.length === 0) {
+/**
+ * "Deze week: 12 activiteiten (5 in Zaandam), 3 vergunningen en 1 nieuwsbericht. ..." Eerlijk over
+ * waar het is: in vier van de tien plaatsen weten we zelf niets te doen, en alles is dan buiten de plaats.
+ */
+function weekInWords(week) {
+  const { town, events, eventsInTown, notices, news, worthSending } = week;
+  const counted = (n, one, more) => (n > 0 ? [`${n} ${n === 1 ? one : more}`] : []);
+  const where = isAllElsewhere(week) ? " in de omgeving" : town && eventsInTown < events ? ` (${eventsInTown}\u00A0in\u00A0${town})` : "";
+  const others = [...counted(notices, "vergunning", "vergunningen"), ...counted(news, "nieuwsbericht", "nieuwsberichten")];
+  if (events + others.length === 0) {
     return "Deze week vonden we hier niets. Meld je gerust aan: zodra er genoeg te melden is, krijg je een mail.";
   }
-  const last = counts.pop();
-  const list = counts.length === 0 ? last : `${counts.join(", ")} en ${last}`;
-  if (!worthSending) return `Deze week: ${list}. Dat is te weinig voor een mail. Je krijgt er hier dus niet elke week een.`;
+  const list = events === 0
+    ? `geen activiteiten, wel ${joined(others)}`
+    : joined([`${counted(events, "activiteit", "activiteiten")}${where}`, ...others]);
+  if (!worthSending) return `Deze week: ${list}. Dat is te weinig voor een mail. Je krijgt hier dus niet elke week een mail.`;
   return events + notices + news > MOST_ITEMS
     ? `Deze week: ${list}. Daar kiezen we er hoogstens ${MOST_ITEMS} uit, zoals:`
     : `Deze week: ${list}. Zoals:`;
 }
+
+/** Er is wel iets te doen, maar niets in de plaats zelf. */
+const isAllElsewhere = ({ town, events, eventsInTown }) => Boolean(town) && events > 0 && eventsInTown === 0;
+
+const joined = (parts) => (parts.length > 1 ? `${parts.slice(0, -1).join(", ")} en ${parts.at(-1)}` : parts[0]);
 
 function exampleOf({ title, meta }) {
   const line = document.createElement("li");

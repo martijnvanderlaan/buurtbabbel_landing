@@ -87,6 +87,8 @@ Eén keer per week een mail met wat er speelt in je buurt. Wat erin komt, hoe hi
 - **Openen verandert niets.** Virusscanners openen elke link in een mail. Bevestigen, afmelden en pauzeren gebeuren pas na een klik op een knop op de pagina.
 - **Alle teksten van de drie pagina's staan in de HTML**, per stand in een `<section data-state="...">`. `qa-weekoverzicht.mjs` loopt elke stand af met een nagespeelde backend.
 - **Lokaal** praten de pagina's met `http://127.0.0.1:5080` (de backend uit de app-repo).
+- **Eerlijk vooraf**: na de postcode zegt het blok wat er deze week is, hoeveel daarvan in de eigen plaats (`eventsInTown`), en of dat genoeg is voor een mail. In vier van de tien plaatsen weten we zelf niets te doen; dan staat dat er.
+- **Het voorbeeld** op `/weekoverzicht` is een echte mail, iets ingekort. Ververs het vlak voor de opening en daarna een paar keer per jaar, met de voorvertoning uit `docs/weekoverzicht-beheer.md`. Neem geen krantenkoppen over.
 - `/weekoverzicht` heeft `noindex` tot de mail voor iedereen opengaat.
 
 ## Homepage
