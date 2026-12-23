@@ -2,8 +2,8 @@
 // Alleen om lokaal te testen met de ingebouwde server van PHP:
 //   php -S 127.0.0.1:8123 -t . tools/site/router.php   (vanuit de root van de repo)
 // Doet hetzelfde als .htaccess op Hostinger: /pagina -> pagina.html, /e/<code> en /n/<code> -> item.php,
-// /weekoverzicht/<pagina> -> weekoverzicht-<pagina>.html (met dezelfde Content-Security-Policy, en
-// daarin de lokale backend).
+// /schiedam en /rotterdam/middelland -> plaats.php, en /weekoverzicht/<pagina> ->
+// weekoverzicht-<pagina>.html (met dezelfde Content-Security-Policy, en daarin de lokale backend).
 $root = realpath(__DIR__ . '/../..');
 $uri = urldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?? '/');
 if (preg_match('#^/(e|n)/([^/]*)/?$#', $uri, $m)) {
@@ -12,7 +12,7 @@ if (preg_match('#^/(e|n)/([^/]*)/?$#', $uri, $m)) {
     require $root . '/item.php';
     return true;
 }
-if (preg_match('#^/(tools|\.github|vercel\.json)(/|$)#', $uri) || $uri === '/README.md') {
+if (preg_match('#^/(tools|places|share|\.github|vercel\.json)(/|$)#', $uri) || $uri === '/README.md') {
     http_response_code(404);
     echo 'Niet gevonden';
     return true;
@@ -39,6 +39,17 @@ foreach ([$file . '.html', rtrim($file, '/') . '/index.html'] as $page) {
         return true;
     }
 }
-http_response_code(404);
-echo 'Niet gevonden';
+if (rtrim($uri, '/') === '/in-de-buurt') {
+    require $root . '/in-de-buurt.php';
+    return true;
+}
+if ($uri === '/sitemap.xml') {
+    require $root . '/sitemap.php';
+    return true;
+}
+if (preg_match('#^/[^/.]+(/[^/.]+)?/?$#', $uri)) {
+    require $root . '/plaats.php';
+    return true;
+}
+require $root . '/niet-gevonden.php';
 return true;

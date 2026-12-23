@@ -1,0 +1,5 @@
+# Pagina's die niet in een zoekmachine horen, zeggen dat zelf (noindex). Die moet een robot dus kunnen lezen.
+User-agent: *
+Allow: /
+
+Sitemap: https://buurtbabbel.app/sitemap.xml

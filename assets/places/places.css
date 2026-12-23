@@ -1,0 +1,248 @@
+/* Buurtpagina's (/schiedam, /rotterdam/middelland), het overzicht /in-de-buurt en "niet gevonden".
+ *
+ * Alle maten staan in rem: wie grote letters instelt, krijgt een pagina die meegroeit. Er zijn
+ * geen vaste kolommen. De tijd staat naast de titel als dat past en anders erboven (flex-wrap).
+ * De kleuren zijn die van de app: op zeegroen is tekst altijd wit. */
+
+@font-face { font-family: "Gabarito"; font-weight: 800; font-display: swap; src: url("/assets/fonts/Gabarito-ExtraBold.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-weight: 400; font-display: swap; src: url("/assets/fonts/Figtree-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-weight: 600; font-display: swap; src: url("/assets/fonts/Figtree-SemiBold.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-weight: 700; font-display: swap; src: url("/assets/fonts/Figtree-Bold.woff2") format("woff2"); }
+
+:root {
+  color-scheme: light dark;
+  --band: #0B7670;
+  --on-band-pill: #04615C;
+  --pill: #fff;
+  --link: #04615C;        /* 7,3:1 op wit */
+  --button: #0B7670;
+  --button-over: #04615C;
+  --mist: #EAFBF9;
+  --tag: #D5F6F2;
+  --on-tag: #024D49;
+  --ink: #0C1819;
+  --soft: #4A5858;
+  --paper: #F2F5F5;
+  --card: #fff;
+  --line: #E2E6E6;
+  --edge: #758383;        /* rand van een veld of stille knop: 3,9:1 op wit */
+  --foot: #0C1819;
+  --shade: 0 1px 2px rgba(12, 24, 25, .04), 0 1rem 2rem -1.5rem rgba(12, 24, 25, .22);
+  --display: "Gabarito", "Figtree", system-ui, sans-serif;
+  --body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --band: #04524E;
+    --on-band-pill: #EFF4F4;
+    --pill: #0A2322;
+    --link: #78D8D0;
+    --button: #0B7670;
+    --button-over: #0F857E;
+    --mist: #0B2A28;
+    --tag: #033633;
+    --on-tag: #ADEAE4;
+    --ink: #EFF4F4;
+    --soft: #A9B7B7;
+    --paper: #081010;
+    --card: #141C1C;
+    --line: #262F2F;
+    --edge: #7F8E8E;
+    --foot: #0C1819;
+    --shade: none;
+    /* Het aanmeldblok van het weekoverzicht (assets/weekoverzicht/form.css), zoals in page.css daar */
+    --wo-ink: #EFF4F4;
+    --wo-soft: #A9B7B7;
+    --wo-card: #141C1C;
+    --wo-line: #262F2F;
+    --wo-edge: #7F8E8E;
+    --wo-mist: #033633;
+    --wo-hair: rgba(120, 216, 208, .22);
+    --wo-link: #78D8D0;
+    --wo-brand: #31BFB6;
+    --wo-button: #EFF4F4;
+    --wo-button-over: #fff;
+    --wo-on-button: #0C1819;
+    --wo-wrong: #FFB4AB;
+    --wo-sun: #4A3B00;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
+body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; margin: 0; background: var(--paper); color: var(--ink); font: 400 1.0625rem/1.5 var(--body); }
+h1, h2, h3, p, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+a { color: var(--link); text-underline-offset: .18em; }
+svg { display: block; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid #31BFB6; outline-offset: 3px; border-radius: .25rem; }
+[tabindex="-1"]:focus { outline: none; }
+
+.skip { position: absolute; left: 1rem; top: -6rem; z-index: 5; padding: .75rem 1rem; border-radius: .75rem; background: var(--ink); color: var(--paper); font-weight: 700; }
+.skip:focus { top: 1rem; }
+
+/* ---------- de kop ---------- */
+
+.band { position: relative; flex: none; overflow: hidden; background: var(--band); color: #fff; }
+div.band { flex-grow: 1; }   /* staat er verder niets op de pagina, dan vult de kop hem */
+.band a { color: #fff; }
+.band :focus-visible { outline-color: #fff; }
+.band-in { position: relative; max-width: 70rem; margin: 0 auto; padding: .5rem 1.25rem 3rem; }
+.band-in > * { position: relative; }
+
+/* De plek tussen zijn buren, uit tools/places/maak.mjs. Op een telefoon loopt de kop eroverheen: zo zacht
+   dat witte tekst leesbaar blijft (4,6:1). */
+.band .outline { position: absolute; top: 48%; right: -6.5rem; width: 24rem; height: 24rem; transform: translateY(-50%); opacity: .1; -webkit-mask-image: radial-gradient(closest-side, #000 60%, transparent); mask-image: radial-gradient(closest-side, #000 60%, transparent); pointer-events: none; }
+
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; margin-bottom: .75rem; }
+.brand { display: inline-flex; align-items: center; gap: .6rem; min-height: 3rem; text-decoration: none; }
+.brand .mark { width: 2.6rem; height: auto; }
+.brand .mark g { fill: currentColor; }
+.wordmark { font: 800 1.4rem/1 var(--display); letter-spacing: -.02em; }
+.bar-open { display: inline-flex; align-items: center; min-height: 3rem; font-weight: 700; }
+
+.crumbs { font-size: 1rem; }
+.crumbs a { display: inline-block; padding: .3rem 0; }
+
+h1 { max-width: 18em; margin: .15rem 0 .5rem; font: 800 clamp(2.05rem, 1.45rem + 2.7vw, 3.5rem)/1.06 var(--display); letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; }
+.updated { font-size: 1rem; }
+
+.jumps ul { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.1rem; }
+.jumps a { display: flex; align-items: center; min-height: 2.75rem; padding: .35rem 1rem; border-radius: 1.4rem; background: var(--pill); color: var(--on-band-pill); font-weight: 700; text-decoration: none; }
+.jumps a:hover { text-decoration: underline; }
+
+.lead { max-width: 34rem; font-size: 1.125rem; text-wrap: pretty; }
+.band .onward { margin-top: 1rem; }
+.band .button-white { background: #fff; color: #04615C; }
+
+/* ---------- de pagina ---------- */
+
+.page { position: relative; flex: 1 0 auto; width: 100%; max-width: 70rem; margin: -1.75rem auto 0; padding: 0 .75rem 2.5rem; }
+.warning { margin-bottom: 1rem; padding: .9rem 1.15rem; border-radius: 1.25rem; background: var(--card); box-shadow: var(--shade); font-weight: 600; }
+
+.card { margin-bottom: 1rem; padding: 1.35rem 1.15rem 1.15rem; border-radius: 1.5rem; background: var(--card); box-shadow: var(--shade); }
+h2 { font: 800 1.5rem/1.15 var(--display); letter-spacing: -.01em; text-wrap: balance; overflow-wrap: anywhere; scroll-margin-top: 1.5rem; }
+h3 { font: 700 1.0625rem/1.35 var(--body); }
+.intro { margin-top: .4rem; color: var(--soft); text-wrap: pretty; }
+.day { margin-top: 1.25rem; }
+.day:first-of-type { margin-top: .85rem; }
+.note { margin-top: .4rem; color: var(--soft); }
+.small { margin-top: 1rem; color: var(--soft); font-size: 1rem; }
+.untimed { margin-top: .9rem; color: var(--soft); font-weight: 600; }
+
+/* Een regel: de titel is de link, de hele regel is het tikvlak. */
+.rows { margin-top: .35rem; }
+.row { position: relative; padding: .8rem 0; }
+.row + .row { border-top: 1px solid var(--line); }
+.row-timed { display: flex; flex-wrap: wrap; gap: 0 .85rem; }
+.row-timed .row-when { flex: 0 0 3.1rem; }
+.row-timed .row-body { flex: 1 1 11.5rem; min-width: 0; }
+.row-when { color: var(--link); font-weight: 700; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.row-title { display: block; color: var(--ink); font-weight: 600; line-height: 1.4; text-decoration: none; overflow-wrap: anywhere; hyphens: manual; }
+a.row-title::after { content: ""; position: absolute; inset: 0; border-radius: .75rem; }
+a.row-title:hover { text-decoration: underline; text-decoration-thickness: .09em; }
+a.row-title:focus-visible { outline: none; }
+a.row-title:focus-visible::after { outline: 3px solid #31BFB6; outline-offset: .1rem; }
+.row-meta { display: flex; flex-wrap: wrap; gap: .2rem .5rem; margin-top: .1rem; color: var(--soft); font-size: 1rem; line-height: 1.45; overflow-wrap: anywhere; }
+.row-source { display: inline-block; max-width: 100%; }   /* een sitenaam breekt niet midden in de naam af */
+.row-due { font-size: 1rem; font-weight: 600; line-height: 1.45; }
+.tag { padding: 0 .6rem; border-radius: 1rem; background: var(--tag); color: var(--on-tag); font-weight: 600; }
+
+/* Openklappen */
+.fold { border-top: 1px solid var(--line); }
+.rows + .fold, .untimed + .fold { margin-top: .1rem; }
+.card > h2 + .fold, .card > .intro + .fold { margin-top: .75rem; }
+.fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.25rem; padding: .6rem 0; color: var(--link); font-weight: 700; line-height: 1.35; cursor: pointer; list-style: none; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::after { content: ""; flex: none; width: .6rem; height: .6rem; margin: -.25rem .3rem 0 0; border: solid currentColor; border-width: 0 .15rem .15rem 0; transform: rotate(45deg); transition: transform .2s ease; }
+.fold[open] > summary::after { margin-top: .25rem; transform: rotate(225deg); }
+.fold > summary:hover span { text-decoration: underline; text-underline-offset: .18em; }
+.fold-count { color: var(--soft); font-weight: 600; }
+.fold[open] { padding-bottom: .6rem; }
+.fold .rows:first-of-type { margin-top: 0; }
+.fold .day:first-of-type { margin-top: .35rem; }
+.streets { color: var(--soft); overflow-wrap: anywhere; }
+
+.onward { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin-top: .75rem; }
+.onward a:not(.button) { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 700; }
+
+/* Knoppen */
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: .6rem 1.5rem; border: 0; border-radius: 1.75rem; background: var(--button); color: #fff; font: 700 1.0625rem/1.25 var(--body); text-align: center; text-decoration: none; cursor: pointer; }
+.button:hover { background: var(--button-over); }
+.button-quiet { background: transparent; color: var(--link); box-shadow: inset 0 0 0 .1rem var(--edge); }
+.button-quiet:hover { background: var(--mist); }
+
+/* Volg deze plek in de app */
+.card-follow { background: var(--band); color: #fff; }
+.card-follow .intro { color: #fff; }
+.card-follow a { color: #fff; }
+.card-follow :focus-visible { outline-color: #fff; }
+.card-follow .actions { margin-top: 1.1rem; }
+.card-follow .button { width: 100%; background: #fff; color: #04615C; }
+.card-follow .button:hover { background: #EAFBF9; }
+.card-follow .button-quiet, .card-follow .button-quiet:hover { background: transparent; color: #fff; box-shadow: inset 0 0 0 .1rem rgba(255, 255, 255, .75); }
+.card-follow .share { margin-top: .65rem; }
+.share-done { display: block; font-weight: 600; text-align: center; }
+.share-done:not(:empty) { margin-top: .5rem; }
+.desktop { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.25rem; margin-top: 1.1rem; }
+.qr { flex: none; width: 9rem; height: 9rem; padding: .6rem; border-radius: 1rem; background: #fff; }
+.qr svg { width: 100%; height: 100%; }
+.stores { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .75rem; }
+.card-follow .store { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .4rem 1.1rem; border-radius: 1.4rem; background: #fff; color: #04615C; font-weight: 700; text-decoration: none; }
+
+.card-tip { background: var(--mist); box-shadow: none; }
+
+/* Het weekoverzicht per mail: alleen te zien als aanmelden open is */
+.mail { max-width: 44rem; margin-top: 2.25rem; padding: 0 .5rem; }
+.mail .wo-card { padding-inline: 1.15rem; }
+
+/* Verder kijken en Over deze lijst */
+.onward-block, .about { margin-top: 2.25rem; padding: 0 .5rem; }
+.onward-block h3 { margin-top: 1.1rem; }
+.links { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+.links a { display: flex; align-items: center; min-height: 2.75rem; padding: .35rem 1rem; border-radius: 1.4rem; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); font-weight: 600; text-decoration: none; }
+.links a:hover { text-decoration: underline; }
+/* Lange lijsten met namen, in zoveel kolommen als er passen */
+.index { columns: 11rem; column-gap: 1.5rem; padding-bottom: .5rem; }
+.index a { display: flex; align-items: center; min-height: 2.75rem; padding: .25rem 0; font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+.index a:hover { text-decoration: underline; }
+
+.about p { max-width: 42rem; margin-top: .75rem; text-wrap: pretty; }
+
+.foot { padding: 2rem 1.25rem 2.5rem; background: var(--foot); color: #C9D3D3; }
+.foot nav, .foot p { max-width: 67.5rem; margin: 0 auto; }
+.foot nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+.foot a { display: inline-flex; align-items: center; min-height: 2.75rem; color: #fff; }
+.foot p { margin-top: .75rem; font-size: 1rem; }
+
+/* ---------- breed scherm ---------- */
+
+@media (min-width: 40rem) {
+  .card { padding: 1.6rem 1.6rem 1.35rem; }
+  .page { padding-inline: 1.25rem; }
+  .card-follow .button { width: auto; }
+}
+
+@media (min-width: 60rem) {
+  .band-in { padding: 1rem 1.25rem 4.5rem; }
+  .band .outline { top: 50%; right: 3rem; width: 27rem; height: 27rem; opacity: .26; }
+  .band-plain .outline { width: 32rem; height: 32rem; }
+  .bar { margin-bottom: 1.5rem; }
+  .page { margin-top: -2.5rem; }
+  .cols { display: grid; grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 0 1.25rem; align-items: start; }
+  .col-now { grid-area: 1 / 1; }
+  .col-later { grid-area: 2 / 1; }
+  .col-side { grid-area: 1 / 2 / span 2; }
+  .cols-later-right .col-now { grid-row: 1 / span 2; }
+  .cols-later-right .col-side { grid-row: 1; }
+  .cols-later-right .col-later { grid-area: 2 / 2; }
+  .onward-block, .about { padding: 0 .35rem; }
+  .row-timed .row-when { flex-basis: 3.6rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .fold > summary::after { transition: none; }
+}

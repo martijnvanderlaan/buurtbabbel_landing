@@ -25,6 +25,7 @@ const pages = [
   "account-verwijderen.html",
   "adverteren.html",
   "agenda.html",
+  "bronnen.html",
   "crawler.html",
   "kindveiligheid.html",
   "privacy.html",
@@ -35,6 +36,8 @@ const pages = [
   "weekoverzicht-afmelden.html",
   "download/index.html",
 ];
+// Pagina's uit PHP: dezelfde versienummers en dezelfde controle van vaste verwijzingen.
+const templates = ["item.php", "places/html.php", "in-de-buurt.php", "niet-gevonden.php"];
 
 const before = new Map();
 function remember(file) {
@@ -105,11 +108,17 @@ stamp("assets/home/home.js", ["assets/home/data/week.json", "assets/home/data/st
 for (const script of ["signup", "links"]) {
   stamp(`assets/weekoverzicht/${script}.js`, ["assets/weekoverzicht/api.js"]);
 }
-for (const page of pages) {
+stamp("assets/places/places.js", ["assets/places/plekken.json"]);
+for (const page of [...pages, ...templates]) {
   stamp(page, [
     "assets/css/tailwind.css",
     "assets/home/home.css",
     "assets/home/home.js",
+    "assets/places/places.css",
+    "assets/places/places.js",
+    "assets/places/search.css",
+    "assets/share/share.css",
+    "assets/share/share.js",
     "assets/weekoverzicht/form.css",
     "assets/weekoverzicht/page.css",
     "assets/weekoverzicht/signup.js",
@@ -117,9 +126,21 @@ for (const page of pages) {
   ]);
 }
 
+// De tekeningen van de plekken hebben samen één versie: tools/places/maak.mjs maakt ze ook samen.
+{
+  const folder = join(root, "assets/places/vorm");
+  const all = createHash("sha256");
+  for (const name of readdirSync(folder).sort()) all.update(name).update(readFileSync(join(folder, name)));
+  const file = "places/html.php";
+  const text = readFileSync(join(root, file), "utf8");
+  const stamped = text.replace(/(const BB_DRAWINGS = ')[^']*(')/, `$1${all.digest("hex").slice(0, 10)}$2`);
+  if (stamped !== text) write(file, stamped);
+}
+
 // 4. Verwijzingen controleren: elk lokaal bestand waar een pagina naar wijst, moet bestaan.
 const routes = {
   "/": "index.html",
+  "/in-de-buurt": "in-de-buurt.php",
   "/download": "download/index.html",
   "/weekoverzicht/bevestigen": "weekoverzicht-bevestigen.html",
   "/weekoverzicht/instellingen": "weekoverzicht-instellingen.html",
@@ -127,13 +148,14 @@ const routes = {
 };
 const dynamic = /^\/(e|n)\/|^\/item\.php|^\/\.well-known\//;
 const problems = [];
-for (const page of pages) {
+for (const page of [...pages, ...templates]) {
   const path = join(root, page);
   if (!existsSync(path)) continue;
   const html = readFileSync(path, "utf8");
   for (const match of html.matchAll(/\s(?:href|src|data-src|poster)=["']([^"'#]+)(?:#[^"']*)?["']/g)) {
     let ref = match[1].trim();
     if (!ref || /^(https?:|mailto:|tel:|data:|javascript:)/.test(ref)) continue;
+    if (ref.includes("<?") || page.endsWith(".php") && /[$']/.test(ref)) continue; // rekent PHP uit
     ref = ref.split("?")[0];
     if (dynamic.test(ref)) continue;
     let file = ref.startsWith("/") ? ref : "/" + relative(root, resolve(dirname(path), ref));
@@ -148,7 +170,7 @@ for (const page of pages) {
 }
 
 // 5. Geen CDN's of Google Fonts meer in de pagina's.
-for (const page of pages) {
+for (const page of [...pages, ...templates]) {
   const path = join(root, page);
   if (!existsSync(path)) continue;
   const html = readFileSync(path, "utf8");

@@ -1,0 +1,316 @@
+// De buurtpagina's in een echte browser: elke soort pagina, zoeken, delen, meten, en wat er gebeurt als
+// de backend stuk is.
+//
+// qa.mjs roept dit aan. Het start zelf een nagemaakte backend (fake-backend.mjs) en de site erbij, op een
+// vaste dag en tijd. Er gaat niets naar buiten. Wat er op een pagina hoort te staan, test test-places.php.
+
+import { spawn } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { createServer } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { CODE, startBackend } from "./fake-backend.mjs";
+import { pretend } from "./qa-weekoverzicht.mjs";
+
+const root = fileURLToPath(new URL("../..", import.meta.url));
+const TODAY = "2027-03-03"; // een woensdag
+const LIVE = "https://buurtbabbel.app";
+const PHONES = {
+  iphone: "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1",
+  android: "Mozilla/5.0 (Linux; Android 16; Pixel 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36",
+};
+const MAIL_OPEN = {
+  "GET /email/signup": { open: true, reason: null, nextMailOn: "2030-01-04", atOnce: false },
+  [`GET /email/preview/${CODE}`]: { place: CODE, name: "Middelland", town: "Rotterdam", events: 21, notices: 2, news: 1, reachMeters: 3000, worthSending: true, examples: [] },
+};
+
+/** De site met de klok op `now`. Twee sites met dezelfde map delen hun bewaarde kopieën. */
+async function startSite({ now, api, dir }) {
+  const port = await new Promise((free) => {
+    const probe = createServer().listen(0, "127.0.0.1", () => {
+      const { port } = probe.address();
+      probe.close(() => free(port));
+    });
+  });
+  const php = spawn("php", ["-S", `127.0.0.1:${port}`, "-t", root, join(root, "tools/site/router.php")], {
+    env: { ...process.env, BB_API_BASE: api, BB_NOW: now, TMPDIR: dir, PHP_CLI_SERVER_WORKERS: "4" },
+    stdio: "ignore",
+    detached: true, // de werkers van php horen erbij; zo stoppen ze straks samen
+  });
+  const base = `http://127.0.0.1:${port}`;
+  for (let tries = 0; ; tries++) {
+    if (await fetch(`${base}/robots.txt`).then((answer) => answer.ok, () => false)) break;
+    if (tries > 50) throw new Error("de testserver start niet");
+    await new Promise((again) => setTimeout(again, 100));
+  }
+  return { base, stop: () => process.kill(-php.pid) };
+}
+
+/** @param {{ browser: import("playwright-core").Browser, views: object, openTab: Function, audit: Function, fail: Function }} tools */
+export async function checkPlaces({ browser, views, openTab, audit, fail }) {
+  const dir = mkdtempSync(join(tmpdir(), "buurtbabbel-qa-"));
+  const backend = await startBackend({ today: TODAY });
+  const sites = [];
+  const site = async (now) => sites[sites.push(await startSite({ now, api: backend.base, dir })) - 1].base;
+  const check = (label, right) => right || fail(`buurtpagina's: ${label}`);
+
+  try {
+    const afternoon = await site(`${TODAY} 15:00`);
+    const evening = await site(`${TODAY} 19:00`);
+    const days = await site("2027-03-06 11:00");
+    await goodAnswers({ base: afternoon, backend, check });
+
+    // Elke soort pagina, licht en donker, op computer en telefoon. Alles wat openklapt staat open.
+    const pages = ["/schiedam", "/rotterdam", "/rotterdam/middelland", "/haarlemmermeer/hoofddorp", "/dongen", "/texel", "/in-de-buurt", "/in-de-buurt?q=bergen", "/anderen", `/e/${CODE}`, `/n/${"B".repeat(22)}`];
+    const looks = Object.entries(views).flatMap(([name, options]) => ["light", "dark"].map((colorScheme) => [name, { ...options, colorScheme, reducedMotion: "reduce" }]));
+    const lookAt = (base, paths) => Promise.all(looks.map(async ([name, options]) => {
+      const context = await browser.newContext(options);
+      for (const path of paths) await look(context, `${name} ${options.colorScheme === "dark" ? "donker" : "licht"} ${path}`, base + path, { openTab, audit, fail });
+      await context.close();
+    }));
+    await lookAt(afternoon, pages);
+
+    for (const part of [searching, nearby, withoutScript, inTheApp, sharing, measuring, mail]) {
+      await part({ browser, base: afternoon, check }).catch((error) => fail(`buurtpagina's, ${part.name}: ${String(error).split("\n")[0]}`));
+    }
+
+    backend.broken = true;
+    await badAnswers({ evening, days, check });
+    await lookAt(evening, ["/schiedam", "/zwolle"]);
+  } finally {
+    sites.forEach((one) => one.stop());
+    backend.stop();
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+const get = (url, options) => fetch(url, { redirect: "manual", ...options });
+
+async function goodAnswers({ base, backend, check }) {
+  // Twintig bezoekers tegelijk op een pagina die we nog niet hebben: één vraag aan de backend.
+  const crowd = await Promise.all(Array.from({ length: 20 }, () => get(`${base}/schiedam`).then((answer) => answer.status)));
+  check(`twintig bezoekers tegelijk gaven ${[...new Set(crowd)]}`, crowd.every((status) => status === 200));
+  check(`de backend kreeg ${backend.asked.length} vragen voor één pagina`, backend.asked.length === 1);
+
+  const open = await get(`${base}/schiedam?via=poster`);
+  const page = await open.text();
+  check("een open pagina mag in Google", !open.headers.has("x-robots-tag") && page.includes('content="index, follow'));
+  check("het vaste adres heeft geen via", page.includes(`<link rel="canonical" href="${LIVE}/schiedam">`));
+  check("de pagina zet een cookie", !open.headers.has("set-cookie"));
+  check(`bewaren in de browser: ${open.headers.get("cache-control")}`, open.headers.get("cache-control") === "public, max-age=300");
+  const closed = await get(`${base}/dongen`);
+  check("een dichte pagina blijft uit Google", closed.headers.get("x-robots-tag") === "noindex");
+
+  for (const [from, to] of [["/Den%20Haag?via=poster", "/den-haag?via=poster"], ["/schiedam/", "/schiedam"], ["/middelland", "/rotterdam/middelland"], ["/schiedam/?via=<b>", "/schiedam"]]) {
+    const answer = await get(base + from);
+    check(`${from} gaat naar ${answer.headers.get("location")}`, answer.status === 301 && answer.headers.get("location") === to);
+  }
+  const before = backend.asked.length;
+  for (const path of ["/bestaat-niet", "/rotterdam/bestaat-niet", "/wp-login", "/a/b/c", "/x%80y"]) {
+    const answer = await get(base + path);
+    check(`${path} geeft ${answer.status}`, answer.status === 404);
+  }
+  check("een verzonnen adres kost de backend geen werk", backend.asked.length === before);
+  const unknown = await get(`${base}/vlaardingen`);
+  check(`kent de backend een plek niet, dan is het ${unknown.status}`, unknown.status === 404);
+
+  const map = await (await get(`${base}/sitemap.xml`)).text();
+  check("de sitemap heeft de open plek en het overzicht", map.includes(`<loc>${LIVE}/schiedam</loc>`) && map.includes(`<loc>${LIVE}/in-de-buurt</loc>`));
+  check("de sitemap heeft geen dichte plek", !map.includes("/rotterdam") && !map.includes("/texel"));
+  const shared = await (await get(`${base}/e/${CODE}`)).text();
+  check("de deelpagina wijst naar de buurtpagina", shared.includes('href="/rotterdam/middelland"'));
+}
+
+async function badAnswers({ evening, days, check }) {
+  const old = await get(`${evening}/schiedam`);
+  const page = await old.text();
+  check(`met een bewaarde lijst blijft de pagina er (${old.status})`, old.status === 200 && page.includes("Deze lijst is van vandaag om 14:40."));
+  check("ook een bewaarde lijst volgt de klok", page.includes("Vanavond in Schiedam") && !page.includes("Rondleiding door de molen</a>\n              <p class=\"row-meta\"><span>Vandaag"));
+  check("een storing haalt de pagina niet uit Google", !old.headers.has("x-robots-tag"));
+  const none = await get(`${evening}/zwolle`);
+  check(`zonder bewaarde lijst is het ${none.status}`, none.status === 503 && none.headers.get("retry-after") === "120" && !none.headers.has("x-robots-tag"));
+  check("de sitemap blijft bij een storing", (await get(`${evening}/sitemap.xml`)).status === 200);
+  check("het overzicht blijft bij een storing", (await get(`${evening}/in-de-buurt`)).status === 200);
+  const tooOld = await get(`${days}/schiedam`);
+  check(`een lijst van drie dagen oud is ${tooOld.status}`, tooOld.status === 503);
+}
+
+async function look(context, label, url, { openTab, audit, fail }) {
+  const { page, errors } = await openTab(context);
+  await pretend(page, MAIL_OPEN);
+  try {
+    await page.goto(url, { waitUntil: "load" });
+    await page.evaluate(async () => {
+      document.querySelectorAll("details").forEach((fold) => (fold.open = true));
+      await document.fonts.ready;
+    });
+    await audit(page, label);
+    // 320 pixels is ook een computer op 400% zoom. En met de tekst twee keer zo groot moet alles nog passen.
+    const own = page.viewportSize();
+    for (const [width, text] of [[own.width, "100%"], [320, "100%"], [own.width, "200%"]]) {
+      await page.setViewportSize({ width, height: own.height });
+      const wide = await page.evaluate((text) => {
+        document.documentElement.style.fontSize = text;
+        return document.documentElement.scrollWidth - document.documentElement.clientWidth;
+      }, text);
+      if (wide > 0) fail(`${label}: ${wide} px te breed (scherm ${width} px, tekst ${text})`);
+    }
+  } catch (error) {
+    fail(`${label}: ${String(error).split("\n")[0]}`);
+  }
+  for (const error of errors.filter((text) => !text.startsWith("Failed to load resource"))) fail(`${label}: console: ${error}`);
+  await page.close();
+}
+
+/** Een los bezoek in een eigen browservenster. */
+async function visit(browser, options, act) {
+  const context = await browser.newContext(options);
+  try {
+    const page = await context.newPage();
+    page.setDefaultTimeout(5000);
+    await page.route(/eu\.i\.posthog\.com/, (route) => route.fulfill({ status: 200, body: "" }));
+    await pretend(page, {});
+    return await act(page, context);
+  } finally {
+    await context.close();
+  }
+}
+
+async function searching({ browser, base, check }) {
+  await visit(browser, {}, async (page) => {
+    await page.goto(`${base}/in-de-buurt`);
+    await page.getByLabel("Stad, dorp of wijk").pressSequentially("hoofdd");
+    await page.getByRole("link", { name: "Hoofddorp Haarlemmermeer" }).waitFor();
+    check("de lezer hoort hoeveel er gevonden is", (await page.locator(".search-status").textContent()) === "1 plek gevonden");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowUp");
+    check("met pijltje omhoog terug in het veld", await page.evaluate(() => document.activeElement.id === "q"));
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await page.waitForURL("**/haarlemmermeer/hoofddorp");
+    await page.goto(`${base}/in-de-buurt`);
+    await page.getByLabel("Stad, dorp of wijk").fill("qqqq");
+    await page.getByText("Die plek kennen we niet").waitFor();
+  });
+  await visit(browser, {}, async (page) => {
+    await page.goto(`${base}/`);
+    await page.getByLabel("Stad, dorp of wijk").fill("Schiedam");
+    await page.getByRole("link", { name: "Schiedam Zuid-Holland" }).click();
+    await page.waitForURL("**/schiedam");
+  });
+}
+
+async function nearby({ browser, base, check }) {
+  const near = (page) => page.getByRole("button", { name: "Gebruik mijn locatie" }).click();
+  const here = { geolocation: { latitude: 51.9166, longitude: 4.4566 }, permissions: ["geolocation"] };
+  for (const path of ["/in-de-buurt", "/bestaat-niet", "/"]) {
+    await visit(browser, here, async (page) => {
+      await page.goto(base + path);
+      await near(page);
+      const first = await page.locator("[data-hits] a").first().textContent();
+      check(`dichtbij op ${path}: ${first}`, first === "Middelland Rotterdam");
+    });
+  }
+  await visit(browser, {}, async (page) => {
+    await page.goto(`${base}/in-de-buurt`);
+    await near(page);
+    await page.getByText("We krijgen je locatie niet").waitFor();
+  });
+}
+
+async function withoutScript({ browser, base, check }) {
+  await visit(browser, { javaScriptEnabled: false }, async (page) => {
+    await page.goto(`${base}/`);
+    await page.getByLabel("Stad, dorp of wijk").fill("Hoofddorp");
+    await page.keyboard.press("Enter");
+    await page.waitForURL("**/haarlemmermeer/hoofddorp");
+    await page.goto(`${base}/in-de-buurt?q=bergen`);
+    check("twee keer Bergen, om uit te kiezen", (await page.locator("[data-hits] a", { hasText: /^Bergen (Limburg|Noord-Holland)$/ }).count()) === 2);
+
+    await page.goto(`${base}/schiedam`);
+    const hidden = page.locator("#vandaag ~ details a").first();
+    check("dicht is dicht", !(await hidden.isVisible()));
+    await page.locator("#vandaag ~ details summary").first().click();
+    check("openklappen werkt zonder script", await hidden.isVisible());
+    await page.getByRole("navigation", { name: "Ga naar" }).getByRole("link", { name: "Nieuws" }).click();
+    await page.waitForTimeout(700);
+    const top = await page.locator("#nieuws").evaluate((heading) => heading.getBoundingClientRect().top);
+    check(`de snelkoppeling zet de kop in beeld (${Math.round(top)} px)`, top >= 0 && top < 400);
+    check("de grote knop gaat naar de app", (await page.locator("#bb-open").getAttribute("href")).startsWith(`/download?b=${CODE}`));
+  });
+}
+
+async function inTheApp({ browser, base, check }) {
+  const buttons = (page) => page.locator("#bb-open, #bb-open-top").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+  await visit(browser, { userAgent: PHONES.iphone }, async (page) => {
+    await page.goto(`${base}/schiedam`);
+    const [top, large] = await buttons(page);
+    check(`op een iPhone opent de knop ${large}`, large.startsWith(`https://open.buurtbabbel.app/download?b=${CODE}`) && top === large);
+    check("op een iPhone alleen de App Store", !(await page.locator('.store[data-platform="android"]').isVisible()));
+  });
+  await visit(browser, { userAgent: PHONES.android }, async (page) => {
+    await page.goto(`${base}/dongen`);
+    const [top, large] = await buttons(page);
+    check(`op Android opent de knop ${large}`, large.startsWith("intent://") && large.includes("package=app.buurtbabbel.buurtbabbel") && top === large);
+  });
+  await visit(browser, {}, async (page) => {
+    await page.goto(`${base}/schiedam`);
+    await page.locator("#bb-qr svg").waitFor();
+    check("op een computer wijst de knop naar de QR-code", (await buttons(page))[0] === "#volg");
+  });
+}
+
+async function sharing({ browser, base, check }) {
+  await visit(browser, { permissions: ["clipboard-read", "clipboard-write"] }, async (page) => {
+    await page.goto(`${base}/rotterdam/middelland`);
+    await page.getByRole("button", { name: "Deel deze pagina" }).click();
+    await page.getByText("Link gekopieerd").waitFor();
+    const link = await page.evaluate(() => navigator.clipboard.readText());
+    check(`gedeeld wordt ${link}`, link === `${LIVE}/rotterdam/middelland?via=deel`);
+  });
+}
+
+/** Meten doet de site alleen op buurtbabbel.app zelf. Daarom doet de testserver zich hier zo voor. */
+async function measuring({ browser, base, check }) {
+  await visit(browser, {}, async (page) => {
+    const events = [];
+    await page.route(`${LIVE}/**`, async (route) => {
+      const url = new URL(route.request().url());
+      await route.fulfill({ response: await route.fetch({ url: base + url.pathname + url.search }) });
+    });
+    await page.route("https://api.buurtbabbel.app/**", (route) => route.abort());
+    await page.route(/eu\.i\.posthog\.com/, (route) => {
+      events.push(route.request().postDataJSON());
+      return route.fulfill({ status: 200, body: "" });
+    });
+    await page.route(/agenda\.example/, (route) => route.fulfill({ status: 200, body: "de organisator" }));
+    await page.goto(`${LIVE}/schiedam?via=poster&geheim=1#nieuws`);
+    await page.locator("[data-row=vandaag]").first().click();
+    await page.waitForURL(/agenda\.example/);
+
+    const [view, row] = events.map((one) => ({ name: one.event, ...one.properties }));
+    check("een bezoek telt met plek en kanaal", view?.name === "$pageview" && view.place === "schiedam" && view.place_kind === "gemeente" && view.via === "poster");
+    check("een regel telt met zijn blok en de site", row?.name === "place_row_opened" && row.block === "vandaag" && row.target_host === "agenda.example");
+    check("van het adres gaat alleen het pad mee", events.length === 2 && !JSON.stringify(events).includes("geheim"));
+    check("er blijft niets op het toestel staan", (await page.context().cookies()).length === 0);
+  });
+}
+
+async function mail({ browser, base, check }) {
+  const block = (path) => visit(browser, {}, async (page) => {
+    await page.unroute("http://127.0.0.1:5080/**");
+    await pretend(page, MAIL_OPEN);
+    await page.goto(base + path);
+    await page.getByRole("heading", { name: /^Op vrijdag in je mail/ }).waitFor();
+    return page.locator("[data-bb-weekoverzicht]").innerText();
+  });
+  check("in een wijk weet het aanmeldblok de plek al", !(await block("/rotterdam/middelland")).includes("Je postcode"));
+  check("bij een gemeente vraagt het aanmeldblok een postcode", (await block("/schiedam")).includes("Je postcode"));
+  await visit(browser, {}, async (page) => {
+    await pretend(page, { "GET /email/signup": { open: false, reason: "test", nextMailOn: null, atOnce: false } });
+    await page.goto(`${base}/schiedam`);
+    await page.waitForTimeout(300);
+    check("zolang aanmelden dicht is, staat het blok er niet", !(await page.locator(".mail").isVisible()));
+  });
+}

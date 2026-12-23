@@ -49,7 +49,7 @@
     <div class="mb-10">
       <p class="font-body text-xs text-primary-dark font-extrabold tracking-widest uppercase mb-3">Juridisch</p>
       <h1 class="font-display font-semibold text-3xl sm:text-4xl text-ink leading-tight mb-4">Privacybeleid</h1>
-      <p class="text-ink/60 text-sm">Versie 2.3 &nbsp;&middot;&nbsp; Ingegaan: 20 december 2026</p>
+      <p class="text-ink/60 text-sm">Versie 2.4 &nbsp;&middot;&nbsp; Ingegaan: 23 december 2026</p>
     </div>
 
     <hr class="section-divider mb-10" />
@@ -131,12 +131,21 @@
         De pagina achter een link is openbaar: iedereen met de link ziet de titel, datum, plek en een korte beschrijving van het event of bericht, uit openbare bronnen. Op die pagina staat niets over jou of over degene die de link deelde.
       </p>
       <p>
-        Installeer je de app op Android via zo&rsquo;n link, dan leest de app eenmalig bij Google Play uit via welke BuurtBabbel-link je kwam (alleen de code en het deel-id), zodat je meteen bij dat event of die buurt uitkomt. Op de iPhone gebeurt dat alleen als je zelf op &lsquo;Open&rsquo; tikt in de balk boven de pagina.
+        Installeer je de app op Android via zo&rsquo;n link of via een knop op een pagina van een stad, dorp of wijk, dan leest de app eenmalig bij Google Play uit via welke BuurtBabbel-link je kwam (alleen de code van het bericht, de buurt of de plaats, en het deel-id), zodat je meteen op de goede plek uitkomt. Op de iPhone gebeurt dat alleen als je zelf op &lsquo;Open&rsquo; tikt in de balk boven de pagina.
       </p>
 
-      <h3>2.7 De website</h3>
+      <h3 id="website">2.7 De website</h3>
       <p>
-        De homepage, de deelpagina&rsquo;s en de downloadpagina op buurtbabbel.app gebruiken geen cookies en bewaren niets op je toestel. We tellen een paginaweergave en tikken op de knoppen en voorbeelden, met het deel-id uit de link, het soort toestel (iPhone, Android of computer), of de pagina opende in de browser van een app zoals WhatsApp, en de website waar je vandaan kwam. Op de homepage tellen we ook tot welk deel je komt (bijvoorbeeld tot aan de vragen), zodat we zien of het verhaal werkt. Elke paginaweergave krijgt een eigen willekeurig nummer, zodat er geen profiel van jou ontstaat. Deze gegevens gaan naar PostHog, op servers in de EU; PostHog bewaart daarbij geen IP-adres, wel het land en vaak de plaats die eruit zijn afgeleid.
+        Onze website gebruikt geen cookies en bewaart niets op je toestel. Dat geldt voor de homepage, de pagina&rsquo;s per stad, dorp en wijk, de deelpagina&rsquo;s en de downloadpagina.
+      </p>
+      <p>
+        We tellen wel hoe vaak een pagina wordt bekeken en op welke knoppen en links er wordt getikt. Je browser stuurt daarvoor mee: welke pagina en welke plaats je bekijkt, langs welke weg je kwam als dat in de link staat (bijvoorbeeld &lsquo;poster&rsquo;), het deel-id uit een gedeelde link, de naam van de website waar je vandaan kwam (niet de rest van dat adres), het soort toestel (iPhone, Android of computer) en of de pagina opende in de browser van een app zoals WhatsApp. Op de homepage tellen we ook tot welk deel je komt. Open je op een pagina een activiteit, bericht of plan, dan tellen we het soort en de naam van de website waar de link heen gaat, niet welk bericht het was.
+      </p>
+      <p>
+        Elke keer dat je een pagina opent, krijgt die een nieuw willekeurig nummer. Zo kunnen we bezoeken niet aan elkaar koppelen en ontstaat er geen profiel van jou. De tellingen gaan naar PostHog, op servers in de EU. PostHog bewaart je IP-adres niet, wel het land en vaak de plaats die eruit zijn afgeleid. We gebruiken de tellingen niet voor reclame en verkopen ze niet. Omdat ze alleen meten hoe goed de site werkt en weinig gevolgen hebben voor je privacy, vragen we er geen toestemming voor (artikel 11.7a van de Telecommunicatiewet).
+      </p>
+      <p>
+        Tik je bij het zoeken op &lsquo;Gebruik mijn locatie&rsquo;, dan zoekt je eigen browser de plekken die het dichtst bij je zijn. Je locatie gaat niet naar ons.
       </p>
 
       <h3 id="agenda">2.8 Je plannen in je agenda</h3>
@@ -160,6 +169,21 @@
         De afvalkalender vul je zelf in. De soorten afval, de dagen, de uitzonderingen en het tijdstip van je seintje bewaren we bij je account-id, om je dat seintje te kunnen sturen. Je adres vragen we niet en we halen niets op bij je gemeente of afvalinzamelaar. Met &lsquo;Alles wissen&rsquo; in de afvalkalender verwijder je deze gegevens.
       </p>
 
+      <h3 id="openbare-berichten">2.11 Mensen in openbare berichten</h3>
+      <p>
+        BuurtBabbel laat berichten zien die al openbaar zijn. Soms gaan die over iemands huis, bedrijf of activiteit.
+      </p>
+      <ul>
+        <li><strong>Wat we op de website laten zien.</strong> Van een plan of besluit van de gemeente: wat het betekent in gewone woorden, de straat zonder huisnummer, de datum en een link naar de offici&euml;le tekst. Van nieuws: de kop, de bron, de dag en een link. Van een evenement: de titel, de tijd, de plek en een link. Achter een gedeelde link staat soms ook een korte omschrijving.</li>
+        <li><strong>In de app</strong> zie je bij een bekendmaking ook het huisnummer en de offici&euml;le titel, zoals de overheid die publiceert.</li>
+        <li><strong>Wat we weglaten.</strong> Uitschrijvingen uit de basisregistratie, en berichten over zorg, opvang, handhaving en een parkeerplaats voor &eacute;&eacute;n persoon. Misdaad, ongelukken en overlijdens staan niet op de pagina van een stad, dorp of wijk. We gebruiken daar vaste regels voor. Glipt er iets doorheen, meld het dan.</li>
+        <li><strong>Waar het vandaan komt.</strong> Van officielebekendmakingen.nl, van nieuwssites, en van de websites van organisatoren en agenda&rsquo;s. Bij elk bericht staat de bron. Alles over onze bronnen staat op <a href="/bronnen">buurtbabbel.app/bronnen</a>.</li>
+        <li><strong>Weg ermee?</strong> Mail naar contact@buurtbabbel.app met de link. We halen het binnen twee werkdagen weg. Je hoeft geen reden te geven. Je kunt ook vragen wat we over je hebben of het laten verbeteren.</li>
+      </ul>
+      <p>
+        We doen dit omdat we een bruikbare en vindbare buurtdienst willen zijn. Dat is ons gerechtvaardigd belang, en we hebben het afgewogen tegen dat van de mensen over wie een bericht gaat. Je kunt die afweging bij ons opvragen.
+      </p>
+
       <!-- 3 -->
       <h2>3. Waarom verwerken wij jouw gegevens?</h2>
       <p>
@@ -167,7 +191,7 @@
       </p>
       <ul>
         <li><strong>Uitvoering van de overeenkomst</strong> &ndash; om jou de app-dienst te kunnen leveren (art. 6 lid 1 sub b AVG).</li>
-        <li><strong>Gerechtvaardigd belang</strong> &ndash; voor verbetering van de app, beveiliging en fraudepreventie (art. 6 lid 1 sub f AVG).</li>
+        <li><strong>Gerechtvaardigd belang</strong> &ndash; voor verbetering van de app, beveiliging en fraudepreventie, voor het tellen van bezoeken aan onze website en voor het tonen van openbare berichten uit de buurt (art. 6 lid 1 sub f AVG).</li>
         <li><strong>Toestemming</strong> &ndash; voor pushmeldingen; jij kunt deze toestemming op elk moment intrekken (art. 6 lid 1 sub a AVG).</li>
         <li><strong>Wettelijke verplichting</strong> &ndash; wanneer we wettelijk verplicht zijn gegevens te bewaren of te verstrekken (art. 6 lid 1 sub c AVG).</li>
       </ul>
@@ -182,6 +206,8 @@
         <li><strong>Feedback en tips</strong> &ndash; de tekst van een tip wissen we na 180 dagen; de link, de uitkomst van een tip en overige feedback bewaren we zolang je account bestaat.</li>
         <li><strong>Productanalyse en crashrapportages</strong> &ndash; die staan onder je account-id. Na het verwijderen van je account blijven de tellingen die al gemaakt zijn bestaan, onder een code die dan bij niemand meer hoort.</li>
         <li><strong>Agendalink</strong> &ndash; zolang hij aan staat; een link die 180 dagen niet is opgehaald stopt vanzelf, en een gestopte link wordt 30 dagen later verwijderd.</li>
+        <li><strong>Tellingen van de website</strong> &ndash; die horen bij niemand: elke weergave van een pagina heeft een eigen willekeurig nummer. PostHog verwijdert ze als onze bewaartermijn daar voorbij is, uiterlijk na zeven jaar.</li>
+        <li><strong>Openbare berichten</strong> &ndash; op de website staat nieuws twee weken, een plan of besluit 30 dagen of zolang je kunt reageren (hooguit zes weken), en een evenement tot het voorbij is. In ons systeem blijft nieuws hooguit 90 dagen staan, een bekendmaking 60 dagen of tot de reactietermijn voorbij is, en een evenement tot een week na afloop.</li>
         <li><strong>Loggegevens</strong> &ndash; maximaal 90 dagen.</li>
       </ul>
 
@@ -242,6 +268,9 @@
       <h2>10. Wijzigingen in dit beleid</h2>
       <p>
         Wij kunnen dit privacybeleid van tijd tot tijd aanpassen. De actuele versie is altijd beschikbaar op deze pagina. Bij ingrijpende wijzigingen laten we dat weten in de app of op deze pagina. De datum bovenaan dit beleid geeft aan wanneer de meest recente versie van kracht is gegaan.
+      </p>
+      <p>
+        <strong>Versie 2.4 (23 december 2026):</strong> toegevoegd wat we laten zien en weglaten van mensen in openbare berichten (2.11), nu er openbare pagina&rsquo;s per stad, dorp en wijk zijn. Preciezer beschreven wat we op de website tellen (2.7): van het adres alleen nog de pagina en van de vorige website alleen de naam.
       </p>
       <p>
         <strong>Versie 2.3 (20 december 2026):</strong> toegevoegd wat de app bewaart voor het bereik per buurt, je plannen, feedback en tips, de afvalkalender en de agendalink. Je account verwijder je nu in de app zelf, en dat werkt direct. Preciezer beschreven wat er naar onze analysedienst gaat. Nieuw contactadres. Sinds 23 december staat bij 1 voluit wie er achter BuurtBabbel zit.

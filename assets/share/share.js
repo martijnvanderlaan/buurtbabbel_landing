@@ -1,12 +1,13 @@
 /*
- * Deelpagina's en /download: kies de juiste knop per toestel, geef deel-id en
- * campagne door aan de stores, en meet zonder cookies.
+ * Deelpagina's, buurtpagina's en /download: kies de juiste knop per toestel, geef
+ * deel-id en campagne door aan de stores, en meet zonder cookies.
  *
  * Meten: elk paginabezoek en elke tik op een knop gaat als event naar PostHog
  * (EU). Er wordt niets op het toestel bewaard (geen cookies, geen local
  * storage) en er ontstaat geen persoonsprofiel: elke paginaweergave krijgt een
- * eigen willekeurig id. Robots voor linkvoorbeelden draaien geen JavaScript en
- * tellen dus niet mee.
+ * eigen willekeurig id. Van het adres gaat alleen het pad mee en van de vorige
+ * site alleen de naam, zoals in de privacytekst staat. Robots voor
+ * linkvoorbeelden draaien geen JavaScript en tellen dus niet mee.
  */
 (function () {
   "use strict";
@@ -43,7 +44,9 @@
     for (var i = 0; i < 32; i++) s += Math.floor(Math.random() * 16).toString(16);
     return s;
   }
-  var viewId = randomId();
+  // Eén id per weergave, ook voor het aanmeldblok van het weekoverzicht op deze pagina.
+  var viewId = window.bbViewId = window.bbViewId || randomId();
+  var measuring = /(^|\.)buurtbabbel\.app$/.test(window.location.hostname) && !!data.posthogKey;
 
   function clean(value, max) {
     return typeof value === "string" && /^[A-Za-z0-9_-]+$/.test(value) && value.length <= max ? value : "";
@@ -61,14 +64,13 @@
   }
 
   function send(event, props) {
-    if (!data.posthogKey) return;
+    if (!measuring) return;
     var properties = {
       $lib: "buurtbabbel-web",
       $process_person_profile: false,
-      $current_url: window.location.href,
+      $current_url: window.location.origin + window.location.pathname,
       $host: window.location.host,
       $pathname: window.location.pathname,
-      $referrer: document.referrer || "$direct",
       $referring_domain: referringDomain(),
       $os: isIOS ? "iOS" : isAndroid ? "Android" : "",
       $device_type: platform === "desktop" ? "Desktop" : "Mobile",
@@ -79,7 +81,9 @@
       item_kind: data.itemKind || null,
       item_code: data.itemCode || null,
       item_status: data.itemStatus || null,
-      via: data.via || null,
+      via: data.via || clean(params.get("via"), 20) || null,
+      place: data.place || null,
+      place_kind: data.placeKind || null,
       view_id: viewId
     };
     for (var key in props) {
@@ -99,6 +103,10 @@
       if (navigator.sendBeacon) navigator.sendBeacon(POSTHOG, body);
     }
   }
+
+  // Voor places.js, dat op dezelfde pagina staat.
+  window.bbSend = send;
+  window.bbPlatform = platform;
 
   function showStoresFor(current) {
     var stores = document.querySelectorAll(".store[data-platform]");

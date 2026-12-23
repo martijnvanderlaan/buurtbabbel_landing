@@ -9,7 +9,12 @@ De website van BuurtBabbel. Hostinger zet elke push naar `main` binnen ongeveer 
 | `/` | `index.html` | Homepage "Het Middelpunt" (zie [Homepage](#homepage)) |
 | `/download` | `download/index.html` | Stuurt telefoons naar hun store. Geeft deel-id (`s`), buurt (`b`) en campagne door: App Store-campagnelink (`pt=122156765`, `ct`) en Play `referrer` met `bb_link`, zodat de app na installatie weet waar iemand vandaan kwam |
 | `/e/<code>`, `/n/<code>` | `item.php` | Deelpagina van een gedeeld event of nieuwsbericht (zie hieronder) |
-| `/privacy`, `/support`, ... | `*.html` | Vaste pagina's; `.htaccess` haalt `.html` uit de URL. `/privacy` (versie 2.3 sinds 20 december 2026) en `/account-verwijderen` moeten kloppen met de app: verwijderen gaat in de app bij Jij onder Privacy en werkt direct (`DELETE /me`) |
+| `/<gemeente>`, `/<gemeente>/<plaats of wijk>` | `plaats.php` | Buurtpagina: wat er te doen is, het nieuws en de bekendmakingen van één plek (zie [Buurtpagina's](#buurtpaginas)) |
+| `/in-de-buurt` | `in-de-buurt.php` | Zoek je stad, dorp of wijk; alle gemeenten per provincie |
+| `/bronnen` | `bronnen.html` | Waar alles vandaan komt en onder welke licentie, wat we weglaten, en hoe je iets laat weghalen (`#weghalen`). De buurtpagina's, `/privacy` en `/crawler` verwijzen ernaar. Wat hier beloofd wordt (weg binnen twee werkdagen) doet de backend met `docs/removals.md` in de app-repo |
+| `/sitemap.xml` | `sitemap.php` | Wat zoekmachines mogen tonen: de vaste pagina's en de buurtpagina's die open zijn |
+| elk ander adres | `niet-gevonden.php` | 404 in het Nederlands, met zoeken op plek |
+| `/privacy`, `/support`, ... | `*.html` | Vaste pagina's; `.htaccess` haalt `.html` uit de URL. `/privacy` (versie 2.4 sinds 23 december 2026) en `/account-verwijderen` moeten kloppen met de app: verwijderen gaat in de app bij Jij onder Privacy en werkt direct (`DELETE /me`) |
 | `/weekoverzicht` | `weekoverzicht.html` | Aanmelden voor het weekoverzicht per mail, met een voorbeeld, hoe we kiezen en wat we bewaren (zie [Weekoverzicht](#weekoverzicht)) |
 | `/weekoverzicht/bevestigen`, `/instellingen`, `/afmelden` | `weekoverzicht-*.html` | De pagina's achter de links in de mails |
 | `/agenda` | `agenda.html` | Hulp bij "Zet in je agenda" en "Je plannen in je agenda" in de app: per agenda (Apple, Google, Outlook, andere) hoe je het abonnement toevoegt, uitzetten, een nieuwe link. Wat hier staat moet kloppen met de app en met `docs/agenda.md` in de app-repo; privacybeleid 2.8 verwijst ernaar |
@@ -20,13 +25,37 @@ De website van BuurtBabbel. Hostinger zet elke push naar `main` binnen ongeveer 
 Een gedeeld item is `https://buurtbabbel.app/e/<code>` (event) of `/n/<code>` (nieuws), met `?s=<deel-id>` om te tellen wat één deelactie oplevert. `<code>` is het item-id (GUID) als 22 tekens base64url; de testgevallen staan in de app-repo (`docs/share-links/code-vectors.json`).
 
 - **Met de app** opent de link meteen het item: `.well-known/apple-app-site-association` (iOS) en `.well-known/assetlinks.json` (Android, SHA-256 van de Play-ondertekensleutel).
-- **Zonder de app** toont `item.php` het item. Gegevens en voorbeeldkaart komen uit de backend: `GET https://api.buurtbabbel.app/public/items/<code>` (5 minuten in een cache in de tijdelijke map van PHP, hooguit 2.000 bestanden: `BB_CACHE_MAX_FILES` in `share/lib.php`) en `.../card.png` als `og:image`. Valt de backend weg, dan toont de pagina een algemene kaart.
+- **Zonder de app** toont `item.php` het item. Gegevens en voorbeeldkaart komen uit de backend: `GET https://api.buurtbabbel.app/public/items/<code>` (5 minuten in een cache in de tijdelijke map van PHP, hooguit 2.000 bestanden: `BB_CACHE_MAX_FILES` in `share/lib.php`) en `.../card.png` als `og:image`. Valt de backend weg, bijvoorbeeld in de minuut dat er een nieuwe versie live gaat, dan toont de pagina de bewaarde kopie (tot zes uur oud), en anders een algemene kaart.
+- **Verder in de buurt:** weten we bij welke plek het item hoort, dan wijst de pagina door naar de buurtpagina van die plek. Zijn er twee plekken met die naam (Bergen), dan liever geen link dan de verkeerde.
 - **"Bekijk in de app"** wijst op iPhone naar `open.buurtbabbel.app` (iOS opent een link naar hetzelfde domein in de browser, niet in de app) en op Android naar een `intent://`-link met de Play Store als terugval. Opent de app niet, dan stuurt `open.buurtbabbel.app` door naar de store. Dat subdomein gebruikt dezelfde map als de site; `.htaccess` stuurt alles behalve links door naar buurtbabbel.app.
 - **Smart App Banner** (iPhone, Safari): de balk bovenaan geeft de app de deellink mee met `via=banner` erachter, zodat de app ziet dat de link via deze pagina kwam.
 - Alle deelpagina's hebben `noindex`.
 - `item.php` leest soort en code uit het pad van de aanvraag, niet uit de querystring: een eigen `?c=` of `?k=` achter de link verandert dus niets.
 
 - **Uit het weekoverzicht** (`/e/<code>?via=mail`) staat de site van de organisator voorop, dan "Zet in je agenda" (het agendabestand van de backend, `.../event.ics`) en de app pas daarna: wie de mail leest, heeft de app vaak niet.
+
+## Buurtpagina's
+
+Eén pagina per gemeente (341), plaats (362) en wijk (64, alle in Rotterdam): `/schiedam`, `/haarlemmermeer/hoofddorp`, `/rotterdam/middelland`. Zonder app en zonder account te lezen, ook zonder JavaScript. De backend bepaalt wat er op staat: `GET https://api.buurtbabbel.app/public/places/<plek>`, beschreven in `docs/buurtpaginas.md` in de app-repo. De site bepaalt hoe het eruitziet, welke dagwoorden erbij horen en wat er intussen voorbij is.
+
+- **Bestanden:** `plaats.php` (het adres), `places/lib.php` (de lijst, het zoeken en de kopie van de backend), `places/page.php` (welke blokken, op welke volgorde; zonder HTML), `places/html.php` (de HTML) en `assets/places/` (stijl, script, tekeningen). De map `places/` is niet op te vragen.
+- **Welke plekken er zijn** staat in `places/catalogus.php`; het adres van een bezoeker wordt daarin opgezocht en komt nooit zelf in de pagina. Een andere schrijfwijze (`/Den%20Haag`, `/middelland`) gaat met een 301 naar het vaste adres. Oude namen en opgeheven gemeenten staan met de hand in `places/omleidingen.php`.
+- **Als de backend niet antwoordt:** elke pagina heeft een kopie in de tijdelijke map van PHP. Vijf minuten is die vers, tot 48 uur daarna tonen we hem met de regel "Deze lijst is van ...". Is er geen kopie, dan is het een 503 en nooit een 404 of `noindex`: anders vergeet Google de pagina. Na een storing vraagt niemand de backend een halve minuut lang iets, en bij drukte vraagt één bezoeker het voor iedereen.
+- **Dicht of open voor Google** beslist de backend, per plek (`Data/public-places-open.tsv` in de app-repo). Dicht betekent `noindex` en niet in de sitemap; de pagina zelf werkt gewoon.
+- **Noodstop:** `BB_PLACES_ON` in `places/lib.php` op `false` haalt alle buurtpagina's, `/in-de-buurt` en de regels in de sitemap weg.
+- **Bekendmakingen** staan er in gewone woorden, met alleen de straat. Ze komen niet in het stukje tekst dat een zoekmachine toont (`data-nosnippet`), niet in de gegevens voor zoekmachines en niet op een deelkaart.
+- **Vakanties** ("Kerstvakantie met kinderen") staan in `BB_HOLIDAYS` in `places/page.php`. Vul ze elk jaar aan met de weken waarin het hele land vrij is.
+
+### De plekken vernieuwen
+
+Elk jaar in januari, als er gemeenten samengaan. Eerst de lijst in de app-repo (`backend/src/BuurtBabbel.Application/Data/public-places.tsv`), dan hier:
+
+```sh
+node tools/places/maak.mjs <app-repo>/backend/src/BuurtBabbel.Application/Data
+cd tools/site && npm run build && php test-places.php
+```
+
+Dat schrijft `places/catalogus.php`, `places/dorpen.php` (1.913 dorpen zonder eigen pagina, voor het zoeken), `assets/places/plekken.json` (voor het meezoeken) en een tekening per plek in `assets/places/vorm/`. Zet een opgeheven gemeente daarna in `places/omleidingen.php`.
 
 ## Weekoverzicht
 
@@ -40,7 +69,7 @@ Eén keer per week een mail met wat er speelt in je buurt. Wat erin komt, hoe hi
   ```
 
   Met `data-bb-place` vraagt het geen postcode meer. Met `data-bb-bare` laat het zijn eigen kop en inleiding weg. Zet je het in een element met `data-bb-weekoverzicht-around` en `hidden`, dan verschijnt dat tegelijk (zo doet de homepage het). Heeft de pagina een Content-Security-Policy, geef dan `connect-src https://api.buurtbabbel.app` mee.
-- **De sleutel in een link** staat achter het `#` en gaat alleen naar de backend: nooit in een adres, een meting of een log. `links.js` haalt hem meteen uit de adresbalk. Laad op deze pagina's daarom nooit `home.js` of `share.js`, die sturen het adres van de pagina mee, en niets van een ander domein (de Content-Security-Policy in `.htaccess` houdt dat ook tegen).
+- **De sleutel in een link** staat achter het `#` en gaat alleen naar de backend: nooit in een adres, een meting of een log. `links.js` haalt hem meteen uit de adresbalk. Laad op deze pagina's daarom geen andere scripts dan die van het weekoverzicht, dus ook niet `home.js` of `share.js`, en niets van een ander domein (de Content-Security-Policy in `.htaccess` houdt dat ook tegen).
 - **Openen verandert niets.** Virusscanners openen elke link in een mail. Bevestigen, afmelden en pauzeren gebeuren pas na een klik op een knop op de pagina.
 - **Alle teksten van de drie pagina's staan in de HTML**, per stand in een `<section data-state="...">`. `qa-weekoverzicht.mjs` loopt elke stand af met een nagespeelde backend.
 - **Lokaal** praten de pagina's met `http://127.0.0.1:5080` (de backend uit de app-repo).
@@ -54,6 +83,7 @@ Eén verhaal op scroll: heel Nederland in stippen, inzoomen op Rotterdam, de dag
 - **Alles is echt en gedateerd.** De stippen zijn de 11.921 bekendmakingen uit het Gemeenteblad van 7 tot en met 13 december 2026. Middelland, de vier bekendmakingen, de telefoon en de weekendtips komen uit de app van dinsdag 15 december 2026; afstanden tot postcode 3021 CA, adressen zonder huisnummer. De reviews komen uit de Nederlandse App Store van 15 december; het gemiddelde staat er op verzoek van Martijn niet meer bij (20 december).
 - **Nieuw in de app** (`#nieuw`, sinds versie 0.6): vier kaarten met een klein voorbeeld: bereik (1, 3, 10 en 20 km, met de namen uit de app), het afvalseintje (de echte meldingstekst), "Zet in je agenda" (met een link naar `/agenda`) en al je buurten samen. De keuzes zijn gewone keuzerondjes en de stylesheet doet de rest (`:has`), dus ze werken ook zonder JavaScript. Komt er een nieuwe versie, vervang dan de kaarten en de regel eronder.
 - **Geen link naar een echt gedeeld item.** De backend gooit een event een week na afloop weg, dus zo'n link op de homepage gaat vanzelf stuk. De chat bij "Delen" is daarom alleen een plaatje.
+- **En bij jou?** (`#jouw-buurt`): zoeken op stad, dorp of wijk, met hetzelfde formulier en script als `/in-de-buurt`.
 - **Beweging uit:** de knop in de balk en onderaan (en de systeeminstelling "minder beweging") maken van het verhaal stilstaande scènes met een korte overgang. De keuze wordt niet bewaard: de privacytekst zegt dat de site niets op je toestel zet.
 - **Zuinig:** zonder scrollen tekent de pagina 30 keer per seconde, met Beweging uit alleen als er iets verandert.
 - **Opnemen:** met `?rec=1` start de lus niet en zet de pagina `window.__bb` klaar (`story(p, T)`, `finale(q, T)`, `phone()`, `chrome(...)`), zodat een video beeld voor beeld kan worden gemaakt. Met `?rec` wordt er ook niets gemeten.
@@ -70,9 +100,11 @@ cd tools/site && npm run build               # nieuwe versienummers
 
 ## Meten
 
-`assets/share/share.js` stuurt `$pageview` en `web_cta_clicked` (welke knop) naar PostHog (EU, project 213008), met `share_id`, `item_kind`, `platform` en `page` (`share_item`, `open_fallback`, `download`). Zonder cookies en zonder local storage: elke paginaweergave krijgt een eigen willekeurig id en er ontstaat geen persoonsprofiel. De sleutel in de pagina is de publieke projectsleutel, dezelfde als in de app.
+`assets/share/share.js` stuurt `$pageview` en `web_cta_clicked` (welke knop) naar PostHog (EU, project 213008), met `share_id`, `item_kind`, `platform` en `page` (`share_item`, `open_fallback`, `download`, `plaats`, `plaats_storing`, `in_de_buurt`, `niet_gevonden`). Zonder cookies en zonder local storage: elke paginaweergave krijgt een eigen willekeurig id en er ontstaat geen persoonsprofiel. Van het adres gaat alleen het pad mee en van de vorige site alleen de naam; dat belooft privacybeleid 2.7. De sleutel in de pagina is de publieke projectsleutel, dezelfde als in de app.
 
-De homepage (`assets/home/home.js`) meet op dezelfde manier, met `page: home`: `$pageview`, `web_cta_clicked` (`cta`: `bar`, `hero`, `float`, `finale`, `finale_qr`, `agenda_help`, `weekoverzicht`; `store`), `scene_viewed` (`hero`, `zoom`, `om_de_hoek`, `app_vandaag`, `app_om_de_hoek`, `app_weekend`, `reageren`, `delen`, `nieuw`, `anoniem`, `reviews`, `weekoverzicht`, `vragen`, `download`), `motion_toggled` en `web_demo_tapped` (`ik_ga`, `reaction`, `reach`, `buurten`). Bij `reaction`, `reach` en `buurten` sturen we niet mee wat iemand koos: de pagina zegt dat we een reactie in het voorbeeld niet bewaren. Er wordt alleen gemeten op buurtbabbel.app zelf, dus niet op een preview of lokaal. De storeknoppen hebben eigen campagnes (`ct=home-hero`, `home-float`, `home-finale` en `utm_campaign` voor Play), en de QR-code op de computer gaat naar `/download?utm_source=website&utm_medium=qr&utm_campaign=home-qr`.
+Een link met `?via=<kanaal>` erachter (`poster`, `deel`, `mail`) telt mee als `via`. De buurtpagina's geven ook `place` (het pad) en `place_kind` (`gemeente`, `plaats`, `wijk`) mee, en `place_row_opened` als iemand een regel opent, met `block` (in welk blok) en `target_host` (naar welke site), dus niet wélke activiteit. Hun knoppen (`cta`): `open_app_top`, `follow_place`, `app_store`, `play_store`, `share_page`, `near_me`, `tip`, `correction`; op de deelpagina `place_page` en `place_search`.
+
+De homepage (`assets/home/home.js`) meet op dezelfde manier, met `page: home`: `$pageview`, `web_cta_clicked` (`cta`: `bar`, `nav_buurt`, `hero`, `hero_buurt`, `float`, `finale`, `finale_qr`, `agenda_help`, `weekoverzicht`; `store`), `scene_viewed` (`hero`, `zoom`, `om_de_hoek`, `jouw_buurt`, `app_vandaag`, `app_om_de_hoek`, `app_weekend`, `reageren`, `delen`, `nieuw`, `anoniem`, `reviews`, `weekoverzicht`, `vragen`, `download`), `motion_toggled` en `web_demo_tapped` (`ik_ga`, `reaction`, `reach`, `buurten`). Bij `reaction`, `reach` en `buurten` sturen we niet mee wat iemand koos: de pagina zegt dat we een reactie in het voorbeeld niet bewaren. Er wordt alleen gemeten op buurtbabbel.app zelf, dus niet op een preview of lokaal. De storeknoppen hebben eigen campagnes (`ct=home-hero`, `home-float`, `home-finale` en `utm_campaign` voor Play), en de QR-code op de computer gaat naar `/download?utm_source=website&utm_medium=qr&utm_campaign=home-qr`.
 
 Het weekoverzicht (`assets/weekoverzicht/api.js`) meet ook zo, met `page`: `weekoverzicht`, `weekoverzicht_bevestigen`, `_instellingen` of `_afmelden`, en het adres altijd zonder `?` en `#`. Het blok stuurt `weekoverzicht_place` (`result`: `enough`, `too_little` of een foutcode), `weekoverzicht_form_error` (`field`) en `weekoverzicht_requested`, met `from` (de pagina waar het blok staat); wie zich afmeldt, kan een reden aantikken (`weekoverzicht_left`, `reason`). Nooit een adres, postcode of plaats. De deelpagina geeft `via: mail` mee als iemand uit de mail komt. Hoeveel mensen bevestigen en afmelden, telt de backend.
 
@@ -80,7 +112,7 @@ Het weekoverzicht (`assets/weekoverzicht/api.js`) meet ook zo, met `page`: `week
 
 Hoofdkleur is zeegroen diep `#0B7670`, gelijk aan de app (sinds 15 december 2026). Vlakken met witte tekst gebruiken `#0B7670` (5,5:1), links en tekst op licht `#04615C`, het beeldmerk op donker `#31BFB6`. Tekst is `#0C1819` op papier `#F2F5F5`. Letters: Gabarito voor koppen en het woordmerk, Figtree voor tekst.
 
-- De kleuren staan in `tools/site/tailwind.config.cjs` (losse pagina's), in de variabelen bovenin `assets/home/home.css` (homepage) en in `assets/share/share.css` (deelpagina's, met een donkere variant).
+- De kleuren staan in `tools/site/tailwind.config.cjs` (losse pagina's), in de variabelen bovenin `assets/home/home.css` (homepage), `assets/share/share.css` (deelpagina's) en `assets/places/places.css` (buurtpagina's); die laatste twee hebben ook een donkere variant.
 - `og-image.png` (voorbeeld bij een gedeelde link naar de homepage) is een schermafbeelding van de hero op 1440 px breed zonder menubalk, verkleind naar 1200×630.
 
 ## Bouwen
@@ -88,7 +120,7 @@ Hoofdkleur is zeegroen diep `#0B7670`, gelijk aan de app (sinds 15 december 2026
 ```sh
 cd tools/site
 npm ci
-npm run build   # Tailwind voor de losse pagina's, QR-code, versienummers (?v=) op CSS, JS en data
+npm run build   # Tailwind voor de losse pagina's, QR-code, versienummers (?v=) op CSS, JS, data en tekeningen
 npm run check   # hetzelfde, en faalt als iets niet gebouwd is of een pagina naar een ontbrekend bestand wijst
 ```
 
@@ -97,19 +129,33 @@ Commit de uitvoer (`assets/css/tailwind.css`, `assets/home/qr-download.svg` en d
 ## Lokaal bekijken en controleren
 
 ```sh
-BB_API_BASE=https://api.buurtbabbel.app php -S 127.0.0.1:8123 -t . tools/site/router.php
-# open http://127.0.0.1:8123/ of http://127.0.0.1:8123/e/<code>
-
-cd tools/site && CHROME_PATH=/usr/bin/google-chrome node qa.mjs
+# met de echte backend
+php -S 127.0.0.1:8123 -t . tools/site/router.php
+# of zonder: een nagemaakte backend met verzonnen activiteiten rond vandaag
+node tools/site/fake-backend.mjs 8101 &
+BB_API_BASE=http://127.0.0.1:8101 php -S 127.0.0.1:8123 -t . tools/site/router.php
+# open http://127.0.0.1:8123/, /schiedam of /e/<code>
 ```
 
-`router.php` doet lokaal wat `.htaccess` op Hostinger doet. `.htaccess` zelf doet meer: verborgen bestanden en mappen (`.git`, `.gitignore`, `.github`) zijn dicht, alleen `.well-known` blijft open; een onbekend pad onder een bestaande pagina (`/privacy/x`) geeft "niet gevonden"; en de gewone pagina's krijgen vaste beveiligingsheaders (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`). Wie die regels verandert, test ze in een echte Apache of op een preview, want `router.php` kent ze niet. `qa.mjs` draait axe (WCAG 2.2 AA) op alle pagina's, op computer- en telefoonbreedte, met en zonder Beweging uit, en faalt ook op fouten in de console. Elke stand van het weekoverzicht komt daar licht en donker bij (alleen die: `PAGES=/weekoverzicht`). De teksten in het verhaal worden getoetst op het moment dat ze in beeld staan. De GitHub Action `Site` draait `npm run check` en `qa.mjs` bij elke pull request. Elke pull request krijgt ook een preview op Vercel (achter de Vercel-login van het team); `vercel.json` zorgt daar voor dezelfde nette adressen als `.htaccess`. Deellinks (`/e/`, `/n/`, PHP) werken alleen op Hostinger.
+`BB_NOW="2027-03-05 17:30"` zet op die server de klok van de buurtpagina's, om te zien wat er op een ander moment staat. De controles:
+
+| Wat | Hoe |
+|---|---|
+| Alles gebouwd, elk bestand bestaat | `cd tools/site && npm run check` |
+| Wat er op welk moment op een buurtpagina staat, het zoeken, de lijst met plekken | `php tools/site/test-places.php` |
+| Elk soort adres op een echte Apache: omleidingen, dichte mappen, headers, `www.` en `open.` | `tools/site/apache.sh 8124` en `BASE_URL=http://127.0.0.1:8124 node tools/site/qa-routes.mjs` |
+| Hetzelfde op de site zelf, na het live zetten | `BASE_URL=https://buurtbabbel.app node tools/site/qa-routes.mjs` |
+| Toegankelijkheid (axe, WCAG 2.2 AA) en fouten in de console, op elke pagina | `cd tools/site && CHROME_PATH=/usr/bin/google-chrome node qa.mjs`, met daarnaast de server hierboven |
+
+`qa.mjs` kijkt op computer- en telefoonbreedte, met en zonder Beweging uit; de teksten in het verhaal worden getoetst op het moment dat ze in beeld staan. Elke stand van het weekoverzicht en elke soort buurtpagina komt daar licht en donker bij. De buurtpagina's toetst hij met een eigen server op een vaste dag: ook op 320 pixels, met de tekst twee keer zo groot, zonder JavaScript en met een kapotte backend. Eén onderdeel: `PAGES=/privacy,/bronnen`, `PAGES=/weekoverzicht` of `PAGES=/in-de-buurt`.
+
+`router.php` doet lokaal ongeveer wat `.htaccess` op Hostinger doet, maar leest het bestand niet. Wie een regel in `.htaccess` verandert, past ook `router.php` aan en test met `apache.sh`. De GitHub Action `Site` draait alles bij elke pull request. Elke pull request krijgt ook een preview op Vercel (achter de Vercel-login van het team); `vercel.json` zorgt daar voor dezelfde nette adressen als `.htaccess`. Alles met PHP (deellinks, buurtpagina's, 404) werkt alleen op Hostinger.
 
 ## Live zetten
 
-Hostinger zet `main` binnen een minuut live. Werk daarom op een branch en merge met een merge-commit als `npm run check`, `qa.mjs` en de GitHub Action groen zijn. Kijk daarna op buurtbabbel.app naar de homepage, `/download` en een deellink, en in PostHog of `$pageview` met `page: home` binnenkomt.
+Hostinger zet `main` binnen een minuut live. Werk daarom op een branch en merge met een merge-commit als de GitHub Action groen is. Draai daarna `qa-routes.mjs` op buurtbabbel.app, kijk naar de homepage, een buurtpagina, `/download` en een deellink, en in PostHog of `$pageview` met `page: home` binnenkomt. Bestanden in `assets/` staan een week in de browser van een bezoeker: een nieuw versienummer (`npm run build`) is dus nodig om een wijziging te laten zien.
 
-De homepage "Het Middelpunt" staat live sinds 15 december 2026 (privacytekst 2.2 gaat op dezelfde dag in). Sinds 20 december 2026 (app-versie 0.6): privacytekst 2.3, het blok "Nieuw in de app" en één contactadres op alle pagina's, `contact@buurtbabbel.app` (keuze van Martijn; op buurtbabbel.nl komt geen mail aan). Terug naar de vorige versie: `git revert -m 1 <merge-commit>` op `main` en pushen.
+De homepage "Het Middelpunt" staat live sinds 15 december 2026 (privacytekst 2.2 gaat op dezelfde dag in). Sinds 20 december 2026 (app-versie 0.6): privacytekst 2.3, het blok "Nieuw in de app" en één contactadres op alle pagina's, `contact@buurtbabbel.app` (keuze van Martijn; op buurtbabbel.nl komt geen mail aan). Sinds 23 december 2026: de buurtpagina's, `/bronnen`, privacytekst 2.4 en één adres voor de site (`www.` gaat naar `buurtbabbel.app`). Terug naar de vorige versie: `git revert -m 1 <merge-commit>` op `main` en pushen.
 
 ## Herkomst van bestanden
 
@@ -119,4 +165,6 @@ De homepage "Het Middelpunt" staat live sinds 15 december 2026 (privacytekst 2.2
 - `assets/home/data/week.json`: bekendmakingen uit het Gemeenteblad via overheid.nl (CC-0), alleen een afgerond punt per bekendmaking.
 - `assets/home/data/stad.json`: gebouwen en water rond Middelland uit BRT TOP10NL (PDOK, © Kadaster, CC-BY 4.0); de bron staat ook onderaan de homepage.
 - `assets/home/img/deelkaart-kerstborrel.webp`: de echte deelkaart van de backend voor "Kerstborrel bij de buurtboom".
+- `assets/places/vorm/`: de tekening van elke plek tussen zijn buren, uit de gemeenten van 2026 en de wijken en buurten van 2025 (CBS en Kadaster, via PDOK, CC BY 4.0), door ons vereenvoudigd. De vermelding staat onderaan elke buurtpagina en op `/bronnen`.
+- `places/catalogus.php`, `places/dorpen.php`, `assets/places/plekken.json`: namen en middelpunten uit CBS en BAG (via PDOK), gemaakt door `tools/places/maak.mjs`.
 - Iconen op de homepage: Lucide (ISC), als inline SVG.

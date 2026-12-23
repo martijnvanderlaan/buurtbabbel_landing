@@ -1,0 +1,470 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * Test de buurtpagina's zonder netwerk en zonder browser: de lijst van plekken, het zoeken, de woorden
+ * voor een dag en wat er op welk moment op een pagina staat.
+ *
+ *   php tools/site/test-places.php
+ *
+ * Alle gegevens hier zijn verzonnen. Hoe een pagina eruitziet en of de site een storing overleeft, test
+ * tools/site/qa-places.mjs.
+ */
+
+require __DIR__ . '/../../places/html.php';
+
+$failed = 0;
+$passed = 0;
+
+function test(string $name, callable $body): void
+{
+    global $failed, $passed;
+    try {
+        $body();
+        $passed++;
+    } catch (Throwable $error) {
+        $failed++;
+        echo "MIS  {$name}\n     {$error->getMessage()}\n";
+    }
+}
+
+function same(mixed $expected, mixed $actual, string $about = ''): void
+{
+    if ($expected !== $actual) {
+        $show = static fn (mixed $value): string => (string) json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        throw new RuntimeException(($about === '' ? '' : $about . ': ') . 'verwacht ' . $show($expected) . ', kreeg ' . $show($actual));
+    }
+}
+
+function ok(bool $condition, string $about): void
+{
+    if (!$condition) {
+        throw new RuntimeException($about);
+    }
+}
+
+// ---------------------------------------------------------------- verzonnen gegevens
+
+function at(string $moment): DateTimeImmutable
+{
+    return new DateTimeImmutable($moment, new DateTimeZone('Europe/Amsterdam'));
+}
+
+/** Een activiteit zoals de backend hem stuurt. Hij is voorbij een half uur na het begin, of aan het eind van de dag. */
+function act(string $title, string $day, ?string $time = null, array $more = []): array
+{
+    static $number = 0;
+    $number++;
+    $last = $more['lastDay'] ?? null;
+    $gone = $last === null && $time !== null ? at("{$day} {$time}")->modify('+30 minutes') : at(($last ?? $day) . ' 23:59:59');
+    return $more + [
+        'title' => $title, 'lang' => null, 'day' => $day, 'time' => $time, 'lastDay' => null, 'venue' => 'De Zaal', 'area' => null, 'scope' => 'own',
+        'type' => null, 'labels' => [], 'fromAge' => null, 'rank' => $number, 'goneAt' => $gone->format(DATE_ATOM),
+        'source' => ['name' => 'De Zaal', 'url' => "https://dezaal.example/agenda/{$number}"],
+    ];
+}
+
+/** Een pagina zoals de backend hem stuurt: de activiteiten per dag, en wat er al loopt apart. */
+function doc(array $activities, array $more = []): array
+{
+    $days = [];
+    foreach ($activities as $item) {
+        $days[$item['day']][] = $item;
+    }
+    ksort($days);
+    return $more + [
+        'place' => ['path' => 'x'], 'updatedAt' => '2027-03-03T08:00:00+01:00', 'validUntil' => '2027-03-04T00:00:00+01:00', 'index' => false,
+        'days' => array_map(static fn (string $date, array $items): array => ['date' => $date, 'items' => $items, 'left' => 0], array_keys($days), array_values($days)),
+        'running' => [], 'elsewhere' => [], 'news' => [], 'announced' => [], 'street' => null, 'within' => [], 'nearby' => [],
+    ];
+}
+
+function page(array $doc, string $moment, string $path = 'schiedam'): array
+{
+    return bb_place_page($doc, bb_place($path), at($moment));
+}
+
+/** Alle blokken op volgorde: id => blok. */
+function blocks(array $page): array
+{
+    $blocks = [];
+    foreach ($page['groups'] as $group) {
+        foreach ($group as $block) {
+            $blocks[$block['id']] = $block;
+        }
+    }
+    return $blocks;
+}
+
+/** De titels in een blok, met wat er openklapt. */
+function titles(array $block): array
+{
+    $titles = [];
+    array_walk_recursive($block, static function (mixed $value, int|string $key) use (&$titles): void {
+        if ($key === 'title') {
+            $titles[] = $value;
+        }
+    });
+    return $titles;
+}
+
+function first_row(array $block): array
+{
+    return $block['rows'][0] ?? $block['groups'][0]['parts'][0]['rows'][0];
+}
+
+function html(array $page): string
+{
+    $page['code'] = null;
+    $page['links'] = bb_app_links($page['place'], null);
+    ob_start();
+    bb_place_html($page);
+    return (string) ob_get_clean();
+}
+
+$root = realpath(__DIR__ . '/../..');
+
+// ---------------------------------------------------------------- de lijst van plekken
+
+test('elk adres in de lijst is al in zijn vaste schrijfwijze', static function (): void {
+    foreach (array_keys(bb_catalogue()) as $path) {
+        same($path, bb_slug_path($path));
+    }
+});
+
+test('elke plek hoort bij een gemeente en heeft een tekening', static function () use ($root): void {
+    foreach (bb_catalogue() as $path => $row) {
+        $place = bb_place($path);
+        same($row[0] === 'gemeente', bb_parent($place) === null, $path);
+        ok(is_file($root . explode('?', bb_drawing($path))[0]), "geen tekening van {$path}");
+        ok(preg_match('/^(in|op) \S/', $place['in']) === 1, "{$path}: \"{$place['in']}\"");
+    }
+});
+
+test('geen plek neemt het adres van een andere pagina of map', static function () use ($root): void {
+    foreach (bb_catalogue() as $path => $row) {
+        foreach (['', '.html', '.php'] as $ending) {
+            ok(!file_exists("{$root}/{$path}{$ending}"), "/{$path} bestaat al als {$path}{$ending}");
+        }
+    }
+});
+
+test('elke omleiding wijst naar een plek en is er zelf geen', static function (): void {
+    foreach (require __DIR__ . '/../../places/omleidingen.php' as $from => $to) {
+        ok(bb_place($to) !== null, "{$from} wijst naar {$to}");
+        ok(bb_place($from) === null, "{$from} is zelf een plek");
+        same($to, bb_place_redirect($from));
+    }
+});
+
+test('elk dorp zonder eigen pagina wijst naar een gemeente', static function (): void {
+    foreach (require __DIR__ . '/../../places/dorpen.php' as [$name, $path]) {
+        same('gemeente', bb_place($path)['kind'] ?? null, $name);
+    }
+});
+
+test('een wijk vind je ook met alleen zijn naam, een naam die er twee keer is niet', static function (): void {
+    same('rotterdam/middelland', bb_place_redirect('middelland'));
+    same('haarlemmermeer/hoofddorp', bb_place_redirect('hoofddorp'));
+    same(null, bb_place_redirect('bergen'));
+    same(null, bb_place_redirect('rotterdam/bestaatniet'));
+    same(null, bb_place_redirect(''));
+});
+
+test('hoofdletters, spaties, accenten en streepjes maken voor een adres niet uit', static function (): void {
+    same('den-haag', bb_slug_path('/Den Haag/'));
+    same('sudwest-fryslan', bb_slug_path('/Súdwest-Fryslân'));
+    same('rotterdam/kop-van-zuid', bb_slug_path('/rotterdam/Kop_van_Zuid'));
+    same('', bb_slug_path("/\x80"));
+});
+
+test('zoeken vindt eerst wie precies zo heet', static function (): void {
+    same('den-haag', bb_search('Den Haag')[0]['path']);
+    same('rotterdam/kop-van-zuid', bb_search('kop van zuid')[0]['path']);
+    same(true, bb_search('SCHIEDAM')[0]['exact']);
+    same('sudwest-fryslan', bb_search('sudwest')[0]['path']);
+    $bergen = array_column(array_filter(bb_search('bergen'), static fn (array $hit): bool => $hit['exact']), 'path');
+    ok(in_array('bergen-nh', $bergen, true) && in_array('bergen-limburg', $bergen, true), 'Bergen geeft niet allebei de gemeenten');
+});
+
+test('zoeken op een dorp geeft zijn gemeente, onzin geeft niets', static function (): void {
+    same('aa-en-hunze', bb_search('Anderen')[0]['path']);
+    same([], bb_search('qqqqq'));
+    same([], bb_search('a'));
+    same([], bb_search('<script>'));
+});
+
+test('een bericht vindt zijn buurtpagina, en liever geen dan de verkeerde', static function (): void {
+    same('rotterdam/oud-charlois', bb_place_named('Oud-Charlois', 'Rotterdam')['path']);
+    same('haarlemmermeer/hoofddorp', bb_place_named('Hoofddorp', '')['path']);
+    same('utrecht', bb_place_named('Lombok', 'Utrecht')['path']);
+    same(null, bb_place_named('Bergen', ''));
+    same(null, bb_place_named('', ''));
+});
+
+test('zo noem je een plek in een zin', static function (): void {
+    same('Schiedam', bb_spoken(bb_place('schiedam')));
+    same('uit Schiedam', bb_from(bb_place('schiedam')));
+    same('het Oude Westen', bb_spoken(bb_place('rotterdam/oude-westen')));
+    same('van Katendrecht', bb_from(bb_place('rotterdam/katendrecht')));
+    same("'s avonds", bb_ucfirst("'s avonds"));
+    same('Één', bb_ucfirst('één'));
+});
+
+// ---------------------------------------------------------------- dagen in woorden
+
+test('vandaag en morgen heten zo, de rest heeft een datum', static function (): void {
+    same('vandaag', bb_day_words('2027-03-03', '2027-03-03'));
+    same('morgen', bb_day_words('2027-03-04', '2027-03-03'));
+    same('vrijdag 5 maart', bb_day_words('2027-03-05', '2027-03-03'));
+    same('gisteren', bb_past_day('2027-03-02', '2027-03-03'));
+    same('28 februari', bb_past_day('2027-02-28', '2027-03-03'));
+    same('zondag 5 december 2027', bb_day_name('2027-12-05', '2027-03-03'), 'een half jaar verder hoort het jaar erbij');
+});
+
+test('de klok verzetten maakt geen dag langer of korter', static function (): void {
+    same(1, bb_days_between('2027-03-27', '2027-03-28'));
+    same(1, bb_days_between('2027-10-30', '2027-10-31'));
+    same('2027-03-29', bb_add_days('2027-03-28', 1));
+});
+
+test('pasen klopt, en de feestdagen eromheen', static function (): void {
+    foreach (['2024-03-31', '2025-04-20', '2026-04-05', '2027-03-28', '2038-04-25', '2049-04-18'] as $easter) {
+        same($easter, bb_easter((int) substr($easter, 0, 4)));
+    }
+    same(['tweede pinksterdag', true], bb_special_day('2027-05-17'));
+    same(['Hemelvaartsdag', true], bb_special_day('2027-05-06'));
+    same(['Koningsdag', true], bb_special_day('2027-04-27'));
+    same(['Koningsdag', true], bb_special_day('2025-04-26'), 'valt de 27e op zondag, dan is het de dag ervoor');
+    same([null, false], bb_special_day('2025-04-27'));
+});
+
+// ---------------------------------------------------------------- wat er op welk moment staat
+
+test('vanaf vijf uur heet vandaag vanavond', static function (): void {
+    $doc = doc([act('Concert', '2027-03-03', '20:00'), ...array_map(static fn (int $i): array => act("Les {$i}", '2027-03-05', '10:00'), range(1, 5))]);
+    same('Vandaag in Schiedam', blocks(page($doc, '2027-03-03 16:59'))['vandaag']['heading']);
+    same('Vanavond in Schiedam', blocks(page($doc, '2027-03-03 17:00'))['vandaag']['heading']);
+});
+
+test('wat voorbij is verdwijnt op de minuut', static function (): void {
+    $doc = doc([act('Ontbijt', '2027-03-03', '09:00'), act('Lunch', '2027-03-03', '12:00')]);
+    same(['Ontbijt', 'Lunch'], titles(blocks(page($doc, '2027-03-03 09:29'))['vandaag']));
+    same(['Lunch'], titles(blocks(page($doc, '2027-03-03 09:31'))['vandaag']));
+});
+
+test('een kopie van gisteren begint vandaag', static function (): void {
+    $doc = doc([act('Gisteren', '2027-03-02', '20:00'), act('Vandaag', '2027-03-03', '20:00')]);
+    $page = page($doc, '2027-03-03 00:10');
+    same(['Vandaag'], array_merge(...array_map('titles', array_values(blocks($page)))));
+    same('Woensdag 3 maart', $page['todayName']);
+});
+
+test('wat gisteren begon en nog duurt, staat ook in een kopie van gisteren', static function (): void {
+    $doc = doc([
+        act('Expositie', '2027-03-02', '11:00', ['lastDay' => '2027-04-20']),
+        act('Kermis', '2027-03-02', null, ['lastDay' => '2027-03-04', 'source' => ['name' => 'x', 'url' => 'https://kermis.example/']]),
+        act('Kermis', '2027-03-03', null, ['lastDay' => '2027-03-04', 'source' => ['name' => 'x', 'url' => 'https://kermis.example/']]),
+    ]);
+    $shown = array_merge(...array_map('titles', array_values(blocks(page($doc, '2027-03-03 09:00')))));
+    sort($shown);
+    same(['Expositie', 'Kermis'], $shown);
+});
+
+test('doordeweeks staat het weekend bij elkaar, op zaterdag is zondag gewoon morgen', static function (): void {
+    $doc = doc([act('Markt', '2027-03-06', '10:00'), act('Loop', '2027-03-07', '11:00'), act('Les', '2027-03-03', '19:00'), act('Borrel', '2027-03-08', '17:00')]);
+    $weekday = blocks(page($doc, '2027-03-03 10:00'));
+    same(['Markt', 'Loop'], titles($weekday['weekend']));
+    same('Zaterdag 6 maart', $weekday['weekend']['groups'][0]['heading']);
+    $saturday = blocks(page($doc, '2027-03-06 09:00'));
+    ok(!isset($saturday['weekend']), 'op zaterdag is er geen los weekendblok');
+    same(['Markt'], titles($saturday['vandaag']));
+    same('Morgen, zondag 7 maart', $saturday['morgen']['heading']);
+    $friday = blocks(page($doc, '2027-03-05 10:00'));
+    ok(!isset($friday['morgen']), 'op vrijdag hoort morgen bij het weekend');
+    same(['Markt', 'Loop'], titles($friday['weekend']));
+});
+
+test('is er vandaag niets, dan zegt het eerste blok dat', static function (): void {
+    $doc = doc([act('Markt', '2027-03-06', '10:00')]);
+    same('Vandaag en morgen kennen we niets. Dit weekend wel:', blocks(page($doc, '2027-03-03 10:00'))['weekend']['intro']);
+    same('Vanavond is er niets meer dat we kennen. Morgen wel:', blocks(page(doc([act('Les', '2027-03-04', '10:00')]), '2027-03-03 18:00'))['morgen']['intro']);
+    $later = blocks(page(doc([act('Feest', '2027-03-12', '20:00')]), '2027-03-03 10:00'));
+    same(['Feest'], titles($later['komt']), 'dan niet dichtgeklapt achter een datum');
+    ok(!isset($later['andere-dagen']), 'en ook niet nog een keer');
+});
+
+test('geen activiteit raakt kwijt: elke regel van de backend staat op de pagina', static function (): void {
+    mt_srand(7);
+    $path = ['schiedam', 'rotterdam', 'haarlemmermeer/hoofddorp', 'rotterdam/middelland'];
+    for ($round = 0; $round < 400; $round++) {
+        $place = $path[$round % 4];
+        $wijk = $place === 'rotterdam/middelland';
+        $start = at('2027-03-01')->modify('+' . mt_rand(0, 13) . ' days')->setTime(mt_rand(0, 23), mt_rand(0, 59));
+        $today = $start->format('Y-m-d');
+        $items = [];
+        for ($i = mt_rand(0, 40); $i > 0; $i--) {
+            $day = bb_add_days($today, mt_rand(0, 13));
+            $items[] = act('Ding ' . mt_rand(1, 1000000), $day, mt_rand(0, 2) === 0 ? null : sprintf('%02d:%02d', mt_rand(6, 23), mt_rand(0, 3) * 15), [
+                'scope' => $wijk ? ['own', 'near'][mt_rand(0, 1)] : 'own', 'type' => [null, 'kinderen', 'muziek'][mt_rand(0, 2)],
+                'lastDay' => mt_rand(0, 8) === 0 ? bb_add_days($day, mt_rand(1, 3)) : null,
+            ]);
+        }
+        $running = array_map(static fn (int $i): array => act("Expo {$i} " . mt_rand(), bb_add_days($today, -20), null, ['lastDay' => bb_add_days($today, $i * 3), 'scope' => $wijk ? 'near' : 'own']), range(1, mt_rand(1, 6)));
+        $elsewhere = $place === 'schiedam' || $place === 'rotterdam' ? [] : [act('Elders ' . mt_rand(), bb_add_days($today, 2), '10:00', ['scope' => 'elsewhere'])];
+        $start = $start->modify('+' . [0, 0, 1, 2][mt_rand(0, 3)] . ' days');   // soms een kopie van een of twee dagen oud
+        $page = page(doc($items, ['running' => $running, 'elsewhere' => $elsewhere]), $start->format('Y-m-d H:i'), $place);
+        $shown = array_merge(...array_map('titles', array_values(blocks($page))));
+        foreach ([...$items, ...$running, ...$elsewhere] as $item) {
+            $alive = strtotime($item['goneAt']) > $start->getTimestamp();
+            same($alive, in_array($item['title'], $shown, true), "{$place} om {$start->format('D j M H:i')}, \"{$item['title']}\" op {$item['day']} {$item['time']}");
+        }
+    }
+});
+
+test('het getal bij "Nog" klopt met wat eronder zit', static function (): void {
+    $doc = doc(array_map(static fn (int $i): array => act("Les {$i}", '2027-03-03', sprintf('%02d:00', $i)), range(10, 21)));
+    $group = blocks(page($doc, '2027-03-03 09:00'))['vandaag']['groups'][0];
+    same(5, count($group['parts'][0]['rows']));
+    same('Nog 7 op woensdag 3 maart', $group['more']['label']);
+    same(7, count($group['more']['parts'][0]['rows']));
+    $six = blocks(page(doc(array_map(static fn (int $i): array => act("Les {$i}", '2027-03-03', '20:00'), range(1, 6))), '2027-03-03 09:00'));
+    same(null, $six['vandaag']['groups'][0]['more'], 'eentje verstoppen achter een knop heeft geen zin');
+});
+
+test('een reeks staat in een lijst van losse dagen één keer', static function (): void {
+    $same = static fn (string $day): array => act('Inloop', $day, '10:00', ['scope' => 'own', 'source' => ['name' => 'x', 'url' => 'https://dezaal.example/' . $day]]);
+    $own = blocks(page(doc([$same('2027-03-03'), $same('2027-03-10'), $same('2027-03-12')]), '2027-03-03 09:00', 'rotterdam/middelland'))['zelf'];
+    same(['Inloop'], titles($own));
+    ok(in_array('ook op 2 andere dagen', first_row($own)['meta'], true), 'de andere dagen staan erbij');
+});
+
+test('een wijk zet zijn eigen dingen bovenaan en niet nog eens in de agenda', static function (): void {
+    $doc = doc([act('Van hier', '2027-03-03', '20:00'), act('Van hiernaast', '2027-03-03', '21:00', ['scope' => 'near', 'area' => 'Cool'])]);
+    $page = page($doc, '2027-03-03 09:00', 'rotterdam/middelland');
+    same(['zelf', 'vandaag'], array_slice(array_keys(blocks($page)), 0, 2));
+    same('In Middelland zelf', blocks($page)['zelf']['heading']);
+    same(['Van hier'], titles(blocks($page)['zelf']));
+    same(['Van hiernaast'], titles(blocks($page)['vandaag']));
+    same('Wat speelt er in Middelland?', $page['question']);
+    $none = page(doc([act('Van hiernaast', '2027-03-03', '21:00', ['scope' => 'near'])]), '2027-03-03 09:00', 'rotterdam/middelland');
+    same('In Middelland zelf vonden we niets voor de komende twee weken. Wel in de buurt:', blocks($none)['vandaag']['intro']);
+});
+
+test('vanaf drie dingen voor kinderen is er een eigen blok, in de vakantie met de naam erbij', static function (): void {
+    $kids = static fn (int $count, string $day, int $others = 5): array => doc([
+        ...array_map(static fn (int $i): array => act("Knutselen {$i}", $day, '14:00', ['type' => 'kinderen']), range(1, $count)),
+        ...array_map(static fn (int $i): array => act("Les {$i}", $day, '20:00'), $others === 0 ? [] : range(1, $others)),
+    ]);
+    $block = static fn (array $doc, string $moment): ?array => blocks(page($doc, $moment))['kinderen'] ?? null;
+    same(null, $block($kids(2, '2027-03-04'), '2027-03-03 09:00'), 'bij twee nog niet');
+    same(null, $block($kids(3, '2027-03-04', 0), '2027-03-03 09:00'), 'staat verder niets op de pagina, dan zou het dubbelop zijn');
+    same('Met kinderen', $block($kids(3, '2027-03-04'), '2027-03-03 09:00')['heading']);
+    same('Meivakantie met kinderen', $block($kids(3, '2027-04-29'), '2027-04-28 09:00')['heading']);
+    same('Met kinderen', $block($kids(3, '2027-05-04'), '2027-05-02 09:00')['heading'], 'op de laatste dag gaat het al over de week erna');
+});
+
+test('een plek met minder dan vijf activiteiten begint met nieuws en straat', static function (): void {
+    $news = [['title' => 'Nieuws', 'day' => '2027-03-02', 'area' => null, 'scope' => 'own', 'source' => ['name' => 'De Krant', 'url' => 'https://krant.example/1']]];
+    $few = page(doc([act('Les', '2027-03-03', '20:00')], ['news' => $news]), '2027-03-03 09:00');
+    same('quiet', $few['layout']);
+    same('Wat speelt er in Schiedam?', $few['question']);
+    same('nieuws', array_key_first(blocks($few)));
+    ok(!isset(blocks($few)['geen-agenda']), 'er is wel iets, dus niet zeggen dat we geen agenda kennen');
+    $none = page(doc([], ['news' => $news]), '2027-03-03 09:00');
+    same('We kennen nog geen agenda van Schiedam', blocks($none)['geen-agenda']['heading']);
+    $many = page(doc(array_map(static fn (int $i): array => act("Les {$i}", '2027-03-03', '20:00'), range(1, 5))), '2027-03-03 09:00');
+    same('Wat te doen in Schiedam', $many['question']);
+});
+
+test('tegen een besluit maak je bezwaar, op een plan reageer je, en een termijn die om is staat er niet', static function (): void {
+    $item = static fn (?string $status, ?string $until): array => ['text' => 'Drie bomen mogen weg', 'street' => 'Voorbeeldstraat', 'area' => null, 'status' => $status, 'day' => '2027-03-01', 'respondUntil' => $until, 'source' => ['name' => 'overheid.nl', 'url' => 'https://voorbeeld.example/gmb']];
+    $rows = static fn (array $items): array => blocks(page(doc([], ['street' => ['items' => $items, 'left' => 0, 'building' => null]]), '2027-03-03 09:00'))['straat']['rows'];
+    same('Bezwaar maken kan tot en met 12 april', $rows([$item('besluit', '2027-04-12')])[0]['due']);
+    same('Reageren kan tot en met 12 april', $rows([$item('ontwerp', '2027-04-12')])[0]['due']);
+    same('Reageren kan nog vandaag', $rows([$item('aanvraag', '2027-03-03')])[0]['due']);
+    same(null, $rows([$item('besluit', '2027-03-02')])[0]['due']);
+    same(['Voorbeeldstraat', '1 maart'], $rows([$item('besluit', null)])[0]['meta']);
+});
+
+test('een aangekondigd evenement zegt dat het nog niet zeker is, en verdwijnt na zijn dag', static function (): void {
+    $item = static fn (string $title, string $day, string $status): array => ['title' => $title, 'day' => $day, 'lastDay' => null, 'time' => null, 'street' => 'Voorbeeldplein', 'area' => null, 'status' => $status, 'source' => ['name' => 'overheid.nl', 'url' => 'https://voorbeeld.example/gmb']];
+    $rows = blocks(page(doc([], ['announced' => [$item('Oud', '2027-03-02', 'besluit'), $item('Kermis', '2027-03-20', 'aanvraag'), $item('Optocht', '2027-03-21', 'besluit')]]), '2027-03-03 09:00'))['aangekondigd']['rows'];
+    same(['Kermis', 'Optocht'], array_column($rows, 'title'));
+    same([['Aangevraagd, nog niet zeker'], []], array_column($rows, 'labels'));
+});
+
+test('een oude kopie zegt van wanneer hij is', static function (): void {
+    $warning = static fn (string $moment): ?string => page(doc([]), $moment)['updated']['warning'];
+    same(null, $warning('2027-03-03 09:59'));
+    same('Deze lijst is van vandaag om 08:00. Er kan iets veranderd zijn, dus kijk ook even bij de bron.', $warning('2027-03-03 10:01'));
+    same('Deze lijst is van gisteren om 08:00. Er kan iets veranderd zijn, dus kijk ook even bij de bron.', $warning('2027-03-04 07:00'));
+    same('bijgewerkt om 08:00', page(doc([]), '2027-03-03 09:00')['updated']['text']);
+});
+
+test('een browser houdt de pagina nooit over vijf uur of middernacht heen vast', static function (): void {
+    $seconds = static fn (string $moment): int => page(doc([], ['validUntil' => '2027-03-04T00:00:00+01:00']), $moment)['expires'];
+    same(300, $seconds('2027-03-03 12:00:00'));
+    same(60, $seconds('2027-03-03 16:59:00'));
+    same(30, $seconds('2027-03-03 23:59:30'));
+});
+
+test('de snelkoppelingen wijzen naar blokken die er zijn, en zijn er hoogstens vijf', static function (): void {
+    $items = [];
+    foreach (range(3, 14) as $day) {
+        array_push($items, act("A{$day}", sprintf('2027-03-%02d', $day), '20:00'), act("K{$day}", sprintf('2027-03-%02d', $day), '14:00', ['type' => 'kinderen']));
+    }
+    $doc = doc($items, [
+        'news' => [['title' => 'Nieuws', 'day' => null, 'area' => null, 'scope' => 'own', 'source' => ['name' => 'x', 'url' => 'https://krant.example/1']]],
+        'announced' => [['title' => 'Kermis', 'day' => '2027-03-20', 'lastDay' => null, 'time' => null, 'street' => null, 'area' => null, 'status' => 'besluit', 'source' => ['name' => 'overheid.nl', 'url' => null]]],
+        'street' => ['items' => [['text' => 'Bomen', 'street' => 'Voorbeeldstraat', 'area' => null, 'status' => null, 'day' => '2027-03-01', 'respondUntil' => null, 'source' => ['name' => '', 'url' => null]]], 'left' => 0, 'building' => null],
+    ]);
+    foreach (['schiedam', 'rotterdam', 'rotterdam/middelland'] as $path) {
+        $page = page($doc, '2027-03-03 09:00', $path);
+        $html = html($page);
+        foreach ($page['jumps'] as $jump) {
+            ok(str_contains($html, ' id="' . $jump['id'] . '"'), "{$path}: #{$jump['id']} bestaat niet");
+        }
+        ok(count($page['jumps']) <= ($path === 'rotterdam' ? 6 : 5), $path . ': te veel snelkoppelingen');
+    }
+});
+
+// ---------------------------------------------------------------- veilig
+
+test('tekst van buiten wordt nooit HTML, en alleen een weblink wordt een link', static function (): void {
+    $bad = act('<script>alert(1)</script> & "rare" titel', '2027-03-03', '20:00', ['venue' => '<b>Zaal</b>', 'source' => ['name' => 'x', 'url' => 'javascript:alert(1)']]);
+    $quote = act('Tweede', '2027-03-03', '21:00', ['source' => ['name' => 'x', 'url' => 'https://dezaal.example/"onmouseover="x']]);
+    $html = html(page(doc([$bad, $quote]), '2027-03-03 09:00'));
+    ok(!str_contains($html, '<script>alert'), 'script in de titel');
+    ok(!str_contains($html, '<b>Zaal'), 'opmaak in de zaal');
+    ok(!str_contains($html, 'javascript:'), 'een link die code uitvoert');
+    ok(!str_contains($html, '"onmouseover="'), 'een aanhalingsteken in een adres');
+    ok(str_contains($html, '&lt;script&gt;alert(1)&lt;/script&gt; &amp; &quot;rare&quot; titel'), 'de titel staat er gewoon');
+});
+
+test('bekendmakingen komen niet in het stukje tekst van een zoekmachine', static function (): void {
+    $street = ['items' => [['text' => 'Bomen', 'street' => 'Voorbeeldstraat', 'area' => null, 'status' => null, 'day' => '2027-03-01', 'respondUntil' => null, 'source' => ['name' => '', 'url' => null]]], 'left' => 0, 'building' => null];
+    $html = html(page(doc([], ['street' => $street]), '2027-03-03 09:00'));
+    ok(preg_match('/<section class="card card-street"[^>]* data-nosnippet>/', $html) === 1, 'data-nosnippet ontbreekt');
+});
+
+test('zolang een plek dicht is voor Google zegt de pagina dat, en andersom', static function (): void {
+    $doc = doc([act('Les', '2027-03-03', '20:00')]);
+    ok(str_contains(html(page($doc, '2027-03-03 09:00')), '<meta name="robots" content="noindex, follow">'), 'dicht');
+    ok(str_contains(html(page(['index' => true] + $doc, '2027-03-03 09:00')), '<meta name="robots" content="index, follow, max-image-preview:large">'), 'open');
+    same('Wat te doen in Schiedam? Agenda vandaag en dit weekend', bb_place_meta(bb_place('schiedam'), true)['title']);
+});
+
+test('titel en omschrijving passen in een zoekresultaat, voor elke plek', static function (): void {
+    foreach (array_keys(bb_catalogue()) as $path) {
+        foreach ([true, false] as $index) {
+            $meta = bb_place_meta(bb_place($path), $index);
+            ok(mb_strlen($meta['title']) <= 90, "{$path}: titel van " . mb_strlen($meta['title']));
+            ok(mb_strlen($meta['description']) <= 200, "{$path}: omschrijving van " . mb_strlen($meta['description']));
+        }
+    }
+});
+
+echo $failed === 0 ? "{$passed} testen geslaagd\n" : "\n{$failed} van " . ($passed + $failed) . " testen mislukt\n";
+exit($failed === 0 ? 0 : 1);

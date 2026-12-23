@@ -93,6 +93,8 @@ h1, h2, h3 { margin: 0; }
 .qr { display: none; align-items: center; gap: 12px; margin-left: 8px; color: var(--on-dark); font-size: 14px; line-height: 1.3; text-decoration: none; max-width: 190px; }
 .qr img { width: 72px; height: 72px; padding: 6px; background: #fff; border-radius: 12px; flex: none; }
 .qr-light { color: var(--ink-meta); }
+/* Op een telefoon staat het menu niet in de balk; dan wijst de hero zelf naar de buurtpagina's. */
+.hero-look { display: none; flex: 1 1 6em; max-width: 9em; padding: 6px 0 6px 4px; color: #fff; font-weight: 600; font-size: 15px; line-height: 1.3; text-underline-offset: 3px; }
 .qr-light img { box-shadow: 0 0 0 1px var(--line); }
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) { .qr { display: inline-flex; } }
 
@@ -240,6 +242,10 @@ h1, h2, h3 { margin: 0; }
 .band-dot .eyebrow { color: var(--z300); }
 .band-dot .sub { color: var(--on-dark); }
 .band-reviews { background: #fff; }
+.band-look { background: var(--z600); color: #fff; }
+.band-look .eyebrow, .band-look .sub { color: #fff; }
+.band-look .search { width: 100%; margin-top: 0; }
+.band-look .split { align-items: start; } /* de lijst groeit bij het typen; de tekst ernaast blijft staan */
 .band-mail { background: var(--z600); color: #fff; }
 .band-mail .eyebrow, .band-mail .sub { color: #fff; }
 .band-mail .link { color: #fff; }
@@ -388,6 +394,7 @@ h1, h2, h3 { margin: 0; }
 @media (max-width: 819px), (max-aspect-ratio: 1/1) {
   :root { --bar-h: 58px; }
   .bar-nav { display: none; }
+  .hero-look { display: inline-block; }
   .bar .motion { padding: 9px; }
   .bar .motion .motion-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .bar .motion[aria-pressed="true"]::before { content: "▶"; font-size: 11px; line-height: 14px; width: 14px; text-align: center; }

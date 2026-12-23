@@ -18,6 +18,10 @@ const BB_APP_STORE_ID = '6785822711';
 const BB_APP_STORE_PT = '122156765';
 const BB_PLAY_PACKAGE = 'app.buurtbabbel.buurtbabbel';
 const BB_CACHE_SECONDS = 300;
+// Zolang blijft een oude kopie liggen. Hij is alleen voor als de backend niet antwoordt, bijvoorbeeld
+// in de minuut dat er een nieuwe versie live gaat.
+const BB_CACHE_KEEP_SECONDS = 21600;
+const BB_BACKEND_PAUSE_SECONDS = 30;
 // De cache mag niet onbeperkt groeien: wie verzonnen codes opvraagt, maakt per code een
 // bestand. Boven deze grens bewaren we niets nieuws tot het opruimen ruimte heeft gemaakt.
 const BB_CACHE_MAX_FILES = 2000;
@@ -94,7 +98,8 @@ function bb_cache_dir(): string
 }
 
 /**
- * Haalt een item op bij de backend.
+ * Haalt een item op bij de backend. Antwoordt die niet (storing, te druk), dan telt de laatste kopie, en
+ * vraagt een halve minuut lang niemand het opnieuw: anders wacht elke bezoeker de volle twee seconden.
  *
  * @return array{status: string, item: ?array<string, mixed>}
  *   status: found, gone (404 van de backend) of unavailable (time-out, fout).
@@ -103,16 +108,28 @@ function bb_fetch_item(string $code): array
 {
     $cacheFile = bb_cache_dir() . '/' . hash('sha256', $code) . '.json';
     $cached = @file_get_contents($cacheFile);
-    if ($cached !== false) {
-        $entry = json_decode($cached, true);
-        if (is_array($entry) && isset($entry['at'], $entry['status'])
-            && time() - (int) $entry['at'] < BB_CACHE_SECONDS) {
-            return ['status' => (string) $entry['status'], 'item' => $entry['item'] ?? null];
+    $entry = $cached === false ? null : json_decode($cached, true);
+    $old = ['status' => 'unavailable', 'item' => null];
+    if (is_array($entry) && isset($entry['at'], $entry['status'])) {
+        $age = time() - (int) $entry['at'];
+        $copy = ['status' => (string) $entry['status'], 'item' => $entry['item'] ?? null];
+        if ($age < BB_CACHE_SECONDS) {
+            return $copy;
         }
+        $old = $age < BB_CACHE_KEEP_SECONDS ? $copy : $old;
     }
 
+    $pause = bb_cache_dir() . '/backend-pause';
+    clearstatcache(true, $pause);
+    if (time() - (int) @filemtime($pause) < BB_BACKEND_PAUSE_SECONDS) {
+        return $old;
+    }
     $result = bb_fetch_item_uncached($code);
-    if ($result['status'] !== 'unavailable' && bb_cache_has_room()) {
+    if ($result['status'] === 'unavailable') {
+        @touch($pause);
+        return $old;
+    }
+    if (bb_cache_has_room()) {
         $entry = json_encode(['at' => time()] + $result);
         if ($entry !== false) {
             $tmp = $cacheFile . '.' . bin2hex(random_bytes(4));
@@ -125,20 +142,21 @@ function bb_fetch_item(string $code): array
 }
 
 /**
- * Ruimt verlopen cachebestanden op (ongeveer eens per vijftig keer, en altijd als de map
- * vol is) en zegt of er nog een bestand bij mag.
+ * Ruimt oude cachebestanden op (ongeveer eens per vijftig keer, en altijd als de map vol is; dan gaat
+ * alles weg wat niet meer vers is) en zegt of er nog een bestand bij mag.
  */
 function bb_cache_has_room(): bool
 {
     $files = glob(bb_cache_dir() . '/*') ?: [];
     $count = count($files);
-    if ($count < BB_CACHE_MAX_FILES && random_int(1, 50) !== 1) {
+    $full = $count >= BB_CACHE_MAX_FILES;
+    if (!$full && random_int(1, 50) !== 1) {
         return true;
     }
     $now = time();
     foreach ($files as $file) {
         $age = $now - (int) @filemtime($file);
-        if ($age > BB_CACHE_SECONDS && @unlink($file)) {
+        if ($age > ($full ? BB_CACHE_SECONDS : BB_CACHE_KEEP_SECONDS) && @unlink($file)) {
             $count--;
         }
     }
