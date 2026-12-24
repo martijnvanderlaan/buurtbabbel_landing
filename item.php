@@ -189,7 +189,7 @@ $pageTitle = $found ? $title . ' · BuurtBabbel' : ($gone ? 'Niet meer beschikba
         <span class="tile-month"><?= bb_h($months[(int) $start->format('n') - 1]) ?></span>
       </div>
 <?php else: ?>
-      <span class="pill"><?= $kind === 'news' ? 'Nieuws' : 'Event' ?></span>
+      <span class="pill"><?= $kind === 'news' ? 'Nieuws' : 'Activiteit' ?></span>
 <?php endif; ?>
     </div>
     <h1 class="title"><?= bb_h($title) ?></h1>
@@ -197,7 +197,7 @@ $pageTitle = $found ? $title . ' · BuurtBabbel' : ($gone ? 'Niet meer beschikba
     <p class="meta"><?= bb_h(implode(' · ', array_values(array_filter([$when, $placeLine], static fn ($p) => $p !== '')))) ?></p>
 <?php endif; ?>
 <?php if ($isPast): ?>
-    <p class="notice">Dit event is voorbij.</p>
+    <p class="notice">Deze activiteit is voorbij.</p>
 <?php endif; ?>
 <?php if ($summary !== ''): ?>
     <p class="body"><?= bb_h($summary) ?></p>
@@ -267,13 +267,13 @@ $pageTitle = $found ? $title . ' · BuurtBabbel' : ($gone ? 'Niet meer beschikba
   <section class="card center">
 <?php if ($gone): ?>
     <h1 class="title">Dit is niet meer beschikbaar</h1>
-    <p class="body">Het <?= $kind === 'news' ? 'bericht' : 'event' ?> is verlopen of verwijderd. In BuurtBabbel zie je wat er nu speelt in je buurt.</p>
+    <p class="body"><?= $kind === 'news' ? 'Het bericht' : 'De activiteit' ?> is verlopen of verwijderd. In BuurtBabbel zie je wat er nu speelt in je buurt.</p>
 <?php if (BB_PLACES_ON): ?>
     <p class="more"><a data-cta="place_search" href="/in-de-buurt">Zoek je stad, dorp, wijk of postcode</a></p>
 <?php endif; ?>
 <?php else: ?>
     <h1 class="title">Even geen verbinding</h1>
-    <p class="body">We kunnen dit <?= $kind === 'news' ? 'bericht' : 'event' ?> nu niet laden. Probeer het zo nog eens, of bekijk het in de app.</p>
+    <p class="body">We kunnen <?= $kind === 'news' ? 'dit bericht' : 'deze activiteit' ?> nu niet laden. Probeer het zo nog eens, of bekijk het in de app.</p>
 <?php endif; ?>
   </section>
   <section class="cta">
