@@ -1,0 +1,172 @@
+/* BuurtBabbel: de onderdelen van de huisstijl op het web.
+ *
+ * De maten zijn die van de app (app/lib/core/widgets), in rem: wie grote letters instelt, krijgt grote letters.
+ * Kleuren, hoeken en letters komen uit tokens.json. Zet hier dus nooit een kleurcode neer.
+ * Alles begint met bb-, zodat het naast andere stijlen kan staan. */
+
+.bb, .bb *, .bb *::before, .bb *::after { box-sizing: border-box; }
+.bb { background: var(--paper); color: var(--ink-body); font: 400 1.0625rem/1.55 var(--font-text); -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+.bb :focus-visible { outline: 3px solid var(--brand-signal); outline-offset: 3px; border-radius: .5rem; }
+.bb-icon { flex: none; width: 1.375rem; height: 1.375rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.bb-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* ---------- Letters ---------- */
+.bb-hero, .bb-section, .bb-screen, .bb-heading, .bb-subheading { margin: 0; color: var(--ink); font-family: var(--font-display); font-weight: 800; text-wrap: balance; }
+.bb-hero { font-size: clamp(2.5rem, 1.45rem + 4.1vw, 4.75rem); line-height: 1.02; letter-spacing: -.03em; }
+.bb-section { font-size: clamp(2rem, 1.5rem + 1.9vw, 3rem); line-height: 1.06; letter-spacing: -.025em; }
+.bb-screen { font-size: 1.875rem; line-height: 1.1; letter-spacing: -.027em; }
+.bb-heading { font-size: 1.625rem; line-height: 1.12; letter-spacing: -.019em; }
+.bb-subheading { font-size: 1.25rem; line-height: 1.2; letter-spacing: -.015em; }
+.bb-lead { margin: 0; color: var(--ink-body); font-size: clamp(1.125rem, 1.05rem + .3vw, 1.3125rem); line-height: 1.5; text-wrap: pretty; }
+.bb-meta { margin: 0; color: var(--ink-meta); font-size: .875rem; font-weight: 500; line-height: 1.4; }
+.bb-meta b { color: var(--ink); font-weight: 600; }
+.bb-link { color: var(--brand-deep); font-weight: 600; text-decoration: underline; text-decoration-thickness: .09em; text-underline-offset: .2em; }
+.bb-link:hover { text-decoration-thickness: .14em; }
+
+/* ---------- Woordmerk en beeldmerk (één keer het pad op de pagina, kleur uit het thema) ---------- */
+.bb-wordmark { display: block; width: auto; height: 1.375rem; overflow: visible; fill: var(--ink); }
+.bb-wordmark .bb-pin, .bb-mark .bb-pin { fill: var(--brand-signal); }
+.bb-mark { display: block; width: auto; height: 1rem; overflow: visible; fill: var(--ink); }
+.bb-plate .bb-wordmark, .bb-plate .bb-wordmark .bb-pin, .bb-plate .bb-mark, .bb-plate .bb-mark .bb-pin { fill: var(--on-brand); }
+
+/* ---------- Knoppen ---------- */
+.bb-button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3.25rem; margin: 0; padding: .5rem 1.5rem; border: 0; border-radius: var(--radius-md); background: var(--brand); color: var(--on-brand); font: 700 1rem/1.2 var(--font-text); text-align: center; text-decoration: none; cursor: pointer; transition: background-color .12s linear; }
+.bb-button .bb-icon { width: 1.125rem; height: 1.125rem; }
+.bb-button:hover, .bb-button:active { background: var(--brand-over); }
+.bb-button-quiet { background: var(--quiet); color: var(--ink); }
+.bb-button-quiet:hover, .bb-button-quiet:active { background: var(--line); }
+.bb-button-gone { background: #B3392E; color: var(--on-brand); }
+.bb-button-gone:hover, .bb-button-gone:active { background: #9A2F25; }
+.bb-button-small { min-height: 2.75rem; padding: .375rem 1.125rem; font-size: .9375rem; }
+.bb-button-wide { display: flex; width: 100%; }
+.bb-button-square { width: 3.25rem; padding: 0; }
+.bb-button:disabled, .bb-button[aria-disabled="true"] { background: var(--line); color: var(--ink-meta); cursor: default; }
+.bb-plate .bb-button { background: var(--on-brand); color: #04615C; }
+.bb-plate .bb-button:hover, .bb-plate .bb-button:active { background: #F1EBE1; }
+.bb-plate :focus-visible { outline-color: var(--on-brand); }
+
+/* De ronde knop aan het eind van een regel: plus, en een vinkje als je gaat. */
+.bb-round { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--brand-deep); cursor: pointer; }
+.bb-round > span { grid-area: 1 / 1; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--tint); transition: background-color .2s cubic-bezier(.3, 0, .1, 1), color .2s linear; }
+.bb-round .bb-icon { grid-area: 1 / 1; width: 1.125rem; height: 1.125rem; stroke-width: 2.25; transition: opacity .12s linear; }
+.bb-round .bb-check { opacity: 0; }
+.bb-round[aria-pressed="true"] > span { background: var(--brand); color: var(--on-brand); }
+.bb-round[aria-pressed="true"] .bb-plus { opacity: 0; }
+.bb-round[aria-pressed="true"] .bb-check { opacity: 1; }
+
+/* ---------- Pillen ---------- */
+.bb-pills { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.bb-pill { display: inline-flex; align-items: center; gap: .375rem; min-height: 2.25rem; margin: 0; padding: .25rem .875rem; border: 0; border-radius: var(--radius-pill); background: var(--card); color: var(--ink); font: 600 .875rem/1.2 var(--font-text); text-decoration: none; cursor: pointer; transition: background-color .12s linear, color .12s linear; }
+.bb-pill .bb-icon { width: 1.0625rem; height: 1.0625rem; color: var(--brand-deep); }
+.bb-pill .bb-chevron { width: 1rem; height: 1rem; color: var(--ink-meta); }
+.bb-pill:hover { background: var(--tint); }
+.bb-pill[aria-pressed="true"], .bb-pill[aria-current], .bb-pill.is-on { background: var(--brand); color: var(--on-brand); }
+.bb-pill-count { font-weight: 500; opacity: .72; }
+.bb-pill-choice { min-height: 2.5rem; padding-inline: .75rem; font-weight: 700; font-size: .9375rem; }
+
+/* ---------- Een lijst: witte kaart, haarlijn vanaf de woorden ---------- */
+.bb-list { margin: 0; padding: 0; border-radius: var(--radius-lg); background: var(--card); list-style: none; }
+.bb-item { position: relative; display: grid; grid-template-columns: 4rem minmax(0, 1fr) auto; gap: 0 .875rem; min-height: 5.75rem; padding: .875rem; }
+.bb-item + .bb-item::before, .bb-line + .bb-line::before { content: ""; position: absolute; top: 0; right: 0; left: 5.75rem; height: 1px; background: var(--line); }
+.bb-item-words { align-self: center; min-width: 0; }
+.bb-item-title { margin: 0 0 .25rem; color: var(--ink); font-size: 1rem; font-weight: 700; line-height: 1.3; overflow-wrap: break-word; }
+.bb-item-title a { color: inherit; }
+.bb-item-title a, a.bb-item-title, a.bb-line-label { text-decoration: none; }
+/* De hele regel is het raakvlak van zijn link. */
+.bb-item-title a::after, a.bb-item-title::after, a.bb-line-label::after { content: ""; position: absolute; inset: 0; }
+.bb-item-title a:hover, a.bb-item-title:hover, a.bb-line-label:hover { text-decoration: underline; text-decoration-thickness: .08em; text-underline-offset: .18em; }
+a.bb-item-title { display: block; }
+/* Een regel zonder plaatje: nieuws, en wat er nog meer is. */
+.bb-item-plain { display: block; min-height: 0; padding: .875rem 1rem; }
+.bb-item-plain + .bb-item-plain::before { left: 1rem; }
+.bb-item .bb-round { position: relative; align-self: center; margin-right: -.25rem; }
+.bb-thumb { display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: var(--radius-md); background: var(--kind-slate-tint); color: var(--kind-slate); object-fit: cover; }
+.bb-kind-violet { background: var(--kind-violet-tint); color: var(--kind-violet); }
+.bb-kind-sun { background: var(--kind-sun-tint); color: var(--kind-sun); }
+.bb-kind-green { background: var(--kind-green-tint); color: var(--kind-green); }
+.bb-kind-sky { background: var(--kind-sky-tint); color: var(--kind-sky); }
+.bb-kind-orange { background: var(--kind-orange-tint); color: var(--kind-orange); }
+.bb-kind-pink { background: var(--kind-pink-tint); color: var(--kind-pink); }
+.bb-kind-coral { background: var(--kind-coral-tint); color: var(--kind-coral); }
+.bb-kind-teal { background: var(--brand-mist); color: var(--brand-deep); }
+
+/* Een regel met een lijnicoon: instellingen, keuzes, feiten. */
+.bb-line { position: relative; display: grid; grid-template-columns: 1.375rem minmax(0, 1fr) auto; align-items: center; gap: 0 .875rem; min-height: 3.5rem; padding: .75rem 1rem; color: var(--ink); text-decoration: none; }
+.bb-line + .bb-line::before { left: 3.25rem; }
+.bb-line-words { min-width: 0; }
+.bb-line-label { display: block; color: inherit; font-size: 1rem; font-weight: 600; line-height: 1.3; }
+.bb-line .bb-meta { display: block; margin-top: .125rem; }
+.bb-line .bb-chevron, .bb-line .bb-chosen { width: 1.25rem; height: 1.25rem; }
+.bb-line .bb-chevron { color: var(--ink-meta); }
+.bb-line .bb-chosen, .bb-line-do { color: var(--brand-deep); }
+.bb-line-gone { color: var(--danger); }
+
+/* De kop boven een lijst, met 'Alles' ertegenover. */
+.bb-title { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.75rem; margin-bottom: .25rem; }
+.bb-title .bb-meta { font-size: .9375rem; }
+.bb-title > span:first-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .625rem; }
+.bb-more { display: inline-flex; align-items: center; gap: .25rem; min-height: 2.75rem; color: var(--brand-deep); font-size: .9375rem; font-weight: 700; text-decoration: none; }
+.bb-more .bb-icon { width: 1.125rem; height: 1.125rem; }
+.bb-more:hover { text-decoration: underline; text-underline-offset: .2em; }
+
+/* ---------- De uitgelichte kaart op Vandaag ---------- */
+.bb-feature { overflow: hidden; border-radius: var(--radius-lg); background: var(--card); }
+.bb-feature-photo { display: block; width: 100%; height: 11rem; object-fit: cover; background: var(--tint); }
+.bb-feature-words { padding: 1.125rem 1.25rem 1.25rem; }
+.bb-feature-kicker { margin: 0 0 .375rem; color: var(--brand-deep); font-size: .875rem; font-weight: 700; line-height: 1.2; }
+.bb-feature .bb-heading { font-size: 1.5rem; line-height: 1.2; }
+.bb-feature .bb-meta { margin-top: .5rem; }
+.bb-feature-do { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; margin-top: 1.125rem; }
+
+/* ---------- De dagen van de Agenda ---------- */
+.bb-days { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(2.375rem, 1fr); margin: 0; padding: 0; overflow-x: auto; scrollbar-width: none; list-style: none; }
+.bb-day { display: grid; justify-items: center; gap: .25rem; width: 100%; margin: 0; padding: .25rem 0; border: 0; background: none; color: var(--ink-meta); font: 500 .8125rem/1.2 var(--font-text); cursor: pointer; }
+.bb-day b { display: grid; place-items: center; width: 2.375rem; height: 2.375rem; border-radius: 50%; color: var(--ink); font-size: 1.0625rem; font-weight: 700; font-variant-numeric: tabular-nums; transition: background-color .2s cubic-bezier(.3, 0, .1, 1), color .12s linear; }
+.bb-day[aria-pressed="true"], .bb-day.is-on { color: var(--ink); }
+.bb-day[aria-pressed="true"] b, .bb-day.is-on b { background: var(--brand); color: var(--on-brand); }
+
+/* ---------- Schakelaar ---------- */
+.bb-switch { position: relative; flex: none; width: 3.25rem; height: 2rem; margin: 0; padding: 0; border: 0; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--card), var(--ink) 52%); cursor: pointer; transition: background-color .2s linear; }
+.bb-switch::after { content: ""; position: absolute; top: .1875rem; left: .1875rem; width: 1.625rem; height: 1.625rem; border-radius: 50%; background: #fff; transition: transform .2s cubic-bezier(.3, 0, .1, 1); }
+.bb-switch[aria-checked="true"] { background: var(--brand); }
+.bb-switch[aria-checked="true"]::after { transform: translateX(1.25rem); }
+
+/* ---------- Velden ---------- */
+.bb-field { display: flex; align-items: center; gap: .625rem; min-height: 3.25rem; padding: 0 .375rem 0 1rem; border: 1.5px solid transparent; border-radius: var(--radius-md); background: var(--card); color: var(--ink-meta); transition: border-color .12s linear; }
+.bb-field:focus-within { border-color: var(--brand-signal); }
+.bb-field:has(input:focus-visible) { box-shadow: 0 0 0 1.5px var(--brand-signal); }
+.bb .bb-field input:focus-visible { outline: 0; }
+.bb-field input { flex: 1; min-width: 0; min-height: 2.75rem; margin: 0; padding: .5rem 0; border: 0; background: none; color: var(--ink); font: 500 1rem/1.4 var(--font-text); }
+.bb-field input::placeholder { color: var(--ink-meta); opacity: 1; }
+
+/* ---------- Vel: komt van onderen, met de antwoorden vast onderin ---------- */
+.bb-sheet { max-width: 28rem; padding: .5rem 1.25rem 1.5rem; border-radius: var(--radius-xl) var(--radius-xl) 0 0; background: var(--paper); }
+.bb-sheet::before { content: ""; display: block; width: 2.25rem; height: .25rem; margin: 0 auto 1rem; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--paper), var(--ink) 24%); }
+.bb-sheet .bb-heading { margin-bottom: 1rem; }
+
+/* ---------- Balk onderin ---------- */
+.bb-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin: 0; padding: 0; border-top: 1px solid var(--line); background: var(--card); list-style: none; }
+.bb-tab { display: grid; justify-items: center; align-content: center; gap: .25rem; min-height: 4rem; color: var(--ink-meta); font-size: .75rem; font-weight: 600; line-height: 1.2; text-decoration: none; }
+.bb-tab .bb-icon { width: 1.5rem; height: 1.5rem; }
+.bb-tab[aria-current] { color: var(--brand-deep); font-weight: 700; }
+
+/* ---------- Melding op je telefoon ---------- */
+.bb-push { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); align-items: center; gap: .75rem; padding: .75rem .875rem; border-radius: 1.25rem; background: var(--floating); box-shadow: var(--shadow-floating); color: var(--ink); }
+.bb-push img { display: block; width: 2.5rem; height: 2.5rem; border-radius: .625rem; }
+.bb-push b { display: block; font-size: .9375rem; font-weight: 700; line-height: 1.3; }
+.bb-push span { display: block; color: var(--ink-body); font-size: .9375rem; line-height: 1.35; }
+
+/* ---------- Leeg: één rustig straatbeeld, één zin, één stap ---------- */
+.bb-empty { display: grid; justify-items: center; gap: .5rem; text-align: center; }
+.bb-empty img { display: block; width: 100%; max-width: 22rem; height: auto; border-radius: var(--radius-lg); }
+.bb-empty .bb-subheading { margin-top: .75rem; }
+.bb-empty p { max-width: 24rem; margin: 0; }
+.bb-empty .bb-button { margin-top: .75rem; }
+
+/* ---------- Het merkvlak: hooguit één per pagina ---------- */
+.bb-plate { border-radius: var(--radius-xl); background: var(--brand); color: var(--on-brand); }
+.bb-plate :is(.bb-hero, .bb-section, .bb-heading, .bb-lead, .bb-meta, .bb-link) { color: var(--on-brand); }
+
+@media (prefers-reduced-motion: reduce) {
+  .bb *, .bb *::before, .bb *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}

@@ -3,88 +3,69 @@
  * De poster is getekend op een vel van 210 bij 297. --u is één zo'n maat: op het scherm een stukje van de
  * breedte, op papier een millimeter. Zo is het voorbeeld precies de poster die uit de printer komt. */
 
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin-top: 1.1rem; }
-.copy-done { font-weight: 600; }
+.place-head .bb-lead { margin-top: .75rem; }
+.block .get { margin: 1rem 0 0; align-items: center; }
+.copy-done { color: var(--ink); font-weight: 600; }
 
 /* ---------- /delen ---------- */
+.copied { margin: 0; padding: 1rem 1.25rem; color: var(--ink); white-space: pre-line; overflow-wrap: anywhere; }
+.chat { max-width: 27rem; padding: .375rem; }
+.chat .copied { padding: .875rem .875rem 1rem; }
+.chat-link { overflow: hidden; border-radius: .75rem; background: var(--paper); }
+.chat-link img { display: block; width: 100%; height: auto; background: var(--tint); }
+.chat-link p { padding: .75rem .875rem .875rem; }
 
-.bubble { max-width: 27rem; margin-top: .9rem; padding: .35rem; border-radius: 1.25rem 1.25rem 1.25rem .35rem; background: var(--mist); }
-.bubble-card { overflow: hidden; border-radius: 1rem; background: var(--card); }
-.bubble-card img { display: block; width: 100%; height: auto; background: var(--band); }
-.bubble-card p { padding: .6rem .9rem .75rem; color: var(--soft); font-size: 1rem; line-height: 1.4; }
-.bubble-card strong { color: var(--ink); }
-.copied { white-space: pre-line; overflow-wrap: anywhere; }
-.bubble .copied { padding: .75rem .9rem .8rem; }
-.copied-box { margin-top: .9rem; padding: 1rem 1.15rem; border-radius: 1.25rem; background: var(--mist); }
-
-.poster-frame { display: block; color: inherit; text-decoration: none; container-type: inline-size; width: 100%; max-width: 40rem; margin: 0 auto; }
-.poster-small { max-width: 17rem; margin: 1.1rem auto 0; }
+.poster-frame { display: block; color: inherit; text-decoration: none; container-type: inline-size; width: 100%; max-width: 40rem; }
+.poster-small { max-width: 17rem; }
 
 /* ---------- /poster ---------- */
+.poster-desk { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; margin-top: 2rem; }
+.poster-tools { display: grid; gap: 1.25rem; align-content: start; }
+.poster-tools > * { margin: 0; }
+.poster-tools .day { margin: 0 0 .5rem; }
+@media (min-width: 60rem) { .poster-desk { grid-template-columns: 20rem minmax(0, 1fr); gap: 4rem; } .poster-desk .poster-frame { justify-self: center; } }
 
-.poster-tools { display: grid; gap: 1.1rem 2.5rem; }
-.poster-tools .actions, .poster-tools .small { margin-top: 0; }
-.poster-choice { font: 700 1.0625rem/1.35 var(--body); letter-spacing: 0; }
-.poster-tools .links { margin-top: .5rem; }
-.poster-tools .links a[aria-current] { background: var(--button); box-shadow: none; color: #fff; }
-.poster-tools .links a[aria-current]::before { content: ""; width: .7rem; height: .38rem; margin: -.2rem .55rem 0 0; border: solid currentColor; border-width: 0 0 .15rem .15rem; transform: rotate(-45deg); }
-@media (min-width: 40rem) {
-  .poster-tools { grid-template-columns: auto auto 1fr; align-items: end; }
-  .poster-tools .actions { justify-self: end; }
-  .poster-tools .small { grid-column: 1 / -1; }
-}
-
-/* ---------- de poster ---------- */
-
-/* Boven de straat met twee buren over de schutting, en op de planken de vraag. Het plaatje houdt op onder het deksel van de
-   schutting (poster() in tools/site/plaatjes.mjs) en ligt met zijn onderkant vast: heeft een lange naam meer planken nodig,
-   dan valt er lucht af. Een plank is 17,5 mm, dus er passen er precies twaalf; verder heeft de schutting de kleuren van fence()
-   in assets/street/street.js. Een printer die niet tot de rand kan, snijdt alleen van de straat en de planken iets af. */
-.poster { --u: calc(100cqw / 210); --plank: calc(var(--u) * 17.5); --mark: #0B7670; display: flex; flex-direction: column; width: calc(var(--u) * 210); height: calc(var(--u) * 297); padding-bottom: calc(var(--u) * 11); overflow: hidden; background: #fff; color: #1F1813; box-shadow: 0 0 0 1px rgba(31, 24, 19, .12), 0 1rem 2.5rem -1.25rem rgba(31, 24, 19, .45); font-family: var(--body); line-height: 1.25; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.poster-head { position: relative; flex: 1 1 0; min-height: 0; overflow: hidden; background: #A9DCEE; }
-.poster-street { position: absolute; bottom: 0; left: 0; width: 100%; height: auto; }
-.poster-brand .wordmark { font-size: calc(var(--u) * 9); }
-.poster-top { position: relative; flex: none; margin-top: -1px; padding: calc(var(--u) * 5) calc(var(--u) * 13) calc(var(--u) * 9); background: linear-gradient(90deg, #096A65 calc(var(--plank) * .0136), transparent 0 calc(100% - var(--plank) * .0136), #096A65 0) 0 0 / var(--plank) 100% repeat-x, #0B736D; color: #fff; }
-.poster-top .wordmark-pin { fill: currentColor; }
-.poster-question { margin-top: calc(var(--u) * 6.5); font-family: var(--display); font-weight: 800; line-height: 1.02; letter-spacing: -.01em; text-wrap: balance; }
+/* ---------- de poster: altijd licht, want het is papier ---------- */
+.poster { --u: calc(100cqw / 210); display: flex; flex-direction: column; width: calc(var(--u) * 210); height: calc(var(--u) * 297); padding: calc(var(--u) * 13) calc(var(--u) * 13) calc(var(--u) * 11); overflow: hidden; background: #fff; color: #1F1813; box-shadow: 0 0 0 1px rgba(31, 24, 19, .1), 0 1rem 2.5rem -1.25rem rgba(31, 24, 19, .35); font-family: var(--font-text); font-size: calc(var(--u) * 5); line-height: 1.35; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.poster :is(p, ul) { margin: 0; padding: 0; list-style: none; }
+.poster-brand .bb-wordmark { height: calc(var(--u) * 8); fill: #1F1813; }
+.poster-brand .bb-wordmark .bb-pin { fill: #0B7670; }
+.poster .poster-question { margin-top: calc(var(--u) * 8); font-family: var(--font-display); font-weight: 800; line-height: 1; letter-spacing: -.025em; text-wrap: balance; }
+.poster-38 { font-size: calc(var(--u) * 38); }
+.poster-34 { font-size: calc(var(--u) * 34); }
+.poster-28 { font-size: calc(var(--u) * 28); }
 .poster-26 { font-size: calc(var(--u) * 26); }
 .poster-24 { font-size: calc(var(--u) * 24); }
 .poster-22 { font-size: calc(var(--u) * 22); }
 .poster-20 { font-size: calc(var(--u) * 20); }
 .poster-18 { font-size: calc(var(--u) * 18); }
-.poster-17 { font-size: calc(var(--u) * 17); }
 .poster-16 { font-size: calc(var(--u) * 16); }
-.poster-14 { font-size: calc(var(--u) * 14); }
-.poster-list { margin-top: calc(var(--u) * 6.5); font-size: calc(var(--u) * 6.8); font-weight: 600; }
-.poster-list li { position: relative; padding-left: 1em; }
-.poster-list li + li { margin-top: .32em; }
-.poster-list li::before { content: ""; position: absolute; left: 0; top: .42em; width: .42em; height: .42em; border-radius: 50%; background: currentColor; }
+.poster-30 { font-size: calc(var(--u) * 30); }
+/* De straat krijgt de hoogte die overblijft. Bij een lange naam valt er lucht af, nooit een buur. */
+.poster-street { display: block; flex: 1 1 0; width: 100%; min-height: 0; margin-top: calc(var(--u) * 9); border-radius: calc(var(--u) * 6) calc(var(--u) * 6) 0 0; object-fit: cover; object-position: 50% 100%; }
+.poster .poster-list { margin-top: calc(var(--u) * 8); font-size: calc(var(--u) * 6.8); font-weight: 600; line-height: 1.25; }
+.poster-list li { display: flex; align-items: center; gap: calc(var(--u) * 4); }
+.poster-list li + li { margin-top: calc(var(--u) * 2.6); }
+.poster-list .bb-icon { width: calc(var(--u) * 7.6); height: calc(var(--u) * 7.6); color: #0B7670; }
 
-.poster-bottom, .poster-tip, .poster-imprint { flex: none; margin-inline: calc(var(--u) * 13); }
-.poster-bottom { display: flex; align-items: center; gap: calc(var(--u) * 11); margin-top: calc(var(--u) * 9); }
-.poster-qr { flex: none; width: calc(var(--u) * 50); height: calc(var(--u) * 50); }
-.poster-qr svg { width: 100%; height: 100%; }
-.poster-scan { font: 800 calc(var(--u) * 11)/1.1 var(--display); letter-spacing: -.01em; }
-.poster-or { margin-top: calc(var(--u) * 2.4); font-size: calc(var(--u) * 5.4); }
-.poster-address { font-size: calc(var(--u) * 9.6); font-weight: 700; line-height: 1.12; color: #07524F; }
-.poster-address-long { font-size: calc(var(--u) * 7.8); }
-.poster-free { display: inline-block; margin-top: calc(var(--u) * 3.6); padding: calc(var(--u) * 1.3) calc(var(--u) * 4.5); border-radius: calc(var(--u) * 6); background: #DDEFE4; color: #07524F; font-size: calc(var(--u) * 6); font-weight: 700; }
-.poster-tip { margin-top: calc(var(--u) * 6); font-size: calc(var(--u) * 4.4); font-weight: 600; }
-.poster-imprint { margin-top: calc(var(--u) * 1.6); color: #67625D; font-size: calc(var(--u) * 2.85); line-height: 1.35; }
+.poster-go { display: flex; align-items: center; gap: calc(var(--u) * 9); padding: calc(var(--u) * 5) calc(var(--u) * 7) calc(var(--u) * 7); border-radius: 0 0 calc(var(--u) * 6) calc(var(--u) * 6); background: #0B7670; color: #fff; }
+.poster-qr { flex: none; width: calc(var(--u) * 52); height: calc(var(--u) * 52); padding: calc(var(--u) * 3.5); border-radius: calc(var(--u) * 3); background: #fff; }
+.poster-qr svg { display: block; width: 100%; height: 100%; }
+.poster-scan { font: 800 calc(var(--u) * 9.6)/1.1 var(--font-display); letter-spacing: -.015em; }
+.poster .poster-or { margin-top: calc(var(--u) * 2.2); font-size: calc(var(--u) * 5.4); }
+.poster-address { font-size: calc(var(--u) * 8.8); font-weight: 700; line-height: 1.12; }
+.poster-address-long { font-size: calc(var(--u) * 7.2); }
+.poster .poster-free { margin-top: calc(var(--u) * 2.8); font-size: calc(var(--u) * 5.4); }
+.poster .poster-tip { margin-top: calc(var(--u) * 6); font-size: calc(var(--u) * 4.2); font-weight: 600; }
+.poster .poster-imprint { margin-top: calc(var(--u) * 1.4); color: #67625D; font-size: calc(var(--u) * 2.85); }
 
-/* Zonder groot kleurvlak: dat scheelt inkt, en ook in zwart-wit blijft hij goed leesbaar. Geen straat, wel de buren en de
-   schutting. Die is hier 188 mm breed, met acht planken. */
-.poster-sparing { --plank: calc(var(--u) * 23.5); padding: calc(var(--u) * 11); }
-.poster-sparing .poster-head { z-index: 1; flex: none; height: calc(var(--u) * 45); overflow: visible; background: none; }
-.poster-sparing .poster-brand { padding-top: calc(var(--u) * 3); }
-.poster-sparing .poster-brand .wordmark { font-size: calc(var(--u) * 11); }
-.poster-neighbours { position: absolute; right: calc(var(--u) * 2); bottom: calc(var(--u) * -3.24); width: calc(var(--u) * 94); height: auto; }
-.poster-sparing .poster-top { display: flex; flex: 1 1 auto; flex-direction: column; justify-content: space-between; margin-top: 0; padding: calc(var(--plank) * .341 + var(--u) * 9) calc(var(--u) * 12) calc(var(--u) * 10); border-radius: 0 0 calc(var(--u) * 1.2) calc(var(--u) * 1.2); background: linear-gradient(90deg, #CBE2DC calc(var(--plank) * .0136), transparent 0 calc(100% - var(--plank) * .0136), #CBE2DC 0) 0 0 / var(--plank) 100% repeat-x, #fff; box-shadow: inset 0 0 0 calc(var(--u) * .7) #0B7670; color: #07524F; }
-.poster-sparing .poster-top::after { content: ""; position: absolute; inset: 0 calc(var(--u) * -1.6) auto; height: calc(var(--plank) * .227); border-radius: calc(var(--u) * .8); background: linear-gradient(#3C918D, #3C918D) 0 0 / 100% 26% no-repeat, #0C7A74; }   /* het deksel steekt een beetje uit */
-.poster-sparing .poster-question, .poster-sparing .poster-list { margin-top: 0; }
-.poster-sparing .poster-list { color: #1F1813; font-size: calc(var(--u) * 7.6); }
-.poster-sparing :is(.poster-bottom, .poster-tip, .poster-imprint) { margin-inline: 0; }
-.poster-sparing .poster-free { background: none; padding-inline: 0; color: #1F1813; }
+/* Zuinig met inkt: geen plaatje en geen kleurvlak, wel een vraag die nog groter is. Ook in zwart-wit goed te lezen. */
+.poster-sparing .poster-list { margin-top: calc(var(--u) * 14); font-size: calc(var(--u) * 8.2); }
+.poster-sparing .poster-list li + li { margin-top: calc(var(--u) * 4); }
+.poster-sparing .poster-go { margin-top: auto; padding: 0; background: none; color: #1F1813; }
+.poster-sparing .poster-qr { width: calc(var(--u) * 66); height: calc(var(--u) * 66); padding: 0; border-radius: 0; }
+.poster-sparing .poster-scan { font-size: calc(var(--u) * 11); }
+.poster-sparing .poster-address { color: #0B7670; }
 
 /* ---------- op papier ---------- */
 
@@ -92,10 +73,12 @@
 @page a5 { size: A5 portrait; margin: 0; }
 
 @media print {
-  body[data-page="poster"] { display: block; min-height: 0; background: #fff; }
-  body[data-page="poster"] > :not(main), .page-poster > :not(.poster-frame) { display: none; }
-  .page-poster { max-width: none; margin: 0; padding: 0; }
-  .page-poster .poster-frame { container-type: normal; max-width: none; margin: 0; }
-  .page-poster .poster { --u: 1mm; box-shadow: none; break-inside: avoid; }
-  .page-poster .poster-a5 { --u: .7047mm; page: a5; }
+  html { background: #fff; }
+  body[data-page="poster"] { background: #fff; }
+  body[data-page="poster"] > :not(main), .place-poster > :not(.poster-desk), .poster-desk > :not(.poster-frame) { display: none; }
+  .place-poster { width: auto; max-width: none; margin: 0; padding: 0; }
+  .place-poster .poster-desk { display: block; margin: 0; }
+  .place-poster .poster-frame { container-type: normal; max-width: none; margin: 0; }
+  .place-poster .poster { --u: 1mm; box-shadow: none; break-inside: avoid; }
+  .place-poster .poster-a5 { --u: .7047mm; page: a5; }
 }

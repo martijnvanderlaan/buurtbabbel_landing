@@ -1,99 +1,74 @@
 /* Het aanmeldblok van het weekoverzicht, en de velden en knoppen van de pagina's onder
-   /weekoverzicht. Het blok staat ook op de homepage en op de buurtpagina's: alles begint met wo-
-   en neemt niets over van de pagina eromheen. De kleuren zijn die van de app. Een pagina met een
-   donkere variant geeft de --wo-variabelen een andere waarde (page.css doet dat). */
+   /weekoverzicht. Het blok staat ook op de homepage en op de buurtpagina's: alles begint met wo-.
+   Kleuren, hoeken en letters komen uit assets/stijl/stijl.css; de maten zijn die van de kit. */
 
-.wo {
-  --ink: var(--wo-ink, #1F1813);
-  --soft: var(--wo-soft, #67625D);
-  --card: var(--wo-card, #FFFEFB);
-  --line: var(--wo-line, #E8E3DA);
-  --edge: var(--wo-edge, #8A8075); /* rand van een veld: 3,8:1 op een kaart */
-  --mist: var(--wo-mist, #DDEFE4);
-  --hair: var(--wo-hair, rgba(11, 118, 112, .2));
-  --link: var(--wo-link, #0B7670);
-  --brand: var(--wo-brand, #0B7670);
-  --button: var(--wo-button, #0B7670);
-  --button-over: var(--wo-button-over, #07524F);
-  --on-button: var(--wo-on-button, #fff);
-  --wrong: var(--wo-wrong, #B3392E);
-  --sun: var(--wo-sun, #FFF0C8);
-  color: var(--ink);
-  font: 400 17px/1.5 "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
-  text-align: left;
-  scroll-margin: 84px 0 24px;
-}
+.wo { color: var(--ink-body); font: 400 1.0625rem/1.5 var(--font-text); text-align: left; scroll-margin: 6rem 0 1.5rem; }
 .wo *, .wo *::before, .wo *::after { box-sizing: border-box; }
 .wo [hidden] { display: none !important; }
 /* Een deel dat plaatsmaakt: meteen uit beeld, een tel later weg (showOnly in api.js). */
 .wo .wo-leaving { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.wo :focus-visible { outline: 3px solid #31BFB6; outline-offset: 2px; }
 .wo [tabindex="-1"]:focus { outline: none; }
+.wo strong { color: var(--ink); font-weight: 700; }
 
-.wo-title { margin: 0 0 10px; color: var(--ink); font: 800 clamp(26px, 3.2vw, 34px)/1.1 "Gabarito", "Figtree", system-ui, sans-serif; letter-spacing: -.02em; text-wrap: balance; }
-.wo-lead { margin: 0 0 22px; max-width: 38em; color: var(--soft); text-wrap: pretty; }
-.wo-card { padding: clamp(18px, 4.6vw, 28px); border: 1px solid var(--line); border-radius: 24px; background: var(--card); }
+.wo-title { margin: 0 0 .5rem; color: var(--ink); font: 800 1.625rem/1.12 var(--font-display); letter-spacing: -.019em; text-wrap: balance; }
+.wo-lead { margin: 0 0 1.25rem; max-width: 38em; text-wrap: pretty; }
+.wo-card { padding: 1.25rem; border-radius: var(--radius-lg); background: var(--card); }
 
-.wo-label { display: block; margin: 0 0 4px; font-weight: 700; }
-.wo-hint, .wo-small { margin: 0; color: var(--soft); font-size: 15px; line-height: 1.45; text-wrap: pretty; }
-.wo-hint { margin-bottom: 10px; }
-.wo-small { margin-top: 14px; }
-.wo-text { margin: 0 0 12px; text-wrap: pretty; }
+.wo-label { display: block; margin: 0 0 .125rem; color: var(--ink); font-weight: 700; }
+.wo-hint, .wo-small { margin: 0; color: var(--ink-meta); font-size: .9375rem; line-height: 1.45; text-wrap: pretty; }
+.wo-hint { margin-bottom: .75rem; }
+.wo-small { margin-top: .875rem; }
+.wo-text { margin: 0 0 .75rem; text-wrap: pretty; }
 .wo-text strong { overflow-wrap: anywhere; }
 .wo-text:last-child { margin-bottom: 0; }
 
-.wo-row { display: flex; flex-wrap: wrap; gap: 10px; }
-.wo-row .wo-input { flex: 1 1 130px; width: auto; }
+.wo-row { display: flex; flex-wrap: wrap; gap: .625rem; }
+.wo-row .wo-input { flex: 1 1 8rem; width: auto; min-width: 0; }
 .wo-row .wo-button { flex: 1 1 auto; }
-.wo-input { display: block; width: 100%; height: 54px; margin: 0; padding: 0 16px; border: 1.5px solid var(--edge); border-radius: 14px; background: var(--card); color: var(--ink); font: 500 18px/1.2 "Figtree", system-ui, sans-serif; appearance: none; }
+.wo-input { display: block; width: 100%; height: 3.25rem; margin: 0; padding: 0 1rem; border: 1.5px solid transparent; border-radius: var(--radius-md); background: var(--tint); color: var(--ink); font: 500 1.0625rem/1.2 var(--font-text); appearance: none; transition: border-color .12s linear; }
+.wo .wo-input:focus-visible { border-color: var(--brand-signal); border-radius: var(--radius-md); outline: 0; box-shadow: 0 0 0 1.5px var(--brand-signal); }
 .wo-postcode { text-transform: uppercase; }
-.wo-input[aria-invalid="true"] { border-color: var(--wrong); }
+.wo-input[aria-invalid="true"] { border-color: var(--danger); }
 /* Springt de pagina naar een veld, dan komen de foutregel en de knop eronder mee in beeld. */
-.wo-input, .wo-check input[aria-describedby] { scroll-margin: 96px 0 150px; }
+.wo-input, .wo-check input[aria-describedby] { scroll-margin: 6rem 0 9.5rem; }
 
-.wo-button { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; margin: 0; padding: 14px 26px; border: 0; border-radius: 18px; background: var(--button); color: var(--on-button); font: 700 17px/1.2 "Figtree", system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; transition: background-color .12s, transform .12s; }
-.wo-button:hover { color: var(--on-button); }
-.wo-button:active { transform: scale(.98); }
-.wo-button[aria-disabled="true"] { opacity: .72; cursor: progress; }
-.wo-quiet { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--edge); }
-.wo-quiet:hover { color: var(--ink); }
+.wo-button { display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; margin: 0; padding: .5rem 1.5rem; border: 0; border-radius: var(--radius-md); background: var(--brand); color: var(--on-brand); font: 700 1rem/1.2 var(--font-text); text-align: center; text-decoration: none; cursor: pointer; transition: background-color .12s linear; }
+.wo-button:active { background: var(--brand-over); }
+.wo-button[aria-disabled="true"] { background: var(--line); color: var(--ink-meta); cursor: progress; }
+.wo-quiet, .wo-quiet:active { background: var(--quiet); color: var(--ink); }
 /* Alleen met een muis: op een telefoon blijft een knop na een tik anders in deze kleur staan. */
 @media (hover: hover) {
-  .wo-button:hover { background: var(--button-over); }
-  .wo-quiet:hover { background: var(--mist); }
+  .wo-button:not([aria-disabled="true"]):hover { background: var(--brand-over); }
+  .wo-quiet:not([aria-disabled="true"]):hover { background: var(--line); }
 }
-.wo-wide { width: 100%; margin-top: 8px; }
-.wo-link { display: inline; margin: 0; padding: 2px 0; border: 0; background: none; color: var(--link); font: inherit; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; cursor: pointer; }
-.wo-link:hover { color: var(--ink); }
+.wo-wide { width: 100%; margin-top: .5rem; }
+.wo-link { display: inline; margin: 0; padding: .125rem 0; border: 0; background: none; color: var(--brand-deep); font: inherit; font-weight: 600; text-decoration: underline; text-decoration-thickness: .09em; text-underline-offset: .2em; cursor: pointer; }
+.wo-link:hover { text-decoration-thickness: .14em; }
 
-.wo-check { display: grid; grid-template-columns: 26px 1fr; gap: 12px; align-items: start; padding: 10px 0; cursor: pointer; }
-.wo-check input { width: 26px; height: 26px; margin: 0; accent-color: var(--brand); cursor: pointer; }
-.wo-check small { display: block; color: var(--soft); font-size: 15px; line-height: 1.4; }
-.wo-input + .wo-wrong + .wo-check { margin-top: 8px; }
+.wo-check { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: .875rem; align-items: start; padding: .75rem 0; color: var(--ink); cursor: pointer; }
+.wo-check input { width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--brand); cursor: pointer; }
+.wo-check small { display: block; color: var(--ink-meta); font-size: .9375rem; line-height: 1.4; }
+.wo-input + .wo-wrong + .wo-check { margin-top: .5rem; }
 
 /* Leeg neemt een foutregel geen ruimte in; hij blijft wel bestaan, want een schermlezer
    meldt alleen wat er in een bestaande regel bijkomt. */
-.wo-wrong { margin: 0; color: var(--wrong); font-size: 15px; font-weight: 600; line-height: 1.4; }
-.wo-wrong:not(:empty) { margin: 8px 0 4px; }
+.wo-wrong { margin: 0; color: var(--danger); font-size: .9375rem; font-weight: 600; line-height: 1.4; }
+.wo-wrong:not(:empty) { margin: .5rem 0 .25rem; }
 
-.wo-found { margin: 0 0 20px; padding: 14px 18px 16px; border-radius: 16px; background: var(--mist); }
+.wo-found { margin: 0 0 1.25rem; padding: .875rem 1rem 1rem; border-radius: var(--radius-md); background: var(--paper); }
 /* Zolang we kijken wat er speelt: ongeveer de hoogte die het wordt, zodat het veld eronder niet
    wegschuift onder je vinger. */
 .wo-found.wo-looking { min-height: clamp(215px, 400px - 24vw, 310px); }
-.wo-place { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; margin: 0; }
-.wo-place strong { font-weight: 700; }
-.wo-place .wo-link { font-size: 15px; }
+.wo-place { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .125rem 1rem; margin: 0; }
+.wo-place .wo-link { font-size: .9375rem; }
 .wo-count { margin: 0; }
-.wo-count:not(:empty) { margin-top: 4px; }
-.wo-examples { display: grid; gap: 10px; margin: 12px 0 0; padding: 12px 0 0; border-top: 1px solid var(--hair); list-style: none; }
-.wo-examples li { display: grid; font-size: 16px; line-height: 1.35; }
-.wo-examples strong { font-weight: 700; }
-.wo-examples span { color: var(--soft); font-size: 15px; }
-.wo-elsewhere { margin: 12px 0 0; padding: 12px 0 0; border-top: 1px solid var(--hair); font-size: 16px; line-height: 1.4; }
+.wo-count:not(:empty) { margin-top: .25rem; }
+.wo-examples { display: grid; gap: .625rem; margin: .75rem 0 0; padding: .75rem 0 0; border-top: 1px solid var(--line); list-style: none; }
+.wo-examples li { display: grid; font-size: 1rem; line-height: 1.35; }
+.wo-examples span { color: var(--ink-meta); font-size: .9375rem; }
+.wo-elsewhere { margin: .75rem 0 0; padding: .75rem 0 0; border-top: 1px solid var(--line); font-size: 1rem; line-height: 1.4; }
 
-.wo-test { margin: 0 0 18px; padding: 10px 14px; border-radius: 12px; background: var(--sun); color: var(--ink); font-size: 15px; font-weight: 600; }
+.wo-test { margin: 0 0 1.125rem; padding: .625rem .875rem; border-radius: var(--radius-sm); background: var(--sun-tint); color: var(--sun-deep); font-size: .9375rem; font-weight: 600; }
 
-@media (prefers-reduced-motion: reduce) {
-  .wo-button { transition: none; }
-  .wo-button:active { transform: none; }
-}
+@media (min-width: 30rem) { .wo-card { padding: 1.5rem; } }
+@media (prefers-reduced-motion: reduce) { .wo-button, .wo-input { transition: none; } }

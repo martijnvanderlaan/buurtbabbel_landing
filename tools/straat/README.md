@@ -1,6 +1,8 @@
 # De straat, getekend
 
-De tekeningen van "De straat leeft": 207 stuks, één bron voor de app en de site. Hier teken je; een export maakt er één bestand van, `street.json`, dat de app (Flutter) en de site (`assets/street/street.js`) allebei zelf tekenen. Daardoor kan alles bewegen, met het echte licht meekleuren en elke maat aan, zonder losse plaatjes.
+De tekeningen van de straat: 207 stuks. Hier teken je; een export maakt er één bestand van, `motor/street.json`, en de motor ernaast (`motor/street.js`) tekent daar een plaatje van, met het licht van elk uur en op elke maat.
+
+Sinds de rustige huisstijl (24 december 2026) gaat de motor niet meer mee naar een bezoeker of in de app. Hij maakt alleen nog de stilstaande plaatjes, met `tools/site/plaatjes.mjs`: de straat onderaan de homepage en op de poster, en het ene beeld bij een lege pagina, op de site en in de app.
 
 ## Een tekening veranderen of toevoegen
 
@@ -8,14 +10,14 @@ De tekeningen van "De straat leeft": 207 stuks, één bron voor de app en de sit
 cd tools/straat
 npm run bekijk -- /tmp/uit.png terrace2 dog        # zo ziet het er nu uit, in elk licht en elk seizoen
 # ... verander de tekening ...
-npm run export                                     # schrijft assets/street/street.json
+npm run export                                     # schrijft motor/street.json
 npm run bekijk -- /tmp/uit.png terrace2 dog
-cd ../site && npm run build                        # nieuw versienummer op street.json
+cd ../site && node plaatjes.mjs                    # tekent de plaatjes opnieuw
 ```
 
-`npm run bekijk -- /tmp/uit.png` zonder namen geeft alle tekeningen op één vel. Voor de app: `node export.mjs <app-repo>/app/assets/street/street.json`, en draai daar de tests van de straat (zie `docs/street.md` in de app-repo). Zet het bestand altijd in dezelfde ronde in beide repo's.
+`npm run bekijk -- /tmp/uit.png` zonder namen geeft alle tekeningen op één vel. Voor de plaatjes van de app: `node ../site/plaatjes.mjs <app-repo>` (zie `docs/street.md` in de app-repo).
 
-Wat nieuw is, krijgt een Nederlandse naam in de tekening en een Engelse in `namen.js`, want de app en de motor van de site zijn Engels.
+Wat nieuw is, krijgt een Nederlandse naam in de tekening en een Engelse in `namen.js`, want de motor is Engels.
 
 ## Waar staat wat
 
@@ -35,7 +37,7 @@ Wat nieuw is, krijgt een Nederlandse naam in de tekening en een Engelse in `name
 | `namen.js` | Nederlands naar Engels |
 | `norm.js`, `kort.js` | Paden rechttrekken en kort opschrijven, voor het bestand |
 
-De wandeling op de homepage staat niet hier maar in `assets/home/town.js`: die is alleen van de site.
+Welk huis waar staat, regelt `motor/town.js`; hoe een buur over een rand leunt en waar hij naar kijkt, `motor/neighbours.js`.
 
 ## De tekentaal
 
@@ -82,4 +84,4 @@ cd .. && npm run export
 6. **Een patroon is een uitzondering.** Ruud heeft zijn strepen, en dat is het.
 7. **Geen grapjes.** Geen katten op de schutting, meeuwen, molentjes of ogen door een kier. Het is een echte straat, geen zoekplaat.
 8. **Niet kerst.** Rood, groen en goud nooit bij elkaar, geen lampjes aan een snoer, geen sterren, geen sneeuw. De winter is kale takken en sjaals.
-9. **De zon en de maan staan waar niemand staat.** Nooit achter een titel, tekstwolk, speld, kaart of hoofd. Een lage zon zakt achter de daken weg; daarom zijn de verre daken dicht (de kleur `*einder`, die altijd de kleur van de lucht erachter heeft). Op de homepage heeft elke halte zijn eigen plek voor de zon: `sun` in `assets/home/day.js`, voor breed en voor een telefoon. De maan blijft tussen het kaartje en de telefoon. Het kaartje zelf hangt net boven het haar van wie het vertelt: `hair` in dezelfde lijst. Krijgt een buur een andere vorm, meet dat dan opnieuw; `qa.mjs` meldt het als een kaartje over een hoofd hangt.
+9. **De zon en de maan staan waar niemand staat.** Nooit achter een titel, een kaart of een hoofd. Een lage zon zakt achter de daken weg; daarom zijn de verre daken dicht (de kleur `*einder`, die altijd de kleur van de lucht erachter heeft). De plaatjes van nu (`tools/site/plaatjes.mjs`) hebben geen zon en geen maan.

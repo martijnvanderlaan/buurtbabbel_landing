@@ -8,7 +8,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 // Bestemming van de QR-code: de slimme download-redirect op je eigen domein.
 const TARGET_URL = "https://buurtbabbel.app/download";
 
-// Huisstijl (zie index.html tailwind.config).
+// Huisstijl (zie tools/stijl/tokens.json).
 const INK = "#17241C";
 const PRIMARY_DARK = "#2A9560";
 

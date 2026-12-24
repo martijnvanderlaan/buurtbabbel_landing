@@ -22,18 +22,16 @@ bb_head([
     'canonical' => null,
     'index' => false,
     'page' => 'niet_gevonden',
-    'search' => true,
 ]);
-bb_plain_band(
-    'priya',
+bb_empty_html(
+    'zoek',
     'Deze pagina kennen we niet',
     BB_PLACES_ON ? 'Misschien is het adres veranderd. Zoek je wat er speelt in een stad, dorp of wijk?' : 'Misschien is het adres veranderd.',
     static function () use ($hits): void {
         if (BB_PLACES_ON) {
             bb_search_html('', $hits === [] ? null : $hits);
         }
-        echo "    <p class=\"onward\"><a href=\"/\">Naar de homepage</a></p>\n";
+        echo "  <p><a class=\"bb-more\" href=\"/\">Naar de homepage" . bb_icon('chevron-right') . "</a></p>\n";
     },
-    true,
 );
-bb_footer_html();
+bb_close_html();

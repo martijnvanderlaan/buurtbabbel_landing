@@ -237,33 +237,35 @@ function bb_place_line(array $item): string
     return $place !== '' ? $place : $city;
 }
 
-/** Dag en tijd op de eerste regel, de plaats eronder. Een datum als "zo 27 dec" breekt niet in tweeën. */
-function bb_meta_lines(string ...$lines): string
+/** Een regel met een datum erin: "zo 27 dec" breekt niet in tweeën. */
+function bb_when_html(string $line): string
 {
-    $html = [];
-    foreach (array_filter($lines, static fn (string $line) => $line !== '') as $line) {
-        $months = 'jan|feb|mrt|apr|mei|jun|jul|aug|sep|okt|nov|dec';
-        $html[] = bb_h(preg_replace("/(?<=ma|di|wo|do|vr|za|zo) (?=\d)|(?<=\d) (?=(?:$months)\b)/u", "\u{00A0}", $line) ?? $line);
-    }
-    return implode('<br>', $html);
+    $months = 'jan|feb|mrt|apr|mei|jun|jul|aug|sep|okt|nov|dec';
+    return bb_h(preg_replace("/(?<=ma|di|wo|do|vr|za|zo) (?=\d)|(?<=\d) (?=(?:$months)\b)/u", "\u{00A0}", $line) ?? $line);
 }
 
-/** Het Middelpunt: drie stippen, de middelste een pin. */
-function bb_mark_svg(string $fill, int $width): string
+/** Een stuk dat elke pagina deelt: de balk, het woordmerk, de iconen of de voet. De bouwstap zet dezelfde in de vaste pagina's. */
+function bb_part(string $name): string
 {
-    $height = (int) round($width * 51.2132 / 105);
-    return '<svg class="mark" width="' . $width . '" height="' . $height . '" viewBox="-52.5 -15 105 36.2132" aria-hidden="true" focusable="false">'
-        . '<g fill="' . bb_h($fill) . '"><circle cx="-37.5" cy="0" r="15"/><circle cx="37.5" cy="0" r="15"/>'
-        . '<path d="M10.6066 10.6066A15 15 0 1 0 -10.6066 10.6066L0 21.2132Z"/></g></svg>';
+    return trim((string) file_get_contents(__DIR__ . '/../places/vast/' . $name . '.html'));
 }
 
-/** Het app-icoon: witte Middelpunt op zeegroen diep. */
-function bb_icon_svg(int $size): string
+/** De balk bovenin, met [$button] rechts en daaronder de iconen die een pagina met bb_icon() gebruikt. */
+function bb_header_html(string $button = ''): string
 {
-    return '<svg class="icon" width="' . $size . '" height="' . $size . '" viewBox="0 0 1024 1024" aria-hidden="true" focusable="false">'
-        . '<rect width="1024" height="1024" rx="230" fill="#0B7670"/>'
-        . '<g transform="translate(512 490.7923) scale(6.826667)" fill="#fff"><circle cx="-37.5" cy="0" r="15"/><circle cx="37.5" cy="0" r="15"/>'
-        . '<path d="M10.6066 10.6066A15 15 0 1 0 -10.6066 10.6066L0 21.2132Z"/></g></svg>';
+    return '<a class="skip" href="#inhoud">Naar de inhoud</a>' . "\n"
+        . str_replace(['{{woordmerk}}', '{{knop}}'], [bb_part('woordmerk'), $button], bb_part('kop')) . "\n" . bb_part('iconen') . "\n";
+}
+
+function bb_foot_html(string $extra = ''): string
+{
+    return str_replace('{{extra}}', $extra, bb_part('voet')) . "\n";
+}
+
+/** Een icoon uit places/vast/iconen.html. Welke daarin staan, regelt tools/site/build.mjs. */
+function bb_icon(string $name): string
+{
+    return '<svg class="bb-icon" aria-hidden="true"><use href="#i-' . $name . '"/></svg>';
 }
 
 /** Gegevens voor share.js, veilig in een niet-uitgevoerd scriptblok. */

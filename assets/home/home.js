@@ -1,54 +1,29 @@
-// BuurtBabbel homepage "De straat leeft".
-//
-// Dit bestand regelt de pagina: de downloadknoppen, meten zonder cookies, "Beweging uit",
-// de balk en de zwevende knop, en de lus die alles laat bewegen. De wandeling (het plakkende
-// podium bovenaan) staat in day.js, de getekende stukken daarna in scenes.js, de tekenmotor in
-// assets/street/street.js.
-// Zonder JavaScript, of als de tekeningen niet laden, staat alles als gewone tekst op de pagina.
+// De homepage: de downloadknop voor dit toestel, de voorbeelden die het echt doen, de speld op de kaart en
+// tellen zonder cookies. Zonder dit script staat alles er ook; dan opent elke knop gewoon zijn link.
 
-import { Brush, clamp, lerp, loadStreet, paintTile } from "/assets/street/street.js?v=13c1992b19";
-import { day } from "/assets/home/day.js?v=166470b007";
-import { followPointer } from "/assets/home/neighbours.js?v=c433e3b55d";
-import { scenes } from "/assets/home/scenes.js?v=bb200d70dd";
-
-const $ = (s, r = document) => r.querySelector(s);
-const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const { abs, min } = Math;
-
-const root = document.documentElement;
-const params = new URLSearchParams(location.search);
-// ?rec zet de klok stil: een script kiest dan zelf de scrollstand en de tijd (om te filmen of te bekijken).
-const FILMING = params.has("rec");
-const calm = matchMedia("(prefers-reduced-motion: reduce)");
-let reduced = calm.matches;
+const $ = (selector, from = document) => from.querySelector(selector);
+const $$ = (selector, from = document) => [...from.querySelectorAll(selector)];
+document.documentElement.classList.add("js");
 
 // ---------------------------------------------------------------- toestel en knoppen
-const ua = navigator.userAgent || "";
-const isAndroid = /android/i.test(ua);
-const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const agent = navigator.userAgent || "";
+const isAndroid = /android/i.test(agent);
+const isIOS = /iPad|iPhone|iPod/.test(agent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const platform = isIOS ? "ios" : isAndroid ? "android" : "desktop";
 if (platform !== "desktop") {
-  for (const a of $$("[data-store]")) {
-    a.hidden = a.dataset.store !== platform;
-    if (a.hidden) continue;
-    $(".store-small", a).textContent = "Gratis";
-    $(".store-big", a).textContent = platform === "ios" ? "Download voor iPhone" : "Download voor Android";
-  }
-}
-const float = $("[data-float]");
-if (float && platform !== "desktop") {
-  float.href = platform === "ios"
-    ? "https://apps.apple.com/app/apple-store/id6785822711?pt=122156765&ct=home-float&mt=8"
-    : "https://play.google.com/store/apps/details?id=app.buurtbabbel.buurtbabbel&referrer=utm_source%3Dwebsite%26utm_medium%3Dhome%26utm_campaign%3Dhome-float";
+  for (const link of $$("[data-store]")) link.hidden = link.dataset.store !== platform;
+  // De balk blijft staan als je scrolt. Op een telefoon is de app daarmee altijd één tik weg.
+  $('[data-cta="bar"]').href = platform === "ios"
+    ? "https://apps.apple.com/app/apple-store/id6785822711?pt=122156765&ct=home-bar&mt=8"
+    : "https://play.google.com/store/apps/details?id=app.buurtbabbel.buurtbabbel&referrer=utm_source%3Dwebsite%26utm_medium%3Dhome%26utm_campaign%3Dhome-bar";
 }
 
 // ---------------------------------------------------------------- meten zonder cookies
-// Zoals assets/share/share.js: geen cookies, niets op het toestel, elke weergave een
-// eigen willekeurig id. Alleen op buurtbabbel.app, zodat previews en tests niet meetellen.
+// Zoals assets/share/share.js: geen cookies, niets op het toestel, elke weergave een eigen willekeurig nummer.
+// Alleen op buurtbabbel.app, zodat previews en tests niet meetellen.
 const data = (() => { try { return JSON.parse($("#bb-data").textContent); } catch { return {}; } })();
-// Eén id per weergave, ook voor het aanmeldblok van het weekoverzicht op deze pagina.
 const viewId = (globalThis.bbViewId ??= crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2));
-const measuring = /(^|\.)buurtbabbel\.app$/.test(location.hostname) && !!data.posthogKey && !FILMING;
+const measuring = /(^|\.)buurtbabbel\.app$/.test(location.hostname) && !!data.posthogKey;
 function send(event, props = {}) {
   if (!measuring) return;
   let referrer = "$direct";
@@ -68,172 +43,74 @@ function send(event, props = {}) {
 }
 globalThis.bbSend = send; // voor places.js, dat hier ook zoekt
 send("$pageview");
-document.addEventListener("click", (e) => {
-  const a = e.target.closest?.("[data-cta]");
-  if (a) send("web_cta_clicked", { cta: a.dataset.cta, target_host: a.host || null, store: a.dataset.store || null });
+document.addEventListener("click", (event) => {
+  const link = event.target.closest?.("[data-cta]");
+  if (link) send("web_cta_clicked", { cta: link.dataset.cta, target_host: link.host || null, store: link.dataset.store || null });
 });
-const seenScenes = new Set();
-function seen(name) {
-  if (!name || seenScenes.has(name)) return;
-  seenScenes.add(name);
-  send("scene_viewed", { scene: name });
+
+// ---------------------------------------------------------------- wat er in beeld komt
+/** Roept [seen] één keer aan zodra een deel van [target] in beeld is: [share] ervan, of meer dan een half scherm. */
+function whenSeen(targets, share, seen) {
+  const watcher = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.intersectionRatio < share && entry.intersectionRect.height < innerHeight / 2) continue;
+      watcher.unobserve(entry.target);
+      seen(entry.target);
+    }
+  }, { threshold: [0, 0.1, share, 0.5] });
+  for (const target of targets) watcher.observe(target);
 }
-const sections = new IntersectionObserver((entries) => {
-  for (const e of entries) if (e.isIntersecting) seen(e.target.dataset.scene);
-}, { threshold: 0.35 });
-for (const el of $$("section.band[data-scene]")) sections.observe(el);
+whenSeen($$("[data-scene]"), 0.35, (section) => send("scene_viewed", { scene: section.dataset.scene }));
+whenSeen($$("[data-rise]"), 0.2, (sample) => {
+  sample.classList.add("is-in");
+  if ("days" in sample.dataset) setTimeout(showPlus, 900);
+});
 
-// ---------------------------------------------------------------- wat buren zeggen
-/** Voorbeelden van wat je in de app tegenkomt, zoals het op 15 december 2026 in Middelland stond. */
-const HEARD = [
-  "Woensdag is er een buurtmaaltijd.",
-  "Er komt een terras op de hoek.",
-  "Zaterdag is er een platenbeurs.",
-  "Ze willen hier bomen kappen.",
-  "Vrijdag is er een quizavond.",
-  "Morgen gft aan de straat.",
-];
-
-// ---------------------------------------------------------------- de voordeur
-let door = $('[name="deur"]:checked')?.value ?? "#0B7670";
-for (const input of $$('[name="deur"]')) input.addEventListener("change", () => { door = input.value; wake(); send("web_demo_tapped", { demo: "deur" }); });
-
-// ---------------------------------------------------------------- telefoon: Ik ga
-const ikGa = $("[data-ik-ga]");
-ikGa?.addEventListener("click", () => {
-  const on = ikGa.getAttribute("aria-pressed") !== "true";
-  ikGa.setAttribute("aria-pressed", String(on));
-  $("span", ikGa).textContent = on ? "Je gaat" : "Ik ga";
-  $("use", ikGa).setAttribute("href", on ? "#i-check" : "#i-plus");
-  ikGa.classList.remove("is-pop"); void ikGa.offsetWidth; if (!reduced) ikGa.classList.add("is-pop");
+// ---------------------------------------------------------------- de voorbeelden
+/** Zet een plus om in een vinkje, of terug. */
+function toggle(button, on = button.getAttribute("aria-pressed") !== "true") {
+  button.setAttribute("aria-pressed", String(on));
+  return on;
+}
+let touched = false;
+/** Eén keer laten zien wat de plus doet, tenzij iemand hem al zelf heeft geprobeerd. */
+function showPlus() {
+  if (!touched) toggle($(".day-panel:not([hidden]) [data-plus]"), true);
+}
+for (const button of $$("[data-plus]")) button.addEventListener("click", () => {
+  touched = true;
+  send("web_demo_tapped", { demo: "plus", on: toggle(button) });
+});
+const going = $("[data-ik-ga]");
+going.addEventListener("click", () => {
+  const on = toggle(going);
+  $("span", going).textContent = on ? "Je gaat" : "Ik ga";
   send("web_demo_tapped", { demo: "ik_ga", on });
 });
-
-// ---------------------------------------------------------------- reageren
-const reaction = { kind: "", at: -1e9 };
-const reactFoot = $(".react-foot");
-for (const button of $$(".react")) {
-  button.addEventListener("click", () => {
-    const on = button.getAttribute("aria-pressed") !== "true";
-    for (const b of $$(".react")) { b.setAttribute("aria-pressed", "false"); $(".react-n", b).textContent = "0"; }
-    if (on) {
-      button.setAttribute("aria-pressed", "true");
-      $(".react-n", button).textContent = "1";
-      button.classList.remove("is-pop"); void button.offsetWidth; if (!reduced) button.classList.add("is-pop");
-    }
-    Object.assign(reaction, { kind: on ? button.dataset.kind : "", at: performance.now(), emoji: button.firstElementChild.textContent });
-    reactFoot.textContent = on ? "In de app zien je buren er één tik bij, zonder je naam." : "Probeer maar, dit is een voorbeeld.";
-    wake();
-    // Alleen dat het voorbeeld is geprobeerd, niet welke reactie: die bewaren we niet.
-    send("web_demo_tapped", { demo: "reaction", on });
-  });
-}
-for (const [selector, demo] of [["[data-reach]", "reach"], ["[data-hoods]", "buurten"]]) $(selector)?.addEventListener("change", () => { wake(); send("web_demo_tapped", { demo }); });
-
-// ---------------------------------------------------------------- beweging uit
-const toggles = $$("[data-motion-toggle]");
-let stage = null, drawn = null;
-function setReduced(off, byHand = false) {
-  reduced = off;
-  root.dataset.motion = off ? "off" : "on";
-  for (const b of toggles) {
-    b.setAttribute("aria-pressed", String(off));
-    b.setAttribute("aria-label", off ? "Beweging aan" : "Beweging uit");
-    $(".motion-label", b).textContent = off ? "Beweging aan" : "Beweging uit";
+for (const button of $$("[data-day]")) button.addEventListener("click", () => {
+  if (button.getAttribute("aria-pressed") === "true") return;
+  touched = true;
+  for (const other of $$("[data-day]")) toggle(other, other === button);
+  for (const panel of $$("[data-panel]")) {
+    panel.hidden = panel.dataset.panel !== button.dataset.day;
+    panel.classList.toggle("is-in", !panel.hidden);
   }
-  if (stage) relayout();
-  if (byHand) send("motion_toggled", { motion: off ? "off" : "on" });
-}
-for (const b of toggles) b.addEventListener("click", () => setReduced(!reduced, true));
-calm.addEventListener("change", (e) => setReduced(e.matches));
-
-// ---------------------------------------------------------------- balk en zwevende knop
-const bar = $(".bar"), daySection = $(".day"), finaleSection = $(".finale");
-let lastY = scrollY;
-function chrome() {
-  const y = scrollY, over = daySection.getBoundingClientRect().bottom > 64;
-  if (y > lastY + 4 && y > 240) bar.classList.add("is-hidden");
-  else if (y < lastY - 4 || y < 240) bar.classList.remove("is-hidden");
-  if (bar.contains(document.activeElement)) bar.classList.remove("is-hidden");
-  lastY = y;
-  if (!float) return;
-  // Niet over het zoekveld, het formulier voor de mail of het slot heen. En pas als de eerste knoppen weg zijn.
-  const under = (el) => { const r = el?.getBoundingClientRect(); return !!r && r.top < innerHeight - 90 && r.bottom > innerHeight - 24; };
-  const shown = platform !== "desktop" && !over && ![$("#weekoverzicht"), $("#jouw-buurt")].some(under) && finaleSection.getBoundingClientRect().top > innerHeight * 0.9;
-  float.hidden = platform === "desktop";
-  float.classList.toggle("is-away", !shown);
-  float.tabIndex = shown ? 0 : -1;
-}
-
-// ---------------------------------------------------------------- lus
-let t0 = 0, lastFrame = 0, active = 0, odd = false, dirty = true, position = 0;
-const wake = () => { active = performance.now(); dirty = true; };
-const target = () => clamp(-daySection.getBoundingClientRect().top / stage.height, 0, 99);
-
-function loop(time) {
-  requestAnimationFrame(loop);
-  const dt = min(0.1, (time - lastFrame) / 1000);
-  const to = target();
-  if (abs(to - position) > 0.0004) active = time;
-  // Zuinig met de batterij: staat alles stil, dan 30 beelden per seconde, en na een minuut geen.
-  const idle = time - active;
-  odd = !odd;
-  if (!dirty && (reduced || idle > 6e4 || (idle > 1200 && odd))) { chrome(); return; }
-  lastFrame = time;
-  position = reduced || abs(to - position) > 3 ? to : lerp(position, to, 1 - Math.exp(-dt * 13));
-  if (abs(to - position) < 0.0004) position = to;
-  dirty = false;
-  if (!reduced && daySection.getBoundingClientRect().bottom > 0) {
-    stage.read(position);
-    if (stage.frame((time - t0) / 1000)) dirty = true;
-  }
-  if (drawn.frame(reduced ? 2.4 : (time - t0) / 1000)) dirty = true;
-  chrome();
-}
-
-function relayout() {
-  root.classList.remove("is-waiting");
-  stage.layout();
-  if (reduced) stage.paintStills();
-  drawn.layout();
-  dirty = true;
-}
-
-addEventListener("resize", () => { if (stage) relayout(); });
-addEventListener("scroll", () => { active = performance.now(); }, { passive: true });
-followPointer(() => { active = performance.now(); });
-
-for (const a of $$('a[href^="#"]')) a.addEventListener("click", (e) => {
-  const name = document.getElementById(a.hash.slice(1))?.dataset.anchor;
-  if (!name || !stage) return;
-  e.preventDefault();
-  history.replaceState(null, "", a.hash);
-  stage.goTo(name);
+  send("web_demo_tapped", { demo: "dag" });
 });
 
-setReduced(reduced);
-loadStreet("/assets/street/street.json?v=9808ad28cb").then(async () => {
-  stage = day({ root: daySection, next: $("#anoniem"), lines: HEARD, door: () => door, seen, still: () => reduced });
-  drawn = scenes({ door: () => door, reaction, still: () => reduced, wake });
-  root.classList.add("is-drawn");
-  await document.fonts.ready;
-  relayout();
-  for (const canvas of $$("[data-tile]")) { const brush = new Brush(canvas); brush.fit(canvas.width / 2, canvas.height / 2, 3); paintTile(brush, canvas.dataset.tile); }
-  // De haltes staan pas nu op hun plek: een link naar bijvoorbeeld #om-de-hoek klopt vanaf hier.
-  const anchor = document.getElementById(location.hash.slice(1));
-  if (anchor?.dataset.anchor) stage.goTo(anchor.dataset.anchor);
-  if (FILMING) {
-    window.__bb = { show: (p, t) => { stage.read(p); stage.frame(t, Infinity); chrome(); }, stage, drawn, relayout, reduced: setReduced };
-    window.__bbReady = true;
-    return;
-  }
-  t0 = lastFrame = active = performance.now();
-  position = target();
-  requestAnimationFrame(loop);
-}).catch((error) => {
-  // Zonder tekeningen geen podium: de tekst en de app-schermen staan er al.
-  root.classList.remove("is-drawn", "is-waiting");
-  daySection.classList.remove("is-live", "is-still");
-  daySection.style.height = "";
-  console.warn(error);
-});
+// ---------------------------------------------------------------- de speld op de kaart
+// places.js zoekt mee terwijl je typt. Wat bovenaan de lijst staat, krijgt een speld.
+const hits = $("[data-hits]"), pin = $("[data-pin]");
+let places = null;
+new MutationObserver(async () => {
+  const link = $("a", hits), path = link && !hits.hidden ? new URL(link.href).pathname.slice(1) : null;
+  if (!path) { pin.hidden = true; return; }
+  places ??= fetch("/assets/places/plekken.json?v=c8f26aba8f").then((answer) => answer.json()).catch(() => (places = null));
+  const [, name, , latitude, longitude] = (await places)?.find(([known]) => known === path) ?? [];
+  if (!name || name === $("b", pin).textContent && !pin.hidden) return;
+  // Het vak van de kaart is 282 bij 326 kilometer, met Utrecht ongeveer in het midden (tools/stijl/nederland.py).
+  pin.style.left = `${(((longitude - 5.3) * 68.3055 + 143) / 282) * 100}%`;
+  pin.style.top = `${(((52.15 - latitude) * 110.57 + 159) / 326) * 100}%`;
+  $("b", pin).textContent = name;
+  pin.hidden = true; void pin.offsetWidth; pin.hidden = false;
+}).observe(hits, { childList: true, attributes: true });

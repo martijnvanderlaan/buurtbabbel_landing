@@ -1,0 +1,140 @@
+/* De vaste delen van elke pagina op buurtbabbel.app: de balk bovenin, de voet, tekstpagina's en het zoekveld.
+ *
+ * De onderdelen zelf (knop, regel, pil) staan in kit.css, kleuren en letters in tokens.json. npm run build maakt er
+ * samen assets/stijl/stijl.css van. Zet hier dus nooit een kleurcode neer. */
+
+html { background: var(--paper); color-scheme: light dark; scroll-padding-top: 6rem; }
+body { margin: 0; overflow-wrap: break-word; }
+[hidden] { display: none !important; }
+.wrap { width: min(100% - 2.5rem, 70rem); margin-inline: auto; }
+.nowrap { white-space: nowrap; }
+.skip { position: absolute; z-index: 20; top: .5rem; left: .5rem; padding: .75rem 1.25rem; border-radius: var(--radius-md); background: var(--brand); color: var(--on-brand); font-weight: 700; transform: translateY(-5rem); }
+.skip:focus-visible { transform: none; }
+
+/* Links wat het is, rechts hoe het eruitziet of wat er staat. Op een telefoon onder elkaar. */
+.duo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+@media (min-width: 48rem) { .duo { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 3rem; align-items: center; } }
+@media (min-width: 60rem) { .duo { gap: 5rem; } }
+
+/* Knoppen onder elkaar op een telefoon, en naast elkaar als dat past. */
+.get { display: grid; gap: .625rem; }
+@media (min-width: 30rem) { .get { display: flex; flex-wrap: wrap; gap: .75rem; } }
+
+/* Een QR-code voor wie op een computer kijkt. De code zelf tekent share.js. */
+.scan { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.25rem; }
+.scan > :last-child { flex: 1 1 9rem; }
+.scan p { margin: 0; }
+.scan-code { flex: none; width: 9rem; height: 9rem; padding: .625rem; border-radius: var(--radius-md); background: #fff; }
+.scan-code svg { display: block; width: 100%; height: 100%; }
+
+/* Nederland in stippen: elke stip is een vergunning of besluit uit één week (tools/data/nederland.py). */
+.land-map { position: relative; aspect-ratio: 282 / 326; }
+.land-dots { position: absolute; inset: 0; background: var(--brand-signal); -webkit-mask: url("/assets/home/img/nederland.webp") center / 100% 100% no-repeat; mask: url("/assets/home/img/nederland.webp") center / 100% 100% no-repeat; }
+
+/* ---------- De balk bovenin ---------- */
+.top { position: sticky; z-index: 10; top: 0; background: var(--paper); border-bottom: 1px solid transparent; }
+.top-in { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .25rem; min-height: 4rem; }
+.top-brand { display: flex; align-items: center; min-height: 2.75rem; margin-right: auto; }
+.top-link { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 .875rem; color: var(--ink); font-size: 1rem; font-weight: 600; text-decoration: none; }
+.top-link:hover { text-decoration: underline; text-decoration-thickness: .09em; text-underline-offset: .3em; }
+.top .bb-button { margin-left: .625rem; }
+/* Het logo groeit niet mee met grote letters als er geen plaats voor is; de knop wel, die gaat dan naar een tweede regel. */
+@media (max-width: 47.99rem) { .top-wide { display: none; } .top .bb-wordmark { height: min(1.375rem, 6.2vw); } .top .bb-button { margin-left: auto; } }
+@media (max-width: 21.99rem) { .top .bb-wordmark { height: min(1.125rem, 5.6vw); } .top .bb-button { padding-inline: .875rem; } }
+@media (max-width: 17rem) { .top { position: static; } }
+@media (min-width: 48rem) { .top-in { min-height: 4.75rem; } .top .bb-wordmark { height: 1.5rem; } }
+/* De lijn onder de balk komt er pas als er iets onderdoor schuift. */
+@supports (animation-timeline: scroll()) {
+  .top { animation: top-line linear both; animation-timeline: scroll(root); animation-range: 0 2rem; }
+  @keyframes top-line { to { border-bottom-color: var(--line); } }
+}
+
+/* ---------- De voet ---------- */
+.foot { padding: 2.5rem 0 calc(3rem + env(safe-area-inset-bottom)); font-size: 1rem; }
+.foot-in { display: grid; gap: 1.5rem; }
+.foot-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.25rem), 1fr)); gap: 0 .5rem; margin: 0; padding: 0; list-style: none; }
+.foot-links a { display: flex; align-items: center; min-height: 2.75rem; color: var(--ink); font-weight: 600; text-decoration: none; }
+.foot-links a:hover { text-decoration: underline; text-underline-offset: .25em; }
+.foot p { max-width: 44rem; margin: 0; color: var(--ink-meta); font-size: .9375rem; }
+.foot p + p { margin-top: .5rem; }
+@media (min-width: 48rem) {
+  .foot { padding-block: 3.5rem 4rem; }
+  .foot-links { display: flex; flex-wrap: wrap; gap: 0 1.75rem; }
+}
+
+/* ---------- Zoeken op stad, dorp, wijk of postcode (assets/places/places.js) ---------- */
+.search label { display: block; margin-bottom: .5rem; color: var(--ink); font-weight: 700; }
+.search .bb-field { padding-right: .25rem; }
+.search .bb-field input { appearance: none; }
+.search .bb-field input::-webkit-search-cancel-button { display: none; }
+.search .bb-button { min-height: 2.75rem; padding: .25rem 1.125rem; border-radius: .625rem; font-size: .9375rem; }
+.search-status { margin: .625rem 0 0; color: var(--ink-meta); font-size: .9375rem; }
+.search-status:empty { display: none; }
+.hits { margin-top: .625rem; }
+.hits li { position: relative; }
+.hits li + li::before { content: ""; position: absolute; top: 0; right: 0; left: 1rem; height: 1px; background: var(--line); }
+.hits a { display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; gap: 0 .625rem; min-height: 3.25rem; padding: .5rem 1rem; color: var(--ink); font-weight: 600; text-decoration: none; }
+.hits a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.hits a:focus-visible { outline-offset: -3px; }
+.hits span { color: var(--ink-meta); font-size: .9375rem; font-weight: 400; }
+.search-near { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; margin: .5rem 0 0; padding: 0; border: 0; background: none; color: var(--brand-deep); font: 700 1rem/1.3 var(--font-text); cursor: pointer; }
+.search-near:hover { text-decoration: underline; text-underline-offset: .2em; }
+.search-near .bb-icon { width: 1.125rem; height: 1.125rem; }
+
+/* ---------- Tekstpagina's: links waar het over gaat, rechts om te lezen ---------- */
+.text { padding-block: 1.5rem 2rem; }
+.text-in { align-items: start; }
+.text-head .bb-lead { margin-top: 1rem; }
+.text-head .bb-meta { margin-top: .75rem; }
+.text-nav { display: none; }
+.text-body { max-width: 38rem; font-size: 1.0625rem; line-height: 1.6; }
+.text-body > :first-child, .text-body > :first-child > :first-child { margin-top: 0; }
+.text-body h2 { margin: 2.75rem 0 .75rem; color: var(--ink); font: 800 1.375rem/1.2 var(--font-display); letter-spacing: -.015em; text-wrap: balance; }
+.text-body h3 { margin: 1.75rem 0 .375rem; color: var(--ink); font: 700 1.0625rem/1.4 var(--font-text); }
+.text-body h2 + h3 { margin-top: 1rem; }
+.text-body p { margin: 0 0 1rem; text-wrap: pretty; }
+.text-body ul { margin: 0 0 1rem; padding-left: 1.25rem; }
+.text-body li { margin-bottom: .5rem; padding-left: .25rem; text-wrap: pretty; }
+.text-body li::marker { color: var(--ink-meta); }
+.text-body strong { color: var(--ink); font-weight: 700; }
+.text-body a, .text-head .bb-lead a { color: var(--brand-deep); font-weight: 600; text-decoration: underline; text-decoration-thickness: .08em; text-underline-offset: .2em; }
+.text-body a:hover, .text-head .bb-lead a:hover { text-decoration-thickness: .14em; }
+.text-body code { overflow-wrap: anywhere; font: .875em/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.text-body :not(pre) > code { padding: .1em .35em; border-radius: .375rem; background: var(--tint); }
+.text-body pre { margin: 0 0 1rem; padding: 1rem 1.25rem; border-radius: var(--radius-md); background: var(--card); color: var(--ink); white-space: pre-wrap; }
+/* Wat je het eerst moet weten, of niet mag missen. */
+.note { margin: 1.5rem 0; padding: 1.25rem; border-radius: var(--radius-lg); background: var(--card); }
+.note p { margin: 0 0 .5rem; }
+.note > :last-child { margin-bottom: 0; }
+.note .note-title { margin-bottom: .25rem; color: var(--ink); font-weight: 700; }
+.steps { margin: 0 0 1rem; padding: 0; border-radius: var(--radius-lg); background: var(--card); list-style: none; counter-reset: step; }
+.steps li { position: relative; display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 0 1rem; margin: 0; padding: 1rem 1.25rem; counter-increment: step; }
+.steps li::before { content: counter(step); display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--tint); color: var(--ink); font-weight: 700; line-height: 1; }
+.steps li + li::after { content: ""; position: absolute; top: 0; right: 0; left: 4.25rem; height: 1px; background: var(--line); }
+.steps p { margin: .125rem 0 0; }
+.text-body .asks p { font-size: 1rem; }
+@media (min-width: 60rem) {
+  .text { padding-block: 3.5rem 4rem; }
+  .text-nav { display: block; margin-top: 2rem; }
+  .text-nav ul { margin: 0; padding: 0; list-style: none; }
+  .text-nav a { display: block; padding: .3125rem 0; color: var(--ink-body); font-size: 1rem; font-weight: 500; line-height: 1.4; text-decoration: none; }
+  .text-nav a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .25em; }
+}
+/* Past de inhoud in beeld, dan blijft hij staan terwijl je leest. */
+@media (min-width: 60rem) and (min-height: 50rem) { .text-head { position: sticky; top: 7.5rem; } }
+
+/* ---------- Vragen: tik en het antwoord klapt open ---------- */
+.asks { border-radius: var(--radius-lg); background: var(--card); }
+.asks details { position: relative; }
+.asks details + details::before { content: ""; position: absolute; top: 0; right: 0; left: 1.25rem; height: 1px; background: var(--line); }
+.asks summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.75rem; padding: .875rem 1.25rem; color: var(--ink); font-weight: 700; line-height: 1.35; list-style: none; overflow-wrap: anywhere; cursor: pointer; }
+.asks summary::-webkit-details-marker { display: none; }
+.asks summary:focus-visible { outline-offset: -3px; }
+.asks summary .bb-icon { width: 1.25rem; height: 1.25rem; color: var(--ink-meta); transition: transform .2s cubic-bezier(.3, 0, .1, 1); }
+.asks [open] summary .bb-icon { transform: rotate(180deg); }
+.asks details p { margin: -.25rem 0 0; padding: 0 1.25rem 1.25rem; text-wrap: pretty; }
+
+/* ---------- Een telefoon met een scherm uit de app ---------- */
+/* De telefoon steekt boven de rand uit; het onderste stuk valt eraf. */
+.phone { container-type: inline-size; position: relative; width: min(100%, 22.5rem); aspect-ratio: 402 / 572; margin: 0 auto; border: solid #0F0B09; border-width: .625rem .625rem 0; border-radius: 3.25rem 3.25rem 0 0; background: #0F0B09; box-shadow: 0 0 0 1px var(--line); overflow: hidden; }
+.phone img { display: block; width: 100%; height: auto; border-radius: 2.6rem 2.6rem 0 0; }

@@ -11,7 +11,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const street = resolve(here, '../../assets/street');
+const street = join(here, 'motor');
 const { chromium } = createRequire(join(here, '../site/'))('playwright-core');
 const [out = 'tekeningen.png', ...names] = process.argv.slice(2);
 

@@ -4,7 +4,7 @@
   "description": "De tekeningen van De straat leeft: één bron voor de app en de site.",
   "type": "module",
   "scripts": {
-    "export": "node export.mjs ../../assets/street/street.json",
+    "export": "node export.mjs motor/street.json",
     "bekijk": "node bekijk.mjs"
   }
 }
