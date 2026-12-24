@@ -3,70 +3,55 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Zet een event uit BuurtBabbel in je agenda, of laat je plannen vanzelf in Apple Agenda, Google Agenda of Outlook komen. Zo werkt het." />
+  <meta name="theme-color" content="#F8F3EB">
+  <meta name="description" content="Zet een activiteit uit BuurtBabbel in je agenda, of laat je plannen vanzelf in Apple Agenda, Google Agenda of Outlook komen. Zo werkt het." />
   <title>Je plannen in je agenda · BuurtBabbel</title>
 
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="apple-touch-icon" href="app-icon.png" />
 
   <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/assets/css/tailwind.css?v=3ccddde62c" />
-
-  <style>
-    html { -webkit-tap-highlight-color: transparent; overflow-x: hidden; }
-    body { background-color: #F2F5F5; font-family: 'Figtree', system-ui, sans-serif; color: #0C1819; }
-    .prose p { line-height: 1.75; margin-bottom: 1rem; color: #0C1819; opacity: 0.85; }
-    .prose ul { list-style: disc; padding-left: 1.5rem; margin-bottom: 1rem; }
-    .prose ul li { line-height: 1.75; color: #0C1819; opacity: 0.85; margin-bottom: 0.25rem; }
-    .prose a { color: #04615C; text-decoration: underline; text-underline-offset: 3px; }
-    .prose a:hover { color: #0C1819; }
-    .prose strong { font-weight: 700; color: #0C1819; }
-    .section-divider { border-color: #E2E6E6; }
-    pre.code { background: #0C1819; color: #F2F5F5; border-radius: 0.75rem; padding: 0.9rem 1rem; margin-bottom: 1rem; white-space: pre-wrap; overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8125rem; line-height: 1.6; }
-    code.inline { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.875em; background: #E2E6E6; border-radius: 0.3rem; padding: 0.05rem 0.3rem; overflow-wrap: anywhere; }
-  </style>
+  <link rel="stylesheet" href="/assets/css/tailwind.css?v=53b08ac952" />
 </head>
-<body class="min-h-screen">
+<body class="page">
 
   <!-- Navigatie -->
-  <header class="sticky top-0 z-50 bg-paper/90 backdrop-blur border-b border-line">
-    <div class="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between">
-      <a href="/" class="flex items-center gap-2.5">
-        <img src="app-icon.png" alt="" width="32" height="32" class="w-8 h-8 rounded-xl" />
-        <span class="font-display font-extrabold text-lg tracking-[-0.02em] text-ink">buurtbabbel</span>
-      </a>
-      <a href="/" class="text-sm text-ink/60 hover:text-primary-dark transition-colors">&larr; Terug</a>
+  <nav class="bar" aria-label="BuurtBabbel">
+    <a class="wordmark" href="/" aria-label="BuurtBabbel, naar de homepage"><span aria-hidden="true">buurtbabbel</span><svg class="wordmark-mark" viewBox="-52.5 -15 105 36.2132" aria-hidden="true" focusable="false"><circle cx="-37.5" cy="0" r="15"/><circle cx="37.5" cy="0" r="15"/><path class="wordmark-pin" d="M10.6066 10.6066A15 15 0 1 0 -10.6066 10.6066L0 21.2132Z"/></svg></a>
+    <a class="bar-back" href="/">&larr; Terug</a>
+  </nav>
+
+  <!-- Koptekst -->
+  <header class="top">
+    <div class="column"><div class="top-neighbour"><img src="/assets/street/buren/win.webp?v=4fcb2fdd8b" width="580" height="580" alt=""></div></div>
+    <div class="planks">
+      <div class="column">
+        <p class="eyebrow">Hulp</p>
+        <h1>Je plannen in je agenda</h1>
+        <p>
+          Zet je <strong>&lsquo;Ik ga&rsquo;</strong> bij een activiteit in BuurtBabbel, dan kan die vanzelf in de agenda komen die je al gebruikt. Of zet &eacute;&eacute;n activiteit erin met een tik. Zo werkt het.
+        </p>
+      </div>
     </div>
   </header>
 
   <!-- Inhoud -->
-  <main class="max-w-3xl mx-auto px-4 py-14 pb-24">
-
-    <!-- Koptekst -->
-    <div class="mb-10">
-      <p class="font-body text-xs text-primary-dark font-extrabold tracking-widest uppercase mb-3">Hulp</p>
-      <h1 class="font-display font-semibold text-3xl sm:text-4xl text-ink leading-tight mb-4">Je plannen in je agenda</h1>
-      <p class="text-ink/60 text-sm leading-relaxed max-w-xl">
-        Zet je <strong class="text-ink">&lsquo;Ik ga&rsquo;</strong> bij een event in BuurtBabbel, dan kan het vanzelf in de agenda komen die je al gebruikt. Of zet &eacute;&eacute;n event erin met een tik. Zo werkt het.
-      </p>
-    </div>
-
-    <hr class="section-divider mb-10" />
+  <main class="sheet column">
 
     <section class="mb-12">
-      <h2 class="font-display font-semibold text-xl text-ink mb-4">E&eacute;n event in je agenda</h2>
+      <h2 class="mb-4">E&eacute;n activiteit in je agenda</h2>
       <div class="prose">
         <p>
-          Open een event in de app en tik op <strong>Zet in je agenda</strong>. Je ziet het event eerst in het scherm van je eigen agenda, met tijd, plek en een link terug naar BuurtBabbel. Bewaar het daar, of laat het. Op een iPhone (iOS 17 of nieuwer) vraagt de app daarvoor geen toegang tot je agenda.
+          Open een activiteit in de app en tik op <strong>Zet in je agenda</strong>. Je ziet die eerst in het scherm van je eigen agenda, met tijd, plek en een link terug naar BuurtBabbel. Bewaar de activiteit daar, of laat het. Op een iPhone (iOS 17 of nieuwer) vraagt de app daarvoor geen toegang tot je agenda.
         </p>
         <p>
-          Staat er geen eindtijd bij het event, dan zet de app er 2 uur voor neer en zegt dat erbij. Loopt iets langer, zoals een tentoonstelling, dan komt het als &eacute;&eacute;n hele dag in je agenda, met erbij van wanneer tot wanneer het loopt.
+          Staat er geen eindtijd bij, dan zet de app er 2 uur voor neer en zegt dat erbij. Loopt iets langer, zoals een tentoonstelling, dan komt het als &eacute;&eacute;n hele dag in je agenda, met erbij van wanneer tot wanneer het loopt.
         </p>
       </div>
     </section>
 
     <section class="mb-12">
-      <h2 class="font-display font-semibold text-xl text-ink mb-4">Al je plannen vanzelf in je agenda</h2>
+      <h2 class="mb-4">Al je plannen vanzelf in je agenda</h2>
       <div class="prose">
         <p>
           Ga in de app naar <strong>Jij</strong>, tik op <strong>Je plannen in je agenda</strong> en op <strong>Zet aan</strong>. Kies daarna de agenda die je gebruikt. Vanaf dan komt alles waar je &lsquo;Ik ga&rsquo; bij zet vanzelf in die agenda, en haal je het weg in de app, dan verdwijnt het daar ook. Alleen je eigen plannen: tips en andere activiteiten komen er nooit in.
@@ -78,7 +63,7 @@
     </section>
 
     <section class="mb-12">
-      <h2 class="font-display font-semibold text-xl text-ink mb-4">Per agenda</h2>
+      <h2 class="mb-4">Per agenda</h2>
       <div class="prose">
         <p><strong>Apple Agenda (iPhone, iPad)</strong></p>
         <ul>
@@ -104,7 +89,7 @@
     </section>
 
     <section class="mb-12">
-      <h2 class="font-display font-semibold text-xl text-ink mb-4">Uitzetten of een nieuwe link</h2>
+      <h2 class="mb-4">Uitzetten of een nieuwe link</h2>
       <div class="prose">
         <p>
           In de app onder <strong>Jij &rarr; Je plannen in je agenda</strong>:
@@ -120,7 +105,7 @@
     </section>
 
     <section class="mb-12">
-      <h2 class="font-display font-semibold text-xl text-ink mb-4">Privacy</h2>
+      <h2 class="mb-4">Privacy</h2>
       <div class="rounded-2xl bg-primary-tint border border-primary/20 p-5 mb-6">
         <p class="text-sm text-ink/75 leading-relaxed">
           De link is geheim en zegt niets over jou: er staat geen account-id, naam of adres in. Wie hem heeft, ziet je plannen (titel, tijd en plaats) en verder niets. Deel hem daarom niet. Wij bewaren alleen een vingerafdruk van de link en wanneer een agenda hem ophaalde, geen IP-adres. In de app tellen we wel welke agenda je koos (Apple, Google of Outlook). Alles staat in het <a href="/privacy#agenda" class="text-primary-dark underline underline-offset-2 font-semibold">privacybeleid</a>.
@@ -129,7 +114,7 @@
     </section>
 
     <section class="mb-12">
-      <h2 class="font-display font-semibold text-xl text-ink mb-4">Werkt iets niet?</h2>
+      <h2 class="mb-4">Werkt iets niet?</h2>
       <div class="prose">
         <p>
           Mail naar <a href="mailto:contact@buurtbabbel.app?subject=Agenda">contact@buurtbabbel.app</a> en zeg welke agenda je gebruikt. Stuur de link zelf niet mee.
@@ -140,14 +125,15 @@
   </main>
 
   <!-- Footer -->
-  <footer class="bg-ink text-white/70">
-    <div class="max-w-3xl mx-auto px-4 py-10">
-      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-sm">
-        <a href="/" class="flex items-center gap-2">
-          <span class="font-display font-semibold text-white">Buurt<span class="text-primary-light">Babbel</span></span>
-        </a>
-        <p>&copy; 2026 &nbsp;&middot;&nbsp; <span class="text-white/70">BuurtBabbel is van Thinkaholic, Coolsingel&nbsp;104, 3011&nbsp;AG Rotterdam, KvK&nbsp;65338340</span></p>
-      </div>
+  <footer class="foot">
+    <div class="column">
+      <nav aria-label="Over BuurtBabbel">
+        <a href="/in-de-buurt">In de buurt</a>
+        <a href="/bronnen">Bronnen</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/support">Hulp en contact</a>
+      </nav>
+      <p>&copy; 2026 &nbsp;&middot;&nbsp; BuurtBabbel is van Thinkaholic, Coolsingel&nbsp;104, 3011&nbsp;AG Rotterdam, KvK&nbsp;65338340</p>
     </div>
   </footer>
 

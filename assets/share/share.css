@@ -1,22 +1,26 @@
-/* Deelpagina's en /download in de huisstijl van de app (Het Middelpunt, zeegroen diep #0B7670).
-   De kleuren zijn die van de app (AppColors): zeegroen 50-950, neutralen met een zweem zeegroen. */
+/* Deelpagina's en /download in de huisstijl van de app en de homepage: twee buren over de schutting, en wat ze vertellen
+   hangt als een kaart op de planken. Kleuren zoals in assets/home/home.css; in donker die van de donkere app. */
 @font-face { font-family: "Figtree"; font-weight: 400; font-display: swap; src: url("/assets/fonts/Figtree-Regular.woff2") format("woff2"); }
 @font-face { font-family: "Figtree"; font-weight: 600; font-display: swap; src: url("/assets/fonts/Figtree-SemiBold.woff2") format("woff2"); }
 @font-face { font-family: "Figtree"; font-weight: 700; font-display: swap; src: url("/assets/fonts/Figtree-Bold.woff2") format("woff2"); }
 @font-face { font-family: "Gabarito"; font-weight: 800; font-display: swap; src: url("/assets/fonts/Gabarito-ExtraBold.woff2") format("woff2"); }
 
 :root {
-  --brand: #0b7670;       /* zeegroen 600: vlakken met witte tekst (5,5:1) */
-  --brand-deep: #04615c;  /* zeegroen 700: links en tekst op lichte vlakken */
-  --brand-mist: #d5f6f2;  /* zeegroen 100 */
-  --brand-mark: #0b7670;  /* het beeldmerk los op papier */
-  --ink: #0c1819;
-  --ink-body: rgba(12, 24, 25, 0.8);
-  --ink-meta: rgba(12, 24, 25, 0.64);
-  --paper: #f2f5f5;
-  --line: #e2e6e6;
-  --edge: #758383;        /* rand van een stille knop (3,6:1 op papier) */
-  --radius: 24px;
+  --brand: #0b7670;       /* zeegroen: vlakken met witte tekst (5,5:1), links op papier (5,0:1) */
+  --brand-deep: #07524f;
+  --brand-link: #0b7670;
+  --brand-mist: #ddefe4;
+  --brand-mark: #0b7670;  /* de speld in het woordmerk */
+  --ink: #1f1813;
+  --ink-body: rgba(31, 24, 19, 0.82);
+  --ink-meta: rgba(31, 24, 19, 0.68);
+  --paper: #f8f3eb;
+  --card: #fffefb;
+  --line: #e8e3da;
+  --edge: #8a8075;        /* rand van een stille knop (3,5:1 op papier) */
+  --radius: 26px;
+  --plank: clamp(50.6px, 15.07vw, 76px);
+  --neighbours: min(100vw - 172px, 53vw, 248px);  /* op een smalle telefoon blijft het woordmerk vrij */
 }
 
 * { box-sizing: border-box; }
@@ -30,38 +34,60 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
 }
-a { color: var(--brand-deep); }
+a { color: var(--brand-link); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; border-radius: 8px; }
 
-.top { width: 100%; max-width: 560px; padding: 20px 20px 4px; }
-.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
-.brand .icon { border-radius: 9px; display: block; }
+/* Bovenaan: het woordmerk, en rechts twee buren die over de schutting praten. De onderste 8 van de 232 eenheden van het
+   plaatje liggen op het deksel. */
+.top { position: relative; z-index: 1; width: 100%; max-width: 560px; height: calc(var(--neighbours) * 0.4655 + 12px); padding: 20px 20px 0; }
+.brand { display: inline-flex; padding: 6px 0; text-decoration: none; color: var(--ink); }
 .wordmark {
-  font: 800 23px/1 "Gabarito", "Figtree", system-ui, sans-serif;
+  display: inline-flex; align-items: baseline; gap: 0.2em;
+  font: 800 22px/1 "Gabarito", "Figtree", system-ui, sans-serif;
   letter-spacing: -0.02em;
 }
+.wordmark-mark { width: auto; height: 0.42em; overflow: visible; fill: currentColor; }
+.wordmark-pin { fill: var(--brand-mark); }
+.neighbours { position: absolute; right: 14px; bottom: calc(var(--neighbours) * -0.0345); width: var(--neighbours); overflow: hidden; pointer-events: none; }
+.neighbours img { display: block; width: 100%; height: auto; }
 
-.wrap { width: 100%; max-width: 560px; padding: 12px 16px 8px; flex: 1; }
+.wrap { width: 100%; max-width: 560px; padding: calc(var(--plank) * 0.341 + 16px) 16px 8px; flex: 1; }
 
 .card {
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 24px 22px;
   margin: 0 0 14px;
-  box-shadow: 0 1px 2px rgba(12, 24, 25, 0.03), 0 14px 30px -22px rgba(12, 24, 25, 0.18);
+}
+.card:first-child { position: relative; border-color: transparent; box-shadow: 0 14px 28px -20px rgba(31, 24, 19, 0.35); }
+/* De schutting achter de eerste kaart: dezelfde maten en kleuren als fence() in assets/street/street.js. */
+.card:first-child::before {
+  content: ""; position: absolute; z-index: -1; top: calc(var(--plank) * -0.341 - 17px); left: calc(50% - 50vw);
+  width: 100vw; height: calc(var(--plank) * 0.341 + 17px + min(62%, 196px));
+  background:
+    linear-gradient(#3c918d, #3c918d) 0 0 / 100% calc(var(--plank) * 0.059) no-repeat,
+    linear-gradient(#0c7a74, #0c7a74) 0 0 / 100% calc(var(--plank) * 0.227) no-repeat,
+    linear-gradient(rgba(5, 72, 68, 0.34), rgba(5, 72, 68, 0.34)) 0 calc(var(--plank) * 0.227) / 100% calc(var(--plank) * 0.114) no-repeat,
+    linear-gradient(90deg, #096a65 calc(var(--plank) * 0.0136), transparent 0 calc(100% - var(--plank) * 0.0136), #096a65 0) 50% 0 / var(--plank) 100% repeat-x,
+    #0b736d;
 }
 .card.center { text-align: center; }
 .head { display: flex; margin-bottom: 14px; }
 
+/* Het blaadje van de scheurkalender, zoals in de app. */
 .tile {
-  width: 72px; height: 72px; border-radius: 18px;
-  background: var(--brand); color: #fff;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 74px; border-radius: 18px; overflow: hidden;
+  background: var(--paper); color: var(--ink);
+  display: flex; flex-direction: column; align-items: center;
   line-height: 1;
 }
-.tile-day, .tile-month { font: 700 13px/1 "Figtree", system-ui, sans-serif; text-transform: uppercase; letter-spacing: 0.04em; }
-.tile-num { font: 800 31px/1.05 "Gabarito", "Figtree", system-ui, sans-serif; margin: 2px 0; }
+.tile-day { width: 100%; padding: 7px 0 6px; background: var(--brand); color: #fff; font: 700 13px/1 "Figtree", system-ui, sans-serif; text-align: center; text-transform: uppercase; letter-spacing: 0.04em; }
+.tile-num { margin-top: 7px; font: 800 32px/1 "Gabarito", "Figtree", system-ui, sans-serif; }
+.tile-month { padding: 3px 0 8px; color: var(--ink-meta); font: 700 13px/1 "Figtree", system-ui, sans-serif; }
 
 .pill {
   display: inline-block; padding: 6px 12px; border-radius: 999px;
@@ -70,8 +96,9 @@ a { color: var(--brand-deep); }
 }
 
 .title {
-  font: 800 29px/1.12 "Gabarito", "Figtree", system-ui, sans-serif;
-  letter-spacing: -0.01em;
+  font: 800 30px/1.08 "Gabarito", "Figtree", system-ui, sans-serif;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
   margin: 0 0 8px;
   overflow-wrap: anywhere;
   /* "Kerstvakantieprogramma" past op een telefoon niet op één regel: breken op een lettergreep,
@@ -81,12 +108,12 @@ a { color: var(--brand-deep); }
   -webkit-hyphenate-limit-before: 9; -webkit-hyphenate-limit-after: 7;
 }
 .subtitle { font: 800 21px/1.2 "Gabarito", "Figtree", system-ui, sans-serif; margin: 0 0 10px; }
-.meta { margin: 0 0 12px; color: var(--ink-meta); font-weight: 600; }
+.meta { margin: 0 0 12px; color: var(--ink-meta); font-weight: 600; text-wrap: balance; }
 .notice {
   margin: 0 0 12px; padding: 10px 14px; border-radius: 14px;
-  background: var(--brand-mist); color: var(--brand-deep); font-weight: 700;
+  background: var(--brand-mist); color: var(--brand-link); font-weight: 700;
 }
-.body { margin: 0 0 14px; color: var(--ink-body); overflow-wrap: anywhere; }
+.body { margin: 0 0 14px; color: var(--ink-body); overflow-wrap: anywhere; text-wrap: pretty; }
 .source { margin: 0; font-weight: 700; }
 .source a { text-decoration: none; }
 .source a::after { content: " \2197"; }
@@ -105,26 +132,26 @@ a { color: var(--brand-deep); }
 .cta .button + .button { margin-top: 10px; }
 .button {
   display: block; width: 100%;
-  padding: 16px 20px; border-radius: 999px;
+  padding: 17px 20px; border-radius: 18px;
   background: var(--brand); color: #fff;
   font: 700 18px/1.2 "Figtree", system-ui, sans-serif;
   text-decoration: none;
-  box-shadow: 0 14px 28px -16px rgba(11, 118, 112, 0.7);
   transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease;
 }
 .button:hover { background: var(--brand-deep); }
 .button:active { transform: scale(0.98); }
-.button-quiet { background: transparent; color: var(--brand-deep); box-shadow: inset 0 0 0 1.5px var(--edge); }
+.button-quiet { background: transparent; color: var(--brand-link); box-shadow: inset 0 0 0 1.5px var(--edge); }
 .button-quiet:hover { background: var(--brand-mist); }
-.small { margin: 10px 0 0; color: var(--ink-meta); font-size: 15px; }
+.small { margin: 10px 0 0; color: var(--ink-meta); font-size: 15px; text-wrap: pretty; }
 
 .stores { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
 .store {
-  display: inline-block; padding: 11px 16px; border-radius: 14px;
-  background: var(--ink); color: #fff; text-decoration: none;
+  display: inline-block; padding: 14px 18px; border-radius: 16px;
+  background: var(--ink); color: var(--card); text-decoration: none;
   font: 700 15px/1.2 "Figtree", system-ui, sans-serif;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.store:hover { background: #000; }
+.store:active { transform: scale(0.97); }
 
 .desktop { margin: 4px auto 0; }
 .qr { width: 176px; height: 176px; margin: 0 auto; padding: 10px; background: #fff; border: 1px solid var(--line); border-radius: 18px; }
@@ -135,7 +162,7 @@ a { color: var(--brand-deep); }
   margin: 18px 4px 0; color: var(--ink-meta); font-size: 15px;
 }
 .about .mark { flex: none; }
-.about .mark g { fill: var(--brand-mark); }
+.about .mark g { fill: var(--brand-link); }
 
 .foot { padding: 18px 16px 28px; color: var(--ink-meta); font-size: 14px; }
 .foot a { color: var(--ink-meta); }
@@ -151,23 +178,23 @@ a { color: var(--brand-deep); }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --ink: #eff4f4;
-    --ink-body: rgba(239, 244, 244, 0.8);
-    --ink-meta: rgba(239, 244, 244, 0.66);
-    --paper: #081010;
-    --line: #262f2f;
-    --edge: #7f8e8e;
-    --brand-mist: #033633;  /* zeegroen 900 */
-    --brand-mark: #31bfb6;  /* zeegroen 400: het merk licht op donker */
+    --brand-link: #7ed3c9;
+    --brand-mist: #143b37;
+    --brand-mark: #31bfb6;
+    --ink: #f5efe6;
+    --ink-body: rgba(245, 239, 230, 0.82);
+    --ink-meta: rgba(245, 239, 230, 0.68);
+    --paper: #15110e;
+    --card: #221c18;
+    --line: #37302a;
+    --edge: #8f857a;
   }
-  a { color: #78d8d0; }    /* zeegroen 300 */
-  .card { background: #141c1c; box-shadow: none; }
-  .notice, .button-quiet { color: #78d8d0; }
-  .store { background: #eff4f4; color: #0c1819; }
-  .store:hover { background: #fff; }
+  .card:first-child { box-shadow: none; }
+  /* 's Avonds staat de schutting in de schaduw, zoals in de app. */
+  .card:first-child::before { filter: brightness(0.82); }
   .qr { background: #fff; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .button { transition: none; }
+  .button, .store { transition: none; }
 }

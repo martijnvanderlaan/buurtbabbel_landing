@@ -48,7 +48,7 @@ bb_head([
     'page' => 'in_de_buurt',
     'search' => true,
 ]);
-bb_plain_band('Wat speelt er in jouw buurt?', 'Kies je plek. Je ziet meteen wat er te doen is, het nieuws en wat de gemeente van plan is.', static fn () => bb_search_html($query, $hits));
+bb_plain_band('ella', 'Wat speelt er in jouw buurt?', 'Kies je plek. Je ziet meteen wat er te doen is, het nieuws en wat de gemeente van plan is.', static fn () => bb_search_html($query, $hits));
 ?>
 <main class="page page-list" id="inhoud">
 <?php if ($busy !== []): ?>

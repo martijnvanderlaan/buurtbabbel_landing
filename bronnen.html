@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#F8F3EB">
   <meta name="description" content="Waar de activiteiten, het nieuws en de plannen op BuurtBabbel vandaan komen, en hoe je iets laat verbeteren of weghalen." />
   <title>Bronnen en iets laten weghalen · BuurtBabbel</title>
 
@@ -10,50 +11,39 @@
   <link rel="apple-touch-icon" href="app-icon.png" />
 
   <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/assets/css/tailwind.css?v=3ccddde62c" />
+  <link rel="stylesheet" href="/assets/css/tailwind.css?v=53b08ac952" />
 
   <style>
-    html { -webkit-tap-highlight-color: transparent; overflow-x: hidden; }
-    body { background-color: #F2F5F5; font-family: 'Figtree', system-ui, sans-serif; color: #0C1819; }
-    .prose p { line-height: 1.75; margin-bottom: 1rem; color: #0C1819; opacity: 0.85; }
-    .prose ul { list-style: disc; padding-left: 1.5rem; margin-bottom: 1rem; }
-    .prose ul li { line-height: 1.75; color: #0C1819; opacity: 0.85; margin-bottom: 0.25rem; }
-    .prose a { color: #04615C; text-decoration: underline; text-underline-offset: 3px; }
-    .prose a:hover { color: #0C1819; }
-    .prose strong { font-weight: 700; color: #0C1819; }
-    [id] { scroll-margin-top: 5.5rem; }
-    .section-divider { border-color: #E2E6E6; }
+    [id] { scroll-margin-top: 1.5rem; }
   </style>
 </head>
-<body class="min-h-screen">
+<body class="page">
 
   <!-- Navigatie -->
-  <header class="sticky top-0 z-50 bg-paper/90 backdrop-blur border-b border-line">
-    <div class="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between">
-      <a href="/" class="flex items-center gap-2.5">
-        <img src="app-icon.png" alt="" width="32" height="32" class="w-8 h-8 rounded-xl" />
-        <span class="font-display font-extrabold text-lg tracking-[-0.02em] text-ink">buurtbabbel</span>
-      </a>
-      <a href="/" class="text-sm text-ink/60 hover:text-primary-dark transition-colors">&larr; Terug</a>
+  <nav class="bar" aria-label="BuurtBabbel">
+    <a class="wordmark" href="/" aria-label="BuurtBabbel, naar de homepage"><span aria-hidden="true">buurtbabbel</span><svg class="wordmark-mark" viewBox="-52.5 -15 105 36.2132" aria-hidden="true" focusable="false"><circle cx="-37.5" cy="0" r="15"/><circle cx="37.5" cy="0" r="15"/><path class="wordmark-pin" d="M10.6066 10.6066A15 15 0 1 0 -10.6066 10.6066L0 21.2132Z"/></svg></a>
+    <a class="bar-back" href="/">&larr; Terug</a>
+  </nav>
+
+  <!-- Koptekst -->
+  <header class="top">
+    <div class="column"><div class="top-neighbour"><img src="/assets/street/buren/henk.webp?v=efbe3e0023" width="580" height="580" alt=""></div></div>
+    <div class="planks">
+      <div class="column">
+        <p class="eyebrow">Over de lijsten</p>
+        <h1>Bronnen</h1>
+        <p>
+          Wij schrijven zelf niets. Hier lees je waar alles vandaan komt, wat we niet laten zien, en hoe je iets laat verbeteren of <a href="#weghalen">weghalen</a>.
+        </p>
+      </div>
     </div>
   </header>
 
   <!-- Inhoud -->
-  <main class="max-w-3xl mx-auto px-4 py-14 pb-24">
-
-    <!-- Koptekst -->
-    <div class="mb-10">
-      <p class="font-body text-xs text-primary-dark font-extrabold tracking-widest uppercase mb-3">Over de lijsten</p>
-      <h1 class="font-display font-semibold text-3xl sm:text-4xl text-ink leading-tight mb-4">Bronnen</h1>
-      <p class="text-ink/60 text-sm leading-relaxed max-w-xl">
-        Wij schrijven zelf niets. Hier lees je waar alles vandaan komt, wat we niet laten zien, en hoe je iets laat verbeteren of <a href="#weghalen" class="text-primary-dark underline underline-offset-2 font-semibold">weghalen</a>.
-      </p>
-    </div>
-
-    <hr class="section-divider mb-10" />
+  <main class="sheet column">
 
     <section class="mb-12">
-      <h2 class="font-display font-semibold text-xl text-ink mb-4">Waar het vandaan komt</h2>
+      <h2 class="mb-4">Waar het vandaan komt</h2>
       <div class="prose">
         <ul>
           <li><strong>Activiteiten.</strong> De titel, de tijd en de plek komen van de organisator of van een agenda. Tik op een activiteit en je bent op die site. Kijk voor je gaat altijd even of het doorgaat.</li>
@@ -70,7 +60,7 @@
     </section>
 
     <section class="mb-12">
-      <h2 class="font-display font-semibold text-xl text-ink mb-4">Wat we niet laten zien</h2>
+      <h2 class="mb-4">Wat we niet laten zien</h2>
       <div class="prose">
         <p>
           Wat de overheid openbaar maakt, gaat soms over iemands huis. Op de pagina&rsquo;s van deze site staat bij een plan of besluit daarom wel de straat, maar geen huisnummer. Berichten over zorg, opvang, handhaving en een parkeerplaats voor &eacute;&eacute;n persoon laten we weg. Misdaad, ongelukken en overlijdens staan niet op de pagina van een stad, dorp of wijk. We gebruiken daar vaste regels voor. Glipt er iets doorheen? Laat het weten.
@@ -79,7 +69,7 @@
     </section>
 
     <section class="mb-12" id="weghalen">
-      <h2 class="font-display font-semibold text-xl text-ink mb-4">Klopt er iets niet, of moet er iets weg?</h2>
+      <h2 class="mb-4">Klopt er iets niet, of moet er iets weg?</h2>
       <div class="rounded-2xl bg-primary-tint border border-primary/20 p-5 mb-6">
         <p class="font-semibold text-ink text-sm mb-2">Mail ons de link van de pagina en een paar woorden over het bericht</p>
         <p class="text-sm text-ink/75 leading-relaxed">
@@ -99,7 +89,7 @@
     </section>
 
     <section>
-      <h2 class="font-display font-semibold text-xl text-ink mb-4">Mis je iets?</h2>
+      <h2 class="mb-4">Mis je iets?</h2>
       <div class="prose">
         <p>
           Kennen we de agenda van jouw buurthuis, kerk of club nog niet? <a href="mailto:contact@buurtbabbel.app?subject=Tip%3A%20agenda">Mail ons het adres</a>, dan kijken wij of het erbij kan. Of <a href="/in-de-buurt">zoek je eigen stad, dorp of wijk</a>.
@@ -110,14 +100,15 @@
   </main>
 
   <!-- Footer -->
-  <footer class="bg-ink text-white/70">
-    <div class="max-w-3xl mx-auto px-4 py-10">
-      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-sm">
-        <a href="/" class="flex items-center gap-2">
-          <span class="font-display font-semibold text-white">Buurt<span class="text-primary-light">Babbel</span></span>
-        </a>
-        <p>&copy; 2026 &nbsp;&middot;&nbsp; <span class="text-white/70">BuurtBabbel is van Thinkaholic, Coolsingel&nbsp;104, 3011&nbsp;AG Rotterdam, KvK&nbsp;65338340</span></p>
-      </div>
+  <footer class="foot">
+    <div class="column">
+      <nav aria-label="Over BuurtBabbel">
+        <a href="/in-de-buurt">In de buurt</a>
+        <a href="/bronnen">Bronnen</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/support">Hulp en contact</a>
+      </nav>
+      <p>&copy; 2026 &nbsp;&middot;&nbsp; BuurtBabbel is van Thinkaholic, Coolsingel&nbsp;104, 3011&nbsp;AG Rotterdam, KvK&nbsp;65338340</p>
     </div>
   </footer>
 

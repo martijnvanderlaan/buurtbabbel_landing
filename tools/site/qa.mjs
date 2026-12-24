@@ -97,23 +97,26 @@ for (const [name, options] of plain.length === 0 ? [] : Object.entries(views)) {
       });
       const label = `${name}${reduced ? " (beweging uit)" : ""} ${path}`;
       if (page.url().startsWith(base)) {
-        // Op de homepage verschijnen teksten pas bij een bepaald punt in het verhaal.
-        // Die worden getoetst op het moment dat ze in beeld staan; de rest van de pagina gewoon.
-        const scenes = (await page.$(".story.is-live"))
-          ? [
-              [".story", 0.3, ".layer-zoom"],
-              [".story", 0.9, ".layer-odh"],
-              [".finale", 1, ".finale-text"],
-            ]
-          : [];
-        await audit(page, label, { exclude: scenes.map(([, , sel]) => [sel]) });
-        for (const [section, at, sel] of scenes) {
-          await page.evaluate(([section, at]) => {
-            const el = document.querySelector(section);
-            window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY + at * (el.offsetHeight - window.innerHeight));
-          }, [section, at]);
-          await page.waitForTimeout(500);
-          await audit(page, label, { include: [[sel]] });
+        // Op de homepage staan de teksten van de wandeling op dezelfde plek, na elkaar in beeld.
+        // Elke halte wordt getoetst als je er staat; de rest van de pagina gewoon.
+        const stops = await page.$$eval(".day.is-live:not(.is-still) .stop", (all) => all.map((el) => el.dataset.stop));
+        await audit(page, label, { exclude: stops.map((name) => [`[data-stop="${name}"]`]) });
+        for (const name of stops) {
+          await page.evaluate((name) => {
+            window.scrollTo(0, document.querySelector(`[data-anchor="${name}"]`).getBoundingClientRect().top + window.scrollY);
+          }, name);
+          await page.waitForTimeout(900);
+          await audit(page, `${label}#${name}`, { include: [[`[data-stop="${name}"]`], [".hours"], [".clock-now"]] });
+          // Op een breed scherm hangt het kaartje boven het hoofd van wie het vertelt, nooit ervoor.
+          const hidden = await page.evaluate((name) => {
+            const say = document.querySelector(`[data-stop="${name}"] .say`), card = say.getBoundingClientRect(), near = document.querySelector(".near");
+            if (getComputedStyle(say, "::after").display === "none") return 0;
+            const scale = near.width / near.clientWidth, width = Math.round(120 * scale), height = Math.round(card.bottom * scale);
+            const { data } = near.getContext("2d").getImageData(Math.max(0, Math.round((card.left - 20) * scale)), 0, width, height);
+            const first = data.findIndex((alpha, i) => i % 4 === 3 && alpha > 128);
+            return first < 0 ? 0 : Math.round((height - Math.floor(first / 4 / width)) / scale);
+          }, name);
+          if (hidden > 0) fail(`${label}#${name}: het kaartje hangt ${hidden} px over het hoofd van de buur`);
         }
       }
       for (const error of errors) fail(`${label}: console: ${error}`);

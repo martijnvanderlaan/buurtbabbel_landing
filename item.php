@@ -90,8 +90,8 @@ if ($found) {
     $image = BB_API . '/public/items/' . rawurlencode($code) . '/card.png';
     $imageAlt = trim($title . ($lead !== '' ? ', ' . $lead : ''));
 } else {
-    $description = 'Events, nieuws en wat de gemeente van plan is, bij jou in de buurt. Gratis, zonder account.';
-    $image = BB_SITE . '/assets/share/uitnodiging.png?v=2';
+    $description = 'Gratis app met activiteiten, nieuws en plannen van de gemeente uit jouw buurt. Zonder account.';
+    $image = BB_SITE . '/assets/share/uitnodiging.png?v=3';
     $imageAlt = 'BuurtBabbel: weet wat er speelt in je buurt';
 }
 
@@ -129,7 +129,8 @@ $pageTitle = $found ? $title . ' · BuurtBabbel' : ($gone ? 'Niet meer beschikba
 <title><?= bb_h($pageTitle) ?></title>
 <meta name="description" content="<?= bb_h($description) ?>">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0B7670">
+<meta name="theme-color" content="#F8F3EB" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15110E" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="<?= bb_h($canonical) ?>">
 <link rel="icon" href="/assets/share/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/share/icon-180.png">
@@ -150,21 +151,23 @@ $pageTitle = $found ? $title . ' · BuurtBabbel' : ($gone ? 'Niet meer beschikba
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/share/share.css?v=7ca524f655">
+<link rel="stylesheet" href="/assets/share/share.css?v=07acb74e46">
 <script src="/assets/share/share.js?v=0933ff6daf" defer></script>
 </head>
 <body data-page="<?= $isOpenHost ? 'open_fallback' : 'share_item' ?>">
 <?= bb_json_block($data) ?>
 <header class="top">
-  <a class="brand" href="/" aria-label="BuurtBabbel">
-    <?= bb_icon_svg(36) ?><span class="wordmark">buurtbabbel</span>
-  </a>
+  <a class="brand" href="/" aria-label="BuurtBabbel"><span class="wordmark" aria-hidden="true">buurtbabbel<svg class="wordmark-mark" viewBox="-52.5 -15 105 36.2132" focusable="false"><circle cx="-37.5" cy="0" r="15"/><circle cx="37.5" cy="0" r="15"/><path class="wordmark-pin" d="M10.6066 10.6066A15 15 0 1 0 -10.6066 10.6066L0 21.2132Z"/></svg></span></a>
+  <picture class="neighbours">
+    <source srcset="/assets/street/buren/dwight-bep-avond.webp?v=98336d3532" media="(prefers-color-scheme: dark)">
+    <img src="/assets/street/buren/dwight-bep.webp?v=c96b6943e7" width="1044" height="522" alt="">
+  </picture>
 </header>
 <main class="wrap">
 <?php if ($isOpenHost): ?>
   <section class="card center">
     <h1 class="title">BuurtBabbel openen</h1>
-    <p class="body">Gebeurt er niets? Dan staat de app nog niet op je telefoon. Download hem gratis en je komt meteen bij dit <?= $kind === 'news' ? 'bericht' : 'event' ?> uit.</p>
+    <p class="body">Gebeurt er niets? Dan staat de app nog niet op je telefoon. Download hem gratis en je komt meteen bij <?= $kind === 'news' ? 'dit bericht' : 'deze activiteit' ?> uit.</p>
     <div class="stores">
       <a class="store" data-cta="app_store" data-platform="ios" href="<?= bb_h($appStoreUrl) ?>">Download in de App Store</a>
       <a class="store" data-cta="play_store" data-platform="android" href="<?= bb_h($playUrl) ?>">Ontdek het op Google Play</a>
@@ -186,7 +189,7 @@ $pageTitle = $found ? $title . ' · BuurtBabbel' : ($gone ? 'Niet meer beschikba
         <span class="tile-month"><?= bb_h($months[(int) $start->format('n') - 1]) ?></span>
       </div>
 <?php else: ?>
-      <span class="pill"><?= $kind === 'news' ? 'Nieuws' : 'Event' ?></span>
+      <span class="pill"><?= $kind === 'news' ? 'Nieuws' : 'Activiteit' ?></span>
 <?php endif; ?>
     </div>
     <h1 class="title"><?= bb_h($title) ?></h1>
@@ -194,7 +197,7 @@ $pageTitle = $found ? $title . ' · BuurtBabbel' : ($gone ? 'Niet meer beschikba
     <p class="meta"><?= bb_h(implode(' · ', array_values(array_filter([$when, $placeLine], static fn ($p) => $p !== '')))) ?></p>
 <?php endif; ?>
 <?php if ($isPast): ?>
-    <p class="notice">Dit event is voorbij.</p>
+    <p class="notice">Deze activiteit is voorbij.</p>
 <?php endif; ?>
 <?php if ($summary !== ''): ?>
     <p class="body"><?= bb_h($summary) ?></p>
@@ -264,13 +267,13 @@ $pageTitle = $found ? $title . ' · BuurtBabbel' : ($gone ? 'Niet meer beschikba
   <section class="card center">
 <?php if ($gone): ?>
     <h1 class="title">Dit is niet meer beschikbaar</h1>
-    <p class="body">Het <?= $kind === 'news' ? 'bericht' : 'event' ?> is verlopen of verwijderd. In BuurtBabbel zie je wat er nu speelt in je buurt.</p>
+    <p class="body"><?= $kind === 'news' ? 'Het bericht' : 'De activiteit' ?> is verlopen of verwijderd. In BuurtBabbel zie je wat er nu speelt in je buurt.</p>
 <?php if (BB_PLACES_ON): ?>
     <p class="more"><a data-cta="place_search" href="/in-de-buurt">Zoek je stad, dorp, wijk of postcode</a></p>
 <?php endif; ?>
 <?php else: ?>
     <h1 class="title">Even geen verbinding</h1>
-    <p class="body">We kunnen dit <?= $kind === 'news' ? 'bericht' : 'event' ?> nu niet laden. Probeer het zo nog eens, of bekijk het in de app.</p>
+    <p class="body">We kunnen <?= $kind === 'news' ? 'dit bericht' : 'deze activiteit' ?> nu niet laden. Probeer het zo nog eens, of bekijk het in de app.</p>
 <?php endif; ?>
   </section>
   <section class="cta">
@@ -281,7 +284,7 @@ $pageTitle = $found ? $title . ' · BuurtBabbel' : ($gone ? 'Niet meer beschikba
     </div>
   </section>
 <?php endif; ?>
-  <p class="about"><?= bb_mark_svg('#0B7670', 34) ?><span>BuurtBabbel: events, nieuws en wat de gemeente van plan is, bij jou in de buurt. Gratis, zonder account.</span></p>
+  <p class="about"><?= bb_mark_svg('#0B7670', 34) ?><span>BuurtBabbel is een gratis app met activiteiten, nieuws en plannen van de gemeente uit jouw buurt. Zonder account.</span></p>
 </main>
 <footer class="foot">
   <a href="/">buurtbabbel.app</a><span aria-hidden="true"> · </span><a href="/privacy">Privacy</a>
