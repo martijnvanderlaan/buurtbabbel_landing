@@ -172,9 +172,13 @@ function pathOf(path, project, tolerance) {
   return d.replace(/ -/g, "-");
 }
 
+// Een plaatje kan de kleuren van de pagina niet lezen, dus ze komen hier uit hetzelfde bestand (tools/stijl).
+const colours = Object.fromEntries(JSON.parse(readFileSync(join(root, "tools/stijl/tokens.json"), "utf8")).color.tokens.map((token) => [token.name, token.value]));
+const colour = (name, theme = "light") => colours[name][theme].toLowerCase();
+
 /**
- * De plek als versiering achter de kop: het eigen vlak helder, de vlakken eromheen zacht. Op een veld
- * van 1000 bij 1000, met de verhouding die klopt op deze breedtegraad.
+ * Het kaartje boven een plek: de plek zelf in de merkkleur, de buren in papier. Op een veld van 1000 bij 1000, met de
+ * verhouding die klopt op deze breedtegraad.
  */
 function drawingOf(place) {
   const [west, south, east, north] = boxes.get(place.path);
@@ -189,8 +193,8 @@ function drawingOf(place) {
     const [w, s, e, n] = boxes.get(other.path);
     return other.kind === kind && other.path !== place.path && e > left && w < left + side / squeeze && n > top - side && s < top;
   });
-  // De grenslijn heeft de kleur van de kop: met de doorzichtigheid uit places.css erover is dat een open voeg.
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" fill="#fff" fill-rule="evenodd" stroke="#0b7670" stroke-width="9" stroke-linejoin="round"><style>@media (prefers-color-scheme:dark){svg{stroke:#04524e}}</style><path fill-opacity=".42" d="${around.map((other) => pathOf(other.path, project, 5)).join("")}"/><path d="${pathOf(place.path, project, 3)}"/></svg>\n`;
+  const dark = `svg{fill:${colour("line", "dark")};stroke:${colour("card", "dark")}}path+path{fill:${colour("brand-signal", "dark")}}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" fill="${colour("line")}" fill-rule="evenodd" stroke="${colour("card")}" stroke-width="9" stroke-linejoin="round"><style>@media (prefers-color-scheme:dark){${dark}}</style><path d="${around.map((other) => pathOf(other.path, project, 5)).join("")}"/><path fill="${colour("brand-signal")}" d="${pathOf(place.path, project, 3)}"/></svg>\n`;
 }
 
 // ---------------------------------------------------------------- schrijven
@@ -211,18 +215,6 @@ for (const place of places) {
   const file = join(drawings, `${place.path.replace("/", "-")}.svg`);
   if (existsSync(file)) throw new Error(`twee plekken met dezelfde tekening: ${place.path}`);
   writeFileSync(file, drawingOf(place));
-}
-
-// Voor de pagina's die niet over één plek gaan: het hele land.
-{
-  const gemeenteBoxes = places.filter((p) => p.kind === "gemeente").map((p) => boxes.get(p.path));
-  const [west, south, east, north] = [0, 1, 2, 3].map((i) => Math[i < 2 ? "min" : "max"](...gemeenteBoxes.map((box) => box[i])));
-  const squeeze = Math.cos((((south + north) / 2) * Math.PI) / 180);
-  const side = Math.max((east - west) * squeeze, north - south);
-  const left = (west + east) / 2 - side / squeeze / 2;
-  const project = ([x, y]) => [((x - left) * squeeze * 1000) / side, ((north - y) * 1000) / side];
-  const d = places.filter((p) => p.kind === "gemeente").map((place) => pathOf(place.path, project, 3)).join("");
-  writeFileSync(join(drawings, "nederland.svg"), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" fill="#fff" fill-rule="evenodd" stroke="#0b7670" stroke-width="3" stroke-linejoin="round"><style>@media (prefers-color-scheme:dark){svg{stroke:#04524e}}</style><path d="${d}"/></svg>\n`);
 }
 
 const names = new Map(places.map((p) => [p.path, p.name]));

@@ -241,6 +241,7 @@ function bb_activity_row(array $item, array $place, string $today, bool $withDay
         'time' => $withDay ? null : $time,
         'datetime' => $running ? $last : ($time === null ? $day : $day . 'T' . $time),
         'title' => (string) $item['title'],
+        'kind' => $item['type'] ?? (bb_for_children($item) ? 'kinderen' : null),
         'lang' => $item['lang'] ?? null,
         'url' => $url,
         'meta' => $meta,

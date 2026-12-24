@@ -516,7 +516,7 @@ test('tekst van buiten wordt nooit HTML, en alleen een weblink wordt een link', 
 test('bekendmakingen komen niet in het stukje tekst van een zoekmachine', static function (): void {
     $street = ['items' => [['text' => 'Bomen', 'street' => 'Voorbeeldstraat', 'area' => null, 'status' => null, 'day' => '2027-03-01', 'respondUntil' => null, 'source' => ['name' => '', 'url' => null]]], 'left' => 0, 'building' => null];
     $html = html(page(doc([], ['street' => $street]), '2027-03-03 09:00'));
-    ok(preg_match('/<section class="card card-street"[^>]* data-nosnippet>/', $html) === 1, 'data-nosnippet ontbreekt');
+    ok(preg_match('/<section class="block block-street"[^>]* data-nosnippet>/', $html) === 1, 'data-nosnippet ontbreekt');
 });
 
 test('zolang een plek dicht is voor Google zegt de pagina dat, en andersom', static function (): void {

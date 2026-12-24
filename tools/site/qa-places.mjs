@@ -16,6 +16,7 @@ import { pretend } from "./qa-weekoverzicht.mjs";
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const TODAY = "2027-03-03"; // een woensdag
 const LIVE = "https://buurtbabbel.app";
+const TOUR = `datetime="${TODAY}T15:30"`; // de rondleiding door de molen van vandaag: 's avonds is die voorbij
 const PHONES = {
   iphone: "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1",
   android: "Mozilla/5.0 (Linux; Android 16; Pixel 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36",
@@ -96,6 +97,7 @@ async function goodAnswers({ base, backend, check }) {
 
   const open = await get(`${base}/schiedam?via=poster`);
   const page = await open.text();
+  check("'s middags staat de rondleiding van vandaag erop", page.includes(TOUR));
   check("een open pagina mag in Google", !open.headers.has("x-robots-tag") && page.includes('content="index, follow'));
   check("het vaste adres heeft geen via", page.includes(`<link rel="canonical" href="${LIVE}/schiedam">`));
   check("de pagina zet een cookie", !open.headers.has("set-cookie"));
@@ -127,7 +129,7 @@ async function badAnswers({ evening, days, check }) {
   const old = await get(`${evening}/schiedam`);
   const page = await old.text();
   check(`met een bewaarde lijst blijft de pagina er (${old.status})`, old.status === 200 && page.includes("Deze lijst is van vandaag om 14:40."));
-  check("ook een bewaarde lijst volgt de klok", page.includes("Vanavond in Schiedam") && !page.includes("Rondleiding door de molen</a>\n              <p class=\"row-meta\"><span>Vandaag"));
+  check("ook een bewaarde lijst volgt de klok", page.includes("Vanavond in Schiedam") && !page.includes(TOUR));
   check("een storing haalt de pagina niet uit Google", !old.headers.has("x-robots-tag"));
   const none = await get(`${evening}/zwolle`);
   check(`zonder bewaarde lijst is het ${none.status}`, none.status === 503 && none.headers.get("retry-after") === "120" && !none.headers.has("x-robots-tag"));
@@ -170,9 +172,12 @@ async function look(context, label, url, { openTab, audit, fail }) {
     const own = page.viewportSize();
     for (const [width, text] of [[own.width, "100%"], [320, "100%"], [own.width, "200%"]]) {
       await page.setViewportSize({ width, height: own.height });
-      const wide = await page.evaluate((text) => {
+      const wide = await page.evaluate(async (text) => {
         document.documentElement.style.fontSize = text;
-        return document.documentElement.scrollWidth - document.documentElement.clientWidth;
+        // De poster meet zich aan zijn vak (cqw), en dat klopt pas een beeld of wat later. Wat dan nog uitsteekt, steekt uit.
+        const page = document.documentElement;
+        for (let frames = 10; frames > 0 && page.scrollWidth > page.clientWidth; frames--) await new Promise(requestAnimationFrame);
+        return page.scrollWidth - page.clientWidth;
       }, text);
       if (wide > 0) fail(`${label}: ${wide} px te breed (scherm ${width} px, tekst ${text})`);
     }
@@ -264,9 +269,9 @@ async function withoutScript({ browser, base, check }) {
     check("twee keer Bergen, om uit te kiezen", (await page.locator("[data-hits] a", { hasText: /^Bergen (Limburg|Noord-Holland)$/ }).count()) === 2);
 
     await page.goto(`${base}/schiedam`);
-    const hidden = page.locator("#vandaag ~ details a").first();
+    const hidden = page.locator('section[aria-labelledby="vandaag"] details a').first();
     check("dicht is dicht", !(await hidden.isVisible()));
-    await page.locator("#vandaag ~ details summary").first().click();
+    await page.locator('section[aria-labelledby="vandaag"] details summary').first().click();
     check("openklappen werkt zonder script", await hidden.isVisible());
     await page.getByRole("navigation", { name: "Ga naar" }).getByRole("link", { name: "Nieuws" }).click();
     await page.waitForTimeout(700);
@@ -321,7 +326,7 @@ async function poster({ browser, base, check }) {
     for (const [path, width, height] of [["/schiermonnikoog/poster", 595, 842], ["/zuidplas/nieuwerkerk-aan-den-ijssel/poster?formaat=a5", 420, 595], ["/valkenburg-aan-de-geul/valkenburg/poster?inkt=zuinig", 595, 842]]) {
       await page.goto(base + path);
       await page.locator(".poster-qr svg").waitFor();
-      const outside = await page.locator(".poster-top, .poster").evaluateAll((boxes) => boxes.flatMap((box) => {
+      const outside = await page.locator(".poster").evaluateAll((boxes) => boxes.flatMap((box) => {
         const edge = box.getBoundingClientRect();
         return [...box.querySelectorAll("p, li")].filter((part) => {
           const words = document.createRange();

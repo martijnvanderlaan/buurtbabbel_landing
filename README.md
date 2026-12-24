@@ -55,7 +55,7 @@ Eén pagina per gemeente (341), plaats (362) en wijk (64, alle in Rotterdam): `/
 
 Onder "Deel deze pagina" staat een link naar `/<plek>/delen` (`places/delen.php`, `assets/places/kit.css`). Daar staan een bericht voor de buurtapp, een tekst voor een Facebookgroep, een link voor een eigen site en de poster (`/<plek>/poster`).
 
-- **De poster** noemt geen dagen, aantallen of activiteiten van een ander, want hij hangt maanden. A4 is om op te hangen, A5 (`?formaat=a5`) om uit te delen, en `?inkt=zuinig` heeft geen groot kleurvlak. De browser maakt er een vel van: `--u` in `kit.css` is op het scherm een deel van de breedte en op papier een millimeter. De letters van de vraag zijn zo groot als past (`bb_poster_size`), bij de meeste plekken met hoofdletters van 1,5 cm. Bovenaan staat de straat, met dezelfde twee buren over de schutting als op de pagina van de plek (`bb_pair`); de plaatjes in `assets/street/poster/` komen uit `tools/site/plaatjes.mjs`, scherp genoeg om te printen, en de kleine (`-klein`) zijn voor het voorbeeld op `/delen`. Zuinig met inkt heeft alleen de buren.
+- **De poster** noemt geen dagen, aantallen of activiteiten van een ander, want hij hangt maanden. A4 is om op te hangen, A5 (`?formaat=a5`) om uit te delen, en `?inkt=zuinig` heeft geen groot kleurvlak. Van boven naar beneden: het woordmerk, de vraag heel groot, drie regels over wat je vindt, en één beeld met het groene vlak eronder waar de QR-code en het adres op staan. De browser maakt er een vel van: `--u` in `kit.css` is op het scherm een deel van de breedte en op papier een millimeter. De letters van de vraag zijn zo groot als past, het liefst op twee regels (`bb_poster_size`). Het beeld is de straat met drie buren (`assets/street/poster.webp`, scherp genoeg om te printen; `poster-klein.webp` is voor het voorbeeld op `/delen`). Zuinig met inkt heeft geen beeld en geen vlak, wel een grotere QR-code.
 - **Het adres om over te typen** is alleen de naam (`buurtbabbel.app/middelland`) als er maar één plek zo heet.
 - **Onderaan staat altijd** van wie de poster is en waar de bronnen staan. Dat moet: laat het niet weg.
 - **Elke link zegt langs welke weg iemand komt:** `?via=buurtapp`, `facebook`, `mail`, `site`, `poster` of `flyer` (A5).
@@ -116,9 +116,9 @@ De homepage laat zien wat de app doet, in dezelfde rustige stijl als de app zelf
 ### De schermen en de plaatjes vernieuwen
 
 - **Het scherm in de telefoon** (`assets/home/app/vandaag.webp` en `vandaag-donker.webp`, 804 x 1748) is een scherm uit de app, getekend in de testomgeving met echte gegevens: `node tools/site/schermen.mjs vandaag <licht.png> <donker.png>` zet de tijd en de batterij erboven. De knop "Ik ga" is een echte knop die precies over de getekende ligt (`.phone-go` in `home.css`): verandert het scherm, meet hem dan opnieuw.
-- **De voorbeelden bij een gedeelde link** (`og-image.png` voor de homepage, `assets/share/uitnodiging.png` voor `/download` en elke pagina zonder eigen kaart): `node tools/site/deelbeelden.mjs`. Verandert er een, verhoog dan het nummer achter zijn adres (`?v=`), anders houden apps het oude beeld vast.
+- **De voorbeelden bij een gedeelde link** (`og-image.png` voor de homepage, `assets/share/uitnodiging.png` voor `/download` en elke pagina zonder eigen kaart, `assets/weekoverzicht/delen.png` voor het weekoverzicht): `node tools/site/deelbeelden.mjs`. Verandert er een, verhoog dan het nummer achter zijn adres (`?v=`), anders houden apps het oude beeld vast.
 - **Nederland in stippen** (`assets/home/img/nederland.webp`): `python3 tools/data/koop_week.py 2026-12-07` (maandag van de week) schrijft `tools/stijl/week.json`, daarna maakt `python3 tools/stijl/nederland.py` het plaatje. Het eerste haalt de week op via de open SRU-zoekdienst van overheid.nl (Gemeenteblad, CC-0) en slaat alleen afgeronde punten op (100 m). Het plaatje is een masker: de kleur komt uit de huisstijl.
-- **De straat** onderaan de homepage (`assets/home/img/straat*.webp`), boven een mail en in de app: `node tools/site/plaatjes.mjs`, met `ALLEEN=home/img` om alleen die te schrijven. De tekenmotor staat in `tools/straat/motor` en gaat niet mee naar een bezoeker. Voor de app en de mails: hetzelfde commando met de map van de app-repo erachter.
+- **De straat** onderaan de homepage (`assets/home/img/straat*.webp`), bij een lege pagina en op de poster (`assets/street/`): `node tools/site/plaatjes.mjs`, met `ALLEEN=home/img` om alleen die te schrijven. De tekenmotor staat in `tools/straat/motor` en gaat niet mee naar een bezoeker. Voor de plaatjes in de app: hetzelfde commando met de map van de app-repo erachter.
 - Sluit af met `cd tools/site && npm run build` voor nieuwe versienummers.
 
 ## Meten
@@ -148,18 +148,19 @@ De definitieve huisstijl van BuurtBabbel (24 december 2026) staat in het merkboe
 - **Het woordmerk is een tekening**, geen tekst in Gabarito: zo zijn de letters en de drie stippen overal gelijk.
 - **Donker** volgt het toestel. Er is geen knop.
 - **Hooguit één groen vlak per pagina**, en alleen voor wat je op die pagina het liefst doet.
-- De losse pagina's, de deelpagina en de buurtpagina's gaan in stappen over op deze huisstijl. Wat nog niet over is, haalt zijn stijl uit `tools/site/src/tailwind.css`, `assets/share/share.css` en `assets/places/places.css`.
+- **Elke pagina gebruikt hem.** Een pagina die meer nodig heeft, zet alleen haar indeling in een eigen bestand: `assets/home/home.css`, `assets/places/places.css`, `assets/places/kit.css` (delen en poster), `assets/share/share.css` (deelpagina), `assets/weekoverzicht/form.css` en `page.css`. Ook daar komen kleuren en maten uit de tokens.
+- **Groot lezen kan.** Elke pagina werkt met letters op 200% en op een scherm van 320 breed; `qa.mjs` meet het na.
 
 ## Bouwen
 
 ```sh
 cd tools/site
 npm ci
-npm run build   # de huisstijl, de vaste stukken, Tailwind voor de losse pagina's, QR-code, versienummers (?v=)
+npm run build   # de huisstijl, de vaste stukken, QR-code, versienummers (?v=)
 npm run check   # hetzelfde, en faalt als iets niet gebouwd is of een pagina naar een ontbrekend bestand wijst
 ```
 
-Commit de uitvoer (`assets/stijl/stijl.css`, `assets/css/tailwind.css`, `assets/home/qr-download.svg`, en de vaste stukken en versienummers in de pagina's). Hostinger serveert de repo zoals hij is. Er laadt geen enkele pagina meer iets van een CDN of Google Fonts; `npm run check` bewaakt dat.
+Commit de uitvoer (`assets/stijl/stijl.css`, `assets/home/qr-download.svg`, en de vaste stukken en versienummers in de pagina's). Hostinger serveert de repo zoals hij is. Er laadt geen enkele pagina meer iets van een CDN of Google Fonts; `npm run check` bewaakt dat.
 
 ## Lokaal bekijken en controleren
 
@@ -190,7 +191,7 @@ BB_API_BASE=http://127.0.0.1:8101 php -S 127.0.0.1:8123 -t . tools/site/router.p
 
 Hostinger zet `main` binnen een minuut live. Werk daarom op een branch en merge met een merge-commit als de GitHub Action groen is. Draai daarna `qa-routes.mjs` op buurtbabbel.app, kijk naar de homepage, een buurtpagina, `/download` en een deellink, en in PostHog of `$pageview` met `page: home` binnenkomt. Bestanden in `assets/` staan een week in de browser van een bezoeker: een nieuw versienummer (`npm run build`) is dus nodig om een wijziging te laten zien.
 
-De homepage staat sinds 25 december 2026 in de definitieve huisstijl. Terug naar de vorige: `git revert -m 1 <merge>` op `main`.
+De site staat sinds 25 december 2026 in de definitieve huisstijl. Terug naar een vorige versie: `git revert -m 1 <merge>` op `main`.
 
 ## Herkomst van bestanden
 

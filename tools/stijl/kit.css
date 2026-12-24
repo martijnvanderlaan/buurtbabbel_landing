@@ -69,10 +69,16 @@
 .bb-item { position: relative; display: grid; grid-template-columns: 4rem minmax(0, 1fr) auto; gap: 0 .875rem; min-height: 5.75rem; padding: .875rem; }
 .bb-item + .bb-item::before, .bb-line + .bb-line::before { content: ""; position: absolute; top: 0; right: 0; left: 5.75rem; height: 1px; background: var(--line); }
 .bb-item-words { align-self: center; min-width: 0; }
-.bb-item-title { margin: 0 0 .25rem; color: var(--ink); font-size: 1rem; font-weight: 700; line-height: 1.3; overflow-wrap: break-word; hyphens: auto; }
-.bb-item-title a { color: inherit; text-decoration: none; }
-.bb-item-title a::after { content: ""; position: absolute; inset: 0; }
-.bb-item:has(.bb-item-title a:hover) .bb-item-title { text-decoration: underline; text-decoration-thickness: .08em; text-underline-offset: .18em; }
+.bb-item-title { margin: 0 0 .25rem; color: var(--ink); font-size: 1rem; font-weight: 700; line-height: 1.3; overflow-wrap: break-word; }
+.bb-item-title a { color: inherit; }
+.bb-item-title a, a.bb-item-title, a.bb-line-label { text-decoration: none; }
+/* De hele regel is het raakvlak van zijn link. */
+.bb-item-title a::after, a.bb-item-title::after, a.bb-line-label::after { content: ""; position: absolute; inset: 0; }
+.bb-item-title a:hover, a.bb-item-title:hover, a.bb-line-label:hover { text-decoration: underline; text-decoration-thickness: .08em; text-underline-offset: .18em; }
+a.bb-item-title { display: block; }
+/* Een regel zonder plaatje: nieuws, en wat er nog meer is. */
+.bb-item-plain { display: block; min-height: 0; padding: .875rem 1rem; }
+.bb-item-plain + .bb-item-plain::before { left: 1rem; }
 .bb-item .bb-round { position: relative; align-self: center; margin-right: -.25rem; }
 .bb-thumb { display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: var(--radius-md); background: var(--kind-slate-tint); color: var(--kind-slate); object-fit: cover; }
 .bb-kind-violet { background: var(--kind-violet-tint); color: var(--kind-violet); }
@@ -113,7 +119,7 @@
 .bb-feature-do { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; margin-top: 1.125rem; }
 
 /* ---------- De dagen van de Agenda ---------- */
-.bb-days { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(2.375rem, 1fr); margin: 0; padding: 0; overflow: hidden; list-style: none; }
+.bb-days { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(2.375rem, 1fr); margin: 0; padding: 0; overflow-x: auto; scrollbar-width: none; list-style: none; }
 .bb-day { display: grid; justify-items: center; gap: .25rem; width: 100%; margin: 0; padding: .25rem 0; border: 0; background: none; color: var(--ink-meta); font: 500 .8125rem/1.2 var(--font-text); cursor: pointer; }
 .bb-day b { display: grid; place-items: center; width: 2.375rem; height: 2.375rem; border-radius: 50%; color: var(--ink); font-size: 1.0625rem; font-weight: 700; font-variant-numeric: tabular-nums; transition: background-color .2s cubic-bezier(.3, 0, .1, 1), color .12s linear; }
 .bb-day[aria-pressed="true"], .bb-day.is-on { color: var(--ink); }

@@ -151,80 +151,83 @@ $pageTitle = $found ? $title . ' · BuurtBabbel' : ($gone ? 'Niet meer beschikba
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/share/share.css?v=07acb74e46">
+<link rel="stylesheet" href="/assets/stijl/stijl.css?v=c43888fc22">
+<link rel="stylesheet" href="/assets/share/share.css?v=138a480f5b">
 <script src="/assets/share/share.js?v=0933ff6daf" defer></script>
 </head>
-<body data-page="<?= $isOpenHost ? 'open_fallback' : 'share_item' ?>">
+<body class="bb" data-page="<?= $isOpenHost ? 'open_fallback' : 'share_item' ?>">
 <?= bb_json_block($data) ?>
-<header class="top">
-  <a class="brand" href="/" aria-label="BuurtBabbel"><span class="wordmark" aria-hidden="true">buurtbabbel<svg class="wordmark-mark" viewBox="-52.5 -15 105 36.2132" focusable="false"><circle cx="-37.5" cy="0" r="15"/><circle cx="37.5" cy="0" r="15"/><path class="wordmark-pin" d="M10.6066 10.6066A15 15 0 1 0 -10.6066 10.6066L0 21.2132Z"/></svg></span></a>
-  <picture class="neighbours">
-    <source srcset="/assets/street/buren/dwight-bep-avond.webp?v=98336d3532" media="(prefers-color-scheme: dark)">
-    <img src="/assets/street/buren/dwight-bep.webp?v=c96b6943e7" width="1044" height="522" alt="">
-  </picture>
-</header>
-<main class="wrap">
-<?php if ($isOpenHost): ?>
-  <section class="card center">
-    <h1 class="title">BuurtBabbel openen</h1>
-    <p class="body">Gebeurt er niets? Dan staat de app nog niet op je telefoon. Download hem gratis en je komt meteen bij <?= $kind === 'news' ? 'dit bericht' : 'deze activiteit' ?> uit.</p>
-    <div class="stores">
-      <a class="store" data-cta="app_store" data-platform="ios" href="<?= bb_h($appStoreUrl) ?>">Download in de App Store</a>
-      <a class="store" data-cta="play_store" data-platform="android" href="<?= bb_h($playUrl) ?>">Ontdek het op Google Play</a>
+
+<?= bb_header_html() ?>
+<main class="wrap shared" id="inhoud">
+<?php
+$stores = static function () use ($appStoreUrl, $playUrl): void { ?>
+    <div class="get" id="bb-stores">
+      <a class="bb-button bb-button-quiet store" data-cta="app_store" data-platform="ios" href="<?= bb_h($appStoreUrl) ?>">Download in de App Store</a>
+      <a class="bb-button bb-button-quiet store" data-cta="play_store" data-platform="android" href="<?= bb_h($playUrl) ?>">Ontdek het op Google Play</a>
     </div>
-    <p class="small"><a href="<?= bb_h($shareUrl) ?>">Terug naar de pagina</a></p>
-  </section>
+<?php };
+if ($isOpenHost): ?>
+  <div class="shared-words">
+    <h1 class="bb-section">BuurtBabbel openen</h1>
+    <p class="bb-lead">Gebeurt er niets? Dan staat de app nog niet op je telefoon. Download hem gratis en je komt meteen bij <?= $kind === 'news' ? 'dit bericht' : 'deze activiteit' ?> uit.</p>
+<?php $stores(); ?>
+    <p><a class="bb-link" href="<?= bb_h($shareUrl) ?>">Terug naar de pagina</a></p>
+  </div>
 <?php elseif ($found): ?>
-  <article class="card">
-    <div class="head">
-<?php if ($kind === 'event' && is_string($item['startsAt'] ?? null)):
-    $start = new DateTimeImmutable((string) $item['startsAt']);
-    $start = $start->setTimezone(new DateTimeZone('Europe/Amsterdam'));
-    $days = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
-    $months = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
-?>
-      <div class="tile" aria-hidden="true">
-        <span class="tile-day"><?= bb_h($days[(int) $start->format('w')]) ?></span>
-        <span class="tile-num"><?= bb_h($start->format('j')) ?></span>
-        <span class="tile-month"><?= bb_h($months[(int) $start->format('n') - 1]) ?></span>
-      </div>
-<?php else: ?>
-      <span class="pill"><?= $kind === 'news' ? 'Nieuws' : 'Activiteit' ?></span>
-<?php endif; ?>
-    </div>
-    <h1 class="title"><?= bb_h($title) ?></h1>
-<?php if ($when !== '' || $placeLine !== ''): ?>
-    <p class="meta"><?= bb_meta_lines($when, $placeLine) ?></p>
-<?php endif; ?>
+  <article class="shared-words">
+    <h1 class="bb-section"><?= bb_h($title) ?></h1>
 <?php if ($isPast): ?>
-    <p class="notice">Deze activiteit is voorbij.</p>
+    <p class="shared-past">Deze activiteit is voorbij.</p>
+<?php endif; ?>
+<?php
+    // Zoals op de pagina van een activiteit in de app: wanneer, waar en waar het vandaan komt, elk op een regel.
+    $facts = array_filter([
+        $when === '' ? null : [$kind === 'news' ? 'newspaper' : 'clock', bb_when_html(bb_ucfirst($when))],
+        $placeLine === '' ? null : ['map-pin', bb_h($placeLine)],
+    ]);
+    if ($facts !== [] || ($sourceUrl !== '' && !$fromMail)): ?>
+    <ul class="bb-list">
+<?php foreach ($facts as [$icon, $line]): ?>
+      <li class="bb-line"><?= bb_icon($icon) ?><span class="bb-line-label"><?= $line ?></span></li>
+<?php endforeach; ?>
+<?php if ($sourceUrl !== '' && !$fromMail): ?>
+      <li class="bb-line bb-line-do"><?= bb_icon('external-link') ?><a class="bb-line-label" data-cta="bron" href="<?= bb_h($sourceUrl) ?>" rel="noopener">Meer info bij <?= bb_h($sourceName !== '' ? $sourceName : 'de bron') ?></a></li>
+<?php endif; ?>
+    </ul>
 <?php endif; ?>
 <?php if ($summary !== ''): ?>
-    <p class="body"><?= bb_h($summary) ?></p>
+    <p class="shared-text"><?= bb_h($summary) ?></p>
 <?php endif; ?>
-<?php if ($sourceUrl !== '' && !$fromMail): ?>
-    <p class="source"><a data-cta="bron" href="<?= bb_h($sourceUrl) ?>" rel="noopener">Meer info bij <?= bb_h($sourceName !== '' ? $sourceName : 'de bron') ?></a></p>
+<?php if ($fromMail && ($sourceUrl !== '' || !$isPast)): ?>
+    <div class="get">
+<?php if ($sourceUrl !== ''): ?>
+      <a class="bb-button" data-cta="bron" href="<?= bb_h($sourceUrl) ?>" rel="noopener">Naar de site van <?= bb_h($sourceName !== '' ? $sourceName : 'de organisator') ?></a>
+<?php endif; ?>
+<?php if (!$isPast): ?>
+      <a class="bb-button bb-button-quiet" data-cta="agenda" href="<?= bb_h(BB_API . '/public/items/' . rawurlencode($code) . '/event.ics') ?>">Zet in je agenda</a>
+<?php endif; ?>
+    </div>
+<?php if ($sourceUrl !== '' && !$isPast): ?>
+    <p class="bb-meta">Kijk voor je gaat even op de site of het doorgaat.</p>
+<?php endif; ?>
 <?php endif; ?>
   </article>
 
-<?php if ($fromMail && ($sourceUrl !== '' || !$isPast)): ?>
-  <section class="cta cta-first">
-<?php if ($sourceUrl !== ''): ?>
-    <a class="button" data-cta="bron" href="<?= bb_h($sourceUrl) ?>" rel="noopener">Naar de site van <?= bb_h($sourceName !== '' ? $sourceName : 'de organisator') ?></a>
-<?php endif; ?>
-<?php if (!$isPast): ?>
-    <a class="button button-quiet" data-cta="agenda" href="<?= bb_h(BB_API . '/public/items/' . rawurlencode($code) . '/event.ics') ?>">Zet in je agenda</a>
-<?php endif; ?>
-<?php if ($sourceUrl !== '' && !$isPast): ?>
-    <p class="small">Kijk voor je gaat even op de site of het doorgaat.</p>
-<?php endif; ?>
+  <section class="shared-app" aria-label="BuurtBabbel, de app">
+    <a class="bb-button<?= $fromMail ? ' bb-button-quiet' : '' ?>" id="bb-open" data-cta="open_app" href="<?= bb_h($openUrl) ?>">Bekijk in de app</a>
+    <div class="scan" id="bb-desktop" hidden>
+      <div class="scan-code" id="bb-qr" data-url="<?= bb_h($shareUrl) ?>" role="img" aria-label="QR-code naar deze pagina"></div>
+      <p>Scan met je telefoon, of download de app:</p>
+    </div>
+<?php $stores(); ?>
+    <p class="bb-meta">BuurtBabbel is een gratis app met activiteiten, nieuws en plannen van de gemeente uit jouw buurt. Zonder account. <span id="bb-hint">Heb je de app al, dan opent hij meteen.</span></p>
   </section>
-<?php endif; ?>
 
 <?php if ($upcoming !== []): ?>
-  <section class="card">
-    <h2 class="subtitle">Wat er nu speelt<?= $placeLine !== '' ? ' in ' . bb_h((string) ($item['place'] ?? $item['city'] ?? '')) : '' ?></h2>
-    <ul class="list">
+  <section class="shared-next">
+    <h2 class="bb-subheading">Wat er nu speelt<?= $placeLine !== '' ? ' in ' . bb_h((string) ($item['place'] ?? $item['city'] ?? '')) : '' ?></h2>
+    <ul class="bb-list">
 <?php foreach (array_slice($upcoming, 0, 3) as $next):
     if (!is_array($next) || !bb_valid_code((string) ($next['code'] ?? ''))) {
         continue;
@@ -235,59 +238,37 @@ $pageTitle = $found ? $title . ' · BuurtBabbel' : ($gone ? 'Niet meer beschikba
         $nextUrl .= (str_contains($nextUrl, '?') ? '&' : '?') . 'via=mail';
     }
 ?>
-      <li><a data-cta="upcoming_item" href="<?= bb_h($nextUrl) ?>"><span class="list-title"><?= bb_h((string) ($next['title'] ?? '')) ?></span><span class="list-meta"><?= bb_h((string) ($next['when'] ?? '')) ?></span></a></li>
+      <li class="bb-item bb-item-plain"><a class="bb-item-title" data-cta="upcoming_item" href="<?= bb_h($nextUrl) ?>"><?= bb_h((string) ($next['title'] ?? '')) ?></a><p class="bb-meta"><?= bb_when_html(bb_ucfirst((string) ($next['when'] ?? ''))) ?></p></li>
 <?php endforeach; ?>
     </ul>
 <?php if ($placePage !== null): ?>
-    <p class="more"><a data-cta="place_page" href="/<?= bb_h($placePage['path']) ?>">Alles <?= bb_h($placePage['in']) ?></a></p>
+    <p><a class="bb-more" data-cta="place_page" href="/<?= bb_h($placePage['path']) ?>">Alles <?= bb_h($placePage['in']) ?><?= bb_icon('chevron-right') ?></a></p>
 <?php endif; ?>
   </section>
 <?php elseif ($placePage !== null): ?>
-  <p class="more more-alone"><a data-cta="place_page" href="/<?= bb_h($placePage['path']) ?>">Kijk wat er nog meer speelt <?= bb_h($placePage['in']) ?></a></p>
+  <p class="shared-next"><a class="bb-more" data-cta="place_page" href="/<?= bb_h($placePage['path']) ?>">Kijk wat er nog meer speelt <?= bb_h($placePage['in']) ?><?= bb_icon('chevron-right') ?></a></p>
 <?php endif; ?>
-
-  <section class="cta">
-<?php if ($fromMail): ?>
-    <h2 class="subtitle">Elke dag zien wat er speelt?</h2>
-    <a class="button button-quiet" id="bb-open" data-cta="open_app" href="<?= bb_h($openUrl) ?>">Bekijk in de app</a>
 <?php else: ?>
-    <a class="button" id="bb-open" data-cta="open_app" href="<?= bb_h($openUrl) ?>">Bekijk in de app</a>
-<?php endif; ?>
-    <p class="small" id="bb-hint">Gratis voor iPhone en Android, zonder account. Heb je de app al, dan opent hij meteen.</p>
-    <div class="desktop" id="bb-desktop" hidden>
-      <div class="qr" id="bb-qr" data-url="<?= bb_h($shareUrl) ?>" role="img" aria-label="QR-code naar deze pagina"></div>
-      <p class="small">Scan met je telefoon, of download de app:</p>
-    </div>
-    <div class="stores" id="bb-stores">
-      <a class="store" data-cta="app_store" data-platform="ios" href="<?= bb_h($appStoreUrl) ?>">Download in de App Store</a>
-      <a class="store" data-cta="play_store" data-platform="android" href="<?= bb_h($playUrl) ?>">Ontdek het op Google Play</a>
-    </div>
-  </section>
-<?php else: ?>
-  <section class="card center">
+  <div class="shared-words shared-empty">
+    <picture>
+      <source srcset="/assets/street/<?= $gone ? 'zoek' : 'brug' ?>-donker.webp" media="(prefers-color-scheme: dark)">
+      <img class="empty-picture" src="/assets/street/<?= $gone ? 'zoek' : 'brug' ?>.webp" width="1200" height="600" alt="">
+    </picture>
 <?php if ($gone): ?>
-    <h1 class="title">Dit is niet meer beschikbaar</h1>
-    <p class="body"><?= $kind === 'news' ? 'Het bericht' : 'De activiteit' ?> is verlopen of verwijderd. In BuurtBabbel zie je wat er nu speelt in je buurt.</p>
-<?php if (BB_PLACES_ON): ?>
-    <p class="more"><a data-cta="place_search" href="/in-de-buurt">Zoek je stad, dorp, wijk of postcode</a></p>
-<?php endif; ?>
+    <h1 class="bb-section">Dit is niet meer beschikbaar</h1>
+    <p class="bb-lead"><?= $kind === 'news' ? 'Het bericht' : 'De activiteit' ?> is verlopen of verwijderd. In BuurtBabbel zie je wat er nu speelt in je buurt.</p>
 <?php else: ?>
-    <h1 class="title">Even geen verbinding</h1>
-    <p class="body">We kunnen <?= $kind === 'news' ? 'dit bericht' : 'deze activiteit' ?> nu niet laden. Probeer het zo nog eens, of bekijk het in de app.</p>
+    <h1 class="bb-section">Even geen verbinding</h1>
+    <p class="bb-lead">We kunnen <?= $kind === 'news' ? 'dit bericht' : 'deze activiteit' ?> nu niet laden. Probeer het zo nog eens, of bekijk het in de app.</p>
 <?php endif; ?>
-  </section>
-  <section class="cta">
-    <a class="button" id="bb-open" data-cta="open_app" href="<?= bb_h($openUrl) ?>"><?= $gone ? 'Bekijk wat er speelt in je buurt' : 'Bekijk in de app' ?></a>
-    <div class="stores" id="bb-stores">
-      <a class="store" data-cta="app_store" data-platform="ios" href="<?= bb_h($appStoreUrl) ?>">Download in de App Store</a>
-      <a class="store" data-cta="play_store" data-platform="android" href="<?= bb_h($playUrl) ?>">Ontdek het op Google Play</a>
-    </div>
-  </section>
+    <a class="bb-button" id="bb-open" data-cta="open_app" href="<?= bb_h($openUrl) ?>"><?= $gone ? 'Bekijk wat er speelt in je buurt' : 'Bekijk in de app' ?></a>
+<?php $stores(); ?>
+<?php if ($gone && BB_PLACES_ON): ?>
+    <p><a class="bb-more" data-cta="place_search" href="/in-de-buurt">Zoek je stad, dorp, wijk of postcode<?= bb_icon('chevron-right') ?></a></p>
 <?php endif; ?>
-  <p class="about"><?= bb_mark_svg('#0B7670', 34) ?><span>BuurtBabbel is een gratis app met activiteiten, nieuws en plannen van de gemeente uit jouw buurt. Zonder account.</span></p>
+  </div>
+<?php endif; ?>
 </main>
-<footer class="foot">
-  <a href="/">buurtbabbel.app</a><span aria-hidden="true"> · </span><a href="/privacy">Privacy</a>
-</footer>
+<?= bb_foot_html() ?>
 </body>
 </html>

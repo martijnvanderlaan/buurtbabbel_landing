@@ -5,13 +5,6 @@
 .hero, .look, .more, .split, .parts { padding-block: 4rem; }
 @media (min-width: 60rem) { .look, .more, .split, .parts { padding-block: 6rem; } }
 
-.duo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
-@media (min-width: 48rem) { .duo { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 3rem; align-items: center; } }
-@media (min-width: 60rem) { .duo { gap: 5rem; } }
-
-.get { display: grid; gap: .625rem; }
-@media (min-width: 30rem) { .get { display: flex; flex-wrap: wrap; gap: .75rem; } }
-
 /* ---------- Bovenaan: wat het is, en het echte scherm ---------- */
 .hero { padding: 1.5rem 0 0; overflow: clip; }
 .hero-in { gap: 2.25rem; }
@@ -19,9 +12,6 @@
 .hero .get { margin-top: 1.5rem; }
 .hero-look { margin: .25rem 0 0; }
 .hero-look a { display: inline-flex; align-items: center; min-height: 2.75rem; }
-/* De telefoon steekt boven de rand uit; het onderste stuk valt eraf. */
-.phone { container-type: inline-size; position: relative; width: min(100%, 22.5rem); aspect-ratio: 402 / 572; margin: 0 auto; border: solid #0F0B09; border-width: .625rem .625rem 0; border-radius: 3.25rem 3.25rem 0 0; background: #0F0B09; box-shadow: 0 0 0 1px var(--line); overflow: hidden; }
-.phone img { display: block; width: 100%; height: auto; border-radius: 2.6rem 2.6rem 0 0; }
 /* De knop ligt precies op de getekende knop van het scherm, dat 402 punten breed is. */
 .phone-go { position: absolute; top: 114.7cqw; left: 10cqw; width: 65.2cqw; min-height: 0; height: 12.95cqw; padding: 0; border-radius: 3.5cqw; font-size: 3.98cqw; }
 /* Op een smal scherm is de getekende knop lager dan een vingertop: het raakvlak steekt eronder en erboven uit. */
@@ -50,8 +40,6 @@
 .look .search { margin-top: 1.75rem; }
 .look .bb-field, .look .hits { background: var(--paper); }
 .land { max-width: 34rem; margin: 0; }
-.land-map { position: relative; aspect-ratio: 282 / 326; }
-.land-dots { position: absolute; inset: 0; background: var(--brand-signal); -webkit-mask: url("/assets/home/img/nederland.webp?v=3cc3adf313") center / 100% 100% no-repeat; mask: url("/assets/home/img/nederland.webp?v=3cc3adf313") center / 100% 100% no-repeat; }
 .land figcaption { max-width: 24rem; }
 /* De speld uit het woordmerk, op de plek die je zoekt. De punt staat op de plek zelf. */
 .land-pin { position: absolute; width: 2.25rem; margin: -2.7rem 0 0 -1.125rem; }
@@ -110,15 +98,6 @@
 .review .review-title { margin-bottom: .25rem; color: var(--ink); font-size: 1.125rem; font-weight: 700; line-height: 1.35; }
 .stars { margin: 0; color: var(--sun-deep); font-size: 1rem; letter-spacing: .1em; line-height: 1; }
 
-.asks { border-radius: var(--radius-lg); background: var(--card); }
-.asks details { position: relative; }
-.asks details + details::before { content: ""; position: absolute; top: 0; right: 0; left: 1.25rem; height: 1px; background: var(--line); }
-.asks summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.75rem; padding: .875rem 1.25rem; color: var(--ink); font-weight: 700; line-height: 1.35; list-style: none; cursor: pointer; }
-.asks summary::-webkit-details-marker { display: none; }
-.asks summary:focus-visible { outline-offset: -3px; }
-.asks summary .bb-icon { width: 1.25rem; height: 1.25rem; color: var(--ink-meta); transition: transform .2s cubic-bezier(.3, 0, .1, 1); }
-.asks [open] summary .bb-icon { transform: rotate(180deg); }
-.asks details p { margin: -.25rem 0 0; padding: 0 1.25rem 1.25rem; text-wrap: pretty; }
 .asks-more { margin: 1rem 0 0; }
 
 /* ---------- Downloaden: het enige vlak in de merkkleur. De schutting van het straatbeeld loopt erin door. ---------- */
