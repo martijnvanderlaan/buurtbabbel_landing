@@ -123,7 +123,8 @@ Eén keer per week een mail met wat er speelt in je buurt. Wat erin komt, hoe hi
 ### De schermen en de plaatjes vernieuwen
 
 - `assets/home/app/*.webp` (720 x 1565) zijn schermen uit de app, gemaakt in de testomgeving van de app met echte gegevens. De witte knop "Ik ga" op het eerste scherm is een echte knop die er precies overheen ligt (`.phone-go`): verandert het scherm, meet hem dan opnieuw.
-- `og-image.png`, `assets/share/uitnodiging.png`, de deelkaart in de chat en de losse buren (`assets/street/buren/`): `cd tools/site && CHROME_PATH=/usr/bin/google-chrome node plaatjes.mjs`.
+- `og-image.png`, `assets/share/uitnodiging.png` en de losse buren (`assets/street/buren/`): `cd tools/site && CHROME_PATH=/usr/bin/google-chrome node plaatjes.mjs`.
+- De straat op de deelkaarten van de backend: hetzelfde commando met de map van de app-repo erachter. Hij schrijft ze in `backend/src/BuurtBabbel.Api/Sharing/Pictures/`. Doe dit ook als een buur, een huis of een plaatje van een soort event verandert.
 - De stippen: `python3 tools/data/koop_week.py 2026-12-07` (maandag van de week) schrijft `assets/home/data/week.json`. Het haalt de week op via de open SRU-zoekdienst van overheid.nl (Gemeenteblad, CC-0) en slaat alleen afgeronde punten op (100 m). Pas daarna ook de getallen en datums in `index.html` aan.
 - Sluit af met `cd tools/site && npm run build` voor nieuwe versienummers.
 
@@ -197,7 +198,7 @@ De homepage "Het Middelpunt" staat live sinds 15 december 2026 (privacytekst 2.2
 - `assets/share/uitnodiging.png` en `assets/street/buren/`: eigen tekeningen, gemaakt met `tools/site/plaatjes.mjs`.
 - `assets/home/data/week.json`: bekendmakingen uit het Gemeenteblad via overheid.nl (CC-0), alleen een afgerond punt per bekendmaking.
 - `assets/street/street.json`: eigen tekeningen, gemaakt met `tools/straat`.
-- `assets/home/img/deelkaart-buurtmaaltijd.webp`: de deelkaart van een echt event uit de app, in de stijl van de homepage, gemaakt met `tools/site/plaatjes.mjs`. De backend maakt zijn kaarten nog in de oude stijl.
+- `assets/home/img/deelkaart-buurtmaaltijd.webp`: de deelkaart van een echt event uit de app, precies zoals de backend hem tekent (`GET /public/items/<code>/card.png`, bewaard als WebP).
 - `assets/places/vorm/`: de tekening van elke plek tussen zijn buren, uit de gemeenten van 2026 en de wijken en buurten van 2025 (CBS en Kadaster, via PDOK, CC BY 4.0), door ons vereenvoudigd. De vermelding staat onderaan elke buurtpagina en op `/bronnen`.
 - `assets/places/postcodes.json`, `assets/places/wijken.json`: alle adressen van Nederland met hun buurt, wijk en gemeente (CBS, 1 augustus 2026, CC BY 4.0), samengevat door `tools/places/zoeken.mjs`. De vermelding staat op `/bronnen`.
 - `places/catalogus.php`, `places/dorpen.php`, `assets/places/plekken.json`: namen en middelpunten uit CBS en BAG (via PDOK), gemaakt door `tools/places/maak.mjs`.
