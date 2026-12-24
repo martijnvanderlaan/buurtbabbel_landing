@@ -1,8 +1,8 @@
 // Bouwstap voor buurtbabbel.app.
 //
 //   npm run build   bouwt assets/css/tailwind.css en zet versienummers (?v=<hash>)
-//                   achter de CSS, JS en data, zodat een nieuwe versie nooit uit
-//                   een oude cache komt.
+//                   achter de CSS, JS, data en de plaatjes op de homepage, zodat
+//                   een nieuwe versie nooit uit een oude cache komt.
 //   npm run check   doet hetzelfde en faalt als er daarna iets anders is dan wat er
 //                   in git staat (vergeten te bouwen), of als een pagina naar een
 //                   bestand verwijst dat niet bestaat.
@@ -48,7 +48,7 @@ function write(file, text) {
   remember(file);
   writeFileSync(join(root, file), text);
 }
-const hash = (text) => createHash("sha256").update(text).digest("hex").slice(0, 10);
+const hash = (content) => createHash("sha256").update(content).digest("hex").slice(0, 10);
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // 1. Tailwind voor de losse pagina's.
@@ -97,7 +97,7 @@ function stamp(file, assets) {
   for (const asset of assets) {
     const assetPath = join(root, asset);
     if (!existsSync(assetPath)) continue;
-    const version = hash(readFileSync(assetPath, "utf8"));
+    const version = hash(readFileSync(assetPath));
     const pattern = new RegExp(`(/${escape(asset)})(\\?v=[0-9a-z]+)?(?=["'\\s)])`, "g");
     text = text.replace(pattern, `$1?v=${version}`);
   }
@@ -115,6 +115,9 @@ for (const script of ["signup", "links"]) {
   stamp(`assets/weekoverzicht/${script}.js`, ["assets/weekoverzicht/api.js"]);
 }
 stamp("assets/places/places.js", ["assets/places/plekken.json", "assets/places/postcodes.json", "assets/places/wijken.json"]);
+// De schermen en de deelkaart op de homepage: ook die krijgen bij een nieuwe opname een nieuw adres.
+const pictures = ["assets/home/app", "assets/home/img"].flatMap((folder) =>
+  readdirSync(join(root, folder)).filter((name) => name.endsWith(".webp")).sort().map((name) => `${folder}/${name}`));
 for (const page of [...pages, ...templates]) {
   stamp(page, [
     "assets/css/tailwind.css",
@@ -132,6 +135,7 @@ for (const page of [...pages, ...templates]) {
     "assets/weekoverzicht/page.css",
     "assets/weekoverzicht/signup.js",
     "assets/weekoverzicht/links.js",
+    ...pictures,
   ]);
 }
 
