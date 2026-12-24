@@ -46,46 +46,38 @@ bb_head([
     'canonical' => '/in-de-buurt',
     'index' => $index,
     'page' => 'in_de_buurt',
-    'search' => true,
 ]);
-bb_plain_band('ella', 'Wat speelt er in jouw buurt?', 'Kies je plek. Je ziet meteen wat er te doen is, het nieuws en wat de gemeente van plan is.', static fn () => bb_search_html($query, $hits));
 ?>
-<main class="page page-list" id="inhoud">
+<main class="wrap place" id="inhoud">
+  <header class="find duo">
+    <div>
+      <h1 class="bb-section">Wat speelt er in jouw buurt?</h1>
+      <p class="bb-lead">Kies je plek. Je ziet meteen wat er te doen is, het nieuws en wat de gemeente van plan is.</p>
+<?php bb_search_html($query, $hits); ?>
+    </div>
+    <div class="land-map" aria-hidden="true"><div class="land-dots"></div></div>
+  </header>
 <?php if ($busy !== []): ?>
-  <section class="card" aria-labelledby="druk">
+  <section class="block" aria-labelledby="druk">
     <h2 id="druk">Hier is nu veel te doen</h2>
-    <ul class="links">
-<?php foreach ($busy as $place): ?>
-      <li><a href="/<?= bb_h($place['path']) ?>"><?= bb_h($place['name']) ?></a></li>
-<?php endforeach; ?>
-    </ul>
+<?php bb_pills_html($busy); ?>
   </section>
 <?php endif; ?>
-  <section class="card" aria-labelledby="rotterdam-wijken">
+  <section class="block" aria-labelledby="rotterdam-wijken">
     <h2 id="rotterdam-wijken">Wijken van Rotterdam</h2>
     <p class="intro">Per wijk zie je wat er op loopafstand is.</p>
-    <details class="fold">
-      <summary><span>Kies je wijk</span></summary>
-      <ul class="index">
-<?php foreach (bb_within(bb_place('rotterdam')) as $place): ?>
-        <li><a href="/<?= bb_h($place['path']) ?>"><?= bb_h($place['name']) ?></a></li>
-<?php endforeach; ?>
-      </ul>
-    </details>
+<?php bb_box(static fn () => bb_fold('Kies je wijk', null, static fn () => bb_index_html(bb_within(bb_place('rotterdam'))))); ?>
   </section>
-  <section class="card" aria-labelledby="gemeenten">
+  <section class="block" aria-labelledby="gemeenten">
     <h2 id="gemeenten">Alle gemeenten</h2>
-<?php foreach ($provinces as $province => $gemeenten): ?>
-    <details class="fold">
-      <summary><span><?= bb_h($province) ?></span></summary>
-      <ul class="index">
-<?php foreach ($gemeenten as $place): ?>
-        <li><a href="/<?= bb_h($place['path']) ?>"><?= bb_h($place['name']) ?></a></li>
-<?php endforeach; ?>
-      </ul>
-    </details>
-<?php endforeach; ?>
+<?php
+bb_box(static function () use ($provinces): void {
+    foreach ($provinces as $province => $gemeenten) {
+        bb_fold($province, null, static fn () => bb_index_html($gemeenten));
+    }
+});
+?>
   </section>
 </main>
 <?php
-bb_footer_html();
+bb_close_html();

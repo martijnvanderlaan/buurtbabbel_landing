@@ -10,7 +10,6 @@
 //
 // De uitvoer staat in git: Hostinger serveert de repo zoals hij is, zonder bouwstap.
 
-import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
@@ -82,32 +81,36 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 {
   const part = (name) => readFileSync(join(root, `places/vast/${name}.html`), "utf8").trim();
   const wordmark = part("woordmerk");
+  const sprite = (names) => `<svg hidden aria-hidden="true">${names.map((name) => {
+    const icon = readFileSync(join(root, `tools/stijl/iconen/${name}.svg`), "utf8");
+    return `<symbol id="i-${name}" viewBox="0 0 24 24">${icon.match(/<svg[^>]*>([\s\S]*)<\/svg>/)[1].replace(/\s+/g, " ").replace(/ ?\/>/g, "/>").trim()}</symbol>`;
+  }).join("")}</svg>`;
   const make = {
     kop: (button) => part("kop").replace("{{woordmerk}}", wordmark).replace("{{knop}}", button),
     voet: (extra) => part("voet").replace(/\n\s*{{extra}}/, extra ? `\n      ${extra}` : ""),
-    iconen: (names) => `<svg hidden aria-hidden="true">${names.split(/\s+/).map((name) => {
-      const icon = readFileSync(join(root, `tools/stijl/iconen/${name}.svg`), "utf8");
-      return `<symbol id="i-${name}" viewBox="0 0 24 24">${icon.match(/<svg[^>]*>([\s\S]*)<\/svg>/)[1].replace(/\s+/g, " ").replace(/ ?\/>/g, "/>").trim()}</symbol>`;
-    }).join("")}</svg>`,
+    iconen: (names) => sprite(names.split(/\s+/)),
+    // Wat er op deze pagina staat: elke kop met een anker, in de volgorde van de tekst.
+    inhoud: (_, text) => `<nav class="text-nav" aria-label="Op deze pagina">\n        <ul>${[...text.matchAll(/<h2 id="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/g)].map(([, id, title]) => `\n          <li><a href="#${id}">${title}</a></li>`).join("")}\n        </ul>\n      </nav>`,
   };
   for (const page of pages) {
     const path = join(root, page);
     if (!existsSync(path)) continue;
     const text = readFileSync(path, "utf8");
-    const filled = text.replace(/(<!-- vast:(\w+) ?(.*?) -->)[\s\S]*?(<!-- \/vast:\2 -->)/g, (all, open, name, what, close) => `${open}\n${make[name](what.trim())}\n${close}`);
+    const filled = text.replace(/(<!-- vast:(\w+) ?(.*?) -->)[\s\S]*?(<!-- \/vast:\2 -->)/g, (all, open, name, what, close) => `${open}\n${make[name](what.trim(), text)}\n${close}`);
     if (filled !== text) write(page, filled);
   }
+  // Een pagina uit PHP vraagt een icoon met bb_icon('naam'). Elk icoon waarvan de naam in zo'n pagina staat, gaat mee.
+  const php = templates.map((page) => readFileSync(join(root, page), "utf8")).join("\n");
+  const used = readdirSync(join(root, "tools/stijl/iconen")).map((file) => file.replace(".svg", "")).filter((name) => php.includes(`'${name}'`)).sort();
+  const icons = "places/vast/iconen.html", text = sprite(used) + "\n";
+  remember(icons);
+  if (before.get(icons) !== text) writeFileSync(join(root, icons), text);
 }
 
-// 3. Tailwind voor de losse pagina's die nog niet zijn overgezet.
-remember("assets/css/tailwind.css");
-execFileSync(
-  join(here, "node_modules/.bin/tailwindcss"),
-  ["-c", "tailwind.config.cjs", "-i", "src/tailwind.css", "-o", "../../assets/css/tailwind.css", "--minify"],
-  { cwd: here, stdio: ["ignore", "ignore", "inherit"] },
-);
+// Een plaatje waar de stijl zelf naar wijst, krijgt hier al zijn versienummer.
+stamp("assets/stijl/stijl.css", ["assets/home/img/nederland.webp"]);
 
-// 4. QR-code op de homepage voor wie op een computer kijkt: hij opent /download op de telefoon.
+// 3. QR-code op de homepage voor wie op een computer kijkt: hij opent /download op de telefoon.
 //    Gemaakt met dezelfde bibliotheek als de deelpagina's, als één pad zonder afronding.
 {
   const sandbox = {};
@@ -137,7 +140,7 @@ execFileSync(
   else remember(file);
 }
 
-// 5. Versienummers: eerst wat scripts zelf laden, dan de scripts en de CSS (die de pagina's laden).
+// 4. Versienummers: eerst wat scripts zelf laden, dan de scripts en de CSS (die de pagina's laden).
 function stamp(file, assets) {
   const path = join(root, file);
   if (!existsSync(path)) return;
@@ -153,24 +156,21 @@ function stamp(file, assets) {
 }
 
 stamp("assets/home/home.js", ["assets/places/plekken.json"]);
-stamp("assets/home/home.css", ["assets/home/img/nederland.webp"]);
 for (const script of ["signup", "links"]) {
   stamp(`assets/weekoverzicht/${script}.js`, ["assets/weekoverzicht/api.js"]);
 }
 stamp("assets/places/places.js", ["assets/places/plekken.json", "assets/places/postcodes.json", "assets/places/wijken.json"]);
-// De schermen en de deelkaart op de homepage en de buren op de losse pagina's: ook een nieuw plaatje krijgt een nieuw adres.
-const pictures = ["assets/home/app", "assets/home/img", "assets/street/buren"].flatMap((folder) =>
+// De schermen en de straatbeelden: ook een nieuw plaatje krijgt een nieuw adres.
+const pictures = ["assets/home/app", "assets/home/img", "assets/street"].flatMap((folder) =>
   readdirSync(join(root, folder)).filter((name) => name.endsWith(".webp")).sort().map((name) => `${folder}/${name}`));
 for (const page of [...pages, ...templates]) {
   stamp(page, [
-    "assets/css/tailwind.css",
     "assets/home/home.css",
     "assets/home/home.js",
     "assets/stijl/stijl.css",
     "assets/places/kit.css",
     "assets/places/places.css",
     "assets/places/places.js",
-    "assets/places/search.css",
     "assets/share/share.css",
     "assets/share/share.js",
     "assets/weekoverzicht/api.js",
@@ -193,7 +193,7 @@ for (const page of [...pages, ...templates]) {
   if (stamped !== text) write(file, stamped);
 }
 
-// 6. Verwijzingen controleren: elk lokaal bestand waar een pagina naar wijst, moet bestaan.
+// 5. Verwijzingen controleren: elk lokaal bestand waar een pagina naar wijst, moet bestaan.
 const routes = {
   "/": "index.html",
   "/in-de-buurt": "in-de-buurt.php",
@@ -225,7 +225,7 @@ for (const page of [...pages, ...templates]) {
   }
 }
 
-// 7. Geen CDN's of Google Fonts meer in de pagina's.
+// 6. Geen CDN's of Google Fonts meer in de pagina's.
 for (const page of [...pages, ...templates]) {
   const path = join(root, page);
   if (!existsSync(path)) continue;

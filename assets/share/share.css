@@ -1,200 +1,38 @@
-/* Deelpagina's en /download in de huisstijl van de app en de homepage: twee buren over de schutting, en wat ze vertellen
-   hangt als een kaart op de planken. Kleuren zoals in assets/home/home.css; in donker die van de donkere app. */
-@font-face { font-family: "Figtree"; font-weight: 400; font-display: swap; src: url("/assets/fonts/Figtree-Regular.woff2") format("woff2"); }
-@font-face { font-family: "Figtree"; font-weight: 600; font-display: swap; src: url("/assets/fonts/Figtree-SemiBold.woff2") format("woff2"); }
-@font-face { font-family: "Figtree"; font-weight: 700; font-display: swap; src: url("/assets/fonts/Figtree-Bold.woff2") format("woff2"); }
-@font-face { font-family: "Gabarito"; font-weight: 800; font-display: swap; src: url("/assets/fonts/Gabarito-ExtraBold.woff2") format("woff2"); }
+/* De pagina achter een gedeelde link (item.php) en /download.
+ *
+ * Kleuren, letters en onderdelen komen uit assets/stijl/stijl.css; hier staat alleen hoe deze twee zijn ingedeeld. */
 
-:root {
-  --brand: #0b7670;       /* zeegroen: vlakken met witte tekst (5,5:1), links op papier (5,0:1) */
-  --brand-deep: #07524f;
-  --brand-link: #0b7670;
-  --brand-mist: #ddefe4;
-  --brand-mark: #0b7670;  /* de speld in het woordmerk */
-  --ink: #1f1813;
-  --ink-body: rgba(31, 24, 19, 0.82);
-  --ink-meta: rgba(31, 24, 19, 0.68);
-  --paper: #f8f3eb;
-  --card: #fffefb;
-  --line: #e8e3da;
-  --edge: #8a8075;        /* rand van een stille knop (3,5:1 op papier) */
-  --radius: 26px;
-  --plank: clamp(50.6px, 15.07vw, 76px);
-  --neighbours: min(100vw - 172px, 53vw, 248px);  /* op een smalle telefoon blijft het woordmerk vrij */
+.shared { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.75rem; padding-block: 1.25rem 1.5rem; }
+/* De titel is van een ander en kan lang zijn. */
+.shared .bb-section { font-size: clamp(1.875rem, 1.6rem + 1.1vw, 2.5rem); overflow-wrap: anywhere; }
+.shared-words { display: grid; gap: 1.25rem; align-content: start; justify-items: start; }
+.shared-words > * { margin: 0; }
+.shared-words > .bb-list, .shared-words > .get { width: 100%; }
+.shared-past { color: var(--ink); font-weight: 700; }
+.shared-text { text-wrap: pretty; }
+.shared-app { display: grid; gap: .75rem; }
+.shared-app > * { margin: 0; }
+.shared-next { margin-top: .75rem; }
+.shared-next .bb-subheading { margin-bottom: .75rem; }
+.shared-next p { margin: 0; }
+.shared-next > .bb-more { justify-self: start; }
+
+.shared-empty { max-width: 34rem; }
+.empty-picture { display: block; width: 100%; height: auto; margin-bottom: .75rem; border-radius: var(--radius-xl); }
+
+.invite { padding-top: 1.5rem; overflow: clip; }
+.invite .bb-lead { margin-top: 1rem; }
+.invite .get { margin-top: 1.5rem; }
+.invite-look { margin: .5rem 0 0; }
+.invite-look a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+
+@media (min-width: 48rem) {
+  .invite { padding-top: 0; }
+  .invite .phone { margin-top: 1.5rem; }
 }
-
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: var(--paper);
-  color: var(--ink);
-  font: 400 17px/1.5 "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  overflow-x: clip;
-  -webkit-font-smoothing: antialiased;
-}
-a { color: var(--brand-link); text-underline-offset: 3px; }
-:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; border-radius: 8px; }
-
-/* Bovenaan: het woordmerk, en rechts twee buren die over de schutting praten. De onderste 8 van de 232 eenheden van het
-   plaatje liggen op het deksel. */
-.top { position: relative; z-index: 1; width: 100%; max-width: 560px; height: calc(var(--neighbours) * 0.4655 + 12px); padding: 20px 20px 0; }
-.brand { display: inline-flex; padding: 6px 0; text-decoration: none; color: var(--ink); }
-.wordmark {
-  display: inline-flex; align-items: baseline; gap: 0.2em;
-  font: 800 22px/1 "Gabarito", "Figtree", system-ui, sans-serif;
-  letter-spacing: -0.02em;
-}
-.wordmark-mark { width: auto; height: 0.42em; overflow: visible; fill: currentColor; }
-.wordmark-pin { fill: var(--brand-mark); }
-.neighbours { position: absolute; right: 14px; bottom: calc(var(--neighbours) * -0.0345); width: var(--neighbours); overflow: hidden; pointer-events: none; }
-.neighbours img { display: block; width: 100%; height: auto; }
-
-.wrap { width: 100%; max-width: 560px; padding: calc(var(--plank) * 0.341 + 16px) 16px 8px; flex: 1; }
-
-.card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 24px 22px;
-  margin: 0 0 14px;
-}
-.card:first-child { position: relative; border-color: transparent; box-shadow: 0 14px 28px -20px rgba(31, 24, 19, 0.35); }
-/* De schutting achter de eerste kaart: dezelfde maten en kleuren als fence() in assets/street/street.js. */
-.card:first-child::before {
-  content: ""; position: absolute; z-index: -1; top: calc(var(--plank) * -0.341 - 17px); left: calc(50% - 50vw);
-  width: 100vw; height: calc(var(--plank) * 0.341 + 17px + min(62%, 196px));
-  background:
-    linear-gradient(#3c918d, #3c918d) 0 0 / 100% calc(var(--plank) * 0.059) no-repeat,
-    linear-gradient(#0c7a74, #0c7a74) 0 0 / 100% calc(var(--plank) * 0.227) no-repeat,
-    linear-gradient(rgba(5, 72, 68, 0.34), rgba(5, 72, 68, 0.34)) 0 calc(var(--plank) * 0.227) / 100% calc(var(--plank) * 0.114) no-repeat,
-    linear-gradient(90deg, #096a65 calc(var(--plank) * 0.0136), transparent 0 calc(100% - var(--plank) * 0.0136), #096a65 0) 50% 0 / var(--plank) 100% repeat-x,
-    #0b736d;
-}
-.card.center { text-align: center; }
-.head { display: flex; margin-bottom: 14px; }
-
-/* Het blaadje van de scheurkalender, zoals in de app. */
-.tile {
-  width: 74px; border-radius: 18px; overflow: hidden;
-  background: var(--paper); color: var(--ink);
-  display: flex; flex-direction: column; align-items: center;
-  line-height: 1;
-}
-.tile-day { width: 100%; padding: 7px 0 6px; background: var(--brand); color: #fff; font: 700 13px/1 "Figtree", system-ui, sans-serif; text-align: center; text-transform: uppercase; letter-spacing: 0.04em; }
-.tile-num { margin-top: 7px; font: 800 32px/1 "Gabarito", "Figtree", system-ui, sans-serif; }
-.tile-month { padding: 3px 0 8px; color: var(--ink-meta); font: 700 13px/1 "Figtree", system-ui, sans-serif; }
-
-.pill {
-  display: inline-block; padding: 6px 12px; border-radius: 999px;
-  background: var(--brand); color: #fff;
-  font: 700 14px/1.2 "Figtree", system-ui, sans-serif;
-}
-
-.title {
-  font: 800 30px/1.08 "Gabarito", "Figtree", system-ui, sans-serif;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
-  margin: 0 0 8px;
-  overflow-wrap: anywhere;
-  /* "Kerstvakantieprogramma" past op een telefoon niet op één regel: breken op een lettergreep,
-     maar alleen in woorden die echt lang zijn. Safari kent daarvoor alleen zijn eigen namen. */
-  -webkit-hyphens: auto; hyphens: auto;
-  hyphenate-limit-chars: 16 9 7;
-  -webkit-hyphenate-limit-before: 9; -webkit-hyphenate-limit-after: 7;
-}
-.subtitle { font: 800 21px/1.2 "Gabarito", "Figtree", system-ui, sans-serif; margin: 0 0 10px; }
-.meta { margin: 0 0 12px; color: var(--ink-meta); font-weight: 600; text-wrap: balance; }
-.notice {
-  margin: 0 0 12px; padding: 10px 14px; border-radius: 14px;
-  background: var(--brand-mist); color: var(--brand-link); font-weight: 700;
-}
-.body { margin: 0 0 14px; color: var(--ink-body); overflow-wrap: anywhere; text-wrap: pretty; }
-.source { margin: 0; font-weight: 700; }
-.source a { text-decoration: none; }
-.source a::after { content: " \2197"; }
-.more { margin: 14px 0 0; font-weight: 700; text-wrap: balance; }   /* naar een andere pagina van deze site */
-.more a { display: inline-block; padding: 6px 0; }
-.more-alone { margin: 0; padding: 4px 0; text-align: center; }
-
-.list { list-style: none; margin: 0; padding: 0; }
-.list li + li { border-top: 1px solid var(--line); }
-.list a { display: flex; flex-direction: column; padding: 12px 0; text-decoration: none; color: var(--ink); }
-.list-title { font-weight: 700; }
-.list-meta { color: var(--ink-meta); font-size: 15px; }
-
-.cta { text-align: center; padding: 6px 0 8px; }
-.cta-first { padding-bottom: 26px; }
-.cta .button + .button { margin-top: 10px; }
-.button {
-  display: block; width: 100%;
-  padding: 17px 20px; border-radius: 18px;
-  background: var(--brand); color: #fff;
-  font: 700 18px/1.2 "Figtree", system-ui, sans-serif;
-  text-decoration: none;
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease;
-}
-.button:hover { background: var(--brand-deep); }
-.button:active { transform: scale(0.98); }
-.button-quiet { background: transparent; color: var(--brand-link); box-shadow: inset 0 0 0 1.5px var(--edge); }
-.button-quiet:hover { background: var(--brand-mist); }
-.small { margin: 10px 0 0; color: var(--ink-meta); font-size: 15px; text-wrap: pretty; }
-
-.stores { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
-.store {
-  display: inline-block; padding: 14px 18px; border-radius: 16px;
-  background: var(--ink); color: var(--card); text-decoration: none;
-  font: 700 15px/1.2 "Figtree", system-ui, sans-serif;
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.store:active { transform: scale(0.97); }
-
-.desktop { margin: 4px auto 0; }
-.qr { width: 176px; height: 176px; margin: 0 auto; padding: 10px; background: #fff; border: 1px solid var(--line); border-radius: 18px; }
-.qr svg { display: block; width: 100%; height: 100%; }
-
-.about {
-  display: flex; gap: 12px; align-items: center;
-  margin: 18px 4px 0; color: var(--ink-meta); font-size: 15px;
-}
-.about .mark { flex: none; }
-.about .mark g { fill: var(--brand-link); }
-
-.foot { padding: 18px 16px 28px; color: var(--ink-meta); font-size: 14px; }
-.foot a { color: var(--ink-meta); }
-
-[hidden] { display: none !important; }
-
-@media (min-width: 600px) {
-  .card { padding: 30px 30px; }
-  .title { font-size: 34px; }
-  .cta .button { width: auto; display: inline-block; min-width: 300px; }
-  .cta-first { display: flex; flex-direction: column; align-items: center; }
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --brand-link: #7ed3c9;
-    --brand-mist: #143b37;
-    --brand-mark: #31bfb6;
-    --ink: #f5efe6;
-    --ink-body: rgba(245, 239, 230, 0.82);
-    --ink-meta: rgba(245, 239, 230, 0.68);
-    --paper: #15110e;
-    --card: #221c18;
-    --line: #37302a;
-    --edge: #8f857a;
-  }
-  .card:first-child { box-shadow: none; }
-  /* 's Avonds staat de schutting in de schaduw, zoals in de app. */
-  .card:first-child::before { filter: brightness(0.82); }
-  .qr { background: #fff; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .button, .store { transition: none; }
+@media (min-width: 60rem) {
+  .shared { grid-template-columns: minmax(0, 1fr) 20rem; grid-template-rows: auto 1fr; gap: 2rem 5rem; align-items: start; padding-block: 2.5rem 3rem; }
+  .shared > * { grid-column: 1; }
+  .shared-app { grid-area: 1 / 2 / span 2; padding: 1.5rem; border-radius: var(--radius-lg); background: var(--card); }
+  .shared-app .get { display: grid; }
 }

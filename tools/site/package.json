@@ -1,7 +1,7 @@
 {
   "name": "buurtbabbel-site-tools",
   "private": true,
-  "description": "Bouwstap voor buurtbabbel.app: Tailwind voor de losse pagina's en versienummers op de bestanden.",
+  "description": "Bouwstap voor buurtbabbel.app: de huisstijl, de vaste stukken en versienummers op de bestanden.",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
@@ -9,7 +9,6 @@
   },
   "devDependencies": {
     "axe-core": "^4.11.0",
-    "playwright-core": "^1.63.0",
-    "tailwindcss": "3.4.17"
+    "playwright-core": "^1.63.0"
   }
 }
