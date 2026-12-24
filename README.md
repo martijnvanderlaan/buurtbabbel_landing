@@ -97,24 +97,26 @@ Eén keer per week een mail met wat er speelt in je buurt. Wat erin komt, hoe hi
 
 ## Homepage
 
-"De straat leeft": je staat achter je schutting, met de buren naast je. Scrollen laat de schutting zakken en dan loop je één dag door de straat, van ochtend tot avond. Bij elke halte staat iets dat de app doet: wat er vandaag speelt (09:41), de gemeente om de hoek (11:00), de agenda (14:00), het nieuws (16:00), het afval (19:00) en delen (20:14). Om 22:00 gaat jouw voordeur open en loop je naar binnen, het volgende stuk van de pagina in. Daarna: je voordeur, hoe ver je buurt reikt, zoeken op je eigen plek, reageren, reviews aan de waslijn, vragen, en onderaan de straat zoals hij er nu bij staat.
+"De straat leeft": je staat achter je schutting, met de buren naast je. Scrollen laat de schutting zakken en dan loop je één dag door de straat, van ochtend tot avond. Bij elke halte staat iets dat de app doet: wat er vandaag speelt, de gemeente, de agenda, het nieuws, het afval en delen. Aan het eind gaat jouw voordeur open en loop je naar binnen, het volgende stuk van de pagina in. Daarna: wat we van je weten, hoe ver je wilt kijken, zoeken op je eigen plek, reageren, reviews aan de waslijn, vragen en de download.
 
 | Bestand | Wat |
 |---|---|
 | `index.html` | Alle tekst staat in de HTML, ook zonder JavaScript leesbaar |
 | `assets/home/home.css` | Vormgeving, met de kleuren uit de app (geen Tailwind) |
 | `assets/home/home.js` | De knoppen, het meten, Beweging uit en de lus |
-| `assets/home/day.js` | De wandeling: waar je staat, hoe laat het dan is, wie er over de schutting kijkt |
+| `assets/home/day.js` | De wandeling: waar je staat, het licht op dat uur, de rij met onderdelen en wie er over de schutting kijkt |
 | `assets/home/town.js` | De plattegrond van die wandeling: welk huis waar, wie er loopt en wat er te doen is |
 | `assets/home/scenes.js`, `region.js` | De getekende stukken daarna; `region.js` is de rit van je eigen straat naar de regio |
 | `assets/home/neighbours.js` | Hoe een buur over een rand leunt en waar hij naar kijkt |
 | `assets/street/street.js` | De tekenmotor (Canvas 2D, geen bibliotheken), met de echte zon en maan |
 | `assets/street/street.json` | De tekeningen, gemaakt door `tools/straat` (zie de README daar) |
 
-- **Wat je ziet, klopt.** De zon staat waar hij op dat uur in Nederland staat, de maan heeft de stand van vandaag en de bomen horen bij het seizoen. Onderaan is het zo laat als het is, en staat erbij waarom het licht of donker is. Wat de buren zeggen, is waar: `lines()` in `home.js` rekent het uit.
+- **Wat je ziet, klopt.** De zon staat waar hij op dat uur in Nederland staat, de maan heeft de stand van vandaag en de bomen horen bij het seizoen. Onderaan is het zo laat als het is. Schrijf dat niet op: een bezoeker heeft er niets aan.
+- **Elke zin beantwoordt een vraag van een bezoeker** (sinds 24 december 2026, na "te veel stoffige en marketing copy"). Wat is het, wat heb ik eraan, werkt het bij mij, wat kost het, moet ik een account maken, waar komt het vandaan, hoeveel meldingen krijg ik, wat weten jullie van me, hoe kom ik eraan. Beantwoordt een zin geen van die vragen, dan gaat hij weg. Zeg wat het is en niet hoe het voelt: geen beeldspraak, geen grapjes, geen weetjes over onszelf. Dat geldt voor alle pagina's.
+- **Wat de buren zeggen** staat in `HEARD` in `home.js`: voorbeelden van wat er op 15 december 2026 in Middelland in de app stond.
 - **Alles is echt en gedateerd.** De schermen komen uit de app van dinsdag 15 december 2026 in Middelland, zonder de kerstberichten; dat staat onderaan de pagina. De spelden in de straat zijn vier bekendmakingen van die dag. De 11.921 stippen op de kaart zijn de bekendmakingen uit het Gemeenteblad van 7 tot en met 13 december 2026. De reviews komen uit de Nederlandse App Store van 15 december; het gemiddelde staat er op verzoek van Martijn niet bij (20 december).
 - **Geen link naar een echt gedeeld item.** De backend gooit een event een week na afloop weg, dus zo'n link op de homepage gaat vanzelf stuk. De chat bij "Delen" is daarom alleen een plaatje.
-- **En bij jou?** (`#jouw-buurt`): zoeken op stad, dorp, wijk of postcode, met hetzelfde formulier en script als `/in-de-buurt`. Een plek die gevonden is, krijgt meteen een speld op de kaart.
+- **Bekijk je buurt zonder app** (`#jouw-buurt`): zoeken op stad, dorp, wijk of postcode, met hetzelfde formulier en script als `/in-de-buurt`. Een plek die gevonden is, krijgt meteen een speld op de kaart.
 - **Eerst de schutting.** De inline regel bovenaan `index.html` zet `is-waiting`: de lucht, de planken en de tekst staan dan al op hun plek terwijl de tekeningen binnenkomen (160 kB). Lukt dat niet, dan is het een gewone pagina.
 - **Beweging uit:** de knop in de balk en onderaan (en de systeeminstelling "minder beweging") maken van elke halte één stilstaand beeld. De keuze wordt niet bewaard: de privacytekst zegt dat de site niets op je toestel zet.
 - **Zuinig:** huizen worden één keer getekend en daarna als plaatje verschoven, alleen wat in beeld is beweegt, zonder scrollen tekent de pagina 30 keer per seconde en na een minuut niets doen niet meer.

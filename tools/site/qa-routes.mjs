@@ -16,7 +16,7 @@ const closed = { status: live ? [301, 403, 404] : [403, 404] }; // LiteSpeed zet
 const to = (location, status = 301) => ({ status, location });
 
 const routes = [
-  ["/", { body: "En bij jou?", header: ["permissions-policy", "geolocation=(self)"] }],
+  ["/", { body: "Bekijk je buurt", header: ["permissions-policy", "geolocation=(self)"] }],
   ["/index.html", to("/")],
   ["/privacy", { body: "Privacy", header: ["permissions-policy", "geolocation=()"] }],
   ["/privacy.html", to("/privacy")],
