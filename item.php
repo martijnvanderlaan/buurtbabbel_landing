@@ -167,7 +167,7 @@ $pageTitle = $found ? $title . ' · BuurtBabbel' : ($gone ? 'Niet meer beschikba
 <?php if ($isOpenHost): ?>
   <section class="card center">
     <h1 class="title">BuurtBabbel openen</h1>
-    <p class="body">Gebeurt er niets? Dan staat de app nog niet op je telefoon. Download hem gratis en je komt meteen bij dit <?= $kind === 'news' ? 'bericht' : 'event' ?> uit.</p>
+    <p class="body">Gebeurt er niets? Dan staat de app nog niet op je telefoon. Download hem gratis en je komt meteen bij <?= $kind === 'news' ? 'dit bericht' : 'deze activiteit' ?> uit.</p>
     <div class="stores">
       <a class="store" data-cta="app_store" data-platform="ios" href="<?= bb_h($appStoreUrl) ?>">Download in de App Store</a>
       <a class="store" data-cta="play_store" data-platform="android" href="<?= bb_h($playUrl) ?>">Ontdek het op Google Play</a>
