@@ -90,7 +90,7 @@ if ($found) {
     $image = BB_API . '/public/items/' . rawurlencode($code) . '/card.png';
     $imageAlt = trim($title . ($lead !== '' ? ', ' . $lead : ''));
 } else {
-    $description = 'Events, nieuws en wat de gemeente van plan is, bij jou in de buurt. Gratis, zonder account.';
+    $description = 'Gratis app met activiteiten, nieuws en plannen van de gemeente uit jouw buurt. Zonder account.';
     $image = BB_SITE . '/assets/share/uitnodiging.png?v=3';
     $imageAlt = 'BuurtBabbel: weet wat er speelt in je buurt';
 }
@@ -284,7 +284,7 @@ $pageTitle = $found ? $title . ' · BuurtBabbel' : ($gone ? 'Niet meer beschikba
     </div>
   </section>
 <?php endif; ?>
-  <p class="about"><?= bb_mark_svg('#0B7670', 34) ?><span>BuurtBabbel: events, nieuws en wat de gemeente van plan is, bij jou in de buurt. Gratis, zonder account.</span></p>
+  <p class="about"><?= bb_mark_svg('#0B7670', 34) ?><span>BuurtBabbel is een gratis app met activiteiten, nieuws en plannen van de gemeente uit jouw buurt. Zonder account.</span></p>
 </main>
 <footer class="foot">
   <a href="/">buurtbabbel.app</a><span aria-hidden="true"> · </span><a href="/privacy">Privacy</a>

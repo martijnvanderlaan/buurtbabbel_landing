@@ -54,11 +54,13 @@ const NEAR = 1.15;
  */
 const CAST = { wide: [["yas", -0.27], ["dwight", 0.1], ["bep", 0.243]], tall: [["dwight", -0.215], ["bep", 0.215]] };
 
-/** Bouwt het podium op. [lines] geeft wat de buren zeggen, [door] de kleur van jouw voordeur, [still] of alles stilstaat. */
+/** Bouwt het podium op. [lines] is wat de buren zeggen, [door] de kleur van jouw voordeur, [still] of alles stilstaat. */
 export function day({ root: section, next, lines, door, seen, still }) {
   const stage = $(".stage", section), hero = $(".hero", section), heroText = $(".hero-text", section), gossip = $(".gossip", section), said = $("span", gossip), aloud = $(".gossip-aloud", section);
-  const hint = $(".scroll-hint", section), hours = $(".hours", section), clockNow = $(".clock-now", section), pin = $(".hour-pin", hours);
+  const hint = $(".scroll-hint", section), hours = $(".hours", section), glide = $(".hour-glide", hours), pin = $(".hour-pin", hours);
   const stops = STOPS.map((s) => { const el = $(`[data-stop="${s.name}"]`, section); return { ...s, el, say: $(".say", el), when: $(".say-when", el), phone: $(".phone", el), anchor: $("[data-anchor]", el), hour: $(`[data-hour="${s.name}"]`, hours) }; });
+  // Het vlakje dat onder de woorden door glijdt, met dezelfde woorden in de kleur die daarop hoort.
+  glide.append(...stops.map(({ hour }) => Object.assign(document.createElement("b"), { textContent: hour.textContent })));
   const v = { p: 0, cam: 0, enter: 0, open: 0, light: null, rolls: Infinity };
   let street = new Brush($(".street", section)), near = new Brush($(".near", section));
   let W = 0, H = 0, k = 2, kn = 2, tall = false, heroFence = 0, walkFence = 0, focus = 0.5, homeFocus = 0.5, planks = null, toldAt = 0, line = -1, teller = 1, turned = 0;
@@ -73,7 +75,7 @@ export function day({ root: section, next, lines, door, seen, still }) {
     section.style.height = still() ? "" : `${(LENGTH + 1) * 100}svh`;
     next.style.setProperty("--in", 1);
     for (const s of stops) (still() ? s.el : section).prepend(s.anchor);
-    if (still()) for (const el of [hero, gossip, hint, hours, clockNow, ...stops.flatMap((s) => [s.say, s.phone])]) el?.removeAttribute("style");
+    if (still()) for (const el of [hero, gossip, hint, hours, ...stops.flatMap((s) => [s.say, s.phone])]) el?.removeAttribute("style");
     W = stage.clientWidth; H = still() ? innerHeight : stage.clientHeight;
     tall = W < 900 || W <= H;
     k = tall ? clamp(W / 322, 1.05, 2.1) : clamp(H / 428, 1.15, 2.7);
@@ -95,14 +97,9 @@ export function day({ root: section, next, lines, door, seen, still }) {
     focus = (v.free[0] + v.free[1]) / 2 / W;
     homeFocus = tall ? 0.5 : max(focus, 0.58);
     v.sayX = tall ? gutter + 0.15 * W : say.offsetLeft + 40;
-    // Waar de klok op de planken staat bij elke halte. Op een telefoon staat hij stil en loopt de speld langs de stippen.
-    v.marks = stops.map(({ hour }) => {
-      const time = $("b", hour), x = hour.offsetLeft + hour.offsetWidth / 2;
-      return { pin: x, x: tall ? gutter : hours.offsetLeft + time.offsetLeft + (time.offsetWidth - clockNow.offsetWidth) / 2, y: tall ? walkFence + 40 : hours.offsetTop + (hours.offsetHeight - clockNow.offsetHeight) / 2 };
-    });
-    v.words = stops.flatMap(({ hour }) => [...hour.children]).map((el) => ({ el, from: hours.offsetLeft + el.offsetLeft, to: hours.offsetLeft + el.offsetLeft + el.offsetWidth }));
-    v.clockWide = clockNow.offsetWidth;
-    for (const el of [...stops.map((s) => s.when), ...v.words.map((w) => w.el)]) el.style.opacity = "";
+    // Waar elke halte op de planken staat: op een breed scherm als woord, op een telefoon als stip waar de speld langs loopt.
+    for (const { when } of stops) when.style.opacity = "";
+    v.marks = stops.map(({ hour }) => ({ from: hour.offsetLeft, to: hours.offsetWidth - hour.offsetLeft - hour.offsetWidth, pin: hour.offsetLeft + hour.offsetWidth / 2 }));
     // Is er boven zijn hoofd geen plek voor het kaartje, dan leunt die buur wat dieper.
     for (const s of stops) {
       const lift = s.hair * kn + TAIL, room = walkFence - s.say.offsetHeight - 16;
@@ -279,7 +276,7 @@ export function day({ root: section, next, lines, door, seen, still }) {
         // Alleen de halte waar je heen gaat of vandaan komt: na het nieuws loop je langs twee haltes die pas later komen.
         const i = stops.indexOf(s), first = i ? 1 : smooth(between(0.72, 1, v.sink)), near = v.p >= (stops[i - 1]?.to ?? 0) && v.p <= (stops[i + 1]?.from ?? Infinity);
         place(s.say, along, v.fence - walkFence, near && abs(along) < W ? first : 0);
-        // Naast de klok staat een woord alleen als het er stilstaat: het schuift niet onder de klok of de stippen door.
+        // Naast de stippen staat het woord alleen als het er stilstaat: het schuift er niet onderdoor.
         s.when.style.opacity = (1 - smooth(between(2, 14, abs(along)))).toFixed(2);
       } else {
         const u = s.phone ? min(come, 1 - go) : min(come, 1 - between(0, 0.12, v.enter));
@@ -299,13 +296,8 @@ export function day({ root: section, next, lines, door, seen, still }) {
     if (hours) {
       const down = v.fence - walkFence, shown = smooth(between(0.8, 1, v.sink)), i = min(floor(v.step), stops.length - 2), share = v.step - i, a = v.marks[i], b = v.marks[i + 1];
       place(hours, 0, down, shown);
-      const x = lerp(a.x, b.x, share);
-      place(clockNow, x, a.y + down, shown);
       if (tall) pin.style.transform = `translateX(${lerp(a.pin, b.pin, share).toFixed(1)}px)`;
-      // Waar de klok langs glijdt, wijkt het woord even: dan staat er nooit een half woord achter.
-      else for (const w of v.words) w.el.style.opacity = (1 - smooth(between(0, 9, min(x + v.clockWide, w.to) - max(x, w.from)))).toFixed(2);
-      const minutes = round(v.clock);
-      if (minutes !== v.told) { v.told = minutes; clockNow.textContent = `${String(floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`; }
+      else glide.style.clipPath = `inset(0 ${lerp(a.to, b.to, share).toFixed(1)}px 0 ${lerp(a.from, b.from, share).toFixed(1)}px round 13px)`;
       if (here !== v.here) { v.here = here; for (const s of stops) s.hour?.toggleAttribute("aria-current", s === here); }
     }
     // Het volgende stuk van de pagina komt binnen in beeld zodra je over de drempel bent.
@@ -323,10 +315,10 @@ export function day({ root: section, next, lines, door, seen, still }) {
 
   /** De volgende roddel, van iemand anders. */
   function tell(t) {
-    const all = lines(), cast = tall ? CAST.tall : CAST.wide;
-    line = (line + 1) % all.length;
+    const cast = tall ? CAST.tall : CAST.wide;
+    line = (line + 1) % lines.length;
     teller = turned++ === 0 ? cast.length - 1 : (teller + 1 + floor(chance(turned * 7 + 2) * (cast.length - 1))) % cast.length;
-    said.textContent = all[line];
+    said.textContent = lines[line];
     toldAt = t;
   }
 

@@ -115,7 +115,6 @@ html:not(.is-waiting) .day:not(.is-live) .hero { padding-bottom: 72px; border-to
 .stop { background: var(--paper); color: var(--ink); padding: 48px var(--gutter); display: grid; gap: 32px; justify-items: center; }
 .say { max-width: 30rem; }
 .say-when { font: 700 15px/1.3 var(--body); color: var(--teal); margin-bottom: 10px; }
-.say-time { display: inline-block; margin-right: 6px; padding: 4px 9px; border-radius: 8px; background: var(--teal); color: #fff; font-variant-numeric: tabular-nums; }
 .say-title { font: 800 clamp(30px, 2.9vw, 42px)/1.04 var(--display); letter-spacing: -.02em; text-wrap: balance; margin-bottom: .32em; }
 .say p:not(.say-when) { color: var(--ink-body); }
 
@@ -155,6 +154,7 @@ html:not(.is-waiting) .day:not(.is-live) .hero { padding-bottom: 72px; border-to
 .is-live .hero { background: none; position: absolute; z-index: 3; left: 0; right: 0; top: var(--hero-fence, 50%); height: calc(100svh - var(--hero-fence, 50%)); padding: clamp(40px, 7.4vh, 72px) var(--gutter) 0; display: flex; align-items: flex-start; justify-content: space-between; gap: 48px; will-change: transform; }
 .is-live .stop { display: contents; }
 .is-live .say { position: absolute; z-index: 3; left: max(var(--gutter), calc(50% - 640px)); bottom: calc(100svh - var(--fence) + var(--lift, 200px)); width: min(27rem, 38vw); padding: 26px 30px 28px; border-radius: 30px; background: var(--card); color: var(--ink); opacity: 0; transform-origin: 12% 108%; will-change: transform, opacity; }
+.is-live .say-when { display: none; }
 .is-live .say::after { content: ""; position: absolute; left: 62px; bottom: -25px; width: 38px; height: 27px; background: var(--card); clip-path: path("M4 0C5 12 3 20 0 27C15 23 28 13 36 0Z"); }
 .is-live .phone { position: absolute; z-index: 1; --pw: min(37svh, 344px); right: max(var(--gutter), calc(50% - 620px)); top: 0; will-change: transform; }
 
@@ -171,16 +171,14 @@ html:not(.is-waiting) .day:not(.is-live) .hero { padding-bottom: 72px; border-to
 @keyframes nod { 0%, 60%, 100% { translate: 0 0; } 30% { translate: 0 6px; } }
 [data-motion="off"] .scroll-hint i { animation: none; }
 
-/* De dag op de planken: waar je bent, en waar je heen kunt. */
+/* Op de planken staat waar je bent en waar je heen kunt. Een licht vlakje glijdt met je mee van woord naar woord. Er staan
+ * dezelfde woorden op, precies op dezelfde plek, dus wat eronder ligt kleurt mee. */
 .is-live .hours { position: absolute; z-index: 3; left: 0; right: 0; bottom: clamp(14px, 2.6vh, 26px); display: flex; justify-content: center; gap: 4px; opacity: 0; font-size: 15px; font-weight: 600; }
-.hours a { padding: 8px clamp(5px, 1vw, 13px); border-radius: 13px; color: #fff; text-decoration: none; white-space: nowrap; transition: background-color var(--t2) linear, color var(--t2) linear; }
-/* De klok die over de uren glijdt (.clock-now) is iets breder dan het uur zelf. */
-.hours b { font-variant-numeric: tabular-nums; font-weight: 700; margin-right: 11px; }
+.hours a, .hour-glide b { padding: 8px 14px; border-radius: 13px; color: #fff; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background-color var(--t2) linear; }
 .hours a:hover { background: rgba(1, 43, 41, .4); }
+.hour-glide { position: absolute; inset: 0; display: flex; justify-content: center; gap: 4px; background: var(--card); clip-path: inset(0 100% 0 0); pointer-events: none; }
+.hour-glide b { color: var(--teal-deep); }
 .hour-pin { display: none; }
-/* De klok loopt met je mee: op een breed scherm glijdt hij van halte naar halte, op een telefoon tikt hij door. */
-.clock-now { display: none; }
-.is-live .clock-now { display: block; position: absolute; z-index: 4; left: 0; top: 0; padding: 4px 9px; border-radius: 8px; background: var(--card); color: var(--teal-deep); font: 700 15px/1.3 var(--body); font-variant-numeric: tabular-nums; opacity: 0; will-change: transform; }
 
 /* Staand scherm: de telefoon komt achter de schutting vandaan, de tekst staat op de planken, zoals in de app. */
 @media (max-width: 899px), (max-aspect-ratio: 1/1) {
@@ -189,8 +187,7 @@ html:not(.is-waiting) .day:not(.is-live) .hero { padding-bottom: 72px; border-to
   .is-live .say { left: var(--gutter); right: var(--gutter); width: auto; max-width: 34rem; bottom: auto; top: calc(var(--fence) + 40px); padding: 0; background: none; color: #fff; }
   .is-live .say::after { display: none; }
   .is-live .say p:not(.say-when) { color: #fff; font-size: 16.5px; line-height: 1.45; }
-  .is-live .say-when { color: #fff; }
-  .is-live .say-time { visibility: hidden; }
+  .is-live .say-when { display: block; color: #fff; }
   .say-title { font-size: clamp(27px, 7.4vw, 44px); }
   .is-live .phone { --pw: min(54vw, 31svh); right: var(--gutter); }
   .is-live .scroll-hint { display: none; }
@@ -198,6 +195,7 @@ html:not(.is-waiting) .day:not(.is-live) .hero { padding-bottom: 72px; border-to
   .hours a { position: relative; width: var(--dot); height: 50px; padding: 0; }
   .hours a::before { content: ""; position: absolute; left: 50%; top: 22px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: rgba(255, 255, 255, .5); }
   .hours a:hover { background: none; }
+  .hour-glide { display: none; }
   .hour-pin { display: block; position: absolute; left: -8px; top: 18px; width: 16px; height: 20px; background: #fff; clip-path: path("M13.66 13.66A8 8 0 1 0 2.34 13.66L8 19.3Z"); pointer-events: none; }
 }
 @media (max-width: 349px) { .is-live .hours { display: none; } }
@@ -208,7 +206,7 @@ html:not(.is-waiting) .day:not(.is-live) .hero { padding-bottom: 72px; border-to
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(36px, 6vw, 96px); align-items: center; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 2vw, 28px); margin-top: clamp(16px, 2vw, 28px); }
 .card { background: var(--card); border-radius: 30px; padding: clamp(22px, 2.8vw, 36px); }
-.card > p, .reach-text > p { color: var(--ink-body); }
+.card > p { color: var(--ink-body); }
 @media (max-width: 899px) { .split, .pair { grid-template-columns: 1fr; } }
 
 /* Binnen. Tijdens de wandeling schuift dit stuk al onder de drempel door in beeld (day.js zet --in). */
@@ -232,9 +230,8 @@ html:not(.is-waiting) .day:not(.is-live) .hero { padding-bottom: 72px; border-to
 .sizes { background: var(--tint); }
 .reach { margin-top: clamp(24px, 3vw, 44px); border-radius: 30px; overflow: hidden; background: var(--card); }
 .reach-pic { width: 100%; height: clamp(230px, 30vw, 400px); background: #A6DBEE; }
-.reach-text { display: grid; grid-template-columns: 1fr 1.35fr; grid-template-areas: "h o" "p o"; gap: 0 clamp(24px, 4vw, 64px); padding: clamp(22px, 2.8vw, 36px); }
-.reach-text .h3 { grid-area: h; } .reach-text > p { grid-area: p; }
-.reach-opts { grid-area: o; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; align-self: center; }
+.reach-text { padding: clamp(16px, 2vw, 24px); }
+.reach-opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 .reach-opt { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 6px 12px; border-radius: 22px; background: var(--paper); text-align: center; cursor: pointer; transition: background-color var(--t2) linear, color var(--t2) linear; }
 .reach-opt canvas { width: 60px; height: 60px; border-radius: 18px; margin-bottom: 8px; transition: transform var(--t3) var(--pop); }
 .reach-opt:hover canvas { transform: scale(1.06); }
@@ -244,7 +241,6 @@ html:not(.is-waiting) .day:not(.is-live) .hero { padding-bottom: 72px; border-to
 .reach-opt:has(:checked) { background: var(--teal); color: #fff; }
 .reach-opt:has(:checked) .reach-km { color: #fff; }
 .reach-opt:has(:focus-visible), .hood-chip:has(:focus-visible) { outline: 3px solid var(--teal); outline-offset: 3px; }
-@media (max-width: 899px) { .reach-text { grid-template-columns: 1fr; grid-template-areas: "h" "p" "o"; } .reach-opts { margin-top: 20px; } }
 @media (max-width: 520px) { .reach-opts { grid-template-columns: 1fr 1fr; } }
 
 .hoods { margin-bottom: 26px; }
@@ -252,7 +248,7 @@ html:not(.is-waiting) .day:not(.is-live) .hero { padding-bottom: 72px; border-to
 .hood-chip { position: relative; display: inline-flex; align-items: center; gap: 9px; min-height: 52px; padding: 5px 16px 5px 6px; border-radius: 26px; background: var(--paper); font-weight: 600; font-size: 15px; cursor: pointer; transition: background-color var(--t2) linear; }
 .hood-chip canvas { width: 42px; height: 42px; border-radius: 21px; }
 .hood-chip:has(:checked) { background: var(--teal); color: #fff; }
-.hood-line { min-height: 3em; margin-top: 16px; color: var(--ink-body); }
+.hood-line { min-height: 1.6em; margin-top: 16px; color: var(--ink-body); }
 .hl { display: none; }
 .hoods:has([value="alles"]:checked) .hl-alles, .hoods:has([value="a"]:checked) .hl-a, .hoods:has([value="b"]:checked) .hl-b, .hoods:has([value="c"]:checked) .hl-c { display: inline; }
 
@@ -272,8 +268,7 @@ html:not(.is-waiting) .day:not(.is-live) .hero { padding-bottom: 72px; border-to
 .plate { margin: clamp(22px, 2.6vw, 34px) 0 clamp(24px, 3vw, 40px); padding: clamp(18px, 2vw, 28px); border-radius: 18px; background: var(--teal); box-shadow: inset 0 0 0 5px var(--teal), inset 0 0 0 7.5px rgba(255, 255, 255, .85); }
 .plate .search { margin-top: 0; max-width: none; padding: 6px; }
 .plate .search input { background: #fff; }
-.count { display: flex; align-items: baseline; gap: 14px; color: var(--ink-meta); font-size: 15px; line-height: 1.45; max-width: 34em; }
-.count-num { font: 800 clamp(32px, 3vw, 46px)/1 var(--display); color: var(--ink); letter-spacing: -.02em; }
+.count { color: var(--ink-body); font-size: 16px; line-height: 1.45; max-width: 34em; }
 @media (max-width: 899px) { .land-grid { grid-template-columns: 1fr; } .land-text { order: -1; } .land-map { width: min(100%, 30rem); margin-inline: auto; } }
 
 /* Reageren: de kaart is de schutting, de buren kijken eroverheen */
@@ -349,7 +344,6 @@ html:not(.is-waiting) .day:not(.is-live) .hero { padding-bottom: 72px; border-to
 .finale-text { text-align: center; padding: clamp(18px, 3vw, 44px) 0 clamp(56px, 7vw, 96px); }
 .finale-text .h2 { font-size: clamp(52px, 8.4vw, 124px); letter-spacing: -.03em; margin-bottom: .16em; }
 .finale-text .sub { color: #fff; margin: 0 auto 28px; }
-.live-line { min-height: 1.5em; margin: 28px auto 0; color: #fff; font-weight: 600; }
 .foot { padding: 34px 0 44px; font-size: 15px; background: rgba(1, 43, 41, .42); }
 .foot-grid { display: grid; gap: 22px; }
 .foot nav { display: flex; flex-wrap: wrap; gap: 6px 26px; }
@@ -368,14 +362,13 @@ html:not(.is-waiting) .day:not(.is-live) .hero { padding-bottom: 72px; border-to
 .is-still .stage { position: relative; height: auto; overflow: visible; background: none; padding-top: var(--hero-h, 100svh); }
 .is-still .street, .is-still .near { inset: 0 0 auto; height: var(--hero-h, 100svh); }
 .is-still .hero { height: auto; opacity: 1; }
-.is-still .scroll-hint, .is-still .hours, .is-still .clock-now { display: none; }
+.is-still .scroll-hint, .is-still .hours { display: none; }
 .is-still .stop { position: relative; isolation: isolate; display: flex; justify-content: space-between; align-items: center; gap: 40px; min-height: 46rem; padding: 64px max(var(--gutter), calc(50% - 590px)) 84px; overflow: hidden; background: #A6DBEE; }
 .is-still .stop-pic { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; }
 .is-still .say { position: relative; inset: auto; width: min(27rem, 100%); padding: 26px 30px 28px; background: var(--card); color: var(--ink); opacity: 1; }
 .is-still .say::after { display: none; }
 .is-still .say p:not(.say-when) { color: var(--ink-body); }
-.is-still .say-when { color: var(--teal); }
-.is-still .say-time { visibility: visible; background: var(--teal); color: #fff; }
+.is-still .say-when { display: block; color: var(--teal); }
 .is-still .phone { position: relative; inset: auto; --pw: 300px; }
 @media (max-width: 899px) { .is-still .stop { flex-direction: column; justify-content: flex-start; padding: 36px var(--gutter) 90px; } .is-still .phone { --pw: 264px; } .is-still .stop-home { min-height: 36rem; } }
 

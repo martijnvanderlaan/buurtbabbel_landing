@@ -8,8 +8,8 @@
 document.documentElement.classList.add("js", "is-waiting");
 setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
 </script>
-<title>BuurtBabbel | Wat er speelt bij jou om de hoek</title>
-<meta name="description" content="Events, nieuws en wat de gemeente van plan is, bij jou om de hoek. Gratis en zonder account, voor iPhone en Android.">
+<title>BuurtBabbel | Activiteiten en nieuws uit je buurt</title>
+<meta name="description" content="Gratis app met activiteiten, nieuws en plannen van de gemeente uit jouw buurt. Zonder account, voor iPhone en Android.">
 <link rel="canonical" href="https://buurtbabbel.app/">
 <!-- Bewijst aan Google Search Console dat deze site van ons is. Weghalen = geen cijfers uit Google meer. -->
 <meta name="google-site-verification" content="pyb14S_v_PN4MJ3DpM8H43PynOdE1y4OdEXDzTtbkrY">
@@ -23,8 +23,8 @@ setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
 <meta property="og:locale" content="nl_NL">
 <meta property="og:site_name" content="BuurtBabbel">
 <meta property="og:url" content="https://buurtbabbel.app/">
-<meta property="og:title" content="BuurtBabbel | Wat er speelt bij jou om de hoek">
-<meta property="og:description" content="Events, nieuws en wat de gemeente van plan is, bij jou om de hoek. Gratis en zonder account.">
+<meta property="og:title" content="BuurtBabbel | Activiteiten en nieuws uit je buurt">
+<meta property="og:description" content="Gratis app met activiteiten, nieuws en plannen van de gemeente uit jouw buurt. Zonder account.">
 <meta property="og:image" content="https://buurtbabbel.app/og-image.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
@@ -34,11 +34,11 @@ setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
 
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/home/home.css?v=20d36808f8">
+<link rel="stylesheet" href="/assets/home/home.css?v=aa8667aa60">
 <link rel="stylesheet" href="/assets/weekoverzicht/form.css?v=a7cae1055f">
 <link rel="stylesheet" href="/assets/places/search.css?v=0cfdf06674">
 <link rel="preload" href="/assets/street/street.json?v=9808ad28cb" as="fetch" type="application/json" crossorigin>
-<script type="module" src="/assets/home/home.js?v=b1067618f3"></script>
+<script type="module" src="/assets/home/home.js?v=74fde17877"></script>
 <script type="module" src="/assets/weekoverzicht/signup.js?v=6d5689d3ad"></script>
 <script src="/assets/places/places.js?v=a6af6563d4" defer></script>
 
@@ -46,7 +46,7 @@ setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
 {"@context":"https://schema.org","@graph":[
 {"@type":"Organization","@id":"https://buurtbabbel.app/#org","name":"BuurtBabbel","url":"https://buurtbabbel.app/","logo":"https://buurtbabbel.app/app-icon.png"},
 {"@type":"WebSite","@id":"https://buurtbabbel.app/#website","name":"BuurtBabbel","alternateName":"buurtbabbel.app","url":"https://buurtbabbel.app/","inLanguage":"nl","publisher":{"@id":"https://buurtbabbel.app/#org"}},
-{"@type":"MobileApplication","name":"BuurtBabbel","operatingSystem":"iOS, Android","applicationCategory":"LifestyleApplication","inLanguage":"nl","description":"Events, nieuws en wat de gemeente van plan is, bij jou om de hoek.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"publisher":{"@id":"https://buurtbabbel.app/#org"},"downloadUrl":["https://apps.apple.com/app/id6785822711","https://play.google.com/store/apps/details?id=app.buurtbabbel.buurtbabbel"]}
+{"@type":"MobileApplication","name":"BuurtBabbel","operatingSystem":"iOS, Android","applicationCategory":"LifestyleApplication","inLanguage":"nl","description":"App met activiteiten, nieuws en plannen van de gemeente uit jouw buurt.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"publisher":{"@id":"https://buurtbabbel.app/#org"},"downloadUrl":["https://apps.apple.com/app/id6785822711","https://play.google.com/store/apps/details?id=app.buurtbabbel.buurtbabbel"]}
 ]}
 </script>
 <script type="application/json" id="bb-data">{"page":"home","posthogKey":"phc_t4n24ihnpAisjjniwUQ6CgUPYaKo7XC8wq4tEny8yikF"}</script>
@@ -67,7 +67,6 @@ setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
   <nav class="bar-nav" aria-label="Menu">
     <a href="/in-de-buurt" data-cta="nav_buurt">Jouw buurt</a>
     <a href="#app">De app</a>
-    <a href="#om-de-hoek">Om de hoek</a>
     <a href="#vragen">Vragen</a>
   </nav>
   <div class="bar-actions">
@@ -88,17 +87,17 @@ setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
     <canvas class="street" aria-hidden="true"></canvas>
     <canvas class="near" aria-hidden="true"></canvas>
 
-    <button class="gossip" type="button"><span>Heb je het al gehoord?</span><span class="vh"> Tik voor een andere buur.</span></button>
+    <button class="gossip" type="button"><span>Woensdag is er een buurtmaaltijd.</span><span class="vh"> Tik voor nog een voorbeeld.</span></button>
     <p class="gossip-aloud vh" aria-live="polite"></p>
 
     <div class="hero" data-scene="hero">
       <div class="hero-text">
         <h1 id="hero-title" class="hero-title">Wat speelt er bij&nbsp;jou om de hoek?</h1>
-        <p class="lead">Events, nieuws en wat de gemeente van plan is. Gratis en zonder account.</p>
+        <p class="lead">Een gratis app met activiteiten, nieuws en plannen van de gemeente uit jouw buurt. Zonder account.</p>
         <div class="ctas" data-ctas>
           <a class="store" data-store="ios" data-cta="hero" href="https://apps.apple.com/app/apple-store/id6785822711?pt=122156765&amp;ct=home-hero&amp;mt=8"><span class="store-small">Download in de</span><span class="store-big">App Store</span></a>
           <a class="store" data-store="android" data-cta="hero" href="https://play.google.com/store/apps/details?id=app.buurtbabbel.buurtbabbel&amp;referrer=utm_source%3Dwebsite%26utm_medium%3Dhome%26utm_campaign%3Dhome-hero"><span class="store-small">Ontdek het op</span><span class="store-big">Google Play</span></a>
-          <a class="hero-look" href="/in-de-buurt" data-cta="hero_buurt">Of kijk eerst in je buurt</a>
+          <a class="hero-look" href="/in-de-buurt" data-cta="hero_buurt">Bekijk je buurt zonder app</a>
         </div>
       </div>
       <a class="notice-qr" href="/download?utm_source=website&amp;utm_medium=qr&amp;utm_campaign=home-qr" data-cta="hero_qr">
@@ -110,12 +109,12 @@ setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
     <article class="stop" id="stop-vandaag" data-stop="vandaag" data-scene="app_vandaag">
       <span class="anchor" id="app" data-anchor="vandaag"></span>
       <div class="say">
-        <p class="say-when"><span class="say-time">09:41</span> Vandaag</p>
-        <h2 class="say-title">Wat er vandaag speelt</h2>
-        <p>Elke ochtend staat klaar wat er te doen is in je buurt, dichtbij eerst. Tik op <b>Ik ga</b> en je krijgt de avond ervoor een herinnering. Probeer het maar op de telefoon.</p>
+        <p class="say-when">Vandaag</p>
+        <h2 class="say-title">Zie wat er vandaag te doen is</h2>
+        <p>Wat dichtbij is, staat bovenaan. Tik op <b>Ik ga</b> en je krijgt de avond ervoor een herinnering.</p>
       </div>
       <figure class="phone" data-phone="vandaag">
-        <img class="phone-shot" src="/assets/home/app/vandaag.webp?v=cbd0002248" width="720" height="1565" alt="De app om 09:41, scherm Vandaag in Middelland. Boven de schutting vragen de buren: Heb je het al gehoord? Eronder staat Wandelen van Zonsopgang tot Zonsondergang in de Spoortuin, met de knoppen Ik ga en Delen." loading="lazy" decoding="async">
+        <img class="phone-shot" src="/assets/home/app/vandaag.webp?v=cbd0002248" width="720" height="1565" alt="Het scherm Vandaag in de app. Bovenaan staat Wandelen van Zonsopgang tot Zonsondergang in de Spoortuin, met de knoppen Ik ga en Delen." loading="lazy" decoding="async">
         <span class="phone-top" aria-hidden="true"><b>09:41</b><i></i><span class="phone-signs"></span></span><button class="phone-go" type="button" aria-pressed="false" data-ik-ga><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span>Ik ga</span></button>
       </figure>
     </article>
@@ -123,12 +122,12 @@ setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
     <article class="stop" id="stop-om-de-hoek" data-stop="om-de-hoek" data-scene="app_om_de_hoek">
       <span class="anchor" id="om-de-hoek" data-anchor="om-de-hoek"></span>
       <div class="say">
-        <p class="say-when"><span class="say-time">11:00</span> Om de hoek</p>
-        <h2 class="say-title">De gemeente, binnen 500 meter</h2>
-        <p>Vergunningen, besluiten en verkeersplannen uit het Gemeenteblad, in gewone taal. Met de afstand erbij, en tot wanneer je kunt reageren.</p>
+        <p class="say-when">Gemeente</p>
+        <h2 class="say-title">Lees wat de gemeente van plan is</h2>
+        <p>Vergunningen en besluiten binnen 500 meter, in gewone taal. Je ziet erbij tot wanneer je kunt reageren.</p>
       </div>
       <figure class="phone" data-phone="om-de-hoek">
-        <img class="phone-shot" src="/assets/home/app/om-de-hoek.webp?v=d003f87f2d" width="720" height="1565" alt="De app om 11:00, scherm Om de hoek: 16 dingen binnen 500 meter van Middelland, zoals een terras op 250 meter en bomen kappen op 400 meter." loading="lazy" decoding="async">
+        <img class="phone-shot" src="/assets/home/app/om-de-hoek.webp?v=d003f87f2d" width="720" height="1565" alt="Het scherm Om de hoek in de app: 16 plannen en besluiten binnen 500 meter van Middelland, zoals een terras op 250 meter en bomen kappen op 400 meter." loading="lazy" decoding="async">
         <span class="phone-top" aria-hidden="true"><b>11:00</b><i></i><span class="phone-signs"></span></span>
       </figure>
     </article>
@@ -136,12 +135,12 @@ setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
     <article class="stop" id="stop-agenda" data-stop="agenda" data-scene="app_weekend">
       <span class="anchor" id="in-de-agenda" data-anchor="agenda"></span>
       <div class="say">
-        <p class="say-when"><span class="say-time">14:00</span> Agenda</p>
-        <h2 class="say-title">Van buurtborrel tot concert</h2>
-        <p>Kies een dag, of meteen het hele weekend. Muziek, kinderen, sport of markt. Is er in je buurt genoeg te doen, dan krijg je op donderdagavond een tip voor het weekend.</p>
+        <p class="say-when">Agenda</p>
+        <h2 class="say-title">Kies een dag of het hele weekend</h2>
+        <p>Van muziek en markten tot sport en kinderactiviteiten. Is er genoeg te doen, dan krijg je op donderdagavond een tip voor het weekend.</p>
       </div>
       <figure class="phone" data-phone="agenda">
-        <img class="phone-shot" src="/assets/home/app/agenda.webp?v=e340fbe4c5" width="720" height="1565" alt="De app om 14:00, scherm Agenda: zeven dagen om uit te kiezen, met per dag wat er te doen is." loading="lazy" decoding="async">
+        <img class="phone-shot" src="/assets/home/app/agenda.webp?v=e340fbe4c5" width="720" height="1565" alt="Het scherm Agenda in de app: zeven dagen om uit te kiezen, met per dag wat er te doen is." loading="lazy" decoding="async">
         <span class="phone-top" aria-hidden="true"><b>14:00</b><i></i><span class="phone-signs"></span></span>
       </figure>
     </article>
@@ -149,12 +148,12 @@ setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
     <article class="stop" id="stop-nieuws" data-stop="nieuws" data-scene="app_nieuws">
       <span class="anchor" id="in-het-nieuws" data-anchor="nieuws"></span>
       <div class="say">
-        <p class="say-when"><span class="say-time">16:00</span> Nieuws</p>
-        <h2 class="say-title">Nieuws van om de hoek</h2>
-        <p>Van de gemeente, de lokale omroep, de wijkraad en de buurtkrant. Kort samengevat, met de bron erbij. In Middelland kwam het op 15 december van 83 verschillende bronnen.</p>
+        <p class="say-when">Nieuws</p>
+        <h2 class="say-title">Lees het nieuws uit je buurt</h2>
+        <p>Van de gemeente, de lokale omroep en de buurtkrant. Kort samengevat, met een link naar het hele bericht.</p>
       </div>
       <figure class="phone" data-phone="nieuws">
-        <img class="phone-shot" src="/assets/home/app/nieuws.webp?v=329ece4ec0" width="720" height="1565" alt="De app om 16:00, scherm Nieuws: berichten uit de buurt met onderwerp, afstand en bron." loading="lazy" decoding="async">
+        <img class="phone-shot" src="/assets/home/app/nieuws.webp?v=329ece4ec0" width="720" height="1565" alt="Het scherm Nieuws in de app: berichten uit de buurt met onderwerp, plek en bron." loading="lazy" decoding="async">
         <span class="phone-top" aria-hidden="true"><b>16:00</b><i></i><span class="phone-signs"></span></span>
       </figure>
     </article>
@@ -162,12 +161,12 @@ setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
     <article class="stop" id="stop-afval" data-stop="afval" data-scene="app_afval">
       <span class="anchor" id="afval" data-anchor="afval"></span>
       <div class="say">
-        <p class="say-when"><span class="say-time">19:00</span> Afvalkalender</p>
-        <h2 class="say-title">Morgen: gft</h2>
-        <p>Stel één keer in hoe je afval weggaat: de bak aan de straat, de container om de hoek of grofvuil op afspraak. De avond ervoor of &rsquo;s ochtends krijg je een seintje. Je adres is niet nodig.</p>
+        <p class="say-when">Afval</p>
+        <h2 class="say-title">Krijg een seintje voor je afval</h2>
+        <p>Stel één keer in wanneer je afval wordt opgehaald. De avond ervoor of &rsquo;s ochtends krijg je een melding. Je adres is niet nodig.</p>
       </div>
       <figure class="phone" data-phone="afval">
-        <img class="phone-shot" src="/assets/home/app/afval.webp?v=2b97659696" width="720" height="1565" alt="De app om 19:00. Op Vandaag staat: Morgen, woensdag, gft aan de straat." loading="lazy" decoding="async">
+        <img class="phone-shot" src="/assets/home/app/afval.webp?v=2b97659696" width="720" height="1565" alt="Het scherm Vandaag op dinsdagavond: Morgen, woensdag, gft aan de straat." loading="lazy" decoding="async">
         <span class="phone-top" aria-hidden="true"><b>19:00</b><i></i><span class="phone-signs"></span></span>
         <span class="push" role="img" aria-label="Voorbeeld van een melding van BuurtBabbel: Morgen: gft. Zet je afval op tijd aan de straat."><img src="/app-icon.png" width="38" height="38" alt="" decoding="async"><span><b>Morgen: gft</b><span>Zet je afval op tijd aan de straat.</span></span></span>
       </figure>
@@ -176,9 +175,9 @@ setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
     <article class="stop" id="stop-delen" data-stop="delen" data-scene="delen">
       <span class="anchor" id="delen" data-anchor="delen"></span>
       <div class="say">
-        <p class="say-when"><span class="say-time">20:14</span> Delen</p>
-        <h2 class="say-title">Zeg het voort</h2>
-        <p>Een link naar een event opent bij je buren gewoon in de browser, met een duidelijke kaart in de chat. Hebben ze de app, dan gaat hij meteen naar de goede plek.</p>
+        <p class="say-when">Delen</p>
+        <h2 class="say-title">Stuur het door naar je buren</h2>
+        <p>Zij openen de link gewoon in de browser. De app hebben ze daar niet voor nodig.</p>
       </div>
       <figure class="phone phone-chat" data-phone="delen">
         <span class="phone-top" aria-hidden="true"><b>20:14</b><i></i><span class="phone-signs"></span></span>
@@ -198,24 +197,24 @@ setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
     <article class="stop stop-home" id="stop-huis" data-stop="huis" data-scene="thuis">
       <span class="anchor" id="thuis" data-anchor="huis"></span>
       <div class="say">
-        <p class="say-when"><span class="say-time">22:00</span> Thuis</p>
-        <h2 class="say-title">Binnen is wat van jou is</h2>
-        <p>Je zegt nooit wie je bent. Geen naam, geen account, geen wachtwoord. Kom verder, de deur staat open.</p>
+        <p class="say-when">Beginnen</p>
+        <h2 class="say-title">Je hoeft geen account te maken</h2>
+        <p>Kies je buurt en je kunt beginnen.</p>
       </div>
     </article>
 
-    <nav class="hours" aria-label="De dag door">
-      <a href="#app" data-hour="vandaag"><b>09:41</b> <span>Vandaag</span></a>
-      <a href="#om-de-hoek" data-hour="om-de-hoek"><b>11:00</b> <span>Om de hoek</span></a>
-      <a href="#in-de-agenda" data-hour="agenda"><b>14:00</b> <span>Agenda</span></a>
-      <a href="#in-het-nieuws" data-hour="nieuws"><b>16:00</b> <span>Nieuws</span></a>
-      <a href="#afval" data-hour="afval"><b>19:00</b> <span>Afval</span></a>
-      <a href="#delen" data-hour="delen"><b>20:14</b> <span>Delen</span></a>
-      <a href="#thuis" data-hour="huis"><b>22:00</b> <span>Thuis</span></a>
+    <nav class="hours" aria-label="Wat je met de app kunt">
+      <a href="#app" data-hour="vandaag">Vandaag</a>
+      <a href="#om-de-hoek" data-hour="om-de-hoek">Gemeente</a>
+      <a href="#in-de-agenda" data-hour="agenda">Agenda</a>
+      <a href="#in-het-nieuws" data-hour="nieuws">Nieuws</a>
+      <a href="#afval" data-hour="afval">Afval</a>
+      <a href="#delen" data-hour="delen">Delen</a>
+      <a href="#thuis" data-hour="huis">Beginnen</a>
+      <span class="hour-glide" aria-hidden="true"></span>
       <i class="hour-pin" aria-hidden="true"></i>
     </nav>
-    <p class="clock-now" aria-hidden="true">09:41</p>
-    <p class="scroll-hint" aria-hidden="true"><span>Kijk over de schutting</span><i></i></p>
+    <p class="scroll-hint" aria-hidden="true"><span>Zo werkt de app</span><i></i></p>
   </div>
 </section>
 
@@ -223,15 +222,13 @@ setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
 <section class="band inside" id="anoniem" aria-labelledby="dot-title" data-scene="anoniem">
   <div class="wrap split">
     <div class="split-text">
-      <p class="eyebrow">Binnen</p>
-      <h2 class="h2" id="dot-title">Jij blijft een stip</h2>
-      <p class="sub">Je kiest een buurt en de app maakt een anoniem nummer aan. Meer is er niet nodig, ook geen e&#8209;mailadres. Daaronder bewaren we alleen wat je zelf instelt, zoals je buurten en je plannen. Stoppen? Dan wis je alles in één keer, in de app.</p>
-      <p class="sub">Wij maken zelf geen nieuws. Alles komt uit openbare bronnen: agenda&rsquo;s van buurthuizen en podia, lokale media en de gemeente. De app vat het kort samen en zet de bron erbij.</p>
+      <h2 class="h2" id="dot-title">We vragen niet wie je bent</h2>
+      <p class="sub">Geen naam, geen e&#8209;mailadres en geen wachtwoord. De app bewaart alleen wat je zelf instelt, zoals je buurten en je plannen. We verkopen niets door, en je wist alles in één keer in de app. Meer staat in het <a class="link" href="/privacy">privacybeleid</a>.</p>
     </div>
     <div class="house" data-house>
       <canvas class="house-pic" aria-hidden="true"></canvas>
       <fieldset class="house-doors">
-        <legend>Dit is jouw huis in de app. Welke kleur krijgt de deur?</legend>
+        <legend>Kies de kleur van je voordeur, net als in de app.</legend>
         <div class="paints">
           <label class="paint" style="--c:#0B7670"><input type="radio" name="deur" value="#0B7670" checked><span class="vh">Zeegroen</span></label><label class="paint" style="--c:#2F5FA8"><input type="radio" name="deur" value="#2F5FA8"><span class="vh">Blauw</span></label><label class="paint" style="--c:#B8413A"><input type="radio" name="deur" value="#B8413A"><span class="vh">Rood</span></label><label class="paint" style="--c:#F2B632"><input type="radio" name="deur" value="#F2B632"><span class="vh">Geel</span></label><label class="paint" style="--c:#3F6B3A"><input type="radio" name="deur" value="#3F6B3A"><span class="vh">Groen</span></label><label class="paint" style="--c:#8A6BB8"><input type="radio" name="deur" value="#8A6BB8"><span class="vh">Paars</span></label><label class="paint" style="--c:#E98A6B"><input type="radio" name="deur" value="#E98A6B"><span class="vh">Zalm</span></label><label class="paint" style="--c:#33373D"><input type="radio" name="deur" value="#33373D"><span class="vh">Zwart</span></label>
         </div>
@@ -243,12 +240,11 @@ setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
 <!-- Op jouw maat: bereik, buurten, agenda -->
 <section class="band sizes" id="nieuw" aria-labelledby="new-title" data-scene="nieuw">
   <div class="wrap">
-    <h2 class="h2" id="new-title">Je buurt, op jouw maat</h2>
+    <h2 class="h2" id="new-title">Kies hoe ver je wilt kijken</h2>
+    <p class="sub">Alleen je eigen buurt, of ook wat er in je stad of regio te doen is. Is het rustig, dan zie je ook wat er net buiten je gebied is.</p>
     <div class="reach" data-reach>
       <canvas class="reach-pic" aria-hidden="true"></canvas>
       <div class="reach-text">
-        <h3 class="h3">Kies hoe ver je buurt reikt</h3>
-        <p>Je eigen buurt, fietsafstand, je stad of je regio. Bij elke stap zie je hoeveel er deze week speelt. Is het rustig, dan zie je wat er net buiten gebeurt.</p>
         <fieldset class="reach-opts">
           <legend class="vh">Kies een bereik om te zien hoe het werkt</legend>
           <label class="reach-opt"><input type="radio" name="reach" value="1"><canvas data-tile="walk" width="88" height="88" aria-hidden="true"></canvas><span class="reach-name">Mijn buurt</span><span class="reach-km">1 km</span></label>
@@ -268,18 +264,18 @@ setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
             <label class="hood-chip"><input type="radio" name="hood" value="b"><canvas data-tile="door2" width="112" height="112" aria-hidden="true"></canvas><span>Oud-Charlois</span></label>
             <label class="hood-chip"><input type="radio" name="hood" value="c"><canvas data-tile="door3" width="112" height="112" aria-hidden="true"></canvas><span>Lombok</span></label>
           </fieldset>
-          <p class="hood-line"><span class="hl hl-alles">Je ziet wat er speelt in al je buurten, door elkaar.</span><span class="hl hl-a">Je ziet alleen Middelland.</span><span class="hl hl-b">Je ziet alleen Oud-Charlois.</span><span class="hl hl-c">Je ziet alleen Lombok.</span></p>
+          <p class="hood-line"><span class="hl hl-alles">Je ziet al je buurten door elkaar.</span><span class="hl hl-a">Je ziet alleen Middelland.</span><span class="hl hl-b">Je ziet alleen Oud-Charlois.</span><span class="hl hl-c">Je ziet alleen Lombok.</span></p>
         </div>
-        <h3 class="h3">Al je buurten samen</h3>
-        <p>Volg ook de buurt van je werk, je ouders of je sportclub. Elke buurt heeft een eigen voordeur. Je ziet ze samen in één overzicht, of je kiest er één.</p>
+        <h3 class="h3">Volg meer buurten</h3>
+        <p>Bijvoorbeeld de buurt van je werk of je ouders. Je ziet ze samen, of één tegelijk.</p>
       </article>
       <article class="card">
         <div class="leaves" aria-hidden="true">
           <span class="leaf"><i>WO</i><b>16</b></span><span class="leaf leaf-2"><i>ZA</i><b>19</b></span><span class="leaf leaf-3"><i>ZO</i><b>20</b></span>
           <span class="cal-apps"><span>Apple Agenda</span><span>Google Agenda</span><span>Outlook</span></span>
         </div>
-        <h3 class="h3">Je plannen in je eigen agenda</h3>
-        <p>Zet een event met één tik in je agenda. Of laat alles waarbij je <b>Ik ga</b> tikte vanzelf in Apple Agenda, Google Agenda of Outlook komen. <a class="link nowrap" href="/agenda" data-cta="agenda_help">Zo werkt het</a></p>
+        <h3 class="h3">Zet het in je eigen agenda</h3>
+        <p>Tik je op <b>Ik ga</b>, dan kan de activiteit vanzelf in Apple Agenda, Google Agenda of Outlook komen. <a class="link nowrap" href="/agenda" data-cta="agenda_help">Zo werkt het</a></p>
       </article>
     </div>
   </div>
@@ -290,8 +286,8 @@ setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
   <div class="wrap land-grid">
     <div class="land-map"><canvas class="map" aria-hidden="true"></canvas></div>
     <div class="land-text">
-      <h2 class="h2" id="look-title">En bij jou?</h2>
-      <p class="sub">Kies je plek. Je ziet meteen wat er te doen is, het nieuws en wat de gemeente van plan is. Daar heb je de app niet voor nodig.</p>
+      <h2 class="h2" id="look-title">Bekijk je buurt zonder app</h2>
+      <p class="sub">Je ziet wat er te doen is, het nieuws en de plannen van de gemeente.</p>
       <div class="plate">
         <form class="search" action="/in-de-buurt" role="search" data-place-search>
       <label for="q">Stad, dorp, wijk of postcode</label>
@@ -304,7 +300,7 @@ setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
       <button class="search-near" type="button" data-near hidden>Gebruik mijn locatie</button>
     </form>
       </div>
-      <p class="count"><b class="count-num">11.921</b> <span>bekendmakingen van 339 gemeenten, van 7 tot en met 13 december. Elke stip op de kaart is er een.</span></p>
+      <p class="count">BuurtBabbel werkt in heel Nederland. Elke stip is een vergunning of besluit van een gemeente, uit één week.</p>
     </div>
   </div>
 </section>
@@ -313,8 +309,8 @@ setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
 <section class="band chatter" id="reageren" aria-labelledby="react-title" data-scene="reageren">
   <div class="wrap split">
     <div class="split-text">
-      <h2 class="h2" id="react-title">Zeg het met een tik</h2>
-      <p class="sub">Geen reacties typen, geen discussies. Met één tik laat je weten wat je ervan vindt, en je ziet hoe de buurt reageert.</p>
+      <h2 class="h2" id="react-title">Reageren zonder discussie</h2>
+      <p class="sub">Met één tik laat je zien wat je ervan vindt. Berichten typen kan niet.</p>
     </div>
     <div class="react-wrap">
       <canvas class="react-pic" aria-hidden="true"></canvas>
@@ -329,7 +325,7 @@ setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
         <button type="button" class="react" aria-pressed="false" data-kind="sad"><span aria-hidden="true">😢</span><span class="react-l">Verdrietig</span><span class="react-n">0</span></button>
         <button type="button" class="react" aria-pressed="false" data-kind="funny"><span aria-hidden="true">😄</span><span class="react-l">Grappig</span><span class="react-n">0</span></button>
       </div>
-        <p class="react-foot" aria-live="polite">Probeer maar. Dit is een voorbeeld: je reactie bewaren we niet.</p>
+        <p class="react-foot" aria-live="polite">Probeer maar, dit is een voorbeeld.</p>
       </div>
     </div>
   </div>
@@ -339,8 +335,7 @@ setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
 <section class="band line" id="reviews" aria-labelledby="reviews-title" data-scene="reviews">
   <canvas class="wash-pic" aria-hidden="true"></canvas>
   <div class="wrap">
-    <h2 class="h2" id="reviews-title">Wat mensen zeggen</h2>
-    <p class="sub">Uit de App Store, allemaal vijf sterren.</p>
+    <h2 class="h2" id="reviews-title">Reviews uit de App Store</h2>
   </div>
   <div class="wash">
     <div class="reviews">
@@ -388,28 +383,20 @@ setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
     <div class="asks-list">
       <div class="faq">
       <details>
-        <summary>Is BuurtBabbel gratis?</summary>
-        <p>Ja. Je downloadt de app gratis voor iPhone of Android en je hebt geen account nodig.</p>
-      </details>
-      <details>
-        <summary>Waar komt alles vandaan?</summary>
-        <p>Uit openbare bronnen: de officiële bekendmakingen van de overheid, de website van je gemeente, regionale en lokale omroepen, en websites uit je buurt, zoals wijkraden, buurtverenigingen, buurtkranten en agenda&rsquo;s van buurthuizen en podia. De app vat elk bericht kort samen en zet de bron erbij, met een link. BuurtBabbel is zelf geen overheidsinstantie.</p>
-      </details>
-      <details>
-        <summary>Mijn buurt is nog stil, wat nu?</summary>
-        <p>Dat kan, zeker buiten de stad. Kies dan een ruimer bereik: fietsafstand (3&nbsp;km), je stad (10&nbsp;km) of je regio (20&nbsp;km). Bij elke stap zie je hoeveel er deze week speelt. Ben je de eerste in je buurt, dan zoeken we automatisch naar lokale bronnen; dat kan even duren. Mis je een bron, dan geef je in de app een tip.</p>
+        <summary>Werkt het ook waar ik woon?</summary>
+        <p>Ja, in heel Nederland. In een dorp of een rustige wijk is er wel minder te zien dan in de stad. Kies dan een groter gebied, zoals fietsafstand (3&nbsp;km) of je regio (20&nbsp;km). Ben je de eerste in je buurt, dan zoeken we automatisch naar lokale bronnen. Dat kan even duren.</p>
       </details>
       <details>
         <summary>Krijg ik veel meldingen?</summary>
-        <p>Nee. Hooguit een paar per week: een tip voor het weekend op donderdagavond, een herinnering voor iets waarop je <b>Ik ga</b> tikte, en af en toe iets belangrijks uit je buurt. Stel je de afvalkalender in, dan krijg je daar een seintje voor. &rsquo;s Nachts nooit. Bij <b>Jij</b> onder Meldingen kies je zelf welke je krijgt.</p>
+        <p>Nee, hooguit een paar per week, en &rsquo;s nachts nooit. Je kiest zelf waarover: een tip voor het weekend, een herinnering voor iets waar je heen gaat, belangrijk nieuws of je afval.</p>
       </details>
       <details>
-        <summary>Wat weten jullie van mij?</summary>
-        <p>Een anoniem nummer en wat je zelf instelt, zoals je buurten, je plannen en je meldingen. Geen naam en geen e-mailadres, en we verkopen niets door. Bij <b>Jij</b> onder Privacy wis je alles in één keer. Alles staat in het <a class="link" href="/privacy">privacybeleid</a>.</p>
+        <summary>Waar komt alles vandaan?</summary>
+        <p>Uit openbare bronnen, zoals de gemeente, lokale omroepen en de agenda&rsquo;s van buurthuizen en podia. De app vat het kort samen en zet de bron erbij, met een link. BuurtBabbel is zelf geen overheidsinstantie.</p>
       </details>
       <details>
-        <summary>Kan ik meer buurten volgen?</summary>
-        <p>Ja. Voeg bijvoorbeeld de buurt van je werk of van je ouders toe. Je ziet ze samen in één overzicht, of je kiest er één.</p>
+        <summary>Er klopt iets niet, of ik mis iets. Wat nu?</summary>
+        <p>Laat het weten in de app, bij <b>Jij</b> onder Meld een idee of probleem. Of mail naar <a class="link" href="mailto:contact@buurtbabbel.app">contact@buurtbabbel.app</a>.</p>
       </details>
     </div>
       <p class="faq-more">Staat je vraag er niet bij? Kijk op <a class="link" href="/support">hulp en contact</a>.</p>
@@ -422,8 +409,8 @@ setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
   <canvas class="finale-street" aria-hidden="true"></canvas>
   <div class="planks">
     <div class="wrap finale-text">
-      <h2 class="h2" id="final-title">Kom erbij</h2>
-      <p class="sub">Gratis en zonder account. Voor iPhone en Android.</p>
+      <h2 class="h2" id="final-title">Download de app</h2>
+      <p class="sub">Gratis, voor iPhone en Android.</p>
       <div class="ctas ctas-center" data-ctas>
         <a class="store" data-store="ios" data-cta="finale" href="https://apps.apple.com/app/apple-store/id6785822711?pt=122156765&amp;ct=home-finale&amp;mt=8"><span class="store-small">Download in de</span><span class="store-big">App Store</span></a>
         <a class="store" data-store="android" data-cta="finale" href="https://play.google.com/store/apps/details?id=app.buurtbabbel.buurtbabbel&amp;referrer=utm_source%3Dwebsite%26utm_medium%3Dhome%26utm_campaign%3Dhome-finale"><span class="store-small">Ontdek het op</span><span class="store-big">Google Play</span></a>
@@ -432,7 +419,6 @@ setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
           <span>Of scan met je telefoon</span>
         </a>
       </div>
-      <p class="live-line" data-live></p>
     </div>
     <footer class="foot">
       <div class="wrap foot-grid">
@@ -445,7 +431,7 @@ setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
         <a href="/kindveiligheid">Kindveiligheid</a>
         <a href="/account-verwijderen">Account verwijderen</a>
       </nav>
-        <p class="foot-sources">Bekendmakingen: Gemeenteblad via overheid.nl (CC-0). Iconen: Lucide (ISC). De schermen komen uit de app, Middelland in Rotterdam, dinsdag 15 december 2026, zonder de kerstberichten.</p>
+        <p class="foot-sources">De schermen op deze pagina zijn voorbeelden uit de app: Middelland in Rotterdam, 15 december 2026.</p>
         <p class="foot-legal">&copy; 2026 · BuurtBabbel is van Thinkaholic, Coolsingel&nbsp;104, 3011&nbsp;AG Rotterdam, KvK&nbsp;65338340</p>
         <button class="motion motion-foot" type="button" aria-pressed="false" data-motion-toggle><span class="motion-label">Beweging uit</span></button>
       </div>

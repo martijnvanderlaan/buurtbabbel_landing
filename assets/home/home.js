@@ -6,14 +6,14 @@
 // assets/street/street.js.
 // Zonder JavaScript, of als de tekeningen niet laden, staat alles als gewone tekst op de pagina.
 
-import { Brush, clamp, lerp, loadStreet, moonAt, paintTile, sunTimes } from "/assets/street/street.js?v=13c1992b19";
-import { day } from "/assets/home/day.js?v=b332bf568c";
+import { Brush, clamp, lerp, loadStreet, paintTile } from "/assets/street/street.js?v=13c1992b19";
+import { day } from "/assets/home/day.js?v=cfad27a328";
 import { followPointer } from "/assets/home/neighbours.js?v=c433e3b55d";
 import { scenes } from "/assets/home/scenes.js?v=e0bc25adec";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const { abs, min, round } = Math;
+const { abs, min } = Math;
 
 const root = document.documentElement;
 const params = new URLSearchParams(location.search);
@@ -83,35 +83,16 @@ const sections = new IntersectionObserver((entries) => {
 }, { threshold: 0.35 });
 for (const el of $$("section.band[data-scene]")) sections.observe(el);
 
-// ---------------------------------------------------------------- wat buren zeggen: alleen wat klopt
-const clock = (date) => date.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Amsterdam" });
-function lines() {
-  const now = new Date(), today = sunTimes(now), tomorrow = new Date(now.getTime() + 864e5), next = sunTimes(tomorrow), week = now.getDay();
-  const said = ["Heb je het al gehoord?"];
-  if (now < today.sunrise) said.push(`Om ${clock(today.sunrise)} komt de zon op.`);
-  else if (now < today.sunset) said.push(`De zon gaat vandaag om ${clock(today.sunset)} onder.`);
-  else said.push(`Morgen komt de zon om ${clock(next.sunrise)} op.`);
-  if (week === 6 || week === 0) said.push("Het is weekend!");
-  else said.push(week === 5 ? "Morgen is het weekend." : `Nog ${6 - week} dagen tot het weekend.`);
-  const away = ((0.5 - moonAt(now).phase + 1) % 1) * 29.53;
-  if (away < 0.6 || away > 28.9) said.push("Vannacht is het volle maan.");
-  else if (away < 7) said.push(round(away) < 2 ? "Morgen is het volle maan." : `Over ${round(away)} dagen is het volle maan.`);
-  const longer = round((next.sunset - next.sunrise - (today.sunset - today.sunrise)) / 6e4);
-  if (longer > 0) said.push(`Morgen is het ${longer === 1 ? "een minuut" : `${longer} minuten`} langer licht.`);
-  said.push("In één week 11.921 bekendmakingen. In heel Nederland!");
-  said.push("Scroll maar, dan lopen we even mee.");
-  return said;
-}
-
-/** De regel onderaan: de straat daar is die van dit moment, en dit is waarom hij er zo uitziet. */
-const liveLine = $("[data-live]");
-function tellNow() {
-  const now = new Date(), { sunrise, sunset } = sunTimes(now), text = `Het is ${clock(now)}. `
-    + (now < sunrise ? `De zon komt om ${clock(sunrise)} op, dus branden de lampen nog. In de app ook.`
-      : now < sunset ? `De zon gaat om ${clock(sunset)} onder. Dan gaan hier de lampen aan, en in de app ook.`
-        : `De zon ging om ${clock(sunset)} onder, dus branden de lampen. In de app ook.`);
-  if (liveLine.textContent !== text) liveLine.textContent = text;
-}
+// ---------------------------------------------------------------- wat buren zeggen
+/** Voorbeelden van wat je in de app tegenkomt, zoals het op 15 december 2026 in Middelland stond. */
+const HEARD = [
+  "Woensdag is er een buurtmaaltijd.",
+  "Er komt een terras op de hoek.",
+  "Zaterdag is er een platenbeurs.",
+  "Ze willen hier bomen kappen.",
+  "Vrijdag is er een quizavond.",
+  "Morgen gft aan de straat.",
+];
 
 // ---------------------------------------------------------------- de voordeur
 let door = $('[name="deur"]:checked')?.value ?? "#0B7670";
@@ -141,9 +122,9 @@ for (const button of $$(".react")) {
       button.classList.remove("is-pop"); void button.offsetWidth; if (!reduced) button.classList.add("is-pop");
     }
     Object.assign(reaction, { kind: on ? button.dataset.kind : "", at: performance.now(), emoji: button.firstElementChild.textContent });
-    reactFoot.textContent = on ? `Jij reageerde met ${$(".react-l", button).textContent}. In de app zien je buren dit als één tik; hier bewaren we hem niet.` : "Probeer maar. Dit is een voorbeeld: je reactie bewaren we niet.";
+    reactFoot.textContent = on ? "In de app zien je buren er één tik bij, zonder je naam." : "Probeer maar, dit is een voorbeeld.";
     wake();
-    // Alleen dat het voorbeeld is geprobeerd, niet welke reactie: de pagina belooft dat we die niet bewaren.
+    // Alleen dat het voorbeeld is geprobeerd, niet welke reactie: die bewaren we niet.
     send("web_demo_tapped", { demo: "reaction", on });
   });
 }
@@ -232,10 +213,9 @@ for (const a of $$('a[href^="#"]')) a.addEventListener("click", (e) => {
 
 setReduced(reduced);
 loadStreet("/assets/street/street.json?v=9808ad28cb").then(async () => {
-  stage = day({ root: daySection, next: $("#anoniem"), lines, door: () => door, seen, still: () => reduced });
+  stage = day({ root: daySection, next: $("#anoniem"), lines: HEARD, door: () => door, seen, still: () => reduced });
   drawn = scenes({ door: () => door, reaction, still: () => reduced, wake });
   root.classList.add("is-drawn");
-  tellNow(); setInterval(tellNow, 3e4);
   await document.fonts.ready;
   relayout();
   for (const canvas of $$("[data-tile]")) { const brush = new Brush(canvas); brush.fit(canvas.width / 2, canvas.height / 2, 3); paintTile(brush, canvas.dataset.tile); }
