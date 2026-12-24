@@ -20,7 +20,8 @@
  * daaronder een vel papier. Staat na de utilities, zodat een pagina zelf alleen zegt wat er anders is. */
 .page { --plank: clamp(50.6px, 15.07vw, 84px); --gutter: clamp(20px, 5vw, 72px); overflow-x: clip; background: #F8F3EB; color: #1F1813; font: 400 17px/1.6 "Figtree", system-ui, sans-serif; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
 .page ::selection { background: #FFE8AE; color: #1F1813; }
-.page :focus-visible { outline: 3px solid #0B7670; outline-offset: 3px; border-radius: 8px; }
+.page :focus-visible { outline: 3px solid #0B7670; outline-offset: 3px; }
+:where(.page a:focus-visible) { border-radius: 8px; }
 .page p, .page li { text-wrap: pretty; }
 .column { width: min(46rem, 100% - 2 * var(--gutter)); margin-inline: auto; }
 

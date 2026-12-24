@@ -53,7 +53,7 @@
     --link: #7ED3C9;
     --mark: #31BFB6;
     --button: #0B7670;
-    --button-over: #0F857E;
+    --button-over: #0E827B;
     --mist: #143B37;
     --tag: #143B37;
     --on-tag: #BFE9E1;
@@ -75,7 +75,7 @@
     --wo-link: #7ED3C9;
     --wo-brand: #31BFB6;
     --wo-button: #0B7670;
-    --wo-button-over: #0F857E;
+    --wo-button-over: #0E827B;
     --wo-wrong: #FFB4AB;
     --wo-sun: #4A3B00;
   }
@@ -234,7 +234,6 @@ a.row-title:focus-visible::after { outline: 3px solid var(--mark); outline-offse
 /* Het weekoverzicht per mail: alleen te zien als aanmelden open is */
 .mail { max-width: 44rem; margin-top: 2.25rem; padding: 0 .5rem; }
 .mail .wo-card { padding-inline: 1.15rem; }
-.mail .wo-button { border-radius: 1.1rem; }
 
 /* Verder kijken en Over deze lijst */
 .onward-block, .about { margin-top: 2.25rem; padding: 0 .5rem; }

@@ -1,5 +1,7 @@
 /* De pagina's onder /weekoverzicht, licht en donker. Velden, knoppen en het aanmeldblok staan in
-   form.css. De kleuren zijn die van de app en van de mail zelf. */
+   form.css. Opbouw en kleuren zijn die van de rest van de site: een balk, een buur die over de schutting
+   leunt, de titel op de planken en daaronder kaarten op papier. De schutting heeft de maten en kleuren
+   van fence() in assets/street/street.js. */
 
 @font-face { font-family: "Gabarito"; font-weight: 800; font-display: swap; src: url("/assets/fonts/Gabarito-ExtraBold.woff2") format("woff2"); }
 @font-face { font-family: "Gabarito"; font-weight: 700; font-display: swap; src: url("/assets/fonts/Gabarito-Bold.woff2") format("woff2"); }
@@ -8,95 +10,132 @@
 @font-face { font-family: "Figtree"; font-weight: 600; font-display: swap; src: url("/assets/fonts/Figtree-SemiBold.woff2") format("woff2"); }
 @font-face { font-family: "Figtree"; font-weight: 700; font-display: swap; src: url("/assets/fonts/Figtree-Bold.woff2") format("woff2"); }
 
+/* De kleuren van het aanmeldblok (--wo-) staan in form.css; hier alleen wat de pagina zelf nodig heeft, en het donker. */
 :root {
   color-scheme: light dark;
-  --wo-ink: #0C1819;
-  --wo-soft: #4A5858;
-  --wo-paper: #F2F5F5;
-  --wo-card: #fff;
-  --wo-line: #E2E6E6;
-  --wo-edge: #758383;
-  --wo-mist: #EAFBF9;
-  --wo-tile: #D5F6F2;
-  --wo-link: #04615C;
-  --wo-brand: #0B7670;
-  --wo-sun: #FFF4CC;
+  --wo-ink: #1F1813;
+  --wo-soft: #67625D;
+  --wo-paper: #F8F3EB;
+  --wo-card: #FFFEFB;
+  --wo-line: #E8E3DA;
+  --wo-mist: #DDEFE4;
+  --wo-link: #0B7670;
+  --wo-button: #0B7670;
+  --on-tile: #07524F;
+  --mark: #0B7670;
+  --foot: #075551;
+  --shade: 0 1px 2px rgba(31, 24, 19, .04), 0 16px 32px -24px rgba(31, 24, 19, .28);
   --display: "Gabarito", "Figtree", system-ui, sans-serif;
   --gutter: clamp(16px, 5vw, 56px);
+  --plank: clamp(50.6px, 15.07vw, 84px);
+  --lid: calc(var(--plank) * .341);   /* het deksel van de schutting, met zijn schaduw */
+  --over: 88px;                       /* zoveel van een kaart ligt nog op de planken */
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --wo-ink: #EFF4F4;
-    --wo-soft: #A9B7B7;
-    --wo-paper: #081010;
-    --wo-card: #141C1C;
-    --wo-line: #262F2F;
-    --wo-edge: #7F8E8E;
-    --wo-mist: #033633;
-    --wo-tile: #024D49;
-    --wo-hair: rgba(120, 216, 208, .22);
-    --wo-link: #78D8D0;
+    --wo-ink: #F5EFE6;
+    --wo-soft: #B1ABA4;
+    --wo-paper: #15110E;
+    --wo-card: #221C18;
+    --wo-line: #37302A;
+    --wo-edge: #8F857A;
+    --wo-mist: #143B37;
+    --wo-hair: rgba(126, 211, 201, .22);
+    --wo-link: #7ED3C9;
     --wo-brand: #31BFB6;
-    --wo-button: #EFF4F4;
-    --wo-button-over: #fff;
-    --wo-on-button: #0C1819;
+    --wo-button-over: #0E827B;
     --wo-wrong: #FFB4AB;
     --wo-sun: #4A3B00;
+    --on-tile: #BFE9E1;
+    --mark: #31BFB6;
+    --foot: #064643;
+    --shade: none;
   }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; scroll-padding-top: 20px; }
-body { margin: 0; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; background: var(--wo-paper); color: var(--wo-ink); font: 400 17px/1.55 "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif; }
+body { margin: 0; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; overflow-x: clip; background: var(--wo-paper); color: var(--wo-ink); font: 400 17px/1.55 "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
 a { color: var(--wo-link); font-weight: 600; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 a:hover { color: var(--wo-ink); }
-:focus-visible { outline: 3px solid #31BFB6; outline-offset: 3px; border-radius: 6px; }
+:focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; }
+:where(a:focus-visible) { border-radius: 6px; }   /* wat zelf ronde hoeken heeft, houdt die */
 [tabindex="-1"]:focus { outline: none; }
 [hidden] { display: none !important; }
 
 .skip { position: absolute; left: 12px; top: -80px; z-index: 5; padding: 12px 16px; border-radius: 12px; background: var(--wo-ink); color: var(--wo-paper); }
 .skip:focus { top: 12px; }
 
-.top, .foot-inner, .wide { width: min(1120px, 100% - 2 * var(--gutter)); margin-inline: auto; }
-.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0 8px; }
-.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--wo-ink); font: 800 23px/1 var(--display); letter-spacing: -.02em; text-decoration: none; }
-.brand svg { display: block; border-radius: 9px; }
-.top nav { display: flex; gap: 22px; font-size: 16px; }
-.top nav a { padding: 8px 0; color: var(--wo-soft); text-decoration: none; }
-.top nav a:hover { color: var(--wo-ink); text-decoration: underline; }
+.foot-inner, .wide { width: min(1120px, 100% - 2 * var(--gutter)); margin-inline: auto; }
+
+/* ---------- de balk, en wie er over de schutting leunt ---------- */
+.band { flex: none; }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: min(1320px, 100% - 20px); min-height: 60px; margin: 10px auto 0; padding: 8px 8px 8px 18px; border-radius: 21px; background: var(--wo-card); }
+.brand { display: inline-flex; align-items: center; min-height: 44px; color: var(--wo-ink); text-decoration: none; }
+.wordmark { display: inline-flex; align-items: baseline; gap: .2em; font: 800 22px/1 var(--display); letter-spacing: -.02em; }
+.wordmark-mark { width: auto; height: .42em; overflow: visible; fill: currentColor; }
+.wordmark-pin { fill: var(--mark); }
+.bar-link { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 16px; border-radius: 14px; color: var(--wo-ink); font-size: 16px; text-decoration: none; }
+@media (hover: hover) { .bar-link:hover { background: var(--wo-paper); } }
+
+/* De onderste 8 van de 116 eenheden van een plaatje liggen op het deksel van de schutting. */
+.fence-top { position: relative; z-index: 1; width: min(1120px, 100% - 2 * var(--gutter)); margin: 0 auto; padding-top: 8px; pointer-events: none; }
+.neighbours { --wide: min(62vw, 280px); display: block; width: var(--wide); margin: 0 0 calc(var(--wide) * -.0345) auto; }
+.neighbours-one { --wide: min(38vw, 168px); margin-bottom: calc(var(--wide) * -.069); }
+.neighbours img { display: block; width: 100%; height: auto; }
+/* Waar het voorbeeld naast de titel staat, met zijn eigen buren, leunen deze boven de titel. */
+@media (min-width: 861px) { [data-page="weekoverzicht"] .neighbours { margin-left: calc(var(--wide) * -.113); } }
+
+/* Dezelfde planken als onder .planks op de andere pagina's: eerst met het deksel en zijn schaduw, dan zonder. */
+.hero-text, .narrow::before { background:
+  linear-gradient(#3C918D, #3C918D) 0 0 / 100% calc(var(--plank) * .059) no-repeat,
+  linear-gradient(#0C7A74, #0C7A74) 0 0 / 100% calc(var(--plank) * .227) no-repeat,
+  linear-gradient(#09645F, #09645F) 0 0 / 100% var(--lid) no-repeat,
+  linear-gradient(90deg, #096A65 calc(var(--plank) * .0136), transparent 0 calc(100% - var(--plank) * .0136), #096A65 0) 50% 0 / var(--plank) 100% repeat-x,
+  #0B736D; }
+.hero::before, .on-planks { background:
+  linear-gradient(90deg, #096A65 calc(var(--plank) * .0136), transparent 0 calc(100% - var(--plank) * .0136), #096A65 0) 50% 0 / var(--plank) 100% repeat-x,
+  #0B736D; }
 
 main { flex: 1; }
 h1, h2, h3 { margin: 0; font-family: var(--display); font-weight: 800; letter-spacing: -.02em; text-wrap: balance; }
-h2 { font-size: clamp(30px, 4vw, 44px); line-height: 1.05; margin-bottom: 14px; }
-.eyebrow { margin: 0 0 14px; color: var(--wo-link); font-size: 13px; font-weight: 700; letter-spacing: .06em; line-height: 1.2; text-transform: uppercase; }
+h2 { font-size: clamp(28px, 3.6vw, 40px); line-height: 1.08; margin-bottom: 14px; }
 .lead { margin: 0; max-width: 34em; color: var(--wo-soft); font-size: clamp(17px, 1.5vw, 19px); text-wrap: pretty; }
 
 /* ---------- /weekoverzicht: kop, formulier en voorbeeld ---------- */
-.hero { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: 40px clamp(32px, 6vw, 88px); align-items: start; padding: clamp(28px, 6vw, 72px) 0 clamp(56px, 8vw, 104px); }
-.hero h1 { margin-bottom: 18px; font-size: clamp(35px, 4.6vw, 60px); line-height: 1.02; letter-spacing: -.028em; }
+/* De titel staat op de planken, met het voorbeeld ernaast. Het formulier en het voorbeeld lopen door op het papier. */
+.hero { display: grid; grid-template-rows: auto var(--over) 1fr; grid-template-columns: minmax(var(--gutter), 1fr) minmax(0, 560px) clamp(24px, 4vw, 56px) minmax(0, 504px) minmax(var(--gutter), 1fr); padding-bottom: clamp(48px, 7vw, 88px); }
+.hero::before { content: ""; grid-area: 2 / 1 / 3 / -1; }
+.hero-text { display: grid; grid-area: 1 / 1 / 2 / -1; grid-template-columns: inherit; padding: calc(var(--lid) + clamp(22px, 4vw, 44px)) 0 clamp(26px, 3.4vw, 40px); color: #fff; }
+.hero-text > * { grid-column: 2; }
+.hero-text .lead { color: #fff; }
+.eyebrow { margin: 0 0 10px; color: #E6F4EE; font-size: 16px; font-weight: 700; line-height: 1.2; }
+.hero h1 { margin-bottom: 16px; font-size: clamp(34px, 4.3vw, 54px); line-height: 1.03; letter-spacing: -.024em; }
 .hero h1 span { display: block; }
-.hero [data-bb-weekoverzicht] { margin-top: 28px; }
+.hero [data-bb-weekoverzicht] { position: relative; grid-area: 2 / 2 / 4 / 3; align-self: start; }
+.hero .wo-card, .narrow .wo-card { border: 0; box-shadow: var(--shade); }
 /* Het formulier komt pas als de backend zegt dat aanmelden kan. Zo lang houdt een lege kaart zijn plek
    vrij, anders schuift op een telefoon de brief eronder weg terwijl je leest. */
-.hero [data-bb-weekoverzicht]:not(.wo) { min-height: 173px; border: 1px solid var(--wo-line); border-radius: 24px; background: var(--wo-card); }
+.hero [data-bb-weekoverzicht]:not(.wo) { min-height: 173px; border-radius: 24px; background: var(--wo-card); box-shadow: var(--shade); }
 .hero [data-bb-weekoverzicht].wo-long:not(.wo) { min-height: 640px; }
 .hero [data-bb-weekoverzicht]:not(.wo) p { margin: 0; padding: 22px; }
 @media (scripting: enabled) {
   .hero [data-bb-weekoverzicht]:not(.wo)::before { content: "Het formulier laadt nog…"; display: block; padding: 22px; color: var(--wo-soft); animation: late 1ms 2s backwards; }
 }
 
-.sample { margin: 0; }
+.sample { position: relative; grid-area: 1 / 4 / 4 / 5; margin: calc(var(--lid) + clamp(22px, 4vw, 44px)) 0 0; }
 .sample figcaption { margin: 14px 4px 0; color: var(--wo-soft); font-size: 15px; line-height: 1.45; }
-.inbox { display: grid; grid-template-columns: 44px 1fr auto; gap: 0 12px; align-items: center; margin-bottom: 12px; padding: 14px 18px 14px 14px; border: 1px solid var(--wo-line); border-radius: 20px; background: var(--wo-card); font-size: 15px; line-height: 1.35; }
+.inbox { display: grid; grid-template-columns: 44px 1fr auto; gap: 0 12px; align-items: center; margin-bottom: 12px; padding: 14px 18px 14px 14px; border-radius: 24px; background: var(--wo-card); box-shadow: var(--shade); font-size: 15px; line-height: 1.35; }
 .inbox svg { grid-row: 1 / span 2; border-radius: 50%; }
 .inbox p { margin: 0; min-width: 0; }
 .inbox-from { font-weight: 700; }
 .inbox-when { color: var(--wo-soft); }
 .inbox-subject { grid-column: 2 / -1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.letter { position: relative; max-height: 640px; overflow: hidden; border-radius: 20px; background: var(--wo-card); box-shadow: 0 30px 60px -44px rgba(3, 54, 51, .55); }
+.letter { position: relative; max-height: 640px; overflow: hidden; border-radius: 24px; background: var(--wo-card); box-shadow: var(--shade); }
+.letter-street { display: block; width: 100%; height: auto; }   /* zoals boven de echte mail: de band eronder is de rest van de schutting */
 .letter::after { content: ""; position: absolute; inset: auto 0 0; height: 150px; background: linear-gradient(transparent, var(--wo-paper) 94%); }
-.letter-head { padding: 24px 24px 22px; background: #0B7670; color: #fff; }
+.letter-head { padding: 18px 24px 22px; background: #0B7670; color: #fff; }
 .letter-head p { margin: 0; font-size: 15px; line-height: 1.45; }
 .whole { white-space: nowrap; }
 .letter-head .letter-title { margin-bottom: 6px; font: 800 26px/1.12 var(--display); letter-spacing: -.015em; }
@@ -109,11 +148,11 @@ h2 { font-size: clamp(30px, 4vw, 44px); line-height: 1.05; margin-bottom: 14px; 
 .letter li strong { display: block; color: var(--wo-link); font-size: 16px; font-weight: 700; line-height: 1.3; }
 
 /* Het blokje van de mail: een getal met een woord eronder. */
-.tile { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 50px; height: 50px; border-radius: 13px; background: var(--wo-tile); color: var(--wo-link); font: 800 20px/1 var(--display); }
+.tile { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 50px; height: 50px; border-radius: 13px; background: var(--wo-mist); color: var(--on-tile); font: 800 20px/1 var(--display); }
 .tile small { margin-top: 3px; font: 700 12px/1 "Figtree", system-ui, sans-serif; }
 
 /* ---------- /weekoverzicht: uitleg ---------- */
-.part { padding: clamp(56px, 8vw, 100px) 0; }
+.part { padding: clamp(48px, 7vw, 88px) 0; }
 .part-card { background: var(--wo-card); }
 .rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px clamp(28px, 5vw, 72px); margin: 40px 0 0; padding: 0; list-style: none; }
 .rules li { display: grid; grid-template-columns: 64px 1fr; gap: 18px; }
@@ -122,18 +161,18 @@ h2 { font-size: clamp(30px, 4vw, 44px); line-height: 1.05; margin-bottom: 14px; 
 .rules h3 { margin: 2px 0 4px; font-size: 21px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
 .rules p, .part p { max-width: 38em; text-wrap: pretty; }
 .rules p { margin: 0; color: var(--wo-soft); }
-.aside { margin: 40px 0 0; padding: 20px 24px; border-radius: 20px; background: var(--wo-mist); }
+.aside { margin: 40px 0 0; padding: 20px 24px; border-radius: 24px; background: var(--wo-mist); }
 .aside p { margin: 0; max-width: 60em; }
 .aside p + p { margin-top: 10px; }
 
 .split { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 28px clamp(32px, 6vw, 88px); align-items: start; }
 .split .lead + .lead { margin-top: 14px; }
 .choices { display: grid; gap: 18px; margin: 0; padding: 0; list-style: none; }
-.choices li { padding: 18px 22px 20px; border: 1px solid var(--wo-line); border-radius: 20px; background: var(--wo-card); }
+.choices li { padding: 18px 22px 20px; border-radius: 24px; background: var(--wo-card); box-shadow: var(--shade); }
 .choices h3 { margin-bottom: 10px; font-size: 18px; font-weight: 700; letter-spacing: 0; }
 .choices p { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
 .choices span { padding: 8px 14px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--wo-line); font-size: 16px; font-weight: 600; line-height: 1.25; }
-.choices .is-on { background: var(--wo-tile); box-shadow: none; color: var(--wo-link); }
+.choices .is-on { background: var(--wo-mist); box-shadow: none; color: var(--on-tile); }
 
 .kept { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.45; text-align: left; }
 .kept th, .kept td { padding: 14px 20px 14px 0; border-bottom: 1px solid var(--wo-line); vertical-align: top; }
@@ -151,9 +190,15 @@ h2 { font-size: clamp(30px, 4vw, 44px); line-height: 1.05; margin-bottom: 14px; 
 .questions p { margin: 0 0 20px; max-width: 40em; color: var(--wo-soft); }
 
 /* ---------- de pagina's achter een link in de mail ---------- */
-.narrow { width: min(600px, 100% - 2 * var(--gutter)); margin: clamp(12px, 5vh, 56px) auto 40px; }
+.narrow { padding-bottom: 48px; }
+.fence-top:has(.neighbours-one) { width: min(600px, 100% - 2 * var(--gutter)); }   /* de buur leunt boven de kaart */
+.narrow::before { content: ""; display: block; height: calc(var(--lid) + 24px + var(--over)); margin-bottom: calc(-1 * var(--over)); }
+.narrow > .wo-card, .narrow [data-state="settings"] > :not(.on-planks) { position: relative; width: min(600px, 100% - 2 * var(--gutter)); margin-inline: auto; }
 .narrow h1 { margin-bottom: 12px; font-size: clamp(30px, 6vw, 40px); line-height: 1.06; }
-.narrow [data-state="settings"] > .wo-text { margin-bottom: 22px; }
+/* Bij je instellingen staat de titel zelf op de planken, met de eerste kaart er nog half op. */
+.on-planks { position: relative; padding: 4px max(var(--gutter), 50% - 300px) calc(24px + var(--over)); color: #fff; }
+.on-planks .wo-text { margin: 0; }
+.on-planks + * { margin-top: calc(-1 * var(--over)); }
 /* Wat er staat tot het script er is. Dat duurt meestal een tel: de kaart wacht even, de uitleg langer. */
 .narrow [data-state="loading"], .narrow [data-state="loading"] > .wo-text { animation: late 1ms .4s backwards; }
 .narrow [data-state="loading"] > .wo-text { animation-delay: 3s; }
@@ -161,13 +206,14 @@ h2 { font-size: clamp(30px, 4vw, 44px); line-height: 1.05; margin-bottom: 14px; 
 .narrow h2 { margin: 0 0 6px; font-size: 21px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
 .narrow .wo-card + .wo-card { margin-top: 14px; }
 .narrow .wo-button { margin-top: 8px; }
+.narrow .wo-link { overflow-wrap: anywhere; }
 .stack { display: grid; gap: 10px; }
 .stack .wo-button { margin: 0; }
 .after { margin: 18px 0 0; }
 .rule { margin: 26px 0 22px; border: 0; border-top: 1px solid var(--wo-line); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
 .chips button { min-height: 44px; padding: 10px 16px; border: 0; border-radius: 999px; background: var(--wo-mist); color: var(--wo-ink); font: 600 16px/1.2 "Figtree", system-ui, sans-serif; cursor: pointer; }
-@media (hover: hover) { .chips button:hover { background: var(--wo-tile); } }
+@media (hover: hover) { .chips button:hover { background: var(--wo-line); } }
 
 /* Instellingen: elke groep een kaart. */
 .group { min-width: 0; margin: 0 0 14px; }
@@ -196,17 +242,23 @@ html:has(.save) { scroll-padding-bottom: 160px; }   /* met Tab komt een keuze bo
 .saved { margin: 0; color: var(--wo-link); font-weight: 700; text-wrap: balance; }
 .saved:not(:empty) { margin-bottom: 8px; }
 
-/* ---------- onderaan ---------- */
-.foot { margin-top: auto; padding: 32px 0 40px; border-top: 1px solid var(--wo-line); color: var(--wo-soft); font-size: 15px; line-height: 1.5; }
+/* ---------- onderaan loopt de schutting door, in de schaduw ---------- */
+.foot { margin-top: auto; padding: 30px 0 40px; background: var(--foot); color: #E6F4EE; font-size: 16px; line-height: 1.5; }
 .foot p { margin: 0; }
-.foot nav { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-bottom: 12px; }
-.foot a { color: inherit; }
-.foot a:hover { color: var(--wo-ink); }
+.foot nav { display: flex; flex-wrap: wrap; gap: 4px 26px; margin-bottom: 12px; }
+.foot nav a { padding: 8px 0; }
+.foot a { color: #fff; }
+.foot a:hover { color: #fff; text-decoration-thickness: 2.5px; }
+.foot :focus-visible { outline-color: #FFE8AE; }
 
 @media (max-width: 860px) {
-  .hero, .split, .rules { grid-template-columns: minmax(0, 1fr); }
+  .split, .rules { grid-template-columns: minmax(0, 1fr); }
   .rules { gap: 28px; margin-top: 30px; }
-  .letter { max-height: 520px; }
+  :root { --over: 64px; }
+  .hero { grid-template-rows: auto var(--over) auto auto; grid-template-columns: var(--gutter) minmax(0, 1fr) var(--gutter); }
+  .hero [data-bb-weekoverzicht] { grid-area: 2 / 2 / 4 / 3; align-self: auto; }
+  .sample { grid-area: 4 / 2; margin-top: 32px; }
+  .letter { max-height: 560px; }
 }
 @media (max-width: 560px) {
   .hero [data-bb-weekoverzicht]:not(.wo) { min-height: 240px; }

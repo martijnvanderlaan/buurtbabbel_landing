@@ -136,7 +136,7 @@ const pictures = await page.evaluate(async (forServer) => {
    * De band met de titel eronder is de rest van die schutting, dus daar moet de kleur gelijk zijn. JPEG, want Outlook kent
    * geen WebP, en klein genoeg om met elke mail mee te gaan. Elke week staan er twee anderen.
    */
-  function mail(names, at) {
+  function mail(names, at, kind = "image/jpeg") {
     const tall = 360, edge = 334, k = 1.24, kn = 2.3, canvas = document.createElement("canvas"), brush = new Brush(canvas), date = new Date(at), season = seasonOf(date), light = lightAt(40, season), ground = edge - 48 * k;
     brush.fit(W, tall, 1);
     brush.begin({ light, date, time: 2.4, live: true, spare: Infinity });
@@ -150,7 +150,7 @@ const pictures = await page.evaluate(async (forServer) => {
     const lid = edge + 17;
     for (const paint of [`rgb(${TEAL})`, "rgba(5,72,68,0.34)"]) { brush.ctx.fillStyle = paint; brush.ctx.fillRect(0, lid, W, tall - lid); }
     for (const front of fronts) front?.();
-    return canvas.toDataURL("image/jpeg", 0.84);
+    return canvas.toDataURL(kind, 0.84);
   }
   if (forServer) return {
     ...Object.fromEntries(Object.entries(seasons).flatMap(([season, at]) => pairs.map((names, i) => [`../../../BuurtBabbel.Application/Email/Street/${season}-${i}.jpg`, mail(names, at)]))),
@@ -190,6 +190,9 @@ const pictures = await page.evaluate(async (forServer) => {
     ...Object.fromEntries(pairs.flatMap((names) => both(names.slice(0, 2).join("-"), pair(names), 4.5))),
     // Dwight vertelt en Bep luistert: ze kijken elkaar aan. Bij een uitnodiging zwaait Ella naar jou.
     "og-image.png": street([{ who: "dwight", x: -0.16, looks: [0.8, -0.05], talk: 0.8 }, { who: "bep", x: 0.16, looks: [-0.8, -0.05] }], ["Wat speelt er", "bij jou om de hoek?"]),
+    // Voor /weekoverzicht: het voorbeeld is de mail van donderdag 24 december 2026, met de buren van die week (EmailStreet in de app-repo).
+    "assets/weekoverzicht/straat.webp": mail(pairs[2], seasons.winter, "image/webp"),
+    "assets/weekoverzicht/delen.png": street([{ who: "mei", x: -0.16, looks: [0.8, -0.05] }, { who: "ruud", x: 0.16, looks: [-0.8, -0.05], talk: 0.8 }], ["Op vrijdag in je mail:", "wat er speelt in je buurt"]),
     "assets/share/uitnodiging.png": street([{ who: "ella", x: 0.03, looks: [0, 0.05], wave: 0.5, talk: 0.5 }], ["Weet wat er speelt", "in je buurt"]),
   };
 }, Boolean(app));

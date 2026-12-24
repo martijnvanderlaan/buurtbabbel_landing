@@ -314,7 +314,6 @@ html:not(.is-waiting) .day:not(.is-live) .hero { padding-bottom: 72px; border-to
 
 /* Per mail: de post staat voor je deur, het formulier ligt eroverheen */
 .band-mail { background: var(--paper); --wo-ink: var(--ink); --wo-soft: #67625D; --wo-card: var(--card); --wo-line: var(--line); --wo-edge: #8A8075; --wo-mist: var(--teal-tint); --wo-link: var(--teal); --wo-button: var(--teal); --wo-button-over: var(--teal-deep); --wo-sun: #FFF0C8; }
-.band-mail .wo-button { border-radius: 18px; }
 .band-mail:not([hidden]) + .asks { padding-top: 0; }
 .mail-more { margin-top: 22px; }
 .mail-wrap { position: relative; }
