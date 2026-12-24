@@ -97,14 +97,14 @@ Eén keer per week een mail met wat er speelt in je buurt. Wat erin komt, hoe hi
 
 ## Homepage
 
-"De straat leeft": je staat achter je schutting, met de buren naast je. Scrollen laat de schutting zakken en dan loop je één dag door de straat, van ochtend tot avond. Bij elke halte staat iets dat de app doet: wat er vandaag speelt, de gemeente, de agenda, het nieuws, het afval en delen. Aan het eind gaat jouw voordeur open en loop je naar binnen, het volgende stuk van de pagina in. Daarna: wat we van je weten, hoe ver je wilt kijken, zoeken op je eigen plek, reageren, reviews aan de waslijn, vragen en de download.
+"De straat leeft": je staat achter je schutting, met de buren naast je. Scrollen laat de schutting zakken en dan loop je één dag door de straat, van ochtend tot avond. De buren staan er al en je loopt langs ze: niemand komt op of duikt weg, dus waar je ook stopt met scrollen, iedereen staat er heel op. Bij elke halte staat iets dat de app doet: wat er vandaag speelt, de gemeente, de agenda, het nieuws, het afval en delen. Aan het eind gaat jouw voordeur open en loop je naar binnen, het volgende stuk van de pagina in. Daarna: wat we van je weten, hoe ver je wilt kijken, zoeken op je eigen plek, reageren, reviews aan de waslijn, vragen en de download.
 
 | Bestand | Wat |
 |---|---|
 | `index.html` | Alle tekst staat in de HTML, ook zonder JavaScript leesbaar |
 | `assets/home/home.css` | Vormgeving, met de kleuren uit de app (geen Tailwind) |
 | `assets/home/home.js` | De knoppen, het meten, Beweging uit en de lus |
-| `assets/home/day.js` | De wandeling: waar je staat, het licht op dat uur, de rij met onderdelen en wie er over de schutting kijkt |
+| `assets/home/day.js` | De wandeling: waar je staat, het licht op dat uur, de rij met onderdelen en bij welke buur je langsloopt |
 | `assets/home/town.js` | De plattegrond van die wandeling: welk huis waar, wie er loopt en wat er te doen is |
 | `assets/home/scenes.js`, `region.js` | De getekende stukken daarna; `region.js` is de rit van je eigen straat naar de regio |
 | `assets/home/neighbours.js` | Hoe een buur over een rand leunt en waar hij naar kijkt |
@@ -146,7 +146,7 @@ Hoofdkleur is zeegroen diep `#0B7670`, gelijk aan de app (sinds 15 december 2026
 
 Alle pagina's hebben de warme basis van "De straat leeft": inkt `#1F1813` op papier `#F8F3EB`, kaarten `#FFFEFB`, vlakken `#F1EBE1`, lijnen `#E8E3DA`, links in zeegroen. In donker is dat `#F5EFE6` op `#15110E`, kaarten `#221C18`, links `#7ED3C9`. Alleen de pagina's van het weekoverzicht hebben nog de koele basis van daarvoor: tekst `#0C1819` op papier `#F2F5F5`, links `#04615C`, het beeldmerk op donker `#31BFB6`. Hun aanmeldblok krijgt op de homepage en de buurtpagina's wel de warme kleuren (de variabelen `--wo-…` in `home.css` en `places.css`). De regels voor de tekeningen staan in `tools/straat/README.md`.
 
-Elke pagina begint hetzelfde: het woordmerk, een buur over de schutting en de titel op (of een kaart aan) de planken. Een losse pagina heeft één buur (`.top` in `tools/site/src/tailwind.css`), de deelpagina twee die met elkaar praten, `/kindveiligheid` niemand. Een buurtpagina heeft ook twee buren: elke plek een vast paar van de vier (`bb_pair` in `places/html.php`), dat ook op zijn poster staat. `/in-de-buurt`, de 404 en "Even geen lijst" hebben er één. De buur komt één keer omhoog als de pagina opent en staat daarna stil. De planken zijn CSS met de maten en kleuren van `fence()` in `assets/street/street.js`: verandert die, pas dan ook `home.css`, `tailwind.css`, `share.css`, `places.css` en `kit.css` (de poster) aan.
+Elke pagina begint hetzelfde: het woordmerk, een buur over de schutting en de titel op (of een kaart aan) de planken. Een losse pagina heeft één buur (`.top` in `tools/site/src/tailwind.css`), de deelpagina twee die met elkaar praten, `/kindveiligheid` niemand. Een buurtpagina heeft ook twee buren: elke plek een vast paar van de vier (`bb_pair` in `places/html.php`), dat ook op zijn poster staat. `/in-de-buurt`, de 404 en "Even geen lijst" hebben er één. De buur staat er als de pagina opent en blijft staan: niemand komt omhoog of duikt weg, op geen enkele pagina en ook niet in de app. De planken zijn CSS met de maten en kleuren van `fence()` in `assets/street/street.js`: verandert die, pas dan ook `home.css`, `tailwind.css`, `share.css`, `places.css` en `kit.css` (de poster) aan.
 
 - De kleuren staan in `tools/site/tailwind.config.cjs` en `tools/site/src/tailwind.css` (losse pagina's), in de variabelen bovenin `assets/home/home.css` (homepage), `assets/share/share.css` (deelpagina's) en `assets/places/places.css` (buurtpagina's); die laatste twee hebben ook een donkere variant.
 - `og-image.png` (voorbeeld bij een gedeelde link naar de homepage) en `assets/share/uitnodiging.png` (bij `/download` en bij een pagina zonder eigen kaart) komen uit dezelfde tekeningen: `tools/site/plaatjes.mjs`. Wat je moet kunnen lezen, staat in het midden, want sommige apps tonen er een vierkantje van. Een plaatje dat het hele jaar blijft staan, is getekend op een dag in mei of juli: zonder sjaals en met blad aan de boom.

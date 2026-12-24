@@ -92,7 +92,7 @@ function bb_head(array $head): void
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/places/places.css?v=fe6dc33e01">
+<link rel="stylesheet" href="/assets/places/places.css?v=26c5fb0041">
 <?php if ($head['search'] ?? false): ?>
 <link rel="stylesheet" href="/assets/places/search.css?v=0cfdf06674">
 <?php endif; ?>

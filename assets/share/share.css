@@ -195,14 +195,6 @@ a { color: var(--brand-link); text-underline-offset: 3px; }
   .qr { background: #fff; }
 }
 
-/* De buren komen één keer omhoog achter de schutting, zoals op de homepage, en leggen dan hun armen op het deksel. */
-@media (prefers-reduced-motion: no-preference) {
-  .neighbours { animation: arms 0.92s backwards; }
-  .neighbours img { animation: rise 0.8s 0.12s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
-  @keyframes rise { from { transform: translateY(100%); } }
-  @keyframes arms { from, 45% { clip-path: inset(0 0 6.9%); } to { clip-path: inset(0); } }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .button, .store { transition: none; }
 }
