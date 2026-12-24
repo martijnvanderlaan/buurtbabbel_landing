@@ -74,6 +74,9 @@ p b { white-space: nowrap; }
 .btn:active, .store:active, .phone-go:active { transform: scale(.96); }
 .btn-small { min-height: 40px; padding: 0 20px; }
 @media (max-width: 979px) { .bar-nav, .bar .motion { display: none; } .bar { inset-inline: 10px; top: 10px; padding: 0 9px 0 18px; border-radius: 20px; } }
+/* Op een telefoon blijft de balk staan, tegen de bovenrand: zo komt er geen halve regel boven of naast langs. */
+.is-small { --bar-h: 58px; scroll-padding-top: var(--bar-h); }
+.is-small .bar { inset-inline: 0; top: 0; padding: 0 8px 0 max(20px, var(--gutter)); border-radius: 0 0 22px 22px; box-shadow: 0 1.5px 0 var(--line); }
 
 /* ---------- Downloadknoppen ---------- */
 .ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
@@ -87,36 +90,34 @@ p b { white-space: nowrap; }
 .qr img { border-radius: 10px; }
 
 /* ---------- Eén dag in de straat ---------- */
-.day { position: relative; background: var(--teal); color: #fff; }
-.anchor { position: absolute; left: 0; width: 1px; height: 1px; }
-.stage { position: relative; }
-.street, .near, .gossip, .hours, .scroll-hint, .notice-qr { display: none; }
+.day { position: relative; background: var(--teal); color: #fff; --plank: clamp(55px, 10.89svh, 118.8px); }
+.anchor { position: absolute; left: 0; top: 0; width: 1px; height: 1px; }
+.stage { position: relative; background: linear-gradient(#A3D8EC, #FBEBCF 62svh); }
+.street, .near, .front-pic, .card-pic, .gossip, .hours, .scroll-hint, .notice-qr { display: none; }
 /* De schutting zonder tekenvlak: planken, het deksel en zijn schaduw. Dezelfde maten en kleuren als fence() in
- * street.js en day.js, zodat er niets verspringt als de tekening binnen is. */
-.day { --plank: clamp(55px, 10.89svh, 118.8px); }
-.stage { background: linear-gradient(#A3D8EC, #FBEBCF 62svh); }
-.hero { margin-top: 0; padding: clamp(40px, 7.4vh, 72px) var(--gutter) 74px; background:
+ * street.js, zodat er niets verspringt als de tekening binnen is. */
+.hero { padding: clamp(40px, 7.4vh, 72px) var(--gutter) 74px; background:
   linear-gradient(#3C918D, #3C918D) 0 0 / 100% calc(var(--plank) * .059) no-repeat,
   linear-gradient(#0C7A74, #0C7A74) 0 0 / 100% calc(var(--plank) * .227) no-repeat,
   linear-gradient(rgba(5, 72, 68, .34), rgba(5, 72, 68, .34)) 0 calc(var(--plank) * .227) / 100% calc(var(--plank) * .114) no-repeat,
   linear-gradient(90deg, #096A65 calc(var(--plank) * .0136), transparent 0 calc(100% - var(--plank) * .0136), #096A65 0) 50% 0 / var(--plank) 100% repeat-x,
   #0B736D; }
-@media (max-width: 899px), (max-aspect-ratio: 1) { .day { --plank: clamp(50.6px, 15.07vw, 101.2px); } .hero { padding-top: clamp(34px, 5.4svh, 60px); padding-bottom: 26px; } }
-html:not(.is-waiting) .day:not(.is-live) .hero { padding-bottom: 72px; border-top: calc(var(--bar-h) + 96px) solid transparent; background-clip: padding-box; }
-.is-waiting .stage { display: flex; flex-direction: column; justify-content: flex-end; height: 100vh; height: 100svh; overflow: hidden; }
-.is-waiting .hero { min-height: 40svh; max-height: 70svh; }
-.is-waiting .stop { display: none; }
+html:not(.is-waiting, .is-small) .day:not(.is-live) .hero { padding-bottom: 72px; border-top: calc(var(--bar-h) + 96px) solid transparent; background-clip: padding-box; }
+.is-waiting:not(.is-small) .stage { display: flex; flex-direction: column; justify-content: flex-end; height: 100vh; height: 100svh; overflow: hidden; }
+.is-waiting:not(.is-small) .hero { min-height: 40svh; max-height: 70svh; }
+.is-waiting:not(.is-small) .stops { display: none; }
 .hero-title { font: 700 clamp(40px, 5.7vw, 92px)/1 var(--display); letter-spacing: -.026em; max-width: 11.4em; margin-bottom: .3em; text-wrap: balance; }
 .lead { font-size: clamp(18px, 1.55vw, 23px); line-height: 1.4; color: #fff; max-width: 30em; margin-bottom: clamp(18px, 2.4vh, 28px); }
 .hero-look { padding: 10px 8px; margin-left: -8px; color: #fff; font-weight: 600; text-underline-offset: 3px; }
 /* Op een breed scherm past de vraag op één regel: dan blijft er meer straat over. */
 @media (min-width: 1100px) { .hero-title { font-size: clamp(56px, (100vw - 2 * var(--gutter) - 268px) / 14.4, 104px); max-width: none; white-space: nowrap; } .lead { max-width: none; } }
 
-.stop { background: var(--paper); color: var(--ink); padding: 48px var(--gutter); display: grid; gap: 32px; justify-items: center; }
+.stops { background: var(--paper); color: var(--ink); }
+.stops-title { padding: 48px var(--gutter) 0; font: 800 clamp(27px, 7.3vw, 40px)/1.1 var(--display); letter-spacing: -.02em; }
+.stop { position: relative; padding: 48px var(--gutter); display: grid; gap: 32px; justify-items: center; }
 .say { max-width: 30rem; }
-.say-when { font: 700 15px/1.3 var(--body); color: var(--teal); margin-bottom: 10px; }
 .say-title { font: 800 clamp(30px, 2.9vw, 42px)/1.04 var(--display); letter-spacing: -.02em; text-wrap: balance; margin-bottom: .32em; }
-.say p:not(.say-when) { color: var(--ink-body); }
+.say p { color: var(--ink-body); }
 
 .phone { --pw: 300px; position: relative; width: var(--pw); aspect-ratio: 1000 / 2113; border-radius: calc(var(--pw) * .155); background: var(--ink); padding: calc(var(--pw) * .026); box-shadow: 0 calc(var(--pw) * .06) calc(var(--pw) * .16) calc(var(--pw) * -.06) rgba(31, 24, 19, .5); }
 .phone-shot { width: 100%; height: 100%; object-fit: cover; border-radius: calc(var(--pw) * .13); background: #A6DBEE; }
@@ -127,6 +128,8 @@ html:not(.is-waiting) .day:not(.is-live) .hero { padding-bottom: 72px; border-to
 .phone-signs { justify-self: end; width: 2.6em; height: .8em; border-radius: .25em; border: .12em solid currentColor; position: relative; }
 .phone-signs::before { content: ""; position: absolute; inset: .1em .5em .1em .1em; background: currentColor; border-radius: .1em; }
 .phone-go { position: absolute; left: 7.35%; top: 56.62%; width: 24.3%; height: 4.6%; display: inline-flex; align-items: center; justify-content: center; gap: .35em; padding: 0; border: 0; border-radius: 99px; background: #fff; color: var(--teal); font: 700 calc(var(--pw) * .0335)/1 var(--body); cursor: pointer; transition: transform var(--t2) var(--pop); }
+/* Op een telefoon is de knop zo klein als op het scherm in het echt. De plek waar je kunt tikken is groter. */
+.phone-go::after { content: ""; position: absolute; inset: -14px -10px; }
 .phone-go[aria-pressed="true"] { background: var(--butter); color: var(--ink); }
 .phone-go.is-pop { animation: pop 420ms var(--pop); }
 @keyframes pop { 0% { transform: scale(.86); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
@@ -144,22 +147,21 @@ html:not(.is-waiting) .day:not(.is-live) .hero { padding-bottom: 72px; border-to
 .chat-out b { margin-top: .6em; }
 .chat-out span { color: var(--teal); font-size: .88em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* Met JavaScript wordt het een plakkend podium met twee canvassen: de straat, en vlak voor je de schutting. */
+/* Op een computer wordt het een plakkend podium met twee canvassen: de straat, en vlak voor je de schutting. */
 .is-live .stage { position: sticky; top: 0; isolation: isolate; height: 100vh; height: 100svh; overflow: hidden; }
-.is-live .anchor { position: absolute; }
+.is-live :is(.front, .stops, .stop) { display: contents; }
+.is-live .stops-title { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); }
 .is-live .street, .is-live .near { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
 .is-live .near { z-index: 2; pointer-events: none; }
 .is-live .street { opacity: 0; transition: opacity 700ms ease-out; }
 .is-live:is(.is-ready, .is-still) .street { opacity: 1; }
 .is-live .hero { background: none; position: absolute; z-index: 3; left: 0; right: 0; top: var(--hero-fence, 50%); height: calc(100svh - var(--hero-fence, 50%)); padding: clamp(40px, 7.4vh, 72px) var(--gutter) 0; display: flex; align-items: flex-start; justify-content: space-between; gap: 48px; will-change: transform; }
-.is-live .stop { display: contents; }
 .is-live .say { position: absolute; z-index: 3; left: max(var(--gutter), calc(50% - 640px)); bottom: calc(100svh - var(--fence) + var(--lift, 200px)); width: min(27rem, 38vw); padding: 26px 30px 28px; border-radius: 30px; background: var(--card); color: var(--ink); opacity: 0; will-change: transform; }
-.is-live .say-when { display: none; }
 .is-live .say::after { content: ""; position: absolute; left: 62px; bottom: -25px; width: 38px; height: 27px; background: var(--card); clip-path: path("M4 0C5 12 3 20 0 27C15 23 28 13 36 0Z"); }
 .is-live .phone { position: absolute; z-index: 1; --pw: min(37svh, 344px); right: max(var(--gutter), calc(50% - 620px)); top: 0; will-change: transform; }
 
 .gossip { font: 700 clamp(17px, 1.35vw, 20px)/1.25 var(--body); }
-.is-live .gossip { display: block; position: absolute; z-index: 4; left: 0; top: 0; max-width: 15em; padding: 14px 20px 15px; border: 0; border-radius: 22px; background: var(--card); color: var(--ink); text-align: left; cursor: pointer; transform-origin: var(--tail, 14px) 100%; will-change: transform; }
+.is-drawn .gossip { display: block; position: absolute; z-index: 4; left: 0; top: 0; max-width: 15em; padding: 14px 20px 15px; border: 0; border-radius: 22px; background: var(--card); color: var(--ink); text-align: left; cursor: pointer; transform-origin: var(--tail, 14px) 100%; will-change: transform; }
 .gossip::after { content: ""; position: absolute; left: var(--tail, 14px); bottom: -15px; width: 26px; height: 18px; background: var(--card); clip-path: path("M5 0C5 8 3 13 0 18C10 16 19 9 25 0Z"); }
 
 .is-live .notice-qr { display: none; position: relative; align-self: flex-start; flex: none; width: 196px; margin: 6px clamp(0px, 3vw, 48px) 0 0; padding: 20px 20px 16px; border-radius: 6px; background: var(--card); color: var(--ink); font: 700 16px/1.25 var(--body); text-align: center; text-decoration: none; }
@@ -179,31 +181,46 @@ html:not(.is-waiting) .day:not(.is-live) .hero { padding-bottom: 72px; border-to
 .hours a:hover { background: rgba(1, 43, 41, .4); }
 .hour-glide { position: absolute; inset: 0; display: flex; justify-content: center; gap: 4px; background: var(--card); clip-path: inset(0 100% 0 0); pointer-events: none; }
 .hour-glide b { color: var(--teal-deep); }
-.hour-pin { display: none; }
 
-/* Staand scherm: de telefoon komt achter de schutting vandaan, de tekst staat op de planken, zoals in de app. */
-@media (max-width: 899px), (max-aspect-ratio: 1/1) {
-  .is-live .hero { padding-top: clamp(34px, 5.4svh, 60px); display: block; }
-  .hero-title { font-size: clamp(38px, 10.6vw, 76px); }
-  .is-live .say { left: var(--gutter); right: var(--gutter); width: auto; max-width: 34rem; bottom: auto; top: calc(var(--fence) + 40px); padding: 0; background: none; color: #fff; }
-  .is-live .say::after { display: none; }
-  .is-live .say p:not(.say-when) { color: #fff; font-size: 16.5px; line-height: 1.45; }
-  .is-live .say-when { display: block; color: #fff; }
-  .say-title { font-size: clamp(27px, 7.4vw, 44px); }
-  .is-live .phone { --pw: min(54vw, 31svh); right: var(--gutter); }
-  .is-live .scroll-hint { display: none; }
-  .is-live .hours { --dot: clamp(22px, 6.2vw, 34px); left: auto; right: calc(var(--gutter) - var(--dot) / 2 + 5px); top: calc(var(--fence) + 28px); bottom: auto; gap: 0; font-size: 0; }
-  .hours a { position: relative; width: var(--dot); height: 50px; padding: 0; }
-  .hours a::before { content: ""; position: absolute; left: 50%; top: 22px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: rgba(255, 255, 255, .5); }
-  .hours a:hover { background: none; }
-  .hour-glide { display: none; }
-  .hour-pin { display: block; position: absolute; left: -8px; top: 18px; width: 16px; height: 20px; background: #fff; clip-path: path("M13.66 13.66A8 8 0 1 0 2.34 13.66L8 19.3Z"); pointer-events: none; }
+/* ---------- Dezelfde dag op een telefoon of tablet ---------- */
+/* Alles staat onder elkaar en scrolt gewoon mee (small.js). Bovenaan twee buren aan de schutting, met de titel op de planken. Het
+ * papier met de kaarten ligt daar met ronde hoeken overheen, en steekt onderaan het eerste scherm al een stukje uit. */
+.is-small { --round: 32px; --peek: clamp(18px, 100svh - 622px, 70px); }
+.is-small .day { background: var(--paper); --plank: clamp(50.6px, 15.07vw, 101.2px); }
+.is-small .stage { background: none; }
+.is-small .front { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 100vh; min-height: calc(100svh - var(--peek) + var(--round)); padding-top: 250px; background: linear-gradient(#A3D8EC, #FBEBCF 62svh); }
+.is-small .front-pic { display: block; position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; }
+.is-small .hero { padding: clamp(30px, 5svh, 56px) var(--gutter) calc(22px + var(--round)); }
+.is-small .hero-text { position: relative; z-index: 2; }
+.is-small .hero-title { max-width: 11.4em; font-size: clamp(31px, 10.6vw, 76px); white-space: normal; }
+.is-small .gossip { width: max-content; max-width: calc(100% - 24px); padding: 12px 18px 13px; font-size: clamp(15px, 4.2vw, 20px); }
+.is-small .stops { position: relative; z-index: 5; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18.5rem), 1fr)); gap: 16px; margin-top: calc(-1 * var(--round)); padding: 22px var(--gutter) 0; border-radius: var(--round) var(--round) 0 0; }
+.is-small .stops-title { grid-column: 1 / -1; padding: 0; margin-bottom: 4px; }
+.is-small .stop-home { display: none; }
+/* De tekst staat in de pagina vóór het plaatje, en op de kaart eronder. Zolang de tekening er nog niet is, is daar lucht: zo
+ * staat elke kaart meteen op zijn plek en verschuift er niets. */
+.is-small:is(.is-drawn, .is-waiting) .stop:not(.stop-home) { display: flex; flex-direction: column; gap: 0; padding: 0; overflow: hidden; overflow: clip; border-radius: 30px; background: linear-gradient(#A6DBEE, #F7E9D3 50%); }
+.is-small:is(.is-drawn, .is-waiting) .card-pic { display: block; width: 100%; aspect-ratio: 1 / 1.06; }
+.is-small:is(.is-drawn, .is-waiting) .say { order: 1; flex: 1; width: 100%; max-width: none; padding: 20px 22px 26px; background: var(--card); }
+.is-small .say-title { font-size: clamp(24px, 6.7vw, 30px); }
+.is-small:is(.is-drawn, .is-waiting) .phone { position: absolute; z-index: 1; }
+.is-waiting .phone { visibility: hidden; }
+/* Een plaatje komt op als het helemaal getekend is, niet stukje voor stukje. */
+.is-small :is(.front-pic, .card-pic) { opacity: 0; transition: opacity 500ms ease-out; }
+.is-small :is(.front-pic, .card-pic).is-ready { opacity: 1; }
+/* Een link naar een onderdeel komt net onder de balk uit. */
+.is-small .stop > .anchor { top: -14px; }
+/* Een telefoon op zijn kant: de titel op één regel, en een kaart zo laag dat de tekening helemaal past. */
+@media (max-height: 520px) {
+  .is-small .front { padding-top: 236px; }
+  .is-small .hero { padding-top: 26px; }
+  .is-small .hero-title { max-width: none; font-size: clamp(31px, 5.4vw, 48px); }
+  .is-small:is(.is-drawn, .is-waiting) .card-pic { aspect-ratio: 1 / .74; }
 }
-@media (max-width: 349px) { .is-live .hours { display: none; } }
-@media (max-width: 899px) and (max-height: 700px) { .lead { margin-bottom: 14px; } .is-live .say p:not(.say-when) { font-size: 15.5px; } }
 
 /* ---------- De rest van de pagina ---------- */
 .band { padding: clamp(76px, 10vw, 140px) 0; }
+.is-small .band { padding-block: clamp(56px, 8vw, 96px); }
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(36px, 6vw, 96px); align-items: center; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 2vw, 28px); margin-top: clamp(16px, 2vw, 28px); }
 .card { background: var(--card); border-radius: 30px; padding: clamp(22px, 2.8vw, 36px); }
@@ -306,7 +323,8 @@ html:not(.is-waiting) .day:not(.is-live) .hero { padding-bottom: 72px; border-to
 .review::before { left: 13%; } .review::after { right: 13%; }
 .rope { display: none; }
 @keyframes sway { from { transform: rotate(-.9deg) skewX(-.5deg); } to { transform: rotate(.9deg) skewX(.5deg); } }
-[data-motion="off"] .review { animation: none; }
+/* Op een telefoon lees je ze onder elkaar: dan hangen ze recht en stil. */
+[data-motion="off"] .review, .is-small .review { animation: none; }
 .stars { color: #8A5A00; letter-spacing: .12em; font-size: 17px; }
 .review-t { font: 800 21px/1.2 var(--display); margin: 8px 0 6px; }
 .review figcaption { margin-top: 14px; font-size: 14px; color: var(--ink-meta); }
@@ -354,23 +372,17 @@ html:not(.is-waiting) .day:not(.is-live) .hero { padding-bottom: 72px; border-to
 .motion-foot:hover { background: none; text-decoration: underline; text-underline-offset: 4px; }
 .foot :focus-visible, .planks :focus-visible, .day :focus-visible { outline-color: #fff; }
 
-.float-cta { position: fixed; z-index: 15; left: 16px; right: 16px; bottom: calc(14px + env(safe-area-inset-bottom)); display: grid; place-items: center; min-height: 54px; border-radius: 27px; background: var(--teal); color: #fff; font-weight: 700; text-decoration: none; box-shadow: 0 0 0 2px var(--card), 0 16px 32px -14px rgba(31, 24, 19, .6); transition: transform var(--t3) var(--std), opacity var(--t3) linear; }
-.float-cta[hidden] { display: none; }
-.float-cta.is-away { transform: translateY(140%); opacity: 0; }
-
 /* Beweging uit: geen plakkend podium. Elk uur van de dag is dan een eigen stilstaand beeld. */
 .is-still .stage { position: relative; height: auto; overflow: visible; background: none; padding-top: var(--hero-h, 100svh); }
 .is-still .street, .is-still .near { inset: 0 0 auto; height: var(--hero-h, 100svh); }
 .is-still .hero { height: auto; opacity: 1; }
 .is-still .scroll-hint, .is-still .hours { display: none; }
-.is-still .stop { position: relative; isolation: isolate; display: flex; justify-content: space-between; align-items: center; gap: 40px; min-height: 46rem; padding: 64px max(var(--gutter), calc(50% - 590px)) 84px; overflow: hidden; background: #A6DBEE; }
+.is-still .stops { display: block; }
+.is-still .stop { isolation: isolate; display: flex; justify-content: space-between; align-items: center; gap: 40px; min-height: 46rem; padding: 64px max(var(--gutter), calc(50% - 590px)) 84px; overflow: hidden; background: #A6DBEE; }
 .is-still .stop-pic { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; }
 .is-still .say { position: relative; inset: auto; width: min(27rem, 100%); padding: 26px 30px 28px; background: var(--card); color: var(--ink); opacity: 1; }
 .is-still .say::after { display: none; }
-.is-still .say p:not(.say-when) { color: var(--ink-body); }
-.is-still .say-when { display: block; color: var(--teal); }
 .is-still .phone { position: relative; inset: auto; --pw: 300px; }
-@media (max-width: 899px) { .is-still .stop { flex-direction: column; justify-content: flex-start; padding: 36px var(--gutter) 90px; } .is-still .phone { --pw: 264px; } .is-still .stop-home { min-height: 36rem; } }
 
 /* Zonder JavaScript, of als de tekeningen niet laden, blijft er geen leeg vlak staan. */
 html:not(.is-drawn, .is-waiting) :is(canvas, .land-map) { display: none; }

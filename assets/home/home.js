@@ -1,15 +1,16 @@
 // BuurtBabbel homepage "De straat leeft".
 //
 // Dit bestand regelt de pagina: de downloadknoppen, meten zonder cookies, "Beweging uit",
-// de balk en de zwevende knop, en de lus die alles laat bewegen. De wandeling (het plakkende
-// podium bovenaan) staat in day.js, de getekende stukken daarna in scenes.js, de tekenmotor in
-// assets/street/street.js.
+// de balk, en de lus die alles laat bewegen. De wandeling (het plakkende podium bovenaan, op een
+// computer) staat in day.js, dezelfde dag op een telefoon in small.js, de getekende stukken daarna
+// in scenes.js, de tekenmotor in assets/street/street.js.
 // Zonder JavaScript, of als de tekeningen niet laden, staat alles als gewone tekst op de pagina.
 
 import { Brush, clamp, lerp, loadStreet, paintTile } from "/assets/street/street.js?v=13c1992b19";
-import { day } from "/assets/home/day.js?v=166470b007";
-import { followPointer } from "/assets/home/neighbours.js?v=c433e3b55d";
-import { scenes } from "/assets/home/scenes.js?v=bb200d70dd";
+import { day } from "/assets/home/day.js?v=42b5d02b63";
+import { gossip } from "/assets/home/gossip.js?v=3afbef53b4";
+import { followPointer } from "/assets/home/neighbours.js?v=e1e9d4f0ee";
+import { scenes } from "/assets/home/scenes.js?v=0fda32cb95";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -35,11 +36,11 @@ if (platform !== "desktop") {
     $(".store-big", a).textContent = platform === "ios" ? "Download voor iPhone" : "Download voor Android";
   }
 }
-const float = $("[data-float]");
-if (float && platform !== "desktop") {
-  float.href = platform === "ios"
-    ? "https://apps.apple.com/app/apple-store/id6785822711?pt=122156765&ct=home-float&mt=8"
-    : "https://play.google.com/store/apps/details?id=app.buurtbabbel.buurtbabbel&referrer=utm_source%3Dwebsite%26utm_medium%3Dhome%26utm_campaign%3Dhome-float";
+// Op een telefoon gaat de knop in de balk meteen naar de store. Die balk blijft daar staan, dus de app is altijd één tik weg.
+if (platform !== "desktop") {
+  $('[data-cta="bar"]').href = platform === "ios"
+    ? "https://apps.apple.com/app/apple-store/id6785822711?pt=122156765&ct=home-bar&mt=8"
+    : "https://play.google.com/store/apps/details?id=app.buurtbabbel.buurtbabbel&referrer=utm_source%3Dwebsite%26utm_medium%3Dhome%26utm_campaign%3Dhome-bar";
 }
 
 // ---------------------------------------------------------------- meten zonder cookies
@@ -79,9 +80,10 @@ function seen(name) {
   send("scene_viewed", { scene: name });
 }
 const sections = new IntersectionObserver((entries) => {
-  for (const e of entries) if (e.isIntersecting) seen(e.target.dataset.scene);
-}, { threshold: 0.35 });
-for (const el of $$("section.band[data-scene]")) sections.observe(el);
+  // Een stuk dat hoger is dan het scherm, telt als het de helft van het scherm vult.
+  for (const e of entries) if (e.intersectionRatio >= 0.35 || e.intersectionRect.height > innerHeight / 2) seen(e.target.dataset.scene);
+}, { threshold: [0.1, 0.15, 0.2, 0.25, 0.3, 0.35] });
+for (const el of $$("[data-scene]")) sections.observe(el);
 
 // ---------------------------------------------------------------- wat buren zeggen
 /** Voorbeelden van wat je in de app tegenkomt, zoals het op 15 december 2026 in Middelland stond. */
@@ -147,60 +149,66 @@ function setReduced(off, byHand = false) {
 for (const b of toggles) b.addEventListener("click", () => setReduced(!reduced, true));
 calm.addEventListener("change", (e) => setReduced(e.matches));
 
-// ---------------------------------------------------------------- balk en zwevende knop
-const bar = $(".bar"), daySection = $(".day"), finaleSection = $(".finale");
+// ---------------------------------------------------------------- de balk
+const bar = $(".bar"), daySection = $(".day"), small = () => root.classList.contains("is-small");
 let lastY = scrollY;
-function chrome() {
-  const y = scrollY, over = daySection.getBoundingClientRect().bottom > 64;
-  if (y > lastY + 4 && y > 240) bar.classList.add("is-hidden");
-  else if (y < lastY - 4 || y < 240) bar.classList.remove("is-hidden");
-  if (bar.contains(document.activeElement)) bar.classList.remove("is-hidden");
+/** Op een computer gaat de balk weg zolang je naar beneden scrolt. Op een telefoon blijft hij staan: daar zit de downloadknop in. */
+function moveBar() {
+  const y = scrollY;
+  if (small() || y < lastY - 4 || y < 240 || bar.contains(document.activeElement)) bar.classList.remove("is-hidden");
+  else if (y > lastY + 4) bar.classList.add("is-hidden");
   lastY = y;
-  if (!float) return;
-  // Niet over het zoekveld, het formulier voor de mail of het slot heen. En pas als de eerste knoppen weg zijn.
-  const under = (el) => { const r = el?.getBoundingClientRect(); return !!r && r.top < innerHeight - 90 && r.bottom > innerHeight - 24; };
-  const shown = platform !== "desktop" && !over && ![$("#weekoverzicht"), $("#jouw-buurt")].some(under) && finaleSection.getBoundingClientRect().top > innerHeight * 0.9;
-  float.hidden = platform === "desktop";
-  float.classList.toggle("is-away", !shown);
-  float.tabIndex = shown ? 0 : -1;
 }
 
 // ---------------------------------------------------------------- lus
-let t0 = 0, lastFrame = 0, active = 0, odd = false, dirty = true, position = 0;
+let t = 0, lastFrame = 0, active = 0, scrolled = -1e4, odd = false, dirty = true, position = 0;
 const wake = () => { active = performance.now(); dirty = true; };
 const target = () => clamp(-daySection.getBoundingClientRect().top / stage.height, 0, 99);
 
 function loop(time) {
   requestAnimationFrame(loop);
-  const dt = min(0.1, (time - lastFrame) / 1000);
-  const to = target();
+  const dt = min(0.1, (time - lastFrame) / 1000), walks = !small(), to = walks ? target() : 0;
   if (abs(to - position) > 0.0004) active = time;
-  // Zuinig met de batterij: staat alles stil, dan 30 beelden per seconde, en na een minuut geen.
+  // Zuinig met de batterij: staat alles stil, dan 30 beelden per seconde, en na een minuut geen. Op een telefoon altijd hooguit 30.
   const idle = time - active;
   odd = !odd;
-  if (!dirty && (reduced || idle > 6e4 || (idle > 1200 && odd))) { chrome(); return; }
+  if (!dirty && (reduced || idle > 6e4 || ((idle > 1200 || !walks) && odd))) { moveBar(); return; }
+  // Zolang een telefoon scrolt, houden de tekeningen hun adem in: dan blijft vegen soepel, ook op een langzaam toestel.
+  const scrolling = !walks && !reduced && time - scrolled < 120;
+  if (!scrolling) t += dt;
   lastFrame = time;
-  position = reduced || abs(to - position) > 3 ? to : lerp(position, to, 1 - Math.exp(-dt * 13));
-  if (abs(to - position) < 0.0004) position = to;
   dirty = false;
-  if (!reduced && daySection.getBoundingClientRect().bottom > 0) {
-    stage.read(position);
-    if (stage.frame((time - t0) / 1000)) dirty = true;
+  if (walks) {
+    position = reduced || abs(to - position) > 3 ? to : lerp(position, to, 1 - Math.exp(-dt * 13));
+    if (abs(to - position) < 0.0004) position = to;
+    if (!reduced && daySection.getBoundingClientRect().bottom > 0) {
+      stage.read(position);
+      if (stage.frame(t)) dirty = true;
+    }
   }
-  if (drawn.frame(reduced ? 2.4 : (time - t0) / 1000)) dirty = true;
-  chrome();
+  if (drawn.frame(reduced ? 2.4 : t, scrolling)) dirty = true;
+  moveBar();
 }
 
 function relayout() {
   root.classList.remove("is-waiting");
-  stage.layout();
-  if (reduced) stage.paintStills();
+  if (small()) stage.leave();
+  else {
+    stage.layout();
+    if (reduced) stage.paintStills();
+  }
   drawn.layout();
   dirty = true;
 }
 
+/** Naar een onderdeel van de dag, vanuit het menu of een link. */
+function goTo(name) {
+  if (small()) $(`[data-anchor="${name}"]`).scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+  else stage.goTo(name);
+}
+
 addEventListener("resize", () => { if (stage) relayout(); });
-addEventListener("scroll", () => { active = performance.now(); }, { passive: true });
+addEventListener("scroll", () => { active = scrolled = performance.now(); }, { passive: true });
 followPointer(() => { active = performance.now(); });
 
 for (const a of $$('a[href^="#"]')) a.addEventListener("click", (e) => {
@@ -208,27 +216,28 @@ for (const a of $$('a[href^="#"]')) a.addEventListener("click", (e) => {
   if (!name || !stage) return;
   e.preventDefault();
   history.replaceState(null, "", a.hash);
-  stage.goTo(name);
+  goTo(name);
 });
 
 setReduced(reduced);
 loadStreet("/assets/street/street.json?v=9808ad28cb").then(async () => {
-  stage = day({ root: daySection, next: $("#anoniem"), lines: HEARD, door: () => door, seen, still: () => reduced });
-  drawn = scenes({ door: () => door, reaction, still: () => reduced, wake });
+  const still = () => reduced, talk = gossip({ section: daySection, lines: HEARD, still, told: () => { if (reduced && !small()) stage.paintStills(); wake(); } });
+  stage = day({ root: daySection, next: $("#anoniem"), talk, door: () => door, seen, still });
+  drawn = scenes({ door: () => door, reaction, still, wake, talk });
   root.classList.add("is-drawn");
   await document.fonts.ready;
   relayout();
   for (const canvas of $$("[data-tile]")) { const brush = new Brush(canvas); brush.fit(canvas.width / 2, canvas.height / 2, 3); paintTile(brush, canvas.dataset.tile); }
   // De haltes staan pas nu op hun plek: een link naar bijvoorbeeld #om-de-hoek klopt vanaf hier.
   const anchor = document.getElementById(location.hash.slice(1));
-  if (anchor?.dataset.anchor) stage.goTo(anchor.dataset.anchor);
+  if (anchor?.dataset.anchor) goTo(anchor.dataset.anchor);
   if (FILMING) {
-    window.__bb = { show: (p, t) => { stage.read(p); stage.frame(t, Infinity); chrome(); }, stage, drawn, relayout, reduced: setReduced };
+    window.__bb = { show: (p, t) => { if (!small()) { stage.read(p); stage.frame(t, Infinity); } moveBar(); }, stage, drawn, relayout, reduced: setReduced };
     window.__bbReady = true;
     return;
   }
-  t0 = lastFrame = active = performance.now();
-  position = target();
+  lastFrame = active = performance.now();
+  if (!small()) position = target();
   requestAnimationFrame(loop);
 }).catch((error) => {
   // Zonder tekeningen geen podium: de tekst en de app-schermen staan er al.

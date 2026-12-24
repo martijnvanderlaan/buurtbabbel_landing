@@ -107,7 +107,7 @@ function stamp(file, assets) {
 // met twee nummers voor één bestand zou de browser het twee keer laden, en dan twee keer apart bijhouden.
 {
   const street = ["assets/street/street.js", "assets/street/street.json"];
-  const modules = ["town", "neighbours", "region", "day", "scenes", "home"].map((name) => `assets/home/${name}.js`);
+  const modules = ["town", "neighbours", "stops", "gossip", "region", "day", "small", "scenes", "home"].map((name) => `assets/home/${name}.js`);
   for (const module of modules) stamp(module, [...street, ...modules, "assets/home/data/week.json", "assets/places/plekken.json"]);
 }
 for (const script of ["signup", "links"]) {

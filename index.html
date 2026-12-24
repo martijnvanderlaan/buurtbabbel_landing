@@ -7,6 +7,13 @@
 // Zolang de tekeningen nog binnenkomen, staan de lucht, de schutting en de tekst al op hun plek. Lukt het laden niet, dan is het een gewone pagina.
 document.documentElement.classList.add("js", "is-waiting");
 setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
+// Een smal scherm, of een vinger in plaats van een muis: dan staat de dag gewoon onder elkaar (assets/home/small.js) en loop je er niet langs.
+{
+  const small = matchMedia("(max-width: 899px), (max-aspect-ratio: 1/1), (pointer: coarse)"), mark = () => document.documentElement.classList.toggle("is-small", small.matches);
+  // De browser meldt een nieuwe maat vóór het antwoord op deze vraag. Daarom daarna nog een keer.
+  small.addEventListener("change", () => { mark(); dispatchEvent(new Event("resize")); });
+  mark();
+}
 </script>
 <title>BuurtBabbel | Activiteiten en nieuws uit je buurt</title>
 <meta name="description" content="Gratis app met activiteiten, nieuws en plannen van de gemeente uit jouw buurt. Zonder account, voor iPhone en Android.">
@@ -34,11 +41,11 @@ setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
 
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/home/home.css?v=ffe20703fc">
+<link rel="stylesheet" href="/assets/home/home.css?v=9e48550525">
 <link rel="stylesheet" href="/assets/weekoverzicht/form.css?v=a781f5903c">
 <link rel="stylesheet" href="/assets/places/search.css?v=0cfdf06674">
 <link rel="preload" href="/assets/street/street.json?v=9808ad28cb" as="fetch" type="application/json" crossorigin>
-<script type="module" src="/assets/home/home.js?v=8af556f8b5"></script>
+<script type="module" src="/assets/home/home.js?v=baae1b18f3"></script>
 <script type="module" src="/assets/weekoverzicht/signup.js?v=6d5689d3ad"></script>
 <script src="/assets/places/places.js?v=a6af6563d4" defer></script>
 
@@ -80,13 +87,15 @@ setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
 
 <main id="inhoud">
 
-<!-- Eén dag in de straat. Je staat achter de schutting, kijkt eroverheen en wandelt van ochtend
-     naar avond langs wat de app doet. Aan het eind gaat de voordeur open. -->
+<!-- Eén dag in de straat. Je staat achter de schutting en kijkt eroverheen. Op een computer wandel je van ochtend naar avond
+     langs wat de app doet, en gaat aan het eind de voordeur open. Op een telefoon staat dezelfde dag onder elkaar, op kaarten. -->
 <section class="day" id="top" aria-labelledby="hero-title">
   <div class="stage">
     <canvas class="street" aria-hidden="true"></canvas>
     <canvas class="near" aria-hidden="true"></canvas>
 
+    <div class="front">
+    <canvas class="front-pic" aria-hidden="true"></canvas>
     <button class="gossip" type="button"><span>Woensdag is er een buurtmaaltijd.</span><span class="vh"> Tik voor nog een voorbeeld.</span></button>
     <p class="gossip-aloud vh" aria-live="polite"></p>
 
@@ -105,14 +114,17 @@ setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
         <span>Scan met je telefoon</span>
       </a>
     </div>
+    </div>
 
+    <div class="stops">
+    <h2 class="stops-title">Wat je met de app kunt</h2>
     <article class="stop" id="stop-vandaag" data-stop="vandaag" data-scene="app_vandaag">
       <span class="anchor" id="app" data-anchor="vandaag"></span>
       <div class="say">
-        <p class="say-when">Vandaag</p>
-        <h2 class="say-title">Zie wat er vandaag te doen is</h2>
+        <h3 class="say-title">Zie wat er vandaag te doen is</h3>
         <p>Wat dichtbij is, staat bovenaan. Tik op <b>Ik ga</b> en je krijgt de avond ervoor een herinnering.</p>
       </div>
+      <canvas class="card-pic" aria-hidden="true"></canvas>
       <figure class="phone" data-phone="vandaag">
         <img class="phone-shot" src="/assets/home/app/vandaag.webp?v=0a41e628d1" width="720" height="1565" alt="Het scherm Vandaag in de app. Bovenaan staat Wandelen van Zonsopgang tot Zonsondergang in de Spoortuin, met de knoppen Ik ga en Delen." loading="lazy" decoding="async">
         <span class="phone-top" aria-hidden="true"><b>09:41</b><i></i><span class="phone-signs"></span></span><button class="phone-go" type="button" aria-pressed="false" data-ik-ga><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span>Ik ga</span></button>
@@ -122,10 +134,10 @@ setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
     <article class="stop" id="stop-om-de-hoek" data-stop="om-de-hoek" data-scene="app_om_de_hoek">
       <span class="anchor" id="om-de-hoek" data-anchor="om-de-hoek"></span>
       <div class="say">
-        <p class="say-when">Gemeente</p>
-        <h2 class="say-title">Lees wat de gemeente van plan is</h2>
+        <h3 class="say-title">Lees wat de gemeente van plan is</h3>
         <p>Vergunningen en besluiten binnen 500 meter, in gewone taal. Je ziet erbij tot wanneer je kunt reageren.</p>
       </div>
+      <canvas class="card-pic" aria-hidden="true"></canvas>
       <figure class="phone" data-phone="om-de-hoek">
         <img class="phone-shot" src="/assets/home/app/om-de-hoek.webp?v=d2f0a06eb4" width="720" height="1565" alt="Het scherm Om de hoek in de app: 16 plannen en besluiten binnen 500 meter van Middelland, zoals een terras op 250 meter en bomen kappen op 400 meter." loading="lazy" decoding="async">
         <span class="phone-top" aria-hidden="true"><b>11:00</b><i></i><span class="phone-signs"></span></span>
@@ -135,10 +147,10 @@ setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
     <article class="stop" id="stop-agenda" data-stop="agenda" data-scene="app_weekend">
       <span class="anchor" id="in-de-agenda" data-anchor="agenda"></span>
       <div class="say">
-        <p class="say-when">Agenda</p>
-        <h2 class="say-title">Kies een dag of het hele weekend</h2>
+        <h3 class="say-title">Kies een dag of het hele weekend</h3>
         <p>Van muziek en markten tot sport en kinderactiviteiten. Is er genoeg te doen, dan krijg je op donderdagavond een tip voor het weekend.</p>
       </div>
+      <canvas class="card-pic" aria-hidden="true"></canvas>
       <figure class="phone" data-phone="agenda">
         <img class="phone-shot" src="/assets/home/app/agenda.webp?v=e340fbe4c5" width="720" height="1565" alt="Het scherm Agenda in de app: zeven dagen om uit te kiezen, met per dag wat er te doen is." loading="lazy" decoding="async">
         <span class="phone-top" aria-hidden="true"><b>14:00</b><i></i><span class="phone-signs"></span></span>
@@ -148,10 +160,10 @@ setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
     <article class="stop" id="stop-nieuws" data-stop="nieuws" data-scene="app_nieuws">
       <span class="anchor" id="in-het-nieuws" data-anchor="nieuws"></span>
       <div class="say">
-        <p class="say-when">Nieuws</p>
-        <h2 class="say-title">Lees het nieuws uit je buurt</h2>
+        <h3 class="say-title">Lees het nieuws uit je buurt</h3>
         <p>Van de gemeente, de lokale omroep en de buurtkrant. Kort samengevat, met een link naar het hele bericht.</p>
       </div>
+      <canvas class="card-pic" aria-hidden="true"></canvas>
       <figure class="phone" data-phone="nieuws">
         <img class="phone-shot" src="/assets/home/app/nieuws.webp?v=329ece4ec0" width="720" height="1565" alt="Het scherm Nieuws in de app: berichten uit de buurt met onderwerp, plek en bron." loading="lazy" decoding="async">
         <span class="phone-top" aria-hidden="true"><b>16:00</b><i></i><span class="phone-signs"></span></span>
@@ -161,10 +173,10 @@ setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
     <article class="stop" id="stop-afval" data-stop="afval" data-scene="app_afval">
       <span class="anchor" id="afval" data-anchor="afval"></span>
       <div class="say">
-        <p class="say-when">Afval</p>
-        <h2 class="say-title">Krijg een seintje voor je afval</h2>
+        <h3 class="say-title">Krijg een seintje voor je afval</h3>
         <p>Stel één keer in wanneer je afval wordt opgehaald. De avond ervoor of &rsquo;s ochtends krijg je een melding. Je adres is niet nodig.</p>
       </div>
+      <canvas class="card-pic" aria-hidden="true"></canvas>
       <figure class="phone" data-phone="afval">
         <img class="phone-shot" src="/assets/home/app/afval.webp?v=61a4da8073" width="720" height="1565" alt="Het scherm Vandaag op dinsdagavond: Morgen, woensdag, gft aan de straat." loading="lazy" decoding="async">
         <span class="phone-top" aria-hidden="true"><b>19:00</b><i></i><span class="phone-signs"></span></span>
@@ -175,10 +187,10 @@ setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
     <article class="stop" id="stop-delen" data-stop="delen" data-scene="delen">
       <span class="anchor" id="delen" data-anchor="delen"></span>
       <div class="say">
-        <p class="say-when">Delen</p>
-        <h2 class="say-title">Stuur het door naar je buren</h2>
+        <h3 class="say-title">Stuur het door naar je buren</h3>
         <p>Zij openen de link gewoon in de browser. De app hebben ze daar niet voor nodig.</p>
       </div>
+      <canvas class="card-pic" aria-hidden="true"></canvas>
       <figure class="phone phone-chat" data-phone="delen">
         <span class="phone-top" aria-hidden="true"><b>20:14</b><i></i><span class="phone-signs"></span></span>
         <div class="chat" aria-label="Voorbeeld van een gedeelde link in een chat">
@@ -197,11 +209,11 @@ setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
     <article class="stop stop-home" id="stop-huis" data-stop="huis" data-scene="thuis">
       <span class="anchor" id="thuis" data-anchor="huis"></span>
       <div class="say">
-        <p class="say-when">Beginnen</p>
-        <h2 class="say-title">Je hoeft geen account te maken</h2>
+        <h3 class="say-title">Je hoeft geen account te maken</h3>
         <p>Kies je buurt en je kunt beginnen.</p>
       </div>
     </article>
+    </div>
 
     <nav class="hours" aria-label="Wat je met de app kunt">
       <a href="#app" data-hour="vandaag">Vandaag</a>
@@ -212,7 +224,6 @@ setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
       <a href="#delen" data-hour="delen">Delen</a>
       <a href="#thuis" data-hour="huis">Beginnen</a>
       <span class="hour-glide" aria-hidden="true"></span>
-      <i class="hour-pin" aria-hidden="true"></i>
     </nav>
     <p class="scroll-hint" aria-hidden="true"><span>Zo werkt de app</span><i></i></p>
   </div>
@@ -439,7 +450,6 @@ setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
   </div>
 </section>
 
-<a class="float-cta" href="#download" data-cta="float" data-float hidden>Download de app</a>
 </main>
 </body>
 </html>

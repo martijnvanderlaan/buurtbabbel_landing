@@ -21,6 +21,16 @@ export function eyes(x, y, scale, t, seed, still = false) {
   return share <= 0 ? free : [lerp(free[0], clamp((pointer.x - x) / (190 * scale), -1, 1), share), lerp(free[1], clamp((pointer.y - y) / (150 * scale), -1, 1), share)];
 }
 
+/** Hetzelfde voor iemand op een los canvas, dat meescrolt met de pagina. */
+export function look(canvas, x, y, scale, t, seed, still) {
+  if (still || performance.now() - pointer.at > 4000) return eyes(x, y, scale, t, seed, still);
+  const box = canvas.getBoundingClientRect();
+  return eyes(x + box.left, y + box.top, scale, t, seed);
+}
+
+/** De kleur van de schutting in dit licht. */
+export const paintOf = (light) => [11, 118, 112].map((c, i) => Math.round(c * light.ambient[i] + light.lift[i]));
+
 /**
  * Tekent een buur tot aan de rand op [y]. Geeft terug wat ervoor hoort: handen en armen op de rand.
  * [up] is hoe ver iemand boven de rand uit is (0 is weggedoken), [nods] hoe ver de kin zakt bij het knikken. De armen blijven altijd op de rand.

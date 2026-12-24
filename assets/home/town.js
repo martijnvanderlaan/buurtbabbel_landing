@@ -6,7 +6,7 @@
 
 import { between, chance, lerp, smooth } from "/assets/street/street.js?v=13c1992b19";
 
-const { abs, max, min, sin } = Math;
+const { abs, max, min, sin, PI } = Math;
 
 /** De maat van huizen, mensen en spullen. Een boom mag groter: die groeit door. */
 export const S = 0.47;
@@ -69,6 +69,31 @@ export const NOTICES = [
   { x: 708, y: -132, what: "Bomen kappen", far: "400 m" }, { x: 811, y: -226, what: "Gevel aanpassen", far: "200 m" }, { x: 906, y: -36, what: "Verkeersbesluit", far: "400 m", left: true },
 ];
 
+/** Hoe breed de tekst van een speld is. [side] is waar hij begint: links van de punt als daar de plek is. */
+export function measureNotice(ctx, { r, size, what, far, left }) {
+  ctx.font = `700 ${size}px Figtree, system-ui, sans-serif`;
+  const first = what ? ctx.measureText(`${what} `).width + 4 : 0, wide = first + ctx.measureText(far).width;
+  return { first, wide, side: left ? -(wide + r * 0.6) : 0 };
+}
+
+/** Eén bekendmaking als speld met de punt op ([x], [y]). In het wolkje staat wat het is, als daar plek voor is, en hoe ver. */
+export function paintNotice(ctx, x, y, told) {
+  const { r, what, far, pop = 1 } = told, { first, wide, side } = measureNotice(ctx, told);
+  ctx.save();
+  ctx.textBaseline = "middle"; ctx.textAlign = "left";
+  ctx.translate(x, y); ctx.scale(pop, pop);
+  ctx.fillStyle = "#FFFEFB";
+  ctx.beginPath(); ctx.roundRect(side - r * 1.4, -r * 3.3, r * 3.4 + wide, r * 2.7, r * 1.35); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-r * 0.62, -r * 0.8); ctx.lineTo(0, 0); ctx.lineTo(r * 0.62, -r * 0.8); ctx.fill();
+  ctx.translate(side, 0);
+  ctx.fillStyle = "#1F1813"; ctx.fillText(what, r * 1.15, -r * 1.9);
+  ctx.fillStyle = "#0B7670"; ctx.fillText(far, r * 1.15 + first, -r * 1.9);
+  ctx.translate(0, -r * 2.12);
+  ctx.beginPath(); ctx.arc(0, 0, r * 0.76, PI * 0.75, PI * 2.25); ctx.lineTo(0, r * 1.075); ctx.fill();
+  ctx.fillStyle = "#FFFEFB"; ctx.beginPath(); ctx.arc(0, 0, r * 0.28, 0, 2 * PI); ctx.fill();
+  ctx.restore();
+}
+
 /** Jouw voordeur, in straateenheden: het midden van de drempel, de breedte en de hoogte. */
 export const FRONT_DOOR = { x: 4658 + 204 * S, w: 52 * S, h: 102 * S };
 
@@ -79,8 +104,9 @@ const BINS = { from: 3120, places: [3246, 3264, 3282], foot: 8 };
  * Tekent de straat rond [cam]: ver weg, de stoep, de huizen en wie er om [hour] uur buiten is.
  * [cam] komt op [middle] en de grond op [ground]. [opened] hoort van elk huis dat het er staat,
  * zodat de voordeur daar meteen overheen kan. [bins] is hoe lang geleden de buurvrouw met de bak op pad ging.
+ * Zonder [people] is er niemand op straat: op een smal stukje zou je anders halve voorbijgangers zien.
  */
-export function paintTown(brush, { cam, k, zoom = 1, middle, ground, hour, season, time: t, opened, bins = 99 }) {
+export function paintTown(brush, { cam, k, zoom = 1, middle, ground, hour, season, time: t, opened, bins = 99, people = true }) {
   const kz = k * zoom, { width } = brush, X = (x) => middle + (x - cam) * kz, Y = (y) => ground + y * kz;
   if (zoom < 3) CLOUDS.items.forEach(([x, y, s], i) => {
     const at = ((((x + 360 + t * 0.4) % CLOUDS.wide) + CLOUDS.wide) % CLOUDS.wide) - 360;
@@ -105,7 +131,7 @@ export function paintTown(brush, { cam, k, zoom = 1, middle, ground, hour, seaso
 
   // Wie komt of gaat, doet dat rustig: niemand staat er ineens.
   const there = (from, to) => min(between(from, from + 0.14, hour), 1 - between(to - 0.14, to, hour));
-  BUSY.forEach(([name, x, y, from, to], i) => {
+  if (people) BUSY.forEach(([name, x, y, from, to], i) => {
     const alpha = there(from, to);
     if (alpha <= 0) return;
     put(name, x, y, S, i + 40, { alpha });
@@ -115,7 +141,7 @@ export function paintTown(brush, { cam, k, zoom = 1, middle, ground, hour, seaso
     }
   });
   if (hour > 17) rollBin(t);
-  PASSING.forEach(([name, from, to, speed, first, last, wheels], i) => {
+  if (people) PASSING.forEach(([name, from, to, speed, first, last, wheels], i) => {
     const alpha = there(first, last), long = to - from, way = t * abs(speed) + chance(i * 13 + 5) * long, x = speed > 0 ? from + (way % long) : to - (way % long);
     if (alpha > 0) put(name, x, wheels ? 27 : 9 + (i % 3) * 1.5, speed > 0 ? S : -S, i + 80, { alpha, animate: (pose) => pose.travel(name, way / S, t, i) });
   });
@@ -128,7 +154,7 @@ export function paintTown(brush, { cam, k, zoom = 1, middle, ground, hour, seaso
     // Zo ver rijdt de bak achter haar aan: de handgreep ligt dan precies in haar hand.
     const behind = 52 * S, speed = 25, walk = (last + behind - from) / speed, u = bins - walk;
     if (bins <= 0) return;
-    const at = u < 0 ? from + bins * speed : last + behind, drop = min(1, max(0, u / 0.34)), bounce = u > 0.34 && u < 0.8 ? 0.1 * abs(sin(((u - 0.34) / 0.23) * Math.PI)) * (1 - (u - 0.34) / 0.46) : 0;
+    const at = u < 0 ? from + bins * speed : last + behind, drop = min(1, max(0, u / 0.34)), bounce = u > 0.34 && u < 0.8 ? 0.1 * abs(sin(((u - 0.34) / 0.23) * PI)) * (1 - (u - 0.34) / 0.46) : 0;
     put("binSide", at - behind, foot, S, 9, { alpha: dusk * min(1, bins * 3), animate: (pose) => pose.set({ tip: 1 - drop * drop + bounce }) });
     const on = max(0, u - 0.9), x = at + on * speed * smooth(min(1, on / 0.5)), far = x - from;
     if (x > cam + (width - middle) / k + 60) return;
