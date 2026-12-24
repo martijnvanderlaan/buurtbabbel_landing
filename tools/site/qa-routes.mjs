@@ -41,6 +41,7 @@ const routes = [
   ["/middelland/poster", to("/rotterdam/middelland/poster")],
   ["/sitemap.xml", { body: `<loc>${SITE}/bronnen</loc>`, header: ["content-type", "application/xml"] }],
   ["/robots.txt", { body: `Sitemap: ${SITE}/sitemap.xml` }],
+  ["/574460670dfac5eaae266d522d46b589.txt", { body: "574460670dfac5eaae266d522d46b589", header: ["content-type", "text/plain"] }], // IndexNow
 
   ["/bestaat-niet", unknown],
   ["/privacy/x", unknown],
