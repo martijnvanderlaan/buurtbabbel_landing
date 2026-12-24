@@ -1,44 +1,48 @@
-// De getekende stukken na de wandeling: jouw voordeur, hoe ver je buurt reikt, de kaart van
-// Nederland, de buren bij het reageren en bij de vragen, de post, en onderaan de straat van dit moment.
+// De getekende stukken van de pagina: jouw voordeur, hoe ver je buurt reikt, de kaart van Nederland, de buren
+// bij het reageren en bij de vragen, de post, en onderaan de straat van dit moment. En op een telefoon of tablet
+// ook de dag zelf (small.js).
 //
 // Elk stuk heeft een eigen canvas en tekent alleen als het in beeld is. Met "Beweging uit" staat
 // alles stil; dan tekent een stuk alleen opnieuw als je ergens op tikt.
 
 import { Brush, between, chance, clamp, dutchMinutes, fencePicture, layFence, lightAt, now, seasonOf, smooth, spring, sunAt } from "/assets/street/street.js?v=13c1992b19";
-import { FRONT_DOOR, paintTown, S } from "/assets/home/town.js?v=0e2ad54d83";
-import { eyes, neighbour, pointer } from "/assets/home/neighbours.js?v=c433e3b55d";
-import { region } from "/assets/home/region.js?v=f99f32a8f7";
+import { FRONT_DOOR, paintTown, S } from "/assets/home/town.js?v=464f3778c1";
+import { look, neighbour, paintOf, pointer } from "/assets/home/neighbours.js?v=e1e9d4f0ee";
+import { region } from "/assets/home/region.js?v=09ebc5a81f";
+import { card, opening } from "/assets/home/small.js?v=9329d47a8c";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const { abs, floor, max, min, round, sign, sin, PI } = Math;
 
-/** Alle stukken samen. [frame] tekent wat in beeld is, en zegt of er nog een beeld nodig is. */
-export function scenes({ door, reaction, still, wake }) {
-  const all = [["house-pic", house], ["reach-pic", reach], ["map", land], ["react-pic", reactors], ["wash-pic", roofs], ["mail-pic", post], ["asks-pic", asks], ["finale-street", finale]].map(([name, build]) => {
-    const canvas = $(`.${name}`);
-    return { canvas, brush: new Brush(canvas), visible: false, ...build(canvas, { door, reaction, still, wake }) };
-  });
-  const watch = new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      const s = all.find((s) => s.canvas === e.target);
-      s.visible = e.isIntersecting;
-      // Het blok "per mail" komt pas later op de pagina, en heeft dan nog geen maat.
-      if (s.visible && s.brush.fit(undefined, undefined, 2)) s.fitted?.(s.brush);
-    }
-    wake();
-  }, { rootMargin: "80px" });
-  for (const s of all) watch.observe(s.canvas);
+/** Alle stukken samen. [frame] tekent wat in beeld is, met [fresh] alleen wat er nog niet staat, en zegt of er nog een beeld nodig is. */
+export function scenes(options) {
+  const parts = { "front-pic": opening, "card-pic": card, "house-pic": house, "reach-pic": reach, map: land, "react-pic": reactors, "wash-pic": roofs, "mail-pic": post, "asks-pic": asks, "finale-street": finale };
+  const all = Object.entries(parts).flatMap(([name, build]) => $$(`.${name}`).map((canvas) => ({ canvas, brush: new Brush(canvas), near: false, visible: false, ready: false, ...build(canvas, options) })));
 
-  function layout() {
-    for (const s of all) { s.brush.fit(undefined, undefined, 2); s.fitted?.(s.brush); }
+  /** Past een stuk aan zijn plek aan. Alleen als er iets veranderde: op een telefoon verandert de hoogte van het scherm bij elke veeg. */
+  function fit(s) {
+    if (s.brush.fit(undefined, undefined, 2)) { s.ready = false; s.fitted?.(s.brush); }
   }
-  function frame(t, spare = 6) {
+  /** Meldt wat er binnen [margin] van het scherm komt. */
+  const watch = (margin, seen) => new IntersectionObserver((entries) => {
+    for (const e of entries) seen(all.find((s) => s.canvas === e.target), e.isIntersecting);
+    options.wake();
+  }, { rootMargin: margin });
+  // Een half scherm van tevoren wordt een stuk vast klaargezet. Zo staat het er al als je er bent.
+  const close = watch("50% 0px", (s, on) => { s.near = on; if (on) fit(s); }), inView = watch("0px", (s, on) => (s.visible = on));
+  for (const s of all) { close.observe(s.canvas); inView.observe(s.canvas); }
+
+  function frame(t, fresh = false) {
     let waiting = false;
-    for (const s of all) if (s.visible) { s.paint(s.brush, t, spare); waiting ||= s.brush.waiting; }
+    for (const s of all) if (fresh ? s.near && !s.ready : s.visible || (s.near && !s.ready)) {
+      s.paint(s.brush, t, 6);
+      if (!s.brush.waiting && !s.ready) { s.ready = true; s.canvas.classList.add("is-ready"); }
+      waiting ||= s.brush.waiting;
+    }
     return waiting;
   }
-  return { all, layout, frame };
+  return { all, layout: () => all.forEach(fit), frame };
 }
 
 // ---------------------------------------------------------------- jouw voordeur
@@ -94,13 +98,6 @@ function house(canvas, { door, still, wake }) {
     }
   }
   return { paint };
-}
-
-/** Waar iemand op dit canvas naar kijkt, met de muis in schermpunten. */
-function look(canvas, x, y, scale, t, seed, still) {
-  if (still || performance.now() - pointer.at > 4000) return eyes(x, y, scale, t, seed, still);
-  const box = canvas.getBoundingClientRect();
-  return eyes(x + box.left, y + box.top, scale, t, seed);
 }
 
 // ---------------------------------------------------------------- hoe ver je buurt reikt
@@ -344,7 +341,7 @@ function finale(canvas, { door, still, wake }) {
 
   /** De planken onder de straat lopen door achter de tekst en de voettekst, in hetzelfde licht. */
   function planks(brush, light) {
-    const color = [11, 118, 112].map((c, i) => round(c * light.ambient[i] + light.lift[i])), key = `${color}|${plank}|${brush.width}`;
+    const color = paintOf(light), key = `${color}|${plank}|${brush.width}`;
     if (key === lit) return;
     lit = key;
     const shown = brush.height - top, wide = plank * 12, high = shown + 700, whole = fencePicture(wide, high, plank, brush.ratio, { color });

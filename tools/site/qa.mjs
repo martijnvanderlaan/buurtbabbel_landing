@@ -5,8 +5,9 @@
 // Draait axe (WCAG 2.2 AA) op elke pagina, op computer- en telefoonbreedte, en
 // faalt bij een overtreding of een fout in de console. Daarna op elke stand van
 // het weekoverzicht (qa-weekoverzicht.mjs) en op de buurtpagina's (qa-places.mjs,
-// met een eigen testserver), licht en donker. Gebruikt de Chrome die al op de
-// machine staat (CHROME_PATH, anders het Chrome-kanaal van Playwright).
+// met een eigen testserver), licht en donker. De homepage krijgt op zes schermen
+// waar je met je vinger scrolt nog een eigen ronde. Gebruikt de Chrome die al op
+// de machine staat (CHROME_PATH, anders het Chrome-kanaal van Playwright).
 //
 // Eén onderdeel: PAGES=/privacy,/bronnen, PAGES=/weekoverzicht of PAGES=/in-de-buurt.
 
@@ -68,6 +69,7 @@ async function audit(page, label, part = { exclude: [] }) {
   }
 }
 
+const closed = { "GET /email/signup": { open: false, reason: "off", nextMailOn: null } };
 const plain = pages.filter((path) => !["/weekoverzicht", "/in-de-buurt"].includes(path));
 for (const [name, options] of plain.length === 0 ? [] : Object.entries(views)) {
   for (const reduced of [false, true]) {
@@ -77,7 +79,7 @@ for (const [name, options] of plain.length === 0 ? [] : Object.entries(views)) {
       if (reduced && path !== "/") continue;
       const { page, errors } = await openTab(context);
       // Aanmelden voor het weekoverzicht staat hier uit; hieronder komt het aan de beurt.
-      await pretend(page, { "GET /email/signup": { open: false, reason: "off", nextMailOn: null } });
+      await pretend(page, closed);
       const url = `${base}${path}`;
       // /download stuurt telefoons door naar de store; dat is de bedoeling.
       if (path === "/download" && options.isMobile) {
@@ -125,6 +127,58 @@ for (const [name, options] of plain.length === 0 ? [] : Object.entries(views)) {
     await context.close();
   }
 }
+
+// ---------------------------------------------------------------- de homepage onder je duim
+// Daar is het een gewone pagina (assets/home/small.js): alles gaat mee omhoog met je vinger en schuift niet opzij, het past in de
+// breedte, het eerste scherm heeft een knop, en op elke kaart staat de buur er helemaal: van zijn haar tot zijn ellebogen.
+async function thumb([width, height]) {
+  const context = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true }), { page, errors } = await openTab(context);
+  const label = `vinger ${width}x${height} /`;
+  await pretend(page, closed);
+  await page.goto(`${base}/`, { waitUntil: "load" });
+  // De eerste zin komt een tel na de tekening.
+  await page.waitForFunction(() => +document.querySelector(".gossip").style.opacity === 1);
+  await page.waitForTimeout(600);
+  const seen = await page.evaluate(async () => {
+    const root = document.documentElement, said = [], tick = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const box = (selector) => document.querySelector(selector).getBoundingClientRect(), bar = box(".bar"), cloud = box(".gossip");
+    if (cloud.left < 0 || cloud.right > innerWidth || cloud.top < bar.bottom) said.push("de tekstwolk valt buiten beeld of onder de balk");
+    if (innerHeight >= 600 && box(".hero .ctas").bottom > innerHeight) said.push("de downloadknop staat niet op het eerste scherm");
+
+    const parts = [...document.querySelectorAll(".hero-title, .stop:not(.stop-home), .stop .phone, .band h2")].filter((el) => el.offsetWidth);
+    const spots = () => parts.map((el) => { const { left, top } = el.getBoundingClientRect(); return [left, top + scrollY]; }), start = spots(), moved = new Set();
+    for (let y = 0; y < box(".inside").bottom + scrollY; y += innerHeight / 3) {
+      scrollTo(0, y);
+      await tick();
+      spots().forEach(([left, top], i) => { if (Math.abs(left - start[i][0]) > 1 || Math.abs(top - start[i][1]) > 1) moved.add(parts[i].className || parts[i].textContent); });
+    }
+    if (moved.size) said.push(`bij het scrollen verschuift: ${[...moved].join(", ")}`);
+    if (root.scrollWidth > root.clientWidth) said.push(`de pagina is ${root.scrollWidth - root.clientWidth} px te breed`);
+
+    // Hoe ver iemand echt komt, gemeten aan de tekening zelf terwijl hij kijkt en praat.
+    const file = (name) => import(performance.getEntriesByType("resource").find((e) => e.name.includes(`/${name}.js?`)).name);
+    const [{ Brush, lightAt }, { neighbour }, { STOPS }, { seat }] = await Promise.all(["street/street", "home/neighbours", "home/stops", "home/small"].map(file));
+    const brush = new Brush(document.createElement("canvas")), light = lightAt(34, "winter", "teal"), X = 120, RAIL = 150, WIDE = 240;
+    brush.fit(WIDE, RAIL, 1);
+    for (const stop of STOPS) {
+      const pic = document.querySelector(`[data-stop="${stop.name}"] .card-pic`);
+      if (!pic?.offsetWidth) continue;
+      let from = WIDE, to = 0, high = RAIL;
+      for (let t = 0; t < 12; t += 1.5) for (const aside of [-0.8, 0.8]) {
+        brush.begin({ light, date: new Date(), time: t });
+        neighbour(brush, stop.who, X, RAIL, 1, { t, seed: 1, light, looks: [aside, 0], talks: true })?.();
+        const { data } = brush.ctx.getImageData(0, 0, WIDE, RAIL);
+        for (let i = 3; i < data.length; i += 4) if (data[i] > 60) { const x = (i >> 2) % WIDE, y = Math.floor((i >> 2) / WIDE); from = Math.min(from, x); to = Math.max(to, x + 1); high = Math.min(high, y); }
+      }
+      const { kn, rail, free, x } = seat(pic.clientWidth, pic.clientHeight, stop), left = x + (from - X) * kn, right = free - x - (to - X) * kn, top = rail - (RAIL - high) * kn;
+      if (Math.min(left, right, top) < 0) said.push(`${stop.who} staat er bij "${stop.name}" niet helemaal: ${[left, right, top].map(Math.round).join(", ")} px over links, rechts en boven`);
+    }
+    return said;
+  });
+  for (const text of [...seen, ...errors.map((error) => `console: ${error}`)]) fail(`${label}: ${text}`);
+  await context.close();
+}
+if (wants("/")) await Promise.all([[320, 568], [360, 640], [412, 780], [448, 998], [800, 360], [820, 1180]].map(thumb));
 
 // ---------------------------------------------------------------- het weekoverzicht
 async function visit(context, name, { path, answers, only, steps }) {
