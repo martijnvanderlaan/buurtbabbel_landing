@@ -61,7 +61,7 @@ function bb_head(array $head): void
     $canonical = $head['canonical'] === null ? null : BB_SITE . $head['canonical'];
     [$image, $imageAlt] = isset($head['card'])
         ? [bb_card_url($head['card']), bb_question($head['card']) . ' Agenda, nieuws en plannen uit de buurt']
-        : [BB_SITE . '/assets/share/uitnodiging.png?v=3', 'BuurtBabbel: weet wat er speelt in je buurt'];
+        : [BB_SITE . '/assets/share/uitnodiging.png?v=4', 'BuurtBabbel: weet wat er speelt in je buurt'];
     ?>
 <!doctype html>
 <html lang="nl">

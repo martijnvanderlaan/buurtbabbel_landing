@@ -91,7 +91,7 @@ if ($found) {
     $imageAlt = trim($title . ($lead !== '' ? ', ' . $lead : ''));
 } else {
     $description = 'Gratis app met activiteiten, nieuws en plannen van de gemeente uit jouw buurt. Zonder account.';
-    $image = BB_SITE . '/assets/share/uitnodiging.png?v=3';
+    $image = BB_SITE . '/assets/share/uitnodiging.png?v=4';
     $imageAlt = 'BuurtBabbel: weet wat er speelt in je buurt';
 }
 

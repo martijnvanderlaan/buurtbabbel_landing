@@ -34,7 +34,7 @@ for (const [i, file] of files.entries()) {
     const image = new Image(); image.src = png; await image.decode();
     const canvas = document.createElement("canvas"); canvas.width = image.width; canvas.height = image.height;
     canvas.getContext("2d").drawImage(image, 0, 0);
-    return canvas.toDataURL("image/webp", 0.82);
+    return canvas.toDataURL("image/webp", 0.74);
   }, `data:image/png;base64,${shot.toString("base64")}`);
   const to = `assets/home/app/${name}${i ? "-donker" : ""}.webp`;
   writeFileSync(join(root, to), Buffer.from(webp.split(",")[1], "base64"));

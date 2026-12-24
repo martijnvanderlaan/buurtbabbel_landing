@@ -1,7 +1,5 @@
 // Tekent de plaatjes die niet in de browser van een bezoeker ontstaan, met dezelfde motor als de pagina:
 //
-//   og-image.png                                    het voorbeeld bij een gedeelde link naar de homepage
-//   assets/share/uitnodiging.png                    het voorbeeld bij /download en bij een pagina zonder eigen kaart
 //   assets/street/buren/<naam>(-avond).webp         een buur die over de schutting leunt, voor de losse pagina's en de 404
 //   assets/street/buren/<naam>-<naam>(-avond).webp  twee buren die met elkaar praten, voor de deelpagina en de buurtpagina's;
 //                                                   -avond is voor het donkere thema
@@ -251,7 +249,6 @@ const pictures = await page.evaluate(async (forServer) => {
     return canvas.toDataURL("image/webp", 0.86);
   }
 
-
   return {
     "assets/home/img/straat.webp": street2(false),
     "assets/home/img/straat-donker.webp": street2(true),
@@ -259,12 +256,9 @@ const pictures = await page.evaluate(async (forServer) => {
     ...Object.fromEntries(["yas", "henk", "piet"].map((who) => [`assets/street/buren/${who}.webp`, leaning([{ who }])])),
     ...Object.fromEntries([["ella", 50], ["priya"], ["win"]].flatMap(([who, x]) => both(who, [{ who, x }], 5))),
     ...Object.fromEntries(pairs.flatMap((names) => both(names.slice(0, 2).join("-"), pair(names), 4.5))),
-    // Dwight vertelt en Bep luistert: ze kijken elkaar aan. Bij een uitnodiging zwaait Ella naar jou.
-    "og-image.png": street([{ who: "dwight", x: -0.16, looks: [0.8, -0.05], talk: 0.8 }, { who: "bep", x: 0.16, looks: [-0.8, -0.05] }], ["Wat speelt er", "bij jou om de hoek?"]),
     // Voor /weekoverzicht: het voorbeeld is de mail van donderdag 24 december 2026, met de buren van die week (EmailStreet in de app-repo).
     "assets/weekoverzicht/straat.webp": mail(pairs[2], seasons.winter, "image/webp"),
     "assets/weekoverzicht/delen.png": street([{ who: "mei", x: -0.16, looks: [0.8, -0.05] }, { who: "ruud", x: 0.16, looks: [-0.8, -0.05], talk: 0.8 }], ["Op vrijdag in je mail:", "wat er speelt in je buurt"]),
-    "assets/share/uitnodiging.png": street([{ who: "ella", x: 0.03, looks: [0, 0.05], wave: 0.5, talk: 0.5 }], ["Weet wat er speelt", "in je buurt"]),
   };
 }, Boolean(app));
 const to = app ? join(app, "backend/src/BuurtBabbel.Api/Sharing/Pictures") : root;

@@ -19,6 +19,7 @@ body { margin: 0; overflow-wrap: break-word; }
 .top-link:hover { text-decoration: underline; text-decoration-thickness: .09em; text-underline-offset: .3em; }
 .top .bb-button { margin-left: .625rem; }
 @media (max-width: 47.99rem) { .top-wide { display: none; } }
+@media (max-width: 21.99rem) { .top .bb-wordmark { height: 1.125rem; } .top .bb-button { padding-inline: .875rem; } }
 @media (min-width: 48rem) { .top-in { min-height: 4.75rem; } .top .bb-wordmark { height: 1.5rem; } }
 /* De lijn onder de balk komt er pas als er iets onderdoor schuift. */
 @supports (animation-timeline: scroll()) {
