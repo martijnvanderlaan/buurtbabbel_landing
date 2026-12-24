@@ -194,7 +194,7 @@ $pageTitle = $found ? $title . ' · BuurtBabbel' : ($gone ? 'Niet meer beschikba
     </div>
     <h1 class="title"><?= bb_h($title) ?></h1>
 <?php if ($when !== '' || $placeLine !== ''): ?>
-    <p class="meta"><?= bb_h(implode(' · ', array_values(array_filter([$when, $placeLine], static fn ($p) => $p !== '')))) ?></p>
+    <p class="meta"><?= bb_meta_lines($when, $placeLine) ?></p>
 <?php endif; ?>
 <?php if ($isPast): ?>
     <p class="notice">Deze activiteit is voorbij.</p>

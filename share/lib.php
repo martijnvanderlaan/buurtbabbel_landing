@@ -237,6 +237,17 @@ function bb_place_line(array $item): string
     return $place !== '' ? $place : $city;
 }
 
+/** Dag en tijd op de eerste regel, de plaats eronder. Een datum als "zo 27 dec" breekt niet in tweeën. */
+function bb_meta_lines(string ...$lines): string
+{
+    $html = [];
+    foreach (array_filter($lines, static fn (string $line) => $line !== '') as $line) {
+        $months = 'jan|feb|mrt|apr|mei|jun|jul|aug|sep|okt|nov|dec';
+        $html[] = bb_h(preg_replace("/(?<=ma|di|wo|do|vr|za|zo) (?=\d)|(?<=\d) (?=(?:$months)\b)/u", "\u{00A0}", $line) ?? $line);
+    }
+    return implode('<br>', $html);
+}
+
 /** Het Middelpunt: drie stippen, de middelste een pin. */
 function bb_mark_svg(string $fill, int $width): string
 {
