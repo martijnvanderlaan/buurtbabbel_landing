@@ -72,12 +72,12 @@ function confirmPage() {
   on("confirm", "Even wachten…", async () => {
     const answer = await ask("POST", "/email/confirm");
     if (!answer.ok) return refused(answer);
-    const { status, name, town, atOnce, firstMailOn, manageToken } = answer.data;
+    const { status, name, town, atOnce, firstMailOn, manageToken, isNew } = answer.data;
     fill({
       place: placeOf({ name, town }),
       first: atOnce
         ? "Het overzicht van deze week is al onderweg. Je hebt het binnen een paar minuten."
-        : `Je eerste overzicht komt ${dayOf(firstMailOn)}. Is er dan te weinig te melden, dan wordt het een week later.`,
+        : `${isNew ? `We zoeken nu uit wat er in ${town ?? name} speelt. ` : ""}Je eerste overzicht komt ${dayOf(firstMailOn)}. Is er dan te weinig te melden, dan wordt het een week later.`,
       next: firstMailOn ? `Je volgende overzicht komt ${dayOf(firstMailOn)}.` : "",
     });
     for (const link of $$("[data-settings]")) link.href = settingsLink(manageToken);
