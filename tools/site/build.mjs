@@ -1,8 +1,8 @@
 // Bouwstap voor buurtbabbel.app.
 //
 //   npm run build   bouwt assets/css/tailwind.css en zet versienummers (?v=<hash>)
-//                   achter de CSS, JS en data, zodat een nieuwe versie nooit uit
-//                   een oude cache komt.
+//                   achter de CSS, JS, data en plaatjes, zodat een nieuwe versie
+//                   nooit uit een oude cache komt.
 //   npm run check   doet hetzelfde en faalt als er daarna iets anders is dan wat er
 //                   in git staat (vergeten te bouwen), of als een pagina naar een
 //                   bestand verwijst dat niet bestaat.
@@ -23,7 +23,6 @@ const check = process.argv.includes("--check");
 const pages = [
   "index.html",
   "account-verwijderen.html",
-  "adverteren.html",
   "agenda.html",
   "bronnen.html",
   "crawler.html",
@@ -48,7 +47,7 @@ function write(file, text) {
   remember(file);
   writeFileSync(join(root, file), text);
 }
-const hash = (text) => createHash("sha256").update(text).digest("hex").slice(0, 10);
+const hash = (content) => createHash("sha256").update(content).digest("hex").slice(0, 10);
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // 1. Tailwind voor de losse pagina's.
@@ -97,23 +96,33 @@ function stamp(file, assets) {
   for (const asset of assets) {
     const assetPath = join(root, asset);
     if (!existsSync(assetPath)) continue;
-    const version = hash(readFileSync(assetPath, "utf8"));
+    const version = hash(readFileSync(assetPath));
     const pattern = new RegExp(`(/${escape(asset)})(\\?v=[0-9a-z]+)?(?=["'\\s)])`, "g");
     text = text.replace(pattern, `$1?v=${version}`);
   }
   if (text !== readFileSync(path, "utf8")) write(file, text);
 }
 
-stamp("assets/home/home.js", ["assets/home/data/week.json", "assets/home/data/stad.json"]);
+// De homepage laadt modules die elkaar laden. Van binnen naar buiten dus, en overal hetzelfde nummer:
+// met twee nummers voor één bestand zou de browser het twee keer laden, en dan twee keer apart bijhouden.
+{
+  const street = ["assets/street/street.js", "assets/street/street.json"];
+  const modules = ["town", "neighbours", "region", "day", "scenes", "home"].map((name) => `assets/home/${name}.js`);
+  for (const module of modules) stamp(module, [...street, ...modules, "assets/home/data/week.json", "assets/places/plekken.json"]);
+}
 for (const script of ["signup", "links"]) {
   stamp(`assets/weekoverzicht/${script}.js`, ["assets/weekoverzicht/api.js"]);
 }
 stamp("assets/places/places.js", ["assets/places/plekken.json", "assets/places/postcodes.json", "assets/places/wijken.json"]);
+// De schermen en de deelkaart op de homepage en de buren op de losse pagina's: ook een nieuw plaatje krijgt een nieuw adres.
+const pictures = ["assets/home/app", "assets/home/img", "assets/street/buren"].flatMap((folder) =>
+  readdirSync(join(root, folder)).filter((name) => name.endsWith(".webp")).sort().map((name) => `${folder}/${name}`));
 for (const page of [...pages, ...templates]) {
   stamp(page, [
     "assets/css/tailwind.css",
     "assets/home/home.css",
     "assets/home/home.js",
+    "assets/street/street.json",
     "assets/places/kit.css",
     "assets/places/places.css",
     "assets/places/places.js",
@@ -125,6 +134,7 @@ for (const page of [...pages, ...templates]) {
     "assets/weekoverzicht/page.css",
     "assets/weekoverzicht/signup.js",
     "assets/weekoverzicht/links.js",
+    ...pictures,
   ]);
 }
 

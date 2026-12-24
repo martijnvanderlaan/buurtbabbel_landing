@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Weekoverzicht per mail: wat er speelt in je buurt · BuurtBabbel</title>
 <meta name="description" content="Eén mail per week met activiteiten voor het weekend, vergunningen dicht bij huis en soms nieuws uit je gemeente. Gratis, en je hebt er geen app voor nodig.">
-<meta name="theme-color" content="#F2F5F5" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#081010" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F8F3EB" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15110E" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://buurtbabbel.app/weekoverzicht">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/app-icon.png">
@@ -28,33 +28,37 @@
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://api.buurtbabbel.app" crossorigin>
 <link rel="modulepreload" href="/assets/weekoverzicht/api.js?v=c4d17c3bad">
-<link rel="stylesheet" href="/assets/weekoverzicht/form.css?v=a7cae1055f">
-<link rel="stylesheet" href="/assets/weekoverzicht/page.css?v=4490724dda">
+<link rel="stylesheet" href="/assets/weekoverzicht/form.css?v=a781f5903c">
+<link rel="stylesheet" href="/assets/weekoverzicht/page.css?v=6399602884">
 <script type="application/json" id="bb-data">{"page":"weekoverzicht","posthogKey":"phc_t4n24ihnpAisjjniwUQ6CgUPYaKo7XC8wq4tEny8yikF"}</script>
-<script type="module" src="/assets/weekoverzicht/signup.js?v=de2767aaaa"></script>
+<script type="module" src="/assets/weekoverzicht/signup.js?v=6d5689d3ad"></script>
 </head>
 <body data-page="weekoverzicht">
 <a class="skip" href="#inhoud">Naar de inhoud</a>
 
-<header class="top">
-  <a class="brand" href="/">
-    <svg width="34" height="34" viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" fill="#0B7670"/><g transform="translate(512 490.8) scale(6.83)" fill="#fff"><circle cx="-37.5" r="15"/><circle cx="37.5" r="15"/><path d="M10.6 10.6A15 15 0 1 0-10.6 10.6L0 21.2Z"/></g></svg>
-    buurtbabbel
-  </a>
-  <nav aria-label="Site">
-    <a href="/">De app</a>
-  </nav>
+<header class="band">
+  <div class="bar">
+    <a class="brand" href="/" aria-label="BuurtBabbel, naar de homepage"><span class="wordmark" aria-hidden="true">buurtbabbel<svg class="wordmark-mark" viewBox="-52.5 -15 105 36.2132" focusable="false"><circle cx="-37.5" cy="0" r="15"/><circle cx="37.5" cy="0" r="15"/><path class="wordmark-pin" d="M10.6066 10.6066A15 15 0 1 0 -10.6066 10.6066L0 21.2132Z"/></svg></span></a>
+    <a class="bar-link" href="/">De app</a>
+  </div>
+  <div class="fence-top">
+    <picture class="neighbours">
+      <source srcset="/assets/street/buren/mei-ruud-avond.webp?v=3dba945536" media="(prefers-color-scheme: dark)">
+      <img src="/assets/street/buren/mei-ruud.webp?v=9417762cff" width="1044" height="522" alt="">
+    </picture>
+  </div>
 </header>
 
 <main id="inhoud">
-  <div class="wide hero">
-    <div>
+  <div class="hero">
+    <div class="hero-text">
       <p class="eyebrow">Weekoverzicht</p>
       <h1><span>Op vrijdag in je mail:</span> <span>wat er speelt in je buurt</span></h1>
       <p class="lead">Activiteiten voor het weekend, vergunningen dicht bij huis en soms nieuws uit je gemeente. Je krijgt nooit meer dan één mail per week. Is er te weinig te melden, dan slaan we een week over. Je hebt er geen app voor nodig.</p>
-      <div id="aanmelden" data-bb-weekoverzicht data-bb-from="weekoverzicht" data-bb-bare data-bb-tell>
-        <noscript><p>Aanmelden werkt alleen met JavaScript. Zet het aan in je browser, of probeer een andere.</p></noscript>
-      </div>
+    </div>
+
+    <div id="aanmelden" data-bb-weekoverzicht data-bb-from="weekoverzicht" data-bb-bare data-bb-tell>
+      <noscript><p>Aanmelden werkt alleen met JavaScript. Zet het aan in je browser, of probeer een andere.</p></noscript>
     </div>
 
     <figure class="sample">
@@ -65,6 +69,7 @@
         <p class="inbox-subject">Maak kerstavond mee in het Wijkpaleis, Oud &amp; Nieuw Rotterdam</p>
       </div>
       <div class="letter">
+        <img class="letter-street" src="/assets/weekoverzicht/straat.webp" width="1200" height="360" alt="">
         <div class="letter-head">
           <p class="letter-title">Deze week rond <span class="whole">Middelland</span></p>
           <p>Donderdag 24 december tot en met zondag 3 januari, in Rotterdam en tot 3 kilometer van je postcode.</p>

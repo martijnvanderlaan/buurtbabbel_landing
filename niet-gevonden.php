@@ -25,6 +25,7 @@ bb_head([
     'search' => true,
 ]);
 bb_plain_band(
+    'priya',
     'Deze pagina kennen we niet',
     BB_PLACES_ON ? 'Misschien is het adres veranderd. Zoek je wat er speelt in een stad, dorp of wijk?' : 'Misschien is het adres veranderd.',
     static function () use ($hits): void {

@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#F8F3EB">
   <meta name="description" content="Privacybeleid van BuurtBabbel – hoe we omgaan met jouw gegevens." />
   <title>Privacybeleid · BuurtBabbel</title>
 
@@ -12,47 +13,31 @@
   <link rel="apple-touch-icon" href="app-icon.png" />
 
   <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/assets/css/tailwind.css?v=3ccddde62c" />
+  <link rel="stylesheet" href="/assets/css/tailwind.css?v=53b08ac952" />
 
-  <style>
-    html { -webkit-tap-highlight-color: transparent; overflow-x: hidden; }
-    body { background-color: #F2F5F5; font-family: 'Figtree', system-ui, sans-serif; color: #0C1819; }
-    h1, h2, h3 { font-family: 'Gabarito', system-ui, sans-serif; }
-    .prose h2 { font-family: 'Gabarito', system-ui, sans-serif; font-weight: 600; font-size: 1.25rem; margin-top: 2.5rem; margin-bottom: 0.75rem; color: #0C1819; }
-    .prose h3 { font-family: 'Gabarito', system-ui, sans-serif; font-weight: 600; font-size: 1rem; margin-top: 1.75rem; margin-bottom: 0.5rem; color: #0C1819; scroll-margin-top: 5.25rem; }
-    .prose p { line-height: 1.75; margin-bottom: 1rem; color: #0C1819; opacity: 0.85; }
-    .prose ul { list-style: disc; padding-left: 1.5rem; margin-bottom: 1rem; }
-    .prose ul li { line-height: 1.75; color: #0C1819; opacity: 0.85; margin-bottom: 0.25rem; }
-    .prose a { color: #04615C; text-decoration: underline; text-underline-offset: 3px; }
-    .prose a:hover { color: #0C1819; }
-    .prose strong { font-weight: 700; color: #0C1819; opacity: 1; }
-    .section-divider { border-color: #E2E6E6; }
-  </style>
 </head>
-<body class="min-h-screen">
+<body class="page">
 
   <!-- Navigatie -->
-  <header class="sticky top-0 z-50 bg-paper/90 backdrop-blur border-b border-line">
-    <div class="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between">
-      <a href="/" class="flex items-center gap-2.5">
-        <img src="app-icon.png" alt="" width="32" height="32" class="w-8 h-8 rounded-xl" />
-        <span class="font-display font-extrabold text-lg tracking-[-0.02em] text-ink">buurtbabbel</span>
-      </a>
-      <a href="/" class="text-sm text-ink/60 hover:text-primary-dark transition-colors">&larr; Terug</a>
+  <nav class="bar" aria-label="BuurtBabbel">
+    <a class="wordmark" href="/" aria-label="BuurtBabbel, naar de homepage"><span aria-hidden="true">buurtbabbel</span><svg class="wordmark-mark" viewBox="-52.5 -15 105 36.2132" aria-hidden="true" focusable="false"><circle cx="-37.5" cy="0" r="15"/><circle cx="37.5" cy="0" r="15"/><path class="wordmark-pin" d="M10.6066 10.6066A15 15 0 1 0 -10.6066 10.6066L0 21.2132Z"/></svg></a>
+    <a class="bar-back" href="/">&larr; Terug</a>
+  </nav>
+
+  <!-- Koptekst -->
+  <header class="top">
+    <div class="column"><div class="top-neighbour"><img src="/assets/street/buren/yas.webp?v=44b3aa2bbb" width="580" height="580" alt=""></div></div>
+    <div class="planks">
+      <div class="column">
+        <p class="eyebrow">Juridisch</p>
+        <h1>Privacybeleid</h1>
+        <p class="edition">Versie 2.5 &nbsp;&middot;&nbsp; Ingegaan: 4 januari 2027</p>
+      </div>
     </div>
   </header>
 
   <!-- Inhoud -->
-  <main class="max-w-3xl mx-auto px-4 py-14 pb-24">
-
-    <!-- Koptekst -->
-    <div class="mb-10">
-      <p class="font-body text-xs text-primary-dark font-extrabold tracking-widest uppercase mb-3">Juridisch</p>
-      <h1 class="font-display font-semibold text-3xl sm:text-4xl text-ink leading-tight mb-4">Privacybeleid</h1>
-      <p class="text-ink/60 text-sm">Versie 2.5 &nbsp;&middot;&nbsp; Ingegaan: 4 januari 2027</p>
-    </div>
-
-    <hr class="section-divider mb-10" />
+  <main class="sheet column">
 
     <div class="prose max-w-none">
 
@@ -97,7 +82,7 @@
         Wanneer je met een emoji reageert op een bericht, koppelen wij die reactie aan je anonieme account-id, nooit aan een naam. Andere gebruikers zien alleen het totaal aantal reacties per bericht, niet wie er heeft gereageerd.
       </p>
       <p>
-        Tik je bij een event op &lsquo;Ik ga&rsquo; of bewaar je een bericht, dan bewaren we dat bij je account-id. Zo staan je plannen bij Jij en kun je een herinnering krijgen. Niemand anders ziet wat je hebt bewaard.
+        Tik je bij een activiteit op &lsquo;Ik ga&rsquo; of bewaar je een bericht, dan bewaren we dat bij je account-id. Zo staan je plannen bij Jij en kun je een herinnering krijgen. Niemand anders ziet wat je hebt bewaard.
       </p>
 
       <h3>2.4 Meldingen en voorkeuren</h3>
@@ -122,13 +107,13 @@
 
       <h3>2.6 Delen, links en uitnodigingen</h3>
       <p>
-        Deel je een event of bericht, dan maakt de app een link naar buurtbabbel.app. Die link bevat een code van het event of bericht en een willekeurig deel-id, bijvoorbeeld buurtbabbel.app/e/&hellip;?s=k3J9xQ2a. Een uitnodiging bevat daarnaast de code van de buurt die je volgt. Een link bevat nooit je naam, account-id, postcode, adres of locatie.
+        Deel je een activiteit of bericht, dan maakt de app een link naar buurtbabbel.app. Die link bevat een code van de activiteit of het bericht en een willekeurig deel-id, bijvoorbeeld buurtbabbel.app/e/&hellip;?s=k3J9xQ2a. Een uitnodiging bevat daarnaast de code van de buurt die je volgt. Een link bevat nooit je naam, account-id, postcode, adres of locatie.
       </p>
       <p>
         Met het deel-id tellen we hoe vaak gedeelde links geopend worden en of ze tot nieuwe gebruikers leiden. De app legt daarvoor vast dat je iets deelde (met het deel-id) en of een geopende link werkte. Via welke app je deelde, leggen we niet vast; versie 0.5 van de iPhone-app deed dat nog wel. Dit gaat als productanalyse naar PostHog, zoals beschreven in 2.5.
       </p>
       <p>
-        De pagina achter een link is openbaar: iedereen met de link ziet de titel, datum, plek en een korte beschrijving van het event of bericht, uit openbare bronnen. Op die pagina staat niets over jou of over degene die de link deelde.
+        De pagina achter een link is openbaar: iedereen met de link ziet de titel, datum, plek en een korte beschrijving van de activiteit of het bericht, uit openbare bronnen. Op die pagina staat niets over jou of over degene die de link deelde.
       </p>
       <p>
         Installeer je de app op Android via zo&rsquo;n link of via een knop op een pagina van een stad, dorp of wijk, dan leest de app eenmalig bij Google Play uit via welke BuurtBabbel-link je kwam (alleen de code van het bericht, de buurt of de plaats, en het deel-id), zodat je meteen op de goede plek uitkomt. Op de iPhone gebeurt dat alleen als je zelf op &lsquo;Open&rsquo; tikt in de balk boven de pagina.
@@ -150,13 +135,13 @@
 
       <h3 id="agenda">2.8 Je plannen in je agenda</h3>
       <p>
-        Met &lsquo;Zet in je agenda&rsquo; geeft de app &eacute;&eacute;n event aan de agenda van je telefoon. Dat gebeurt op je telefoon zelf: je ziet het event eerst en bewaart het zelf. BuurtBabbel leest je agenda niet.
+        Met &lsquo;Zet in je agenda&rsquo; geeft de app &eacute;&eacute;n activiteit aan de agenda van je telefoon. Dat gebeurt op je telefoon zelf: je ziet die eerst en bewaart die zelf. BuurtBabbel leest je agenda niet.
       </p>
       <p>
-        Zet je &lsquo;Je plannen in je agenda&rsquo; aan, dan maken wij een geheime link. Je agenda (Apple Agenda, Google Agenda, Outlook of een andere) haalt via die link zelf de events op waar je &lsquo;Ik ga&rsquo; bij zette, en alleen die: geen tips en geen andere activiteiten. De link bevat een willekeurige sleutel en nooit je account-id. Wij bewaren alleen een vingerafdruk (hash) van die sleutel, dus ook wij kunnen de link niet teruglezen; de app bewaart het adres op je telefoon. Per link bewaren we wanneer hij gemaakt of gestopt is, wanneer en hoe vaak een agenda hem ophaalde, en de taal. Geen IP-adres. In de app tellen we wel welke agenda je koos (Apple, Google of Outlook), als productanalyse zoals in 2.5.
+        Zet je &lsquo;Je plannen in je agenda&rsquo; aan, dan maken wij een geheime link. Je agenda (Apple Agenda, Google Agenda, Outlook of een andere) haalt via die link zelf de activiteiten op waar je &lsquo;Ik ga&rsquo; bij zette, en alleen die: geen tips en geen andere activiteiten. De link bevat een willekeurige sleutel en nooit je account-id. Wij bewaren alleen een vingerafdruk (hash) van die sleutel, dus ook wij kunnen de link niet teruglezen; de app bewaart het adres op je telefoon. Per link bewaren we wanneer hij gemaakt of gestopt is, wanneer en hoe vaak een agenda hem ophaalde, en de taal. Geen IP-adres. In de app tellen we wel welke agenda je koos (Apple, Google of Outlook), als productanalyse zoals in 2.5.
       </p>
       <p>
-        Wie de link heeft, ziet je plannen (titel, tijd en plaats), verder niets, en kan niets veranderen. Deel de link daarom niet. Met &lsquo;Zet uit&rsquo; of &lsquo;Nieuwe link maken&rsquo; werkt de oude link meteen niet meer; je agenda haalt de events weg bij de volgende keer bijwerken. Een link die 180 dagen door geen enkele agenda is opgehaald, stopt vanzelf, en een gestopte link verwijderen we 30 dagen later. Google en Microsoft halen een link op met hun eigen servers; wat zij daarbij bewaren, staat in hun eigen privacyvoorwaarden. Meer uitleg: <a href="/agenda">buurtbabbel.app/agenda</a>.
+        Wie de link heeft, ziet je plannen (titel, tijd en plaats), verder niets, en kan niets veranderen. Deel de link daarom niet. Met &lsquo;Zet uit&rsquo; of &lsquo;Nieuwe link maken&rsquo; werkt de oude link meteen niet meer; je agenda haalt de activiteiten weg bij de volgende keer bijwerken. Een link die 180 dagen door geen enkele agenda is opgehaald, stopt vanzelf, en een gestopte link verwijderen we 30 dagen later. Google en Microsoft halen een link op met hun eigen servers; wat zij daarbij bewaren, staat in hun eigen privacyvoorwaarden. Meer uitleg: <a href="/agenda">buurtbabbel.app/agenda</a>.
       </p>
 
       <h3 id="feedback">2.9 Feedback en tips</h3>
@@ -174,7 +159,7 @@
         BuurtBabbel laat berichten zien die al openbaar zijn. Soms gaan die over iemands huis, bedrijf of activiteit.
       </p>
       <ul>
-        <li><strong>Wat we op de website laten zien.</strong> Van een plan of besluit van de gemeente: wat het betekent in gewone woorden, de straat zonder huisnummer, de datum en een link naar de offici&euml;le tekst. Van nieuws: de kop, de bron, de dag en een link. Van een evenement: de titel, de tijd, de plek en een link. Achter een gedeelde link staat soms ook een korte omschrijving.</li>
+        <li><strong>Wat we op de website laten zien.</strong> Van een plan of besluit van de gemeente: wat het betekent in gewone woorden, de straat zonder huisnummer, de datum en een link naar de offici&euml;le tekst. Van nieuws: de kop, de bron, de dag en een link. Van een activiteit: de titel, de tijd, de plek en een link. Achter een gedeelde link staat soms ook een korte omschrijving.</li>
         <li><strong>In de app</strong> zie je bij een bekendmaking ook het huisnummer en de offici&euml;le titel, zoals de overheid die publiceert.</li>
         <li><strong>Wat we weglaten.</strong> Uitschrijvingen uit de basisregistratie, en berichten over zorg, opvang, handhaving en een parkeerplaats voor &eacute;&eacute;n persoon. Misdaad, ongelukken en overlijdens staan niet op de pagina van een stad, dorp of wijk. We gebruiken daar vaste regels voor. Glipt er iets doorheen, meld het dan.</li>
         <li><strong>Waar het vandaan komt.</strong> Van officielebekendmakingen.nl, van nieuwssites, en van de websites van organisatoren en agenda&rsquo;s. Bij elk bericht staat de bron. Alles over onze bronnen staat op <a href="/bronnen">buurtbabbel.app/bronnen</a>.</li>
@@ -224,7 +209,7 @@
         <li><strong>Agendalink</strong> &ndash; zolang hij aan staat; een link die 180 dagen niet is opgehaald stopt vanzelf, en een gestopte link wordt 30 dagen later verwijderd.</li>
         <li><strong>Weekoverzicht per mail</strong> &ndash; je e-mailadres, je postcode en je keuzes zolang je aangemeld bent, en 7 dagen als je je aanmelding niet bevestigt; welke mails je kreeg 90 dagen; het bewijs van je aanmelding en afmelding, zonder leesbaar adres, vijf jaar na je laatste mail; dat je geen mail wilt een jaar.</li>
         <li><strong>Tellingen van de website</strong> &ndash; die horen bij niemand: elke weergave van een pagina heeft een eigen willekeurig nummer. PostHog verwijdert ze als onze bewaartermijn daar voorbij is, uiterlijk na zeven jaar.</li>
-        <li><strong>Openbare berichten</strong> &ndash; op de website staat nieuws twee weken, een plan of besluit 30 dagen of zolang je kunt reageren (hooguit zes weken), en een evenement tot het voorbij is. In ons systeem blijft nieuws hooguit 90 dagen staan, een bekendmaking 60 dagen of tot de reactietermijn voorbij is, en een evenement tot een week na afloop.</li>
+        <li><strong>Openbare berichten</strong> &ndash; op de website staat nieuws twee weken, een plan of besluit 30 dagen of zolang je kunt reageren (hooguit zes weken), en een activiteit tot die voorbij is. In ons systeem blijft nieuws hooguit 90 dagen staan, een bekendmaking 60 dagen of tot de reactietermijn voorbij is, en een activiteit tot een week na afloop.</li>
         <li><strong>Loggegevens</strong> &ndash; maximaal 90 dagen.</li>
       </ul>
 
@@ -309,14 +294,15 @@
   </main>
 
   <!-- Footer -->
-  <footer class="bg-ink text-white/70">
-    <div class="max-w-3xl mx-auto px-4 py-10">
-      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-sm">
-        <a href="/" class="flex items-center gap-2">
-          <span class="font-display font-semibold text-white">Buurt<span class="text-primary-light">Babbel</span></span>
-        </a>
-        <p>&copy; 2026 &nbsp;&middot;&nbsp; <span class="text-white/70">BuurtBabbel is van Thinkaholic, Coolsingel&nbsp;104, 3011&nbsp;AG Rotterdam, KvK&nbsp;65338340</span></p>
-      </div>
+  <footer class="foot">
+    <div class="column">
+      <nav aria-label="Over BuurtBabbel">
+        <a href="/in-de-buurt">In de buurt</a>
+        <a href="/bronnen">Bronnen</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/support">Hulp en contact</a>
+      </nav>
+      <p>&copy; 2026 &nbsp;&middot;&nbsp; BuurtBabbel is van Thinkaholic, Coolsingel&nbsp;104, 3011&nbsp;AG Rotterdam, KvK&nbsp;65338340</p>
     </div>
   </footer>
 

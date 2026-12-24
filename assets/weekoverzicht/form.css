@@ -4,20 +4,20 @@
    donkere variant geeft de --wo-variabelen een andere waarde (page.css doet dat). */
 
 .wo {
-  --ink: var(--wo-ink, #0C1819);
-  --soft: var(--wo-soft, #4A5858);
-  --card: var(--wo-card, #fff);
-  --line: var(--wo-line, #E2E6E6);
-  --edge: var(--wo-edge, #758383); /* rand van een veld: 3,9:1 op wit */
-  --mist: var(--wo-mist, #EAFBF9);
+  --ink: var(--wo-ink, #1F1813);
+  --soft: var(--wo-soft, #67625D);
+  --card: var(--wo-card, #FFFEFB);
+  --line: var(--wo-line, #E8E3DA);
+  --edge: var(--wo-edge, #8A8075); /* rand van een veld: 3,8:1 op een kaart */
+  --mist: var(--wo-mist, #DDEFE4);
   --hair: var(--wo-hair, rgba(11, 118, 112, .2));
-  --link: var(--wo-link, #04615C);
+  --link: var(--wo-link, #0B7670);
   --brand: var(--wo-brand, #0B7670);
-  --button: var(--wo-button, #0C1819);
-  --button-over: var(--wo-button-over, #26393A);
+  --button: var(--wo-button, #0B7670);
+  --button-over: var(--wo-button-over, #07524F);
   --on-button: var(--wo-on-button, #fff);
-  --wrong: var(--wo-wrong, #B3261E);
-  --sun: var(--wo-sun, #FFF4CC);
+  --wrong: var(--wo-wrong, #B3392E);
+  --sun: var(--wo-sun, #FFF0C8);
   color: var(--ink);
   font: 400 17px/1.5 "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
   text-align: left;
@@ -51,7 +51,7 @@
 /* Springt de pagina naar een veld, dan komen de foutregel en de knop eronder mee in beeld. */
 .wo-input, .wo-check input[aria-describedby] { scroll-margin: 96px 0 150px; }
 
-.wo-button { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; margin: 0; padding: 14px 26px; border: 0; border-radius: 999px; background: var(--button); color: var(--on-button); font: 700 17px/1.2 "Figtree", system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; transition: background-color .12s, transform .12s; }
+.wo-button { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; margin: 0; padding: 14px 26px; border: 0; border-radius: 18px; background: var(--button); color: var(--on-button); font: 700 17px/1.2 "Figtree", system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; transition: background-color .12s, transform .12s; }
 .wo-button:hover { color: var(--on-button); }
 .wo-button:active { transform: scale(.98); }
 .wo-button[aria-disabled="true"] { opacity: .72; cursor: progress; }

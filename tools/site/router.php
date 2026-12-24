@@ -17,7 +17,7 @@ if (preg_match('#^/(tools|places|share|\.github|vercel\.json)(/|$)#', $uri) || $
     echo 'Niet gevonden';
     return true;
 }
-if (preg_match('#^/adverteren(\.html)?/?$#', $uri)) { // voorlopig verborgen, zie .htaccess
+if (preg_match('#^/adverteren(\.html)?/?$#', $uri)) { // bestaat niet meer, zie .htaccess
     header('Location: /', true, 302);
     return true;
 }

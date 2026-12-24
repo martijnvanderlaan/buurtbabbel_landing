@@ -123,6 +123,10 @@ export const scenes = [
     [{ events: 3, eventsInTown: 0 }, "In Rotterdam zelf vonden we deze week geen activiteiten."],
     [{ events: 0, eventsInTown: 0, news: 0, worthSending: false }, "Deze week: geen activiteiten, wel 2 vergunningen. Dat is te weinig voor een mail."],
     [{ events: 0, eventsInTown: 0, notices: 0, news: 0, worthSending: false, examples: [] }, "Deze week vonden we hier niets."],
+    // Waar nog niemand meelas: wat er is komt van de vergunningen, de rest zoeken we nog.
+    [{ events: 0, eventsInTown: 0, news: 0, worthSending: false, isNew: true }, "Deze week: geen activiteiten, wel 2 vergunningen:"],
+    [{ events: 3, eventsInTown: 0, isNew: true }, "In Rotterdam zoeken we nog niet naar nieuws en agenda's. Dat doen we zodra je bent aangemeld."],
+    [{ events: 0, eventsInTown: 0, notices: 0, news: 0, worthSending: false, isNew: true, examples: [] }, "Deze week vonden we hier nog niets."],
   ].map(([week, text]) => ({
     path: "/weekoverzicht",
     answers: { ...open, [`GET /email/preview/${PLACE.place}`]: { ...PREVIEW, ...week } },
@@ -193,6 +197,25 @@ export const scenes = [
       },
     ],
   },
+  // Dat belooft het formulier alleen waar het zo is: niet in een plaats die nieuw voor ons is, en niet bij te weinig.
+  ...[{ isNew: true }, { worthSending: false }].map((week) => ({
+    path: "/weekoverzicht",
+    answers: { ...open, "GET /email/signup": { ...OPEN, atOnce: true }, [`GET /email/preview/${PLACE.place}`]: { ...PREVIEW, ...week } },
+    steps: [
+      {
+        do: async (page) => {
+          await page.getByLabel("Je postcode").fill("3021 CA");
+          await click("Kijk wat er speelt")(page);
+          await page.getByLabel("Je e-mailadres").fill("test@buurtbabbel.app");
+          await page.getByLabel("Ja, stuur mij het weekoverzicht").check();
+          await click("Meld me aan")(page);
+          await page.getByText("Pas daarna ben je aangemeld.").waitFor();
+          if (await page.getByText("Het overzicht van deze week").isVisible()) throw new Error("belooft een mail die niet komt");
+        },
+        see: "Nog één stap: kijk in je mail",
+      },
+    ],
+  })),
   {
     path: "/weekoverzicht",
     answers: { "GET /email/signup": { open: false, reason: "off", nextMailOn: null, atOnce: false } },
@@ -210,6 +233,11 @@ export const scenes = [
     path: `/weekoverzicht/bevestigen${TOKEN}`,
     answers: { "POST /email/confirm": CONFIRMED },
     steps: [{ see: "Nog één klik" }, { do: click("Ja, stuur mij het weekoverzicht"), see: "Je bent aangemeld", also: "vrijdag 4 januari" }],
+  },
+  {
+    path: `/weekoverzicht/bevestigen${TOKEN}`,
+    answers: { "POST /email/confirm": { ...CONFIRMED, isNew: true } },
+    steps: [{ do: click("Ja, stuur mij het weekoverzicht"), also: "We zoeken nu uit wat er in Rotterdam speelt. Je eerste overzicht komt vrijdag 4 januari." }],
   },
   {
     path: `/weekoverzicht/bevestigen${TOKEN}`,

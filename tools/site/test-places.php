@@ -420,11 +420,27 @@ test('tegen een besluit maak je bezwaar, op een plan reageer je, en een termijn 
     same(['Voorbeeldstraat', '1 maart'], $rows([$item('besluit', null)])[0]['meta']);
 });
 
-test('een aangekondigd evenement zegt dat het nog niet zeker is, en verdwijnt na zijn dag', static function (): void {
-    $item = static fn (string $title, string $day, string $status): array => ['title' => $title, 'day' => $day, 'lastDay' => null, 'time' => null, 'street' => 'Voorbeeldplein', 'area' => null, 'status' => $status, 'source' => ['name' => 'overheid.nl', 'url' => 'https://voorbeeld.example/gmb']];
-    $rows = blocks(page(doc([], ['announced' => [$item('Oud', '2027-03-02', 'besluit'), $item('Kermis', '2027-03-20', 'aanvraag'), $item('Optocht', '2027-03-21', 'besluit')]]), '2027-03-03 09:00'))['aangekondigd']['rows'];
-    same(['Kermis', 'Optocht'], array_column($rows, 'title'));
-    same([['Aangevraagd, nog niet zeker'], []], array_column($rows, 'labels'));
+test('een aangekondigd evenement zegt dat het nog niet zeker is als we dat weten, en verdwijnt na zijn dag', static function (): void {
+    $item = static fn (string $title, string $day, ?string $status): array => ['title' => $title, 'day' => $day, 'lastDay' => null, 'time' => null, 'street' => 'Voorbeeldplein', 'area' => null, 'status' => $status, 'source' => ['name' => 'overheid.nl', 'url' => 'https://voorbeeld.example/gmb']];
+    $rows = blocks(page(doc([], ['announced' => [
+        $item('Oud', '2027-03-02', 'besluit'), $item('Kermis', '2027-03-20', 'aanvraag'), $item('Kampvuur', '2027-03-21', 'ontwerp'),
+        $item('Optocht', '2027-03-22', 'besluit'), $item('Straatfeest', '2027-03-23', 'melding'), $item('Braderie', '2027-03-24', null),
+    ]]), '2027-03-03 09:00'))['aangekondigd']['rows'];
+    same(['Kermis', 'Kampvuur', 'Optocht', 'Straatfeest', 'Braderie'], array_column($rows, 'title'));
+    $uncertain = ['Aangevraagd, nog niet zeker'];
+    same([$uncertain, $uncertain, [], [], []], array_column($rows, 'labels'));
+});
+
+test('van een aangekondigd evenement van meer dagen staat de maand er een keer', static function (): void {
+    $item = static fn (string $day, ?string $lastDay, ?string $time = null): array => ['title' => 'Kermis', 'day' => $day, 'lastDay' => $lastDay, 'time' => $time, 'street' => 'Voorbeeldplein', 'area' => null, 'status' => 'besluit', 'source' => ['name' => 'overheid.nl', 'url' => 'https://voorbeeld.example/gmb']];
+    $rows = blocks(page(doc([], ['announced' => [
+        $item('2027-03-01', '2027-03-05'), $item('2027-03-04', '2027-03-06'), $item('2027-03-19', '2027-03-23'), $item('2027-03-31', '2027-04-02'),
+    ]]), '2027-03-03 09:00'))['aangekondigd']['rows'];
+    same([
+        'Vandaag tot en met vrijdag 5 maart', 'Morgen tot en met zaterdag 6 maart', 'Vrijdag 19 tot en met dinsdag 23 maart', 'Woensdag 31 maart tot en met vrijdag 2 april',
+    ], array_column($rows, 'when'));
+    $rows = blocks(page(doc([], ['announced' => [$item('2027-03-20', null), $item('2027-03-21', null, '14:00')]]), '2027-03-03 09:00'))['aangekondigd']['rows'];
+    same(['Zaterdag 20 maart', 'Zondag 21 maart, 14:00'], array_column($rows, 'when'));
 });
 
 test('een oude kopie zegt van wanneer hij is', static function (): void {

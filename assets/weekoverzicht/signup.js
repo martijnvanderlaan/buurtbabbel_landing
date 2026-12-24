@@ -77,6 +77,7 @@ const markup = (id, level) => `
         <p class="wo-count" data-part="count" role="status"></p>
         <ul class="wo-examples" data-part="examples" hidden></ul>
         <p class="wo-elsewhere" data-part="elsewhere" hidden>In <span data-part="town"></span> zelf vonden we deze week geen activiteiten. Ken je een agenda die we missen? Mail de link naar <a class="wo-link" href="mailto:contact@buurtbabbel.app">contact@buurtbabbel.app</a>.</p>
+        <p class="wo-elsewhere" data-part="new" hidden></p>
       </div>
       <label class="wo-label" for="wo-email-${id}">Je e-mailadres</label>
       <input class="wo-input" id="wo-email-${id}" name="email" type="email" maxlength="254" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-describedby="wo-email-wrong-${id}">
@@ -89,7 +90,7 @@ const markup = (id, level) => `
     </form>
     <div data-part="done" hidden>
       <h${level} class="wo-title" tabindex="-1" data-part="done-title">Nog één stap: kijk in je mail</h${level}>
-      <p class="wo-text">Op <strong data-part="sent-to"></strong> krijg je een mail van BuurtBabbel. Het onderwerp is &lsquo;Bevestig je aanmelding voor het weekoverzicht&rsquo;. Klik in die mail op de knop. Pas daarna ben je aangemeld. <span data-part="first"></span></p>
+      <p class="wo-text">Op <strong data-part="sent-to"></strong> krijg je een mail van BuurtBabbel. Het onderwerp is &lsquo;Bevestig je aanmelding voor het weekoverzicht&rsquo;. Klik in die mail op de knop. Pas daarna ben je aangemeld. <span data-part="first" hidden></span></p>
       <p class="wo-text">Na tien minuten nog niets? Kijk bij spam of ongewenste mail. Was je al aangemeld? Dan staat dat in de mail.</p>
       <p class="wo-text">Klopt het adres niet? <button class="wo-link" type="button" data-part="again">Vul het opnieuw in</button></p>
       <p class="wo-small">Doe je niets, dan krijg je geen overzicht. We wissen je adres na 7 dagen.</p>
@@ -139,8 +140,7 @@ function mount(box, { state, testing, nextMailOn, atOnce }) {
     place = found;
     part("name").textContent = placeOf(found);
     part("count").textContent = "";
-    part("examples").hidden = true;
-    part("elsewhere").hidden = true;
+    for (const name of ["examples", "elsewhere", "new", "first"]) part(name).hidden = true;
     return turn(addressForm, target);
   }
 
@@ -158,14 +158,18 @@ function mount(box, { state, testing, nextMailOn, atOnce }) {
       if (answer.code === "place") turn(placeForm); // een buurt uit de app die wij niet kennen
       return;
     }
-    part("name").textContent = placeOf(answer.data);
-    count.textContent = weekInWords(answer.data);
-    part("first").hidden = !answer.data.worthSending; // dan is die dag niet te beloven
-    examples.replaceChildren(...answer.data.examples.map(exampleOf));
-    examples.hidden = answer.data.examples.length === 0;
-    part("town").textContent = answer.data.town;
-    part("elsewhere").hidden = !isAllElsewhere(answer.data);
-    send("weekoverzicht_place", { from, result: answer.data.worthSending ? "enough" : "too_little" });
+    const week = answer.data;
+    part("name").textContent = placeOf(week);
+    count.textContent = weekInWords(week);
+    // Waar nog niemand meelas, zoeken we pas naar nieuws en agenda's als iemand zich aanmeldt.
+    part("new").textContent = `In ${week.town ?? week.name} zoeken we nog niet naar nieuws en agenda's. Dat doen we zodra je bent aangemeld.`;
+    part("new").hidden = !week.isNew;
+    part("first").hidden = !week.worthSending || week.isNew; // dan is die dag niet te beloven
+    examples.replaceChildren(...week.examples.map(exampleOf));
+    examples.hidden = week.examples.length === 0;
+    part("town").textContent = week.town;
+    part("elsewhere").hidden = week.isNew || !isAllElsewhere(week);
+    send("weekoverzicht_place", { from, result: week.isNew ? "new" : week.worthSending ? "enough" : "too_little" });
   }
 
   placeForm.addEventListener("submit", (event) => {
@@ -258,18 +262,20 @@ const CLOSED = {
  * waar het is: in vier van de tien plaatsen weten we zelf niets te doen, en alles is dan buiten de plaats.
  */
 function weekInWords(week) {
-  const { town, events, eventsInTown, notices, news, worthSending } = week;
+  const { town, events, eventsInTown, notices, news, worthSending, isNew, examples } = week;
   const counted = (n, one, more) => (n > 0 ? [`${n}\u00A0${n === 1 ? one : more}`] : []);
   const where = isAllElsewhere(week) ? " in de omgeving" : town && eventsInTown < events ? ` (${eventsInTown}\u00A0in\u00A0${town})` : "";
   const others = [...counted(notices, "vergunning", "vergunningen"), ...counted(news, "nieuwsbericht", "nieuwsberichten")];
   if (events + others.length === 0) {
-    return "Deze week vonden we hier niets. Meld je gerust aan: zodra er genoeg te melden is, krijg je een mail.";
+    return isNew ? "Deze week vonden we hier nog niets." : "Deze week vonden we hier niets. Meld je gerust aan: zodra er genoeg te melden is, krijg je een mail.";
   }
   const list = events === 0
     ? `geen activiteiten, wel ${joined(others)}`
     : joined([`${counted(events, "activiteit", "activiteiten")}${where}`, ...others]);
-  if (!worthSending) return `Deze week: ${list}. Dat is te weinig voor een mail. Je krijgt hier dus niet elke week een mail.`;
-  return events + notices + news > MOST_ITEMS
+  if (!worthSending && !isNew) return `Deze week: ${list}. Dat is te weinig voor een mail. Je krijgt hier dus niet elke week een mail.`;
+  const total = events + notices + news;
+  if (total <= examples.length) return `Deze week: ${list}:`; // ze staan er allemaal onder
+  return total > MOST_ITEMS
     ? `Deze week: ${list}. Daar kiezen we er hoogstens ${MOST_ITEMS} uit, zoals:`
     : `Deze week: ${list}. Zoals:`;
 }

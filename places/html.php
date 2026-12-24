@@ -16,6 +16,17 @@ const BB_POSTHOG_KEY = 'phc_t4n24ihnpAisjjniwUQ6CgUPYaKo7XC8wq4tEny8yikF';
 const BB_CONTACT = 'contact@buurtbabbel.app';
 const BB_DRAWINGS = '00dd6d6fd5';   // versie van alle tekeningen samen; npm run build houdt hem bij
 
+/** Wie er over de schutting leunt, overdag en in het donkere thema. Getekend door tools/site/plaatjes.mjs. */
+const BB_NEIGHBOURS = [
+    'dwight-bep' => ['/assets/street/buren/dwight-bep.webp?v=c96b6943e7', '/assets/street/buren/dwight-bep-avond.webp?v=98336d3532'],
+    'mei-ruud' => ['/assets/street/buren/mei-ruud.webp?v=9417762cff', '/assets/street/buren/mei-ruud-avond.webp?v=3dba945536'],
+    'yas-henk' => ['/assets/street/buren/yas-henk.webp?v=6374991e89', '/assets/street/buren/yas-henk-avond.webp?v=88a46c814c'],
+    'piet-ayse' => ['/assets/street/buren/piet-ayse.webp?v=69af77a8ac', '/assets/street/buren/piet-ayse-avond.webp?v=65c8189ab8'],
+    'ella' => ['/assets/street/buren/ella.webp?v=f2bbfd884b', '/assets/street/buren/ella-avond.webp?v=4d08165a33'],
+    'priya' => ['/assets/street/buren/priya.webp?v=0226235d91', '/assets/street/buren/priya-avond.webp?v=ed1afd59e8'],
+    'win' => ['/assets/street/buren/win.webp?v=4fcb2fdd8b', '/assets/street/buren/win-avond.webp?v=3d25630197'],
+];
+
 function bb_mailto(string $subject, string $body = ''): string
 {
     return 'mailto:' . BB_CONTACT . '?subject=' . rawurlencode($subject) . ($body === '' ? '' : '&body=' . rawurlencode($body));
@@ -50,7 +61,7 @@ function bb_head(array $head): void
     $canonical = $head['canonical'] === null ? null : BB_SITE . $head['canonical'];
     [$image, $imageAlt] = isset($head['card'])
         ? [bb_card_url($head['card']), bb_question($head['card']) . ' Agenda, nieuws en plannen uit de buurt']
-        : [BB_SITE . '/assets/share/uitnodiging.png?v=2', 'BuurtBabbel: weet wat er speelt in je buurt'];
+        : [BB_SITE . '/assets/share/uitnodiging.png?v=3', 'BuurtBabbel: weet wat er speelt in je buurt'];
     ?>
 <!doctype html>
 <html lang="nl">
@@ -60,7 +71,8 @@ function bb_head(array $head): void
 <title><?= bb_h($head['title']) ?></title>
 <meta name="description" content="<?= bb_h($head['description']) ?>">
 <meta name="robots" content="<?= $head['index'] ? 'index, follow, max-image-preview:large' : 'noindex, follow' ?>">
-<meta name="theme-color" content="#0B7670">
+<meta name="theme-color" content="#F8F3EB" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15110E" media="(prefers-color-scheme: dark)">
 <?php if ($canonical !== null): ?>
 <link rel="canonical" href="<?= bb_h($canonical) ?>">
 <meta property="og:url" content="<?= bb_h($canonical) ?>">
@@ -80,18 +92,18 @@ function bb_head(array $head): void
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/places/places.css?v=819701d826">
+<link rel="stylesheet" href="/assets/places/places.css?v=deec555bc7">
 <?php if ($head['search'] ?? false): ?>
-<link rel="stylesheet" href="/assets/places/search.css?v=d17ff812bb">
+<link rel="stylesheet" href="/assets/places/search.css?v=0cfdf06674">
 <?php endif; ?>
 <?php if ($head['kit'] ?? false): ?>
-<link rel="stylesheet" href="/assets/places/kit.css?v=7e2605bcb7">
+<link rel="stylesheet" href="/assets/places/kit.css?v=e19bf943e0">
 <?php endif; ?>
 <script src="/assets/share/share.js?v=0933ff6daf" defer></script>
 <script src="/assets/places/places.js?v=a6af6563d4" defer></script>
 <?php if ($head['mail'] ?? false): ?>
-<link rel="stylesheet" href="/assets/weekoverzicht/form.css?v=a7cae1055f">
-<script type="module" src="/assets/weekoverzicht/signup.js?v=de2767aaaa"></script>
+<link rel="stylesheet" href="/assets/weekoverzicht/form.css?v=a781f5903c">
+<script type="module" src="/assets/weekoverzicht/signup.js?v=6d5689d3ad"></script>
 <?php endif; ?>
 <?php if (($head['crumbs'] ?? []) !== []): ?>
 <script type="application/ld+json"><?= bb_breadcrumbs($head['crumbs']) ?></script>
@@ -119,16 +131,38 @@ function bb_breadcrumbs(array $crumbs): string
     );
 }
 
-/** De balk met het merk, in de zeegroene kop van elke pagina. */
-function bb_bar(?string $openHref): void
+/** Het woordmerk met het Middelpunt erachter, zoals op de homepage. */
+function bb_wordmark(): string
 {
+    return '<span class="wordmark" aria-hidden="true">buurtbabbel<svg class="wordmark-mark" viewBox="-52.5 -15 105 36.2132" focusable="false">'
+        . '<circle cx="-37.5" cy="0" r="15"/><circle cx="37.5" cy="0" r="15"/>'
+        . '<path class="wordmark-pin" d="M10.6066 10.6066A15 15 0 1 0 -10.6066 10.6066L0 21.2132Z"/></svg></span>';
+}
+
+/** Twee buren die met elkaar praten. Elke plek heeft een eigen paar, en houdt dat. */
+function bb_pair(array $place): string
+{
+    return ['dwight-bep', 'mei-ruud', 'yas-henk', 'piet-ayse'][crc32($place['path']) % 4];
+}
+
+/** Bovenaan elke pagina: de balk met het merk, en [$who] uit BB_NEIGHBOURS die over de schutting eronder leunt. */
+function bb_top(string $who, ?string $openHref): void
+{
+    [$day, $evening] = BB_NEIGHBOURS[$who];
+    $two = str_contains($who, '-');
     ?>
-    <div class="bar">
-      <a class="brand" href="/" aria-label="BuurtBabbel, naar de homepage"><?= bb_mark_svg('currentColor', 44) ?><span class="wordmark">buurtbabbel</span></a>
+  <div class="bar">
+    <a class="brand" href="/" aria-label="BuurtBabbel, naar de homepage"><?= bb_wordmark() ?></a>
 <?php if ($openHref !== null): ?>
-      <a class="bar-open" id="bb-open-top" data-cta="open_app_top" href="<?= bb_h($openHref) ?>">Open de app</a>
+    <a class="bar-open" id="bb-open-top" data-cta="open_app_top" href="<?= bb_h($openHref) ?>">Open de app</a>
 <?php endif; ?>
-    </div>
+  </div>
+  <div class="fence-top">
+    <picture class="neighbours<?= $two ? '' : ' neighbours-one' ?>">
+      <source srcset="<?= bb_h($evening) ?>" media="(prefers-color-scheme: dark)">
+      <img src="<?= bb_h($day) ?>" width="<?= $two ? 1044 : 580 ?>" height="<?= $two ? 522 : 580 ?>" alt="">
+    </picture>
+  </div>
 <?php
 }
 
@@ -159,8 +193,12 @@ function bb_row_html(array $row, string $block): void
     if ($row['source'] !== null) {
         $facts[] = '<span class="row-source">' . bb_h($row['source']) . '</span>';
     }
+    // De punt hoort bij wat erna komt: begint dat op een nieuwe regel, dan valt hij weg (places.css).
+    foreach ($facts as $i => $fact) {
+        $facts[$i] = $i === 0 ? $fact : '<span class="fact"><span aria-hidden="true">·</span> ' . $fact . '</span>';
+    }
     if ($facts !== [] || $row['labels'] !== []): ?>
-              <p class="row-meta"><?= $facts === [] ? '' : '<span>' . implode(' <span aria-hidden="true">·</span> ', $facts) . '</span>' ?><?php foreach ($row['labels'] as $label): ?> <span class="tag"><?= bb_h($label) ?></span><?php endforeach; ?></p>
+              <p class="row-meta"><?= $facts === [] ? '' : '<span>' . implode(' ', $facts) . '</span>' ?><?php foreach ($row['labels'] as $label): ?> <span class="tag"><?= bb_h($label) ?></span><?php endforeach; ?></p>
 <?php endif; ?>
 <?php if ($row['due'] !== null): ?>
               <p class="row-due"><?= bb_h($row['due']) ?></p>
@@ -385,9 +423,9 @@ function bb_place_html(array $page): void
     ]);
     ?>
 <header class="band">
-  <div class="band-in">
+<?php bb_top(bb_pair($place), '#volg'); ?>
+  <div class="planks"><div class="band-in">
     <img class="outline" src="<?= bb_h(bb_drawing($place['path'])) ?>" alt="" width="1000" height="1000">
-<?php bb_bar('#volg'); ?>
     <nav class="crumbs" aria-label="Kruimelpad"><?= implode(' <span aria-hidden="true">/</span> ', array_map(static fn (array $c): string => '<a href="' . bb_h($c['path']) . '">' . bb_h($c['name']) . '</a>', $crumbs)) ?></nav>
     <h1><?= bb_h($page['question']) ?></h1>
     <p class="updated"><time datetime="<?= bb_h($page['today']) ?>"><?= bb_h($page['todayName']) ?></time><?= $page['updated']['text'] === '' ? '' : ', ' . bb_h($page['updated']['text']) ?></p>
@@ -400,7 +438,7 @@ function bb_place_html(array $page): void
       </ul>
     </nav>
 <?php endif; ?>
-  </div>
+  </div></div>
 </header>
 <main class="page page-<?= bb_h($page['layout']) ?>" id="inhoud">
 <?php if ($page['updated']['warning'] !== null): ?>
@@ -469,29 +507,28 @@ function bb_search_html(string $query = '', ?array $hits = null): void
 }
 
 /**
- * De kop van een pagina die niet over één plek gaat. Staat er verder niets op ($alone), dan is dit ook de
- * inhoud: anders springt "Naar de inhoud" naar een lege plek.
+ * De kop van een pagina die niet over één plek gaat, met één buur aan de schutting. Staat er verder niets op
+ * ($alone), dan is dit ook de inhoud: anders springt "Naar de inhoud" naar een lege plek.
  */
-function bb_plain_band(string $heading, string $lead, ?callable $more = null, bool $alone = false): void
+function bb_plain_band(string $who, string $heading, string $lead, ?callable $more = null, bool $alone = false): void
 {
     ?>
 <<?= $alone ? 'div' : 'header' ?> class="band band-plain">
-  <div class="band-in">
-    <img class="outline" src="<?= bb_h(bb_drawing('nederland')) ?>" alt="" width="1000" height="1000">
 <?php
-    echo $alone ? "    <header>\n" : '';
-    bb_bar(null);
-    echo $alone ? "    </header>\n    <main id=\"inhoud\">\n" : '';
+    echo $alone ? "  <header>\n" : '';
+    bb_top($who, null);
+    echo $alone ? "  </header>\n" : '';
     ?>
+  <<?= $alone ? 'main id="inhoud"' : 'div' ?> class="planks"><div class="band-in">
+    <img class="outline" src="<?= bb_h(bb_drawing('nederland')) ?>" alt="" width="1000" height="1000">
     <h1><?= bb_h($heading) ?></h1>
     <p class="lead"><?= bb_h($lead) ?></p>
 <?php
     if ($more !== null) {
         $more();
     }
-    echo $alone ? "    </main>\n" : '';
     ?>
-  </div>
+  </div></<?= $alone ? 'main' : 'div' ?>>
 </<?= $alone ? 'div' : 'header' ?>>
 <?php
 }
@@ -503,7 +540,7 @@ function bb_plain_band(string $heading, string $lead, ?callable $more = null, bo
 function bb_down_html(array $place): void
 {
     bb_head(bb_place_meta($place, false) + ['canonical' => '/' . $place['path'], 'index' => true, 'page' => 'plaats_storing', 'data' => ['place' => $place['path'], 'placeKind' => $place['kind']]]);
-    bb_plain_band('Even geen lijst', 'We kunnen de agenda van ' . bb_spoken($place) . ' nu niet laden. Meestal is hij er binnen een minuut weer.', static function () use ($place): void {
+    bb_plain_band('win', 'Even geen lijst', 'We kunnen de agenda van ' . bb_spoken($place) . ' nu niet laden. Meestal is hij er binnen een minuut weer.', static function () use ($place): void {
         echo '    <p class="onward"><a class="button button-white" href="/' . bb_h($place['path']) . "\">Probeer opnieuw</a></p>\n";
         echo "    <p class=\"again\" role=\"status\" data-again></p>\n";
     }, true);

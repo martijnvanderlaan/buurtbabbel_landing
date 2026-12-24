@@ -14,3 +14,66 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* ---------- De losse pagina's (class "page" op body) ----------
+ * Dezelfde opbouw als de homepage en de app: een balk, een buur die over de schutting leunt, de titel op de planken en
+ * daaronder een vel papier. Staat na de utilities, zodat een pagina zelf alleen zegt wat er anders is. */
+.page { --plank: clamp(50.6px, 15.07vw, 84px); --gutter: clamp(20px, 5vw, 72px); overflow-x: clip; background: #F8F3EB; color: #1F1813; font: 400 17px/1.6 "Figtree", system-ui, sans-serif; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+.page ::selection { background: #FFE8AE; color: #1F1813; }
+.page :focus-visible { outline: 3px solid #0B7670; outline-offset: 3px; }
+:where(.page a:focus-visible) { border-radius: 8px; }
+.page p, .page li { text-wrap: pretty; }
+.column { width: min(46rem, 100% - 2 * var(--gutter)); margin-inline: auto; }
+
+.bar { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px; width: min(1320px, 100% - 24px); height: 60px; margin: 12px auto 0; padding: 0 12px 0 24px; border-radius: 22px; background: #FFFEFB; }
+.wordmark { display: inline-flex; align-items: baseline; gap: .2em; padding: 10px 0; font: 800 22px/1 "Gabarito", system-ui, sans-serif; letter-spacing: -.02em; }
+.wordmark-mark { width: auto; height: .42em; overflow: visible; fill: currentColor; }
+.wordmark-pin { fill: #0B7670; }
+.bar-back { padding: 9px 14px; border-radius: 14px; font-size: 15px; font-weight: 600; transition: background-color 200ms linear; }
+.bar-back:hover { background: #F1EBE1; }
+
+/* De schutting: dezelfde maten en kleuren als fence() in assets/street/street.js. */
+.top { padding-top: 36px; }
+.top-neighbour { position: relative; z-index: 1; width: clamp(164px, 44vw, 208px); overflow: hidden; margin: -8px 0 calc(clamp(164px, 44vw, 208px) * -.069) auto; }
+.planks { position: relative; padding: calc(var(--plank) * .341 + clamp(20px, 5vw, 34px)) 0 calc(32px + clamp(26px, 6vw, 44px)); color: #fff; background:
+  linear-gradient(#3C918D, #3C918D) 0 0 / 100% calc(var(--plank) * .059) no-repeat,
+  linear-gradient(#0C7A74, #0C7A74) 0 0 / 100% calc(var(--plank) * .227) no-repeat,
+  linear-gradient(rgba(5, 72, 68, .34), rgba(5, 72, 68, .34)) 0 calc(var(--plank) * .227) / 100% calc(var(--plank) * .114) no-repeat,
+  linear-gradient(90deg, #096A65 calc(var(--plank) * .0136), transparent 0 calc(100% - var(--plank) * .0136), #096A65 0) 50% 0 / var(--plank) 100% repeat-x,
+  #0B736D; }
+.planks::after { content: ""; position: absolute; inset: auto 0 -1px; height: 33px; border-radius: 32px 32px 0 0; background: #F8F3EB; }
+.planks .eyebrow { margin-bottom: 10px; font-size: 16px; font-weight: 700; line-height: 1.2; color: #E6F4EE; }
+.planks h1 { font: 800 clamp(38px, 10.2vw, 60px)/1.02 "Gabarito", system-ui, sans-serif; letter-spacing: -.02em; text-wrap: balance; overflow-wrap: break-word; }
+.planks p { max-width: 34em; margin-top: 14px; font-size: clamp(17px, 2.3vw, 19px); line-height: 1.5; color: #fff; }
+.planks p.eyebrow, .planks p.edition { margin-top: 0; }
+.planks p.edition { margin-top: 12px; font-size: 15px; color: #E6F4EE; }
+.planks a { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.planks :focus-visible { outline-color: #FFE8AE; }
+
+.sheet { padding: 20px 0 72px; }
+.sheet h2, .sheet h3 { font-family: "Gabarito", system-ui, sans-serif; font-weight: 800; letter-spacing: -.012em; line-height: 1.15; text-wrap: balance; }
+.sheet h2 { font-size: clamp(25px, 4.4vw, 30px); }
+.sheet h3 { font-size: 20px; }
+.sheet .text-sm { font-size: 16px; line-height: 1.5; }
+.sheet .text-xs { font-size: 14.5px; line-height: 1.5; }
+.sheet .prose { font-size: 17px; line-height: 1.6; }
+.sheet .prose h2 { margin: 2.5rem 0 .75rem; }
+.sheet .prose h3 { margin: 1.75rem 0 .5rem; }
+.sheet .prose > :first-child { margin-top: 0; }
+.sheet .prose p, .sheet .prose li { color: rgba(31, 24, 19, .82); }
+.sheet .prose p { margin-bottom: 1rem; font-size: 17px; }
+.sheet .prose ul { list-style: disc; margin-bottom: 1rem; padding-left: 1.4rem; }
+.sheet .prose li { margin-bottom: .35rem; }
+.sheet .prose li::marker { color: #0B7670; }
+.sheet .prose strong { font-weight: 700; color: #1F1813; }
+.sheet .prose a { color: #0B7670; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.sheet .prose a:hover { color: #1F1813; }
+.sheet pre.code { margin-bottom: 1rem; padding: 1rem 1.15rem; border-radius: 18px; background: #1F1813; color: #F8F3EB; font: 13.6px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sheet code.inline { padding: .05rem .3rem; border-radius: .35rem; background: #EDE6DA; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .875em; overflow-wrap: anywhere; }
+
+/* Onderaan loopt de schutting door, in de schaduw, zoals op de homepage. */
+.foot { padding: 30px 0 40px; background: #075551; color: #E6F4EE; font-size: 15px; line-height: 1.5; }
+.foot nav { display: flex; flex-wrap: wrap; gap: 6px 26px; margin-bottom: 14px; }
+.foot nav a { padding: 8px 0; font-weight: 600; color: #fff; }
+.foot nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.foot :focus-visible { outline-color: #FFE8AE; }

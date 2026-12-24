@@ -66,6 +66,14 @@ function bb_day_words(string $date, string $today): string
     };
 }
 
+/** "vrijdag 5 tot en met dinsdag 9 februari": is de maand gelijk, dan staat hij er één keer. */
+function bb_days_words(string $first, string $last, string $today): string
+{
+    $sameMonth = substr($first, 0, 7) === substr($last, 0, 7) && bb_days_between($today, $first) > 1;
+    $from = $sameMonth ? BB_DAYS[(int) bb_day($first)->format('w')] . ' ' . bb_day($first)->format('j') : bb_day_words($first, $today);
+    return $from . ' tot en met ' . bb_day_name($last, $today);
+}
+
 /** Voor iets dat al geweest is: "vandaag", "gisteren" of "7 december". */
 function bb_past_day(string $date, string $today): string
 {
@@ -765,15 +773,16 @@ function bb_announced_block(array $announced, array $place, string $today): ?arr
         $time = $item['time'] ?? null;
         $day = max($item['day'], $today);
         return [
-            'when' => bb_ucfirst(bb_day_words($day, $today)) . match (true) {
-                $last !== null && $last > $day => ' tot en met ' . bb_day_name($last, $today),
-                $time !== null => ', ' . $time,
-                default => '',
-            },
+            'when' => bb_ucfirst(match (true) {
+                $last !== null && $last > $day => bb_days_words($day, $last, $today),
+                $time !== null => bb_day_words($day, $today) . ', ' . $time,
+                default => bb_day_words($day, $today),
+            }),
             'time' => null, 'datetime' => $item['day'], 'title' => (string) $item['title'], 'lang' => null, 'url' => $url,
             'meta' => array_values(array_filter([bb_where($item['street'] ?? null, $item['area'] ?? null, $place)])),
             'source' => (string) ($item['source']['name'] ?? '') ?: null, 'due' => null,
-            'labels' => ($item['status'] ?? null) === 'besluit' ? [] : ['Aangevraagd, nog niet zeker'],
+            // Alleen zeggen dat het nog niet zeker is als we dat weten: null is 'de gemeente zegt het niet'.
+            'labels' => in_array($item['status'] ?? null, ['aanvraag', 'ontwerp'], true) ? ['Aangevraagd, nog niet zeker'] : [],
         ];
     }, $announced);
     [$first, $rest] = bb_first($rows, BB_ROWS_OPEN);
