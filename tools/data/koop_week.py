@@ -3,7 +3,7 @@
 
 Haalt alle publicaties in het Gemeenteblad van een week op bij de SRU-dienst van
 overheid.nl (KOOP, CC-0) en schrijft per bekendmaking met een plek een stip naar
-assets/home/data/week.json. Dezelfde bron en dezelfde regels voor de plek als de
+tools/stijl/week.json. Dezelfde bron en dezelfde regels voor de plek als de
 backend gebruikt voor Om de hoek (KoopSruNoticeSource): het locatiepunt van de
 eerste markering, anders het midden van het gebied.
 
@@ -176,7 +176,7 @@ def main() -> None:
         "projection": {"lat0": LAT0, "lon0": LON0, "kx": round(KX, 4), "ky": KY},
         "points": base64.b64encode(blob).decode("ascii"),
     }
-    target = Path("assets/home/data/week.json")
+    target = Path("tools/stijl/week.json")
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(out, separators=(",", ":")) + "\n", encoding="utf-8")
     print(f"{target}: {total} bekendmakingen, {len(cells)} stippen, {len(gemeenten)} gemeenten",

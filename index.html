@@ -3,25 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>
-// Zolang de tekeningen nog binnenkomen, staan de lucht, de schutting en de tekst al op hun plek. Lukt het laden niet, dan is het een gewone pagina.
-document.documentElement.classList.add("js", "is-waiting");
-setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
-// Een smal scherm, of een vinger in plaats van een muis: dan staat de dag gewoon onder elkaar (assets/home/small.js) en loop je er niet langs.
-{
-  const small = matchMedia("(max-width: 899px), (max-aspect-ratio: 1/1), (pointer: coarse)"), mark = () => document.documentElement.classList.toggle("is-small", small.matches);
-  // De browser meldt een nieuwe maat vóór het antwoord op deze vraag. Daarom daarna nog een keer.
-  small.addEventListener("change", () => { mark(); dispatchEvent(new Event("resize")); });
-  mark();
-}
-</script>
 <title>BuurtBabbel | Activiteiten en nieuws uit je buurt</title>
 <meta name="description" content="Gratis app met activiteiten, nieuws en plannen van de gemeente uit jouw buurt. Zonder account, voor iPhone en Android.">
 <link rel="canonical" href="https://buurtbabbel.app/">
 <!-- Bewijst aan Google Search Console dat deze site van ons is. Weghalen = geen cijfers uit Google meer. -->
 <meta name="google-site-verification" content="pyb14S_v_PN4MJ3DpM8H43PynOdE1y4OdEXDzTtbkrY">
-<meta name="theme-color" content="#A6DBEE">
-<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F8F3EB" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15110E" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
 <meta name="apple-itunes-app" content="app-id=6785822711">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/app-icon.png">
@@ -32,20 +21,19 @@ setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
 <meta property="og:url" content="https://buurtbabbel.app/">
 <meta property="og:title" content="BuurtBabbel | Activiteiten en nieuws uit je buurt">
 <meta property="og:description" content="Gratis app met activiteiten, nieuws en plannen van de gemeente uit jouw buurt. Zonder account.">
-<meta property="og:image" content="https://buurtbabbel.app/og-image.png">
+<meta property="og:image" content="https://buurtbabbel.app/og-image.png?v=4">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Buren kijken over een groene schutting de straat in. Op de planken staat: Wat speelt er bij jou om de hoek?">
+<meta property="og:image:alt" content="Wat speelt er bij jou om de hoek? Ernaast een telefoon met het scherm Vandaag van BuurtBabbel.">
 <meta name="twitter:card" content="summary_large_image">
 
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/home/home.css?v=9e48550525">
+<link rel="stylesheet" href="/assets/stijl/stijl.css?v=5f3ad07db5">
+<link rel="stylesheet" href="/assets/home/home.css?v=6f79689f46">
 <link rel="stylesheet" href="/assets/weekoverzicht/form.css?v=a781f5903c">
-<link rel="stylesheet" href="/assets/places/search.css?v=0cfdf06674">
-<link rel="preload" href="/assets/street/street.json?v=9808ad28cb" as="fetch" type="application/json" crossorigin>
-<script type="module" src="/assets/home/home.js?v=baae1b18f3"></script>
+<script type="module" src="/assets/home/home.js?v=88a385659a"></script>
 <script type="module" src="/assets/weekoverzicht/signup.js?v=6d5689d3ad"></script>
 <script src="/assets/places/places.js?v=a6af6563d4" defer></script>
 
@@ -58,398 +46,316 @@ setTimeout(() => document.documentElement.classList.remove("is-waiting"), 9000);
 </script>
 <script type="application/json" id="bb-data">{"page":"home","posthogKey":"phc_t4n24ihnpAisjjniwUQ6CgUPYaKo7XC8wq4tEny8yikF"}</script>
 </head>
-<body>
-<svg class="sprite" aria-hidden="true" focusable="false">
-  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
-  <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></symbol>
-</svg>
-
+<body class="bb">
+<!-- vast:iconen plus check calendar-days baby music palette trophy shopping-bag utensils tree-deciduous traffic-cone landmark store leaf newspaper sofa footprints layers calendar-plus bell share smile-plus search map-pin chevron-down -->
+<svg hidden aria-hidden="true"><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-calendar-days" viewBox="0 0 24 24"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/><path d="M16 17h.01"/></symbol><symbol id="i-baby" viewBox="0 0 24 24"><path d="M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5"/><path d="M15 12h.01"/><path d="M19.38 6.813A9 9 0 0 1 20.8 10.2a2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1"/><path d="M9 12h.01"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19"/><circle cx="18" cy="16" r="3"/><circle cx="6" cy="19" r="3"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></symbol><symbol id="i-trophy" viewBox="0 0 24 24"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/></symbol><symbol id="i-shopping-bag" viewBox="0 0 24 24"><path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/></symbol><symbol id="i-utensils" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7"/></symbol><symbol id="i-tree-deciduous" viewBox="0 0 24 24"><path d="M8 19a4 4 0 0 1-2.24-7.32A3.5 3.5 0 0 1 9 6.03V6a3 3 0 1 1 6 0v.04a3.5 3.5 0 0 1 3.24 5.65A4 4 0 0 1 16 19Z"/><path d="M12 19v3"/></symbol><symbol id="i-traffic-cone" viewBox="0 0 24 24"><path d="M16.05 10.966a5 2.5 0 0 1-8.1 0"/><path d="m16.923 14.049 4.48 2.04a1 1 0 0 1 .001 1.831l-8.574 3.9a2 2 0 0 1-1.66 0l-8.574-3.91a1 1 0 0 1 0-1.83l4.484-2.04"/><path d="M16.949 14.14a5 2.5 0 1 1-9.9 0L10.063 3.5a2 2 0 0 1 3.874 0z"/><path d="M9.194 6.57a5 2.5 0 0 0 5.61 0"/></symbol><symbol id="i-landmark" viewBox="0 0 24 24"><path d="M10 18v-7"/><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M3 22h18"/><path d="M6 18v-7"/></symbol><symbol id="i-store" viewBox="0 0 24 24"><path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"/><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"/><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"/></symbol><symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.281 1 1 0 0 0-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20"/><path d="M2 21a5 5 0 0 1 2.911-4.544C7.613 15.212 8.351 15.24 11 13"/></symbol><symbol id="i-newspaper" viewBox="0 0 24 24"><path d="M15 18h-5"/><path d="M18 14h-8"/><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="10" y="6" rx="1"/></symbol><symbol id="i-sofa" viewBox="0 0 24 24"><path d="M20 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v3"/><path d="M2 16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z"/><path d="M4 18v2"/><path d="M20 18v2"/><path d="M12 4v9"/></symbol><symbol id="i-footprints" viewBox="0 0 24 24"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0"/><path d="M16 17h4"/><path d="M4 13h4"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></symbol><symbol id="i-calendar-plus" viewBox="0 0 24 24"><path d="M16 18h6"/><path d="M16 2v3"/><path d="M19 15v6"/><path d="M21 11.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8.3"/><path d="M3 9h18"/><path d="M8 2v3"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 2v13"/><path d="m16 6-4-4-4 4"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/></symbol><symbol id="i-smile-plus" viewBox="0 0 24 24"><path d="M13.267 2.08a10 10 0 1 0 8.653 8.653"/><path d="M15 10V9"/><path d="M16 5h6"/><path d="M16.472 15a6 6 0 0 1-8.943 0"/><path d="M19 2v6"/><path d="M9 10V9"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol><symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol><symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol></svg>
+<!-- /vast:iconen -->
 <a class="skip" href="#inhoud">Naar de inhoud</a>
 
-<header class="bar">
-  <a class="wordmark" href="#top" aria-label="BuurtBabbel, naar het begin">
-    <span aria-hidden="true">buurtbabbel</span><svg class="wordmark-mark" viewBox="-52.5 -15 105 36.2132" aria-hidden="true" focusable="false"><circle cx="-37.5" cy="0" r="15"/><circle cx="37.5" cy="0" r="15"/><path class="wordmark-pin" d="M10.6066 10.6066A15 15 0 1 0 -10.6066 10.6066L0 21.2132Z"/></svg>
-  </a>
-  <nav class="bar-nav" aria-label="Menu">
-    <a href="/in-de-buurt" data-cta="nav_buurt">Jouw buurt</a>
-    <a href="#app">De app</a>
-    <a href="#vragen">Vragen</a>
-  </nav>
-  <div class="bar-actions">
-    <button class="motion" type="button" aria-pressed="false" data-motion-toggle>
-      <svg class="motion-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
-      <span class="motion-label">Beweging uit</span>
-    </button>
-    <a class="btn btn-small" href="#download" data-cta="bar">Download</a>
+<!-- vast:kop <a class="bb-button bb-button-small" href="/#download" data-cta="bar">Download</a> -->
+<header class="top">
+  <div class="wrap top-in">
+    <a class="top-brand" href="/" aria-label="BuurtBabbel, naar de homepage"><svg class="bb-wordmark" viewBox="48 -681 6268 739.99" aria-hidden="true" focusable="false"><g><path d="M327 13Q264 13 216.5 -18Q169 -49 142.5 -107Q116 -165 116 -245Q116 -330 142 -387.5Q168 -445 215 -474Q262 -503 326 -503Q391 -503 442.5 -470Q494 -437 523 -378.5Q552 -320 552 -245Q552 -171 523.5 -112Q495 -53 444.5 -20Q394 13 327 13ZM48 0V-681H210V-345H201V-134H210L168 0ZM295 -143Q334 -143 360.5 -171.5Q387 -200 387 -245Q387 -289 360.5 -318.5Q334 -348 295 -348Q256 -348 229 -318.5Q202 -289 202 -245Q202 -200 229 -171.5Q256 -143 295 -143ZM763 13Q709 13 674.5 -3Q640 -19 621 -46.5Q602 -74 594.5 -110.5Q587 -147 587 -189V-490H749V-207Q749 -170 763.5 -157.5Q778 -145 801 -145Q819 -145 836.5 -151Q854 -157 871.5 -169Q889 -181 906 -200L940 -120H890V-490H1053V0H933L900 -101L959 -94Q935 -67 904 -42.5Q873 -18 837.5 -2.5Q802 13 763 13ZM1298 13Q1244 13 1209.5 -3Q1175 -19 1156 -46.5Q1137 -74 1129.5 -110.5Q1122 -147 1122 -189V-490H1284V-207Q1284 -170 1298.5 -157.5Q1313 -145 1336 -145Q1354 -145 1371.5 -151Q1389 -157 1406.5 -169Q1424 -181 1441 -200L1475 -120H1425V-490H1588V0H1468L1435 -101L1494 -94Q1470 -67 1439 -42.5Q1408 -18 1372.5 -2.5Q1337 13 1298 13ZM1784 -490 1826 -353V0H1664V-490ZM1788 -258 1762 -269V-397L1772 -408Q1784 -426 1807.5 -448Q1831 -470 1861.5 -486.5Q1892 -503 1925 -503Q1941 -503 1954 -500.5Q1967 -498 1974 -493V-345H1941Q1879 -345 1840.5 -324.5Q1802 -304 1788 -258ZM2283 8Q2196 8 2146.5 -33Q2097 -74 2097 -169V-484L2095 -490L2129 -609H2259V-213Q2259 -177 2275.5 -162Q2292 -147 2319 -147Q2334 -147 2347.5 -150Q2361 -153 2370 -156V-4Q2351 2 2330 5Q2309 8 2283 8ZM2021 -340V-490H2370V-340ZM2720 13Q2657 13 2609.5 -18Q2562 -49 2535.5 -107Q2509 -165 2509 -245Q2509 -330 2535 -387.5Q2561 -445 2608 -474Q2655 -503 2719 -503Q2784 -503 2835.5 -470Q2887 -437 2916 -378.5Q2945 -320 2945 -245Q2945 -171 2916.5 -112Q2888 -53 2837.5 -20Q2787 13 2720 13ZM2441 0V-681H2603V-345H2594V-134H2603L2561 0ZM2688 -143Q2727 -143 2753.5 -171.5Q2780 -200 2780 -245Q2780 -289 2753.5 -318.5Q2727 -348 2688 -348Q2649 -348 2622 -318.5Q2595 -289 2595 -245Q2595 -200 2622 -171.5Q2649 -143 2688 -143ZM3130 13Q3078 13 3038 -7.5Q2998 -28 2975.5 -65.5Q2953 -103 2953 -151Q2953 -203 2977.5 -239.5Q3002 -276 3042.5 -295.5Q3083 -315 3132 -315Q3205 -315 3251 -281.5Q3297 -248 3311 -183L3245 -198V-309Q3245 -334 3227 -352Q3209 -370 3171 -370Q3144 -370 3109 -363Q3074 -356 3035 -337L2989 -452Q3033 -474 3086 -488.5Q3139 -503 3196 -503Q3265 -503 3312.5 -478Q3360 -453 3384 -407.5Q3408 -362 3408 -300V0H3272L3241 -97L3311 -119Q3296 -58 3251.5 -22.5Q3207 13 3130 13ZM3185 -97Q3213 -97 3230 -112Q3247 -127 3247 -151Q3247 -174 3230 -189Q3213 -204 3185 -204Q3155 -204 3138.5 -189Q3122 -174 3122 -151Q3122 -127 3138.5 -112Q3155 -97 3185 -97ZM3754 13Q3691 13 3643.5 -18Q3596 -49 3569.5 -107Q3543 -165 3543 -245Q3543 -330 3569 -387.5Q3595 -445 3642 -474Q3689 -503 3753 -503Q3818 -503 3869.5 -470Q3921 -437 3950 -378.5Q3979 -320 3979 -245Q3979 -171 3950.5 -112Q3922 -53 3871.5 -20Q3821 13 3754 13ZM3475 0V-681H3637V-345H3628V-134H3637L3595 0ZM3722 -143Q3761 -143 3787.5 -171.5Q3814 -200 3814 -245Q3814 -289 3787.5 -318.5Q3761 -348 3722 -348Q3683 -348 3656 -318.5Q3629 -289 3629 -245Q3629 -200 3656 -171.5Q3683 -143 3722 -143ZM4297 13Q4234 13 4186.5 -18Q4139 -49 4112.5 -107Q4086 -165 4086 -245Q4086 -330 4112 -387.5Q4138 -445 4185 -474Q4232 -503 4296 -503Q4361 -503 4412.5 -470Q4464 -437 4493 -378.5Q4522 -320 4522 -245Q4522 -171 4493.5 -112Q4465 -53 4414.5 -20Q4364 13 4297 13ZM4018 0V-681H4180V-345H4171V-134H4180L4138 0ZM4265 -143Q4304 -143 4330.5 -171.5Q4357 -200 4357 -245Q4357 -289 4330.5 -318.5Q4304 -348 4265 -348Q4226 -348 4199 -318.5Q4172 -289 4172 -245Q4172 -200 4199 -171.5Q4226 -143 4265 -143ZM4783 9Q4709 9 4653.5 -22Q4598 -53 4567 -110Q4536 -167 4536 -245Q4536 -320 4567 -378Q4598 -436 4653.5 -469.5Q4709 -503 4783 -503Q4860 -503 4915 -468Q4970 -433 5000 -375.5Q5030 -318 5030 -247Q5030 -231 5029 -218Q5028 -205 5026 -197H4657V-307H4901L4887 -271Q4887 -318 4862 -348Q4837 -378 4785 -378Q4737 -378 4709 -350Q4681 -322 4681 -275V-220Q4681 -169 4711 -141.5Q4741 -114 4795 -114Q4838 -114 4863.5 -130.5Q4889 -147 4906 -173L5014 -115Q4983 -58 4923 -24.5Q4863 9 4783 9ZM5229 5Q5189 5 5154 -10.5Q5119 -26 5097.5 -61Q5076 -96 5076 -154V-681H5237V-211Q5237 -173 5249.5 -162.5Q5262 -152 5284 -152V1Q5275 3 5258.5 4Q5242 5 5229 5Z"/><circle cx="5476" cy="-140" r="140"/><circle cx="6176" cy="-140" r="140"/></g><path transform="translate(5826 -140) scale(9.3333)" d="M10.6066 10.6066A15 15 0 1 0 -10.6066 10.6066L0 21.2132Z" class="bb-pin"/></svg></a>
+    <nav class="top-wide" aria-label="Menu">
+      <a class="top-link" href="/in-de-buurt" data-cta="nav_buurt">Jouw buurt</a>
+      <a class="top-link" href="/#app">De app</a>
+      <a class="top-link" href="/#vragen">Vragen</a>
+    </nav>
+    <a class="bb-button bb-button-small" href="/#download" data-cta="bar">Download</a>
   </div>
 </header>
+<!-- /vast:kop -->
 
 <main id="inhoud">
 
-<!-- Eén dag in de straat. Je staat achter de schutting en kijkt eroverheen. Op een computer wandel je van ochtend naar avond
-     langs wat de app doet, en gaat aan het eind de voordeur open. Op een telefoon staat dezelfde dag onder elkaar, op kaarten. -->
-<section class="day" id="top" aria-labelledby="hero-title">
-  <div class="stage">
-    <canvas class="street" aria-hidden="true"></canvas>
-    <canvas class="near" aria-hidden="true"></canvas>
+<section class="hero" id="top" aria-labelledby="hero-title" data-scene="hero">
+  <div class="wrap duo hero-in">
+    <div class="hero-words">
+      <h1 class="bb-hero" id="hero-title">Wat speelt er bij&nbsp;jou om de hoek?</h1>
+      <p class="bb-lead">Een gratis app met activiteiten, nieuws en plannen van de gemeente uit jouw buurt. <span class="nowrap">Zonder account.</span></p>
+      <div class="get" data-ctas>
+          <a class="bb-button" data-store="ios" data-cta="hero" href="https://apps.apple.com/app/apple-store/id6785822711?pt=122156765&amp;ct=home-hero&amp;mt=8">Download voor iPhone</a>
+          <a class="bb-button" data-store="android" data-cta="hero" href="https://play.google.com/store/apps/details?id=app.buurtbabbel.buurtbabbel&amp;referrer=utm_source%3Dwebsite%26utm_medium%3Dhome%26utm_campaign%3Dhome-hero">Download voor Android</a>
+      </div>
+      <p class="hero-look"><a class="bb-link" href="#jouw-buurt" data-cta="hero_buurt">Bekijk je buurt zonder app</a></p>
+    </div>
+    <figure class="phone">
+      <picture><source srcset="/assets/home/app/vandaag-donker.webp?v=9b13b762bb" media="(prefers-color-scheme: dark)"><img src="/assets/home/app/vandaag.webp?v=501ff8a216" width="804" height="1748" alt="Het scherm Vandaag in de app: bovenaan staat Wandelen van Zonsopgang tot Zonsondergang in de Spoortuin, met de knop Ik ga. Daaronder wat er vandaag nog meer te doen is." fetchpriority="high" decoding="async"></picture>
+      <button class="bb-button phone-go" type="button" aria-pressed="false" data-ik-ga><svg class="bb-icon" aria-hidden="true"><use href="#i-plus"/></svg><svg class="bb-icon" aria-hidden="true"><use href="#i-check"/></svg><span>Ik ga</span></button>
+    </figure>
+  </div>
+</section>
 
-    <div class="front">
-    <canvas class="front-pic" aria-hidden="true"></canvas>
-    <button class="gossip" type="button"><span>Woensdag is er een buurtmaaltijd.</span><span class="vh"> Tik voor nog een voorbeeld.</span></button>
-    <p class="gossip-aloud vh" aria-live="polite"></p>
+<!-- Je eigen buurt, zonder de app (assets/places/places.js). De stippen zijn echt: één week bekendmakingen. -->
+<section class="look" id="jouw-buurt" aria-labelledby="look-title" data-scene="jouw_buurt">
+  <div class="wrap duo look-in">
+    <div class="look-words">
+      <h2 class="bb-section" id="look-title">Bekijk je buurt zonder app</h2>
+      <p class="bb-lead">Je ziet wat er te doen is, het nieuws en de plannen van de gemeente.</p>
+      <form class="search" action="/in-de-buurt" role="search" data-place-search>
+        <label for="q">Stad, dorp, wijk of postcode</label>
+        <div class="bb-field"><svg class="bb-icon" aria-hidden="true"><use href="#i-search"/></svg>
+          <input id="q" name="q" type="search" maxlength="60" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" required>
+          <button class="bb-button" type="submit">Zoek</button>
+        </div>
+        <p class="search-status" role="status"></p>
+        <ul class="hits bb-list" data-hits hidden></ul>
+        <button class="search-near" type="button" data-near hidden><svg class="bb-icon" aria-hidden="true"><use href="#i-map-pin"/></svg>Gebruik mijn locatie</button>
+      </form>
+    </div>
+    <figure class="land">
+      <div class="land-map" role="img" aria-label="Kaart van Nederland, getekend met stippen">
+        <span class="land-dots"></span>
+        <span class="land-pin" data-pin hidden><svg viewBox="-15 -15 30 36.3" aria-hidden="true"><path d="M10.6066 10.6066A15 15 0 1 0 -10.6066 10.6066L0 21.2132Z"/><circle r="5.2"/></svg><b></b></span>
+      </div>
+      <figcaption class="bb-meta">BuurtBabbel werkt in heel Nederland. Elke stip is een vergunning of besluit van een gemeente, uit één week.</figcaption>
+    </figure>
+  </div>
+</section>
 
-    <div class="hero" data-scene="hero">
-      <div class="hero-text">
-        <h1 id="hero-title" class="hero-title">Wat speelt er bij&nbsp;jou om de hoek?</h1>
-        <p class="lead">Een gratis app met activiteiten, nieuws en plannen van de gemeente uit jouw buurt. <span class="nowrap">Zonder account.</span></p>
-        <div class="ctas" data-ctas>
-          <a class="store" data-store="ios" data-cta="hero" href="https://apps.apple.com/app/apple-store/id6785822711?pt=122156765&amp;ct=home-hero&amp;mt=8"><span class="store-small">Download in de</span><span class="store-big">App Store</span></a>
-          <a class="store" data-store="android" data-cta="hero" href="https://play.google.com/store/apps/details?id=app.buurtbabbel.buurtbabbel&amp;referrer=utm_source%3Dwebsite%26utm_medium%3Dhome%26utm_campaign%3Dhome-hero"><span class="store-small">Ontdek het op</span><span class="store-big">Google Play</span></a>
-          <a class="hero-look" href="/in-de-buurt" data-cta="hero_buurt">Bekijk je buurt zonder app</a>
+<!-- De onderdelen op ware grootte, met dezelfde maten als in de app (tools/stijl/kit.css). De plussen en de dagen doen het echt. -->
+<section class="parts" id="app" aria-labelledby="app-title">
+  <div class="wrap">
+    <h2 class="bb-section" id="app-title">Wat je met de app kunt</h2>
+
+    <article class="part duo" id="in-de-agenda" data-scene="app_agenda">
+      <div class="part-words">
+        <h3 class="bb-heading">Zie wat er te doen is</h3>
+        <p>Vandaag, morgen of in het weekend. Tik op de plus en je krijgt de avond ervoor een herinnering.</p>
+      </div>
+      <div class="sample" data-rise data-days>
+        <ul class="bb-days"><li><button class="bb-day" type="button" aria-pressed="false" aria-label="Vandaag, dinsdag 15 december" data-day="15"><span>Di</span><b>15</b></button></li><li><button class="bb-day" type="button" aria-pressed="true" aria-label="Morgen, woensdag 16 december" data-day="16"><span>Wo</span><b>16</b></button></li><li><button class="bb-day" type="button" aria-pressed="false" aria-label="17 december" data-day="17"><span>Do</span><b>17</b></button></li><li><button class="bb-day" type="button" aria-pressed="false" aria-label="18 december" data-day="18"><span>Vr</span><b>18</b></button></li><li><button class="bb-day" type="button" aria-pressed="false" aria-label="19 december" data-day="19"><span>Za</span><b>19</b></button></li><li><button class="bb-day" type="button" aria-pressed="false" aria-label="20 december" data-day="20"><span>Zo</span><b>20</b></button></li><li><button class="bb-day" type="button" aria-pressed="false" aria-label="21 december" data-day="21"><span>Ma</span><b>21</b></button></li></ul>
+        <div class="day-panels">
+        <div class="day-panel" data-panel="15" hidden>
+          <p class="bb-title"><span><strong class="bb-subheading">Vandaag</strong><span class="bb-meta">dinsdag 15 december</span></span></p>
+          <ul class="bb-list">
+            <li class="bb-item"><img class="bb-thumb" src="/assets/home/img/boeken.webp?v=c43089b9ea" width="128" height="128" alt="" loading="lazy" decoding="async"><div class="bb-item-words"><p class="bb-item-title">Leesclub Nederlands gesproken</p><p class="bb-meta"><b>19:00</b> · 650 m · Huize Middelland</p></div><button class="bb-round" type="button" aria-pressed="false" aria-label="Ik ga naar Leesclub Nederlands gesproken" data-plus><span><svg class="bb-icon bb-plus" aria-hidden="true"><use href="#i-plus"/></svg><svg class="bb-icon bb-check" aria-hidden="true"><use href="#i-check"/></svg></span></button></li>
+            <li class="bb-item"><span class="bb-thumb bb-kind-teal"><svg class="bb-icon" aria-hidden="true"><use href="#i-calendar-days"/></svg></span><div class="bb-item-words"><p class="bb-item-title">Computerles in Ettaouhid</p><p class="bb-meta"><b>18:00</b> · 650 m · Huize Middelland</p></div><button class="bb-round" type="button" aria-pressed="false" aria-label="Ik ga naar Computerles in Ettaouhid" data-plus><span><svg class="bb-icon bb-plus" aria-hidden="true"><use href="#i-plus"/></svg><svg class="bb-icon bb-check" aria-hidden="true"><use href="#i-check"/></svg></span></button></li>
+          </ul>
+        </div>
+        <div class="day-panel" data-panel="16">
+          <p class="bb-title"><span><strong class="bb-subheading">Morgen</strong><span class="bb-meta">woensdag 16 december</span></span></p>
+          <ul class="bb-list">
+            <li class="bb-item"><img class="bb-thumb" src="/assets/home/img/soep.webp?v=a54cb0b118" width="128" height="128" alt="" loading="lazy" decoding="async"><div class="bb-item-words"><p class="bb-item-title">Buurtmaaltijd</p><p class="bb-meta"><b>18:00</b> · 700 m · Huize Middelland</p></div><button class="bb-round" type="button" aria-pressed="false" aria-label="Ik ga naar Buurtmaaltijd" data-plus><span><svg class="bb-icon bb-plus" aria-hidden="true"><use href="#i-plus"/></svg><svg class="bb-icon bb-check" aria-hidden="true"><use href="#i-check"/></svg></span></button></li>
+            <li class="bb-item"><span class="bb-thumb bb-kind-sun"><svg class="bb-icon" aria-hidden="true"><use href="#i-baby"/></svg></span><div class="bb-item-words"><p class="bb-item-title">Kinder Wijkatelier: voor elk feestje een kaartje</p><p class="bb-meta"><b>15:00</b> · In Rotterdam · Dokhuis</p></div><button class="bb-round" type="button" aria-pressed="false" aria-label="Ik ga naar Kinder Wijkatelier: voor elk feestje een kaartje" data-plus><span><svg class="bb-icon bb-plus" aria-hidden="true"><use href="#i-plus"/></svg><svg class="bb-icon bb-check" aria-hidden="true"><use href="#i-check"/></svg></span></button></li>
+          </ul>
+        </div>
+        <div class="day-panel" data-panel="17" hidden>
+          <p class="bb-title"><span><strong class="bb-subheading">Donderdag</strong><span class="bb-meta">17 december</span></span></p>
+          <ul class="bb-list">
+            <li class="bb-item"><span class="bb-thumb bb-kind-violet"><svg class="bb-icon" aria-hidden="true"><use href="#i-music"/></svg></span><div class="bb-item-words"><p class="bb-item-title">KENKI KRIN KRIN</p><p class="bb-meta"><b>20:30</b> · In Rotterdam · De Nieuwe Vorst</p></div><button class="bb-round" type="button" aria-pressed="false" aria-label="Ik ga naar KENKI KRIN KRIN" data-plus><span><svg class="bb-icon bb-plus" aria-hidden="true"><use href="#i-plus"/></svg><svg class="bb-icon bb-check" aria-hidden="true"><use href="#i-check"/></svg></span></button></li>
+            <li class="bb-item"><span class="bb-thumb bb-kind-teal"><svg class="bb-icon" aria-hidden="true"><use href="#i-calendar-days"/></svg></span><div class="bb-item-words"><p class="bb-item-title">Nederlandse taalles</p><p class="bb-meta"><b>09:00</b> · 700 m · Huize Middelland</p></div><button class="bb-round" type="button" aria-pressed="false" aria-label="Ik ga naar Nederlandse taalles" data-plus><span><svg class="bb-icon bb-plus" aria-hidden="true"><use href="#i-plus"/></svg><svg class="bb-icon bb-check" aria-hidden="true"><use href="#i-check"/></svg></span></button></li>
+          </ul>
+        </div>
+        <div class="day-panel" data-panel="18" hidden>
+          <p class="bb-title"><span><strong class="bb-subheading">Vrijdag</strong><span class="bb-meta">18 december</span></span></p>
+          <ul class="bb-list">
+            <li class="bb-item"><span class="bb-thumb bb-kind-sun"><svg class="bb-icon" aria-hidden="true"><use href="#i-baby"/></svg></span><div class="bb-item-words"><p class="bb-item-title">Voorleesochtend bij Villa Zebra</p><p class="bb-meta"><b>10:00</b> · In Rotterdam · Villa Zebra</p></div><button class="bb-round" type="button" aria-pressed="false" aria-label="Ik ga naar Voorleesochtend bij Villa Zebra" data-plus><span><svg class="bb-icon bb-plus" aria-hidden="true"><use href="#i-plus"/></svg><svg class="bb-icon bb-check" aria-hidden="true"><use href="#i-check"/></svg></span></button></li>
+            <li class="bb-item"><span class="bb-thumb bb-kind-pink"><svg class="bb-icon" aria-hidden="true"><use href="#i-palette"/></svg></span><div class="bb-item-words"><p class="bb-item-title">Quiz night</p><p class="bb-meta"><b>19:30</b> · In Rotterdam · Dokhuis</p></div><button class="bb-round" type="button" aria-pressed="false" aria-label="Ik ga naar Quiz night" data-plus><span><svg class="bb-icon bb-plus" aria-hidden="true"><use href="#i-plus"/></svg><svg class="bb-icon bb-check" aria-hidden="true"><use href="#i-check"/></svg></span></button></li>
+          </ul>
+        </div>
+        <div class="day-panel" data-panel="19" hidden>
+          <p class="bb-title"><span><strong class="bb-subheading">Zaterdag</strong><span class="bb-meta">19 december</span></span></p>
+          <ul class="bb-list">
+            <li class="bb-item"><span class="bb-thumb bb-kind-orange"><svg class="bb-icon" aria-hidden="true"><use href="#i-shopping-bag"/></svg></span><div class="bb-item-words"><p class="bb-item-title">XXL Platenbeurs</p><p class="bb-meta"><b>10:00</b> · In Rotterdam · Laurenskerk</p></div><button class="bb-round" type="button" aria-pressed="false" aria-label="Ik ga naar XXL Platenbeurs" data-plus><span><svg class="bb-icon bb-plus" aria-hidden="true"><use href="#i-plus"/></svg><svg class="bb-icon bb-check" aria-hidden="true"><use href="#i-check"/></svg></span></button></li>
+            <li class="bb-item"><span class="bb-thumb bb-kind-pink"><svg class="bb-icon" aria-hidden="true"><use href="#i-palette"/></svg></span><div class="bb-item-words"><p class="bb-item-title">Gratis zaterdagworkshop met Ezgi Aktuğ</p><p class="bb-meta"><b>13:00</b> · In Rotterdam · Kunstinstituut Melly</p></div><button class="bb-round" type="button" aria-pressed="false" aria-label="Ik ga naar Gratis zaterdagworkshop met Ezgi Aktuğ" data-plus><span><svg class="bb-icon bb-plus" aria-hidden="true"><use href="#i-plus"/></svg><svg class="bb-icon bb-check" aria-hidden="true"><use href="#i-check"/></svg></span></button></li>
+          </ul>
+        </div>
+        <div class="day-panel" data-panel="20" hidden>
+          <p class="bb-title"><span><strong class="bb-subheading">Zondag</strong><span class="bb-meta">20 december</span></span></p>
+          <ul class="bb-list">
+            <li class="bb-item"><span class="bb-thumb bb-kind-green"><svg class="bb-icon" aria-hidden="true"><use href="#i-trophy"/></svg></span><div class="bb-item-words"><p class="bb-item-title">Salsa Caleña Bootcamp</p><p class="bb-meta"><b>13:30</b> · 1,4 km · Typical Tropica</p></div><button class="bb-round" type="button" aria-pressed="false" aria-label="Ik ga naar Salsa Caleña Bootcamp" data-plus><span><svg class="bb-icon bb-plus" aria-hidden="true"><use href="#i-plus"/></svg><svg class="bb-icon bb-check" aria-hidden="true"><use href="#i-check"/></svg></span></button></li>
+            <li class="bb-item"><span class="bb-thumb bb-kind-violet"><svg class="bb-icon" aria-hidden="true"><use href="#i-music"/></svg></span><div class="bb-item-words"><p class="bb-item-title">Showband Oud Mathenesse Rotterdam</p><p class="bb-meta"><b>13:00</b> · 2,7 km · Delfshaven Lokaal</p></div><button class="bb-round" type="button" aria-pressed="false" aria-label="Ik ga naar Showband Oud Mathenesse Rotterdam" data-plus><span><svg class="bb-icon bb-plus" aria-hidden="true"><use href="#i-plus"/></svg><svg class="bb-icon bb-check" aria-hidden="true"><use href="#i-check"/></svg></span></button></li>
+          </ul>
+        </div>
+        <div class="day-panel" data-panel="21" hidden>
+          <p class="bb-title"><span><strong class="bb-subheading">Maandag</strong><span class="bb-meta">21 december</span></span></p>
+          <ul class="bb-list">
+            <li class="bb-item"><span class="bb-thumb bb-kind-sun"><svg class="bb-icon" aria-hidden="true"><use href="#i-baby"/></svg></span><div class="bb-item-words"><p class="bb-item-title">Kinderworkshops op de Hillevliet</p><p class="bb-meta"><b>13:00</b> · In Rotterdam · SKVR</p></div><button class="bb-round" type="button" aria-pressed="false" aria-label="Ik ga naar Kinderworkshops op de Hillevliet" data-plus><span><svg class="bb-icon bb-plus" aria-hidden="true"><use href="#i-plus"/></svg><svg class="bb-icon bb-check" aria-hidden="true"><use href="#i-check"/></svg></span></button></li>
+            <li class="bb-item"><span class="bb-thumb bb-kind-violet"><svg class="bb-icon" aria-hidden="true"><use href="#i-music"/></svg></span><div class="bb-item-words"><p class="bb-item-title">Zangkoor de Putters</p><p class="bb-meta"><b>14:00</b> · 2,7 km · Delfshaven Lokaal</p></div><button class="bb-round" type="button" aria-pressed="false" aria-label="Ik ga naar Zangkoor de Putters" data-plus><span><svg class="bb-icon bb-plus" aria-hidden="true"><use href="#i-plus"/></svg><svg class="bb-icon bb-check" aria-hidden="true"><use href="#i-check"/></svg></span></button></li>
+          </ul>
+        </div>
         </div>
       </div>
-      <a class="notice-qr" href="/download?utm_source=website&amp;utm_medium=qr&amp;utm_campaign=home-qr" data-cta="hero_qr">
-        <img src="/assets/home/qr-download.svg" width="132" height="132" alt="" decoding="async">
-        <span>Scan met je telefoon</span>
-      </a>
-    </div>
-    </div>
-
-    <div class="stops">
-    <h2 class="stops-title">Wat je met de app kunt</h2>
-    <article class="stop" id="stop-vandaag" data-stop="vandaag" data-scene="app_vandaag">
-      <span class="anchor" id="app" data-anchor="vandaag"></span>
-      <div class="say">
-        <h3 class="say-title">Zie wat er vandaag te doen is</h3>
-        <p>Wat dichtbij is, staat bovenaan. Tik op <b>Ik ga</b> en je krijgt de avond ervoor een herinnering.</p>
-      </div>
-      <canvas class="card-pic" aria-hidden="true"></canvas>
-      <figure class="phone" data-phone="vandaag">
-        <img class="phone-shot" src="/assets/home/app/vandaag.webp?v=0a41e628d1" width="720" height="1565" alt="Het scherm Vandaag in de app. Bovenaan staat Wandelen van Zonsopgang tot Zonsondergang in de Spoortuin, met de knoppen Ik ga en Delen." loading="lazy" decoding="async">
-        <span class="phone-top" aria-hidden="true"><b>09:41</b><i></i><span class="phone-signs"></span></span><button class="phone-go" type="button" aria-pressed="false" data-ik-ga><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span>Ik ga</span></button>
-      </figure>
     </article>
 
-    <article class="stop" id="stop-om-de-hoek" data-stop="om-de-hoek" data-scene="app_om_de_hoek">
-      <span class="anchor" id="om-de-hoek" data-anchor="om-de-hoek"></span>
-      <div class="say">
-        <h3 class="say-title">Lees wat de gemeente van plan is</h3>
+    <article class="part duo" id="om-de-hoek" data-scene="app_om_de_hoek">
+      <div class="part-words">
+        <h3 class="bb-heading">Lees wat de gemeente van plan is</h3>
         <p>Vergunningen en besluiten binnen 500 meter, in gewone taal. Je ziet erbij tot wanneer je kunt reageren.</p>
       </div>
-      <canvas class="card-pic" aria-hidden="true"></canvas>
-      <figure class="phone" data-phone="om-de-hoek">
-        <img class="phone-shot" src="/assets/home/app/om-de-hoek.webp?v=d2f0a06eb4" width="720" height="1565" alt="Het scherm Om de hoek in de app: 16 plannen en besluiten binnen 500 meter van Middelland, zoals een terras op 250 meter en bomen kappen op 400 meter." loading="lazy" decoding="async">
-        <span class="phone-top" aria-hidden="true"><b>11:00</b><i></i><span class="phone-signs"></span></span>
-      </figure>
-    </article>
-
-    <article class="stop" id="stop-agenda" data-stop="agenda" data-scene="app_weekend">
-      <span class="anchor" id="in-de-agenda" data-anchor="agenda"></span>
-      <div class="say">
-        <h3 class="say-title">Kies een dag of het hele weekend</h3>
-        <p>Van muziek en markten tot sport en kinderactiviteiten. Is er genoeg te doen, dan krijg je op donderdagavond een tip voor het weekend.</p>
+      <div class="sample" data-rise>
+        <ul class="bb-list">
+          <li class="bb-line"><svg class="bb-icon" aria-hidden="true"><use href="#i-utensils"/></svg><span class="bb-line-words"><span class="bb-line-label">Terras</span><span class="bb-meta"><b>Besluit</b> · 250 m · Henegouwerlaan</span></span></li>
+          <li class="bb-line"><svg class="bb-icon" aria-hidden="true"><use href="#i-tree-deciduous"/></svg><span class="bb-line-words"><span class="bb-line-label">Bomen kappen</span><span class="bb-meta"><b>Aanvraag</b> · 400 m · Jan Porcellisstraat</span></span></li>
+          <li class="bb-line"><svg class="bb-icon" aria-hidden="true"><use href="#i-utensils"/></svg><span class="bb-line-words"><span class="bb-line-label">Horeca</span><span class="bb-meta"><b>Reageren t/m 2 jan</b> · 450 m · West-Kruiskade</span></span></li>
+          <li class="bb-line"><svg class="bb-icon" aria-hidden="true"><use href="#i-traffic-cone"/></svg><span class="bb-line-words"><span class="bb-line-label">Verkeersbesluit</span><span class="bb-meta"><b>Besluit</b> · 400 m · Tiendstraat</span></span></li>
+        </ul>
       </div>
-      <canvas class="card-pic" aria-hidden="true"></canvas>
-      <figure class="phone" data-phone="agenda">
-        <img class="phone-shot" src="/assets/home/app/agenda.webp?v=e340fbe4c5" width="720" height="1565" alt="Het scherm Agenda in de app: zeven dagen om uit te kiezen, met per dag wat er te doen is." loading="lazy" decoding="async">
-        <span class="phone-top" aria-hidden="true"><b>14:00</b><i></i><span class="phone-signs"></span></span>
-      </figure>
     </article>
 
-    <article class="stop" id="stop-nieuws" data-stop="nieuws" data-scene="app_nieuws">
-      <span class="anchor" id="in-het-nieuws" data-anchor="nieuws"></span>
-      <div class="say">
-        <h3 class="say-title">Lees het nieuws uit je buurt</h3>
+    <article class="part duo" id="in-het-nieuws" data-scene="app_nieuws">
+      <div class="part-words">
+        <h3 class="bb-heading">Lees het nieuws uit je buurt</h3>
         <p>Van de gemeente, de lokale omroep en de buurtkrant. Kort samengevat, met een link naar het hele bericht.</p>
       </div>
-      <canvas class="card-pic" aria-hidden="true"></canvas>
-      <figure class="phone" data-phone="nieuws">
-        <img class="phone-shot" src="/assets/home/app/nieuws.webp?v=329ece4ec0" width="720" height="1565" alt="Het scherm Nieuws in de app: berichten uit de buurt met onderwerp, plek en bron." loading="lazy" decoding="async">
-        <span class="phone-top" aria-hidden="true"><b>16:00</b><i></i><span class="phone-signs"></span></span>
-      </figure>
+      <div class="sample" data-rise>
+        <ul class="bb-list">
+          <li class="bb-item"><span class="bb-thumb bb-kind-orange"><svg class="bb-icon" aria-hidden="true"><use href="#i-traffic-cone"/></svg></span><div class="bb-item-words"><p class="bb-item-title">Verbindingsweg Beneluxtunnel naar A15 nachten dicht</p><p class="bb-meta">In Schiedam · Schiedam24</p></div></li>
+          <li class="bb-item"><span class="bb-thumb bb-kind-sky"><svg class="bb-icon" aria-hidden="true"><use href="#i-landmark"/></svg></span><div class="bb-item-words"><p class="bb-item-title">Update Huis van de Wijk</p><p class="bb-meta">Nieuw Mathenesse · Over Mathenesse</p></div></li>
+          <li class="bb-item"><span class="bb-thumb bb-kind-sun"><svg class="bb-icon" aria-hidden="true"><use href="#i-store"/></svg></span><div class="bb-item-words"><p class="bb-item-title">Roltrappen bij Zuidplein worden gerepareerd: ‘Hoelang blijft het goed?’</p><p class="bb-meta">In Rotterdam · OPEN Rotterdam</p></div></li>
+        </ul>
+      </div>
     </article>
 
-    <article class="stop" id="stop-afval" data-stop="afval" data-scene="app_afval">
-      <span class="anchor" id="afval" data-anchor="afval"></span>
-      <div class="say">
-        <h3 class="say-title">Krijg een seintje voor je afval</h3>
+    <article class="part duo" id="afval" data-scene="app_afval">
+      <div class="part-words">
+        <h3 class="bb-heading">Krijg een seintje voor je afval</h3>
         <p>Stel één keer in wanneer je afval wordt opgehaald. De avond ervoor of &rsquo;s ochtends krijg je een melding. Je adres is niet nodig.</p>
       </div>
-      <canvas class="card-pic" aria-hidden="true"></canvas>
-      <figure class="phone" data-phone="afval">
-        <img class="phone-shot" src="/assets/home/app/afval.webp?v=61a4da8073" width="720" height="1565" alt="Het scherm Vandaag op dinsdagavond: Morgen, woensdag, gft aan de straat." loading="lazy" decoding="async">
-        <span class="phone-top" aria-hidden="true"><b>19:00</b><i></i><span class="phone-signs"></span></span>
-        <span class="push" role="img" aria-label="Voorbeeld van een melding van BuurtBabbel: Morgen: gft. Zet je afval op tijd aan de straat."><img src="/app-icon.png" width="38" height="38" alt="" decoding="async"><span><b>Morgen: gft</b><span>Zet je afval op tijd aan de straat.</span></span></span>
-      </figure>
-    </article>
-
-    <article class="stop" id="stop-delen" data-stop="delen" data-scene="delen">
-      <span class="anchor" id="delen" data-anchor="delen"></span>
-      <div class="say">
-        <h3 class="say-title">Stuur het door naar je buren</h3>
-        <p>Zij openen de link gewoon in de browser. De app hebben ze daar niet voor nodig.</p>
-      </div>
-      <canvas class="card-pic" aria-hidden="true"></canvas>
-      <figure class="phone phone-chat" data-phone="delen">
-        <span class="phone-top" aria-hidden="true"><b>20:14</b><i></i><span class="phone-signs"></span></span>
-        <div class="chat" aria-label="Voorbeeld van een gedeelde link in een chat">
-          <p class="chat-who">Buurtapp</p>
-          <p class="chat-in">Is er deze week nog iets te doen?</p>
-          <div class="chat-out">
-            <img src="/assets/home/img/deelkaart-buurtmaaltijd.webp?v=e645cc3c3e" width="600" height="315" alt="Deelkaart: Buurtmaaltijd, woensdag 16 december om 18:00 in Middelland, Rotterdam. In de straat schept een buurvrouw op uit een grote pan; de titel en het logo van BuurtBabbel staan op de schutting eronder." loading="lazy" decoding="async">
-            <b>Buurtmaaltijd · wo 16 dec, 18:00</b>
-            <span>buurtbabbel.app/e/pA_aCrO0R42xI4ZcQUc_NQ</span>
-          </div>
-          <p class="chat-in">Gezellig! Wij komen ook.</p>
-        </div>
-      </figure>
-    </article>
-
-    <article class="stop stop-home" id="stop-huis" data-stop="huis" data-scene="thuis">
-      <span class="anchor" id="thuis" data-anchor="huis"></span>
-      <div class="say">
-        <h3 class="say-title">Je hoeft geen account te maken</h3>
-        <p>Kies je buurt en je kunt beginnen.</p>
+      <div class="sample" data-rise data-push>
+        <div class="bb-push"><img src="/app-icon.png" width="40" height="40" alt="" loading="lazy" decoding="async"><p><b>Morgen: gft</b><span>Zet je afval op tijd aan de straat.</span></p></div>
+        <ul class="bb-list">
+          <li class="bb-line"><svg class="bb-icon" aria-hidden="true"><use href="#i-leaf"/></svg><span class="bb-line-words"><span class="bb-line-label">Morgen</span><span class="bb-meta">Gft</span></span></li>
+          <li class="bb-line"><svg class="bb-icon" aria-hidden="true"><use href="#i-newspaper"/></svg><span class="bb-line-words"><span class="bb-line-label">Do 24 dec</span><span class="bb-meta">Papier</span></span></li>
+          <li class="bb-line"><svg class="bb-icon" aria-hidden="true"><use href="#i-sofa"/></svg><span class="bb-line-words"><span class="bb-line-label">Ma 28 dec</span><span class="bb-meta">Grof afval · afspraak</span></span></li>
+        </ul>
       </div>
     </article>
-    </div>
-
-    <nav class="hours" aria-label="Wat je met de app kunt">
-      <a href="#app" data-hour="vandaag">Vandaag</a>
-      <a href="#om-de-hoek" data-hour="om-de-hoek">Gemeente</a>
-      <a href="#in-de-agenda" data-hour="agenda">Agenda</a>
-      <a href="#in-het-nieuws" data-hour="nieuws">Nieuws</a>
-      <a href="#afval" data-hour="afval">Afval</a>
-      <a href="#delen" data-hour="delen">Delen</a>
-      <a href="#thuis" data-hour="huis">Beginnen</a>
-      <span class="hour-glide" aria-hidden="true"></span>
-    </nav>
-    <p class="scroll-hint" aria-hidden="true"><span>Zo werkt de app</span><i></i></p>
   </div>
 </section>
 
-<!-- Binnen: van jou, en van niemand anders -->
-<section class="band inside" id="anoniem" aria-labelledby="dot-title" data-scene="anoniem">
-  <div class="wrap split">
-    <div class="split-text">
-      <h2 class="h2" id="dot-title">We vragen niet wie je bent</h2>
-      <p class="sub">Geen naam, geen e&#8209;mailadres en geen wachtwoord. De app bewaart alleen wat je zelf instelt, zoals je buurten en je plannen. We verkopen niets door, en je wist alles in één keer in de app. Meer staat in het <a class="link" href="/privacy">privacybeleid</a>.</p>
-    </div>
-    <div class="house" data-house>
-      <canvas class="house-pic" aria-hidden="true"></canvas>
-      <fieldset class="house-doors">
-        <legend>Kies de kleur van je voordeur, net als in de app.</legend>
-        <div class="paints">
-          <label class="paint" style="--c:#0B7670"><input type="radio" name="deur" value="#0B7670" checked><span class="vh">Zeegroen</span></label><label class="paint" style="--c:#2F5FA8"><input type="radio" name="deur" value="#2F5FA8"><span class="vh">Blauw</span></label><label class="paint" style="--c:#B8413A"><input type="radio" name="deur" value="#B8413A"><span class="vh">Rood</span></label><label class="paint" style="--c:#F2B632"><input type="radio" name="deur" value="#F2B632"><span class="vh">Geel</span></label><label class="paint" style="--c:#3F6B3A"><input type="radio" name="deur" value="#3F6B3A"><span class="vh">Groen</span></label><label class="paint" style="--c:#8A6BB8"><input type="radio" name="deur" value="#8A6BB8"><span class="vh">Paars</span></label><label class="paint" style="--c:#E98A6B"><input type="radio" name="deur" value="#E98A6B"><span class="vh">Zalm</span></label><label class="paint" style="--c:#33373D"><input type="radio" name="deur" value="#33373D"><span class="vh">Zwart</span></label>
-        </div>
-      </fieldset>
-    </div>
-  </div>
-</section>
-
-<!-- Op jouw maat: bereik, buurten, agenda -->
-<section class="band sizes" id="nieuw" aria-labelledby="new-title" data-scene="nieuw">
+<section class="more" id="nieuw" aria-labelledby="more-title" data-scene="nieuw">
   <div class="wrap">
-    <h2 class="h2" id="new-title">Kies hoe ver je wilt kijken</h2>
-    <p class="sub">Alleen je eigen buurt, of ook wat er in je stad of regio te doen is. Is het rustig, dan zie je ook wat er net buiten je gebied is.</p>
-    <div class="reach" data-reach>
-      <canvas class="reach-pic" aria-hidden="true"></canvas>
-      <div class="reach-text">
-        <fieldset class="reach-opts">
-          <legend class="vh">Kies een bereik om te zien hoe het werkt</legend>
-          <label class="reach-opt"><input type="radio" name="reach" value="1"><canvas data-tile="walk" width="88" height="88" aria-hidden="true"></canvas><span class="reach-name">Mijn buurt</span><span class="reach-km">1 km</span></label>
-          <label class="reach-opt"><input type="radio" name="reach" value="3" checked><canvas data-tile="bike" width="88" height="88" aria-hidden="true"></canvas><span class="reach-name">Fietsafstand</span><span class="reach-km">3 km</span></label>
-          <label class="reach-opt"><input type="radio" name="reach" value="10"><canvas data-tile="tram" width="88" height="88" aria-hidden="true"></canvas><span class="reach-name">Mijn stad</span><span class="reach-km">10 km</span></label>
-          <label class="reach-opt"><input type="radio" name="reach" value="20"><canvas data-tile="train" width="88" height="88" aria-hidden="true"></canvas><span class="reach-name">Mijn regio</span><span class="reach-km">20 km</span></label>
-        </fieldset>
-      </div>
-    </div>
-    <div class="pair">
-      <article class="card">
-        <div class="hoods" data-hoods>
-          <fieldset class="hood-chips">
-            <legend class="vh">Kies wat je wilt zien</legend>
-            <label class="hood-chip"><input type="radio" name="hood" value="alles" checked><canvas data-tile="doors" width="112" height="112" aria-hidden="true"></canvas><span>Alles</span></label>
-            <label class="hood-chip"><input type="radio" name="hood" value="a"><canvas data-tile="door1" width="112" height="112" aria-hidden="true"></canvas><span>Middelland</span></label>
-            <label class="hood-chip"><input type="radio" name="hood" value="b"><canvas data-tile="door2" width="112" height="112" aria-hidden="true"></canvas><span>Oud-Charlois</span></label>
-            <label class="hood-chip"><input type="radio" name="hood" value="c"><canvas data-tile="door3" width="112" height="112" aria-hidden="true"></canvas><span>Lombok</span></label>
-          </fieldset>
-          <p class="hood-line"><span class="hl hl-alles">Je ziet al je buurten door elkaar.</span><span class="hl hl-a">Je ziet alleen Middelland.</span><span class="hl hl-b">Je ziet alleen Oud-Charlois.</span><span class="hl hl-c">Je ziet alleen Lombok.</span></p>
-        </div>
-        <h3 class="h3">Volg meer buurten</h3>
-        <p>Bijvoorbeeld de buurt van je werk of je ouders. Je ziet ze samen, of één tegelijk.</p>
-      </article>
-      <article class="card">
-        <div class="leaves" aria-hidden="true">
-          <span class="leaf"><i>WO</i><b>16</b></span><span class="leaf leaf-2"><i>ZA</i><b>19</b></span><span class="leaf leaf-3"><i>ZO</i><b>20</b></span>
-          <span class="cal-apps"><span>Apple Agenda</span><span>Google Agenda</span><span>Outlook</span></span>
-        </div>
-        <h3 class="h3">Zet het in je eigen agenda</h3>
-        <p>Tik je op <b>Ik ga</b>, dan kan de activiteit vanzelf in Apple Agenda, Google Agenda of Outlook komen. <a class="link nowrap" href="/agenda" data-cta="agenda_help">Zo werkt het</a></p>
-      </article>
+    <h2 class="bb-section" id="more-title">En verder</h2>
+    <ul class="extras">
+      <li class="extra"><svg class="bb-icon" aria-hidden="true"><use href="#i-footprints"/></svg><div><h3 class="extra-title">Kies hoe ver je kijkt</h3><p>Alleen je eigen buurt, of tot 20 kilometer verderop. Is het rustig, dan zie je ook wat er net buiten je gebied is.</p></div></li>
+      <li class="extra"><svg class="bb-icon" aria-hidden="true"><use href="#i-layers"/></svg><div><h3 class="extra-title">Volg meer buurten</h3><p>Bijvoorbeeld de buurt van je werk of je ouders. Je ziet ze samen, of één tegelijk.</p></div></li>
+      <li class="extra"><svg class="bb-icon" aria-hidden="true"><use href="#i-calendar-plus"/></svg><div><h3 class="extra-title">Zet het in je eigen agenda</h3><p>Wat je gaat doen, kan vanzelf in Apple Agenda, Google Agenda of Outlook komen. <a class="bb-link nowrap" href="/agenda" data-cta="agenda_help">Zo werkt het</a></p></div></li>
+      <li class="extra"><svg class="bb-icon" aria-hidden="true"><use href="#i-bell"/></svg><div><h3 class="extra-title">Krijg een tip voor het weekend</h3><p>Op donderdagavond, als er genoeg te doen is.</p></div></li>
+      <li class="extra"><svg class="bb-icon" aria-hidden="true"><use href="#i-share"/></svg><div><h3 class="extra-title">Stuur het door naar je buren</h3><p>Zij openen de link gewoon in de browser. De app hebben ze daar niet voor nodig.</p></div></li>
+      <li class="extra"><svg class="bb-icon" aria-hidden="true"><use href="#i-smile-plus"/></svg><div><h3 class="extra-title">Reageer met één tik</h3><p>Zo laat je zien wat je ervan vindt. Berichten typen kan niet.</p></div></li>
+    </ul>
+  </div>
+</section>
+
+<section class="split" id="anoniem" aria-labelledby="anon-title" data-scene="anoniem">
+  <div class="wrap duo split-in">
+    <h2 class="bb-section" id="anon-title">We vragen niet wie je bent</h2>
+    <div class="split-words">
+      <p class="bb-lead">Geen naam, geen e&#8209;mailadres en geen wachtwoord.</p>
+      <p>De app bewaart alleen wat je zelf instelt, zoals je buurten en je plannen. We verkopen niets door, en je wist alles in één keer in de app. Meer staat in het <a class="bb-link" href="/privacy">privacybeleid</a>.</p>
     </div>
   </div>
 </section>
 
-<!-- Weer naar buiten: de kaart, en jouw buurt zonder de app (assets/places/places.js) -->
-<section class="band land" id="jouw-buurt" aria-labelledby="look-title" data-scene="jouw_buurt">
-  <div class="wrap land-grid">
-    <div class="land-map"><canvas class="map" aria-hidden="true"></canvas></div>
-    <div class="land-text">
-      <h2 class="h2" id="look-title">Bekijk je buurt zonder app</h2>
-      <p class="sub">Je ziet wat er te doen is, het nieuws en de plannen van de gemeente.</p>
-      <div class="plate">
-        <form class="search" action="/in-de-buurt" role="search" data-place-search>
-      <label for="q">Stad, dorp, wijk of postcode</label>
-      <div class="search-field">
-        <input id="q" name="q" type="search" maxlength="60" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" required>
-        <button class="search-go" type="submit">Zoek</button>
-      </div>
-      <p class="search-status" role="status"></p>
-      <ul class="hits" data-hits hidden></ul>
-      <button class="search-near" type="button" data-near hidden>Gebruik mijn locatie</button>
-    </form>
-      </div>
-      <p class="count">BuurtBabbel werkt in heel Nederland. Elke stip is een vergunning of besluit van een gemeente, uit één week.</p>
-    </div>
-  </div>
-</section>
-
-<!-- Reageren: zonder ruzie -->
-<section class="band chatter" id="reageren" aria-labelledby="react-title" data-scene="reageren">
-  <div class="wrap split">
-    <div class="split-text">
-      <h2 class="h2" id="react-title">Reageren zonder discussie</h2>
-      <p class="sub">Met één tik laat je zien wat je ervan vindt. Berichten typen kan niet.</p>
-    </div>
-    <div class="react-wrap">
-      <canvas class="react-pic" aria-hidden="true"></canvas>
-      <div class="react-card" data-react>
-        <p class="react-meta"><span class="leaf leaf-small"><i>WO</i><b>16</b></span><span><strong class="t-buiten">Buiten</strong> · 18:00 · Rotterdam Centrum</span></p>
-        <h3 class="react-title">Opening van lichtbos Weerschijn op het Binnenwegplein</h3>
-        <div class="react-bar" role="group" aria-label="Reageer met een emoji">
-        <button type="button" class="react" aria-pressed="false" data-kind="like"><span aria-hidden="true">👍</span><span class="react-l">Leuk</span><span class="react-n">0</span></button>
-        <button type="button" class="react" aria-pressed="false" data-kind="celebrate"><span aria-hidden="true">👏</span><span class="react-l">Applaus</span><span class="react-n">0</span></button>
-        <button type="button" class="react" aria-pressed="false" data-kind="support"><span aria-hidden="true">🤝</span><span class="react-l">Steun</span><span class="react-n">0</span></button>
-        <button type="button" class="react" aria-pressed="false" data-kind="love"><span aria-hidden="true">❤️</span><span class="react-l">Hartje</span><span class="react-n">0</span></button>
-        <button type="button" class="react" aria-pressed="false" data-kind="sad"><span aria-hidden="true">😢</span><span class="react-l">Verdrietig</span><span class="react-n">0</span></button>
-        <button type="button" class="react" aria-pressed="false" data-kind="funny"><span aria-hidden="true">😄</span><span class="react-l">Grappig</span><span class="react-n">0</span></button>
-      </div>
-        <p class="react-foot" aria-live="polite">Probeer maar, dit is een voorbeeld.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- Wat mensen zeggen: aan de waslijn -->
-<section class="band line" id="reviews" aria-labelledby="reviews-title" data-scene="reviews">
-  <canvas class="wash-pic" aria-hidden="true"></canvas>
-  <div class="wrap">
-    <h2 class="h2" id="reviews-title">Reviews uit de App Store</h2>
-  </div>
-  <div class="wash">
-    <div class="reviews">
-      <figure class="review"><i class="rope" aria-hidden="true"></i>
-        <p class="stars" aria-label="5 van de 5 sterren">★★★★★</p>
-        <blockquote><p class="review-t">Eindelijk nieuws uit de buurt op 1 plek</p><p>Fijn om een nieuwsoverzicht van mijn buurt te hebben! Goede aanvulling op bestaande platformen</p></blockquote>
-        <figcaption>IJJ588 · 11 oktober 2026</figcaption>
-      </figure>
-      <figure class="review"><i class="rope" aria-hidden="true"></i>
-        <p class="stars" aria-label="5 van de 5 sterren">★★★★★</p>
-        <blockquote><p class="review-t">Snel en leuk</p><p>Grappige dingen komen er naar boven over uitjes die ik niet kende in de wijk. Heel erg leuk. De app is heel overzichtelijk</p></blockquote>
-        <figcaption>bjorns mazda · 26 juli 2026</figcaption>
-      </figure>
-      <figure class="review"><i class="rope" aria-hidden="true"></i>
-        <p class="stars" aria-label="5 van de 5 sterren">★★★★★</p>
-        <blockquote><p class="review-t">Buurtbabbel</p><p>Wat een leuke en gebruiksvriendelijke app! In 1 overzicht alle evenementen en nieuwtjes!</p></blockquote>
-        <figcaption>jolandaaj · 9 juli 2026</figcaption>
-      </figure>
-    </div>
+<section class="split" id="reviews" aria-labelledby="reviews-title" data-scene="reviews">
+  <div class="wrap duo split-in">
+    <h2 class="bb-section" id="reviews-title">Reviews uit de App&nbsp;Store</h2>
+    <ul class="reviews">
+      <li><figure class="review">
+        <p class="stars" role="img" aria-label="5 van de 5 sterren">★★★★★</p>
+        <blockquote><p class="review-title">Eindelijk nieuws uit de buurt op 1 plek</p><p>Fijn om een nieuwsoverzicht van mijn buurt te hebben! Goede aanvulling op bestaande platformen</p></blockquote>
+        <figcaption class="bb-meta">IJJ588 · 11 oktober 2026</figcaption>
+      </figure></li>
+      <li><figure class="review">
+        <p class="stars" role="img" aria-label="5 van de 5 sterren">★★★★★</p>
+        <blockquote><p class="review-title">Snel en leuk</p><p>Grappige dingen komen er naar boven over uitjes die ik niet kende in de wijk. Heel erg leuk. De app is heel overzichtelijk</p></blockquote>
+        <figcaption class="bb-meta">bjorns mazda · 26 juli 2026</figcaption>
+      </figure></li>
+      <li><figure class="review">
+        <p class="stars" role="img" aria-label="5 van de 5 sterren">★★★★★</p>
+        <blockquote><p class="review-title">Buurtbabbel</p><p>Wat een leuke en gebruiksvriendelijke app! In 1 overzicht alle evenementen en nieuwtjes!</p></blockquote>
+        <figcaption class="bb-meta">jolandaaj · 9 juli 2026</figcaption>
+      </figure></li>
+    </ul>
   </div>
 </section>
 
 <!-- Per mail. Blijft weg zolang aanmelden uit staat (assets/weekoverzicht/signup.js) -->
-<section class="band band-mail" id="weekoverzicht" aria-labelledby="mail-title" data-scene="weekoverzicht" data-bb-weekoverzicht-around hidden>
-  <div class="wrap split">
-    <div class="split-text">
-      <h2 class="h2" id="mail-title">Liever per mail?</h2>
-      <p class="sub">Op vrijdagochtend krijg je één mail: activiteiten voor het weekend, vergunningen om de hoek en soms nieuws uit je gemeente. Is er te weinig te melden, dan slaan we een week over. Je hebt er geen app voor nodig.</p>
-      <p class="mail-more"><a class="link" href="/weekoverzicht" data-cta="weekoverzicht">Zo ziet de mail eruit</a></p>
+<section class="split" id="weekoverzicht" aria-labelledby="mail-title" data-scene="weekoverzicht" data-bb-weekoverzicht-around hidden>
+  <div class="wrap duo split-in">
+    <div>
+      <h2 class="bb-section" id="mail-title">Liever per mail?</h2>
+      <p>Op vrijdagochtend krijg je één mail: activiteiten voor het weekend, vergunningen om de hoek en soms nieuws uit je gemeente. Is er te weinig te melden, dan slaan we een week over. Je hebt er geen app voor nodig.</p>
+      <p><a class="bb-link" href="/weekoverzicht" data-cta="weekoverzicht">Zo ziet de mail eruit</a></p>
     </div>
-    <div class="mail-wrap">
-      <canvas class="mail-pic" aria-hidden="true"></canvas>
-      <div data-bb-weekoverzicht data-bb-bare data-bb-from="website"></div>
+    <div data-bb-weekoverzicht data-bb-bare data-bb-from="website"></div>
+  </div>
+</section>
+
+<section class="split" id="vragen" aria-labelledby="faq-title" data-scene="vragen">
+  <div class="wrap duo split-in">
+    <h2 class="bb-section" id="faq-title">Vragen</h2>
+    <div>
+      <div class="asks">
+        <details>
+          <summary>Werkt het ook waar ik woon?<svg class="bb-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+          <p>Ja, in heel Nederland. In een dorp of een rustige wijk is er wel minder te zien dan in de stad. Kies dan een groter gebied, zoals fietsafstand (3&nbsp;km) of je regio (20&nbsp;km). Ben je de eerste in je buurt, dan zoeken we automatisch naar lokale bronnen. Dat kan even duren.</p>
+        </details>
+        <details>
+          <summary>Krijg ik veel meldingen?<svg class="bb-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+          <p>Nee, hooguit een paar per week, en &rsquo;s nachts nooit. Je kiest zelf waarover: een tip voor het weekend, een herinnering voor iets waar je heen gaat, belangrijk nieuws of je afval.</p>
+        </details>
+        <details>
+          <summary>Waar komt alles vandaan?<svg class="bb-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+          <p>Uit openbare bronnen, zoals de gemeente, lokale omroepen en de agenda&rsquo;s van buurthuizen en podia. De app vat het kort samen en zet de bron erbij, met een link. BuurtBabbel is zelf geen overheidsinstantie.</p>
+        </details>
+        <details>
+          <summary>Er klopt iets niet, of ik mis iets. Wat nu?<svg class="bb-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+          <p>Laat het weten in de app, bij <b>Jij</b> onder Meld een idee of probleem. Of mail naar <a class="bb-link" href="mailto:contact@buurtbabbel.app">contact@buurtbabbel.app</a>.</p>
+        </details>
+      </div>
+      <p class="asks-more">Staat je vraag er niet bij? Kijk op <a class="bb-link" href="/support">hulp en contact</a>.</p>
     </div>
   </div>
 </section>
 
-<!-- Vragen -->
-<section class="band asks" id="vragen" aria-labelledby="faq-title" data-scene="vragen">
-  <div class="wrap asks-grid">
-    <div class="asks-head">
-      <h2 class="h2" id="faq-title">Vragen</h2>
-      <canvas class="asks-pic" aria-hidden="true"></canvas>
-    </div>
-    <div class="asks-list">
-      <div class="faq">
-      <details>
-        <summary>Werkt het ook waar ik woon?</summary>
-        <p>Ja, in heel Nederland. In een dorp of een rustige wijk is er wel minder te zien dan in de stad. Kies dan een groter gebied, zoals fietsafstand (3&nbsp;km) of je regio (20&nbsp;km). Ben je de eerste in je buurt, dan zoeken we automatisch naar lokale bronnen. Dat kan even duren.</p>
-      </details>
-      <details>
-        <summary>Krijg ik veel meldingen?</summary>
-        <p>Nee, hooguit een paar per week, en &rsquo;s nachts nooit. Je kiest zelf waarover: een tip voor het weekend, een herinnering voor iets waar je heen gaat, belangrijk nieuws of je afval.</p>
-      </details>
-      <details>
-        <summary>Waar komt alles vandaan?</summary>
-        <p>Uit openbare bronnen, zoals de gemeente, lokale omroepen en de agenda&rsquo;s van buurthuizen en podia. De app vat het kort samen en zet de bron erbij, met een link. BuurtBabbel is zelf geen overheidsinstantie.</p>
-      </details>
-      <details>
-        <summary>Er klopt iets niet, of ik mis iets. Wat nu?</summary>
-        <p>Laat het weten in de app, bij <b>Jij</b> onder Meld een idee of probleem. Of mail naar <a class="link" href="mailto:contact@buurtbabbel.app">contact@buurtbabbel.app</a>.</p>
-      </details>
-    </div>
-      <p class="faq-more">Staat je vraag er niet bij? Kijk op <a class="link" href="/support">hulp en contact</a>.</p>
-    </div>
-  </div>
-</section>
-
-<!-- Het slot: de straat van dit moment -->
-<section class="finale" id="download" aria-labelledby="final-title" data-scene="download">
-  <canvas class="finale-street" aria-hidden="true"></canvas>
-  <div class="planks">
-    <div class="wrap finale-text">
-      <h2 class="h2" id="final-title">Download de app</h2>
-      <p class="sub">Gratis, voor iPhone en Android.</p>
-      <div class="ctas ctas-center" data-ctas>
-        <a class="store" data-store="ios" data-cta="finale" href="https://apps.apple.com/app/apple-store/id6785822711?pt=122156765&amp;ct=home-finale&amp;mt=8"><span class="store-small">Download in de</span><span class="store-big">App Store</span></a>
-        <a class="store" data-store="android" data-cta="finale" href="https://play.google.com/store/apps/details?id=app.buurtbabbel.buurtbabbel&amp;referrer=utm_source%3Dwebsite%26utm_medium%3Dhome%26utm_campaign%3Dhome-finale"><span class="store-small">Ontdek het op</span><span class="store-big">Google Play</span></a>
+<section class="last" id="download" aria-labelledby="final-title" data-scene="download">
+  <div class="wrap">
+    <div class="bb-plate last-plate">
+      <picture><source srcset="/assets/home/img/straat-donker.webp?v=2a48ec9103" media="(prefers-color-scheme: dark)"><img class="last-street" src="/assets/home/img/straat.webp?v=554c97dfc1" width="2240" height="760" alt="" loading="lazy" decoding="async"></picture>
+      <div class="last-in">
+        <div>
+          <h2 class="bb-section" id="final-title">Download de app</h2>
+          <p class="bb-lead">Gratis, voor iPhone en Android.</p>
+          <div class="get" data-ctas>
+          <a class="bb-button" data-store="ios" data-cta="finale" href="https://apps.apple.com/app/apple-store/id6785822711?pt=122156765&amp;ct=home-finale&amp;mt=8">Download voor iPhone</a>
+          <a class="bb-button" data-store="android" data-cta="finale" href="https://play.google.com/store/apps/details?id=app.buurtbabbel.buurtbabbel&amp;referrer=utm_source%3Dwebsite%26utm_medium%3Dhome%26utm_campaign%3Dhome-finale">Download voor Android</a>
+          </div>
+        </div>
         <a class="qr" href="/download?utm_source=website&amp;utm_medium=qr&amp;utm_campaign=home-qr" data-cta="finale_qr">
-          <img src="/assets/home/qr-download.svg" width="72" height="72" alt="" loading="lazy" decoding="async">
+          <img src="/assets/home/qr-download.svg" width="120" height="120" alt="" loading="lazy" decoding="async">
           <span>Of scan met je telefoon</span>
         </a>
       </div>
     </div>
-    <footer class="foot">
-      <div class="wrap foot-grid">
-        <nav aria-label="Over BuurtBabbel">
-        <a href="/in-de-buurt">In de buurt</a>
-        <a href="/bronnen">Bronnen</a>
-        <a href="/privacy">Privacy</a>
-        <a href="/support">Hulp en contact</a>
-        <a href="/agenda">Plannen in je agenda</a>
-        <a href="/kindveiligheid">Kindveiligheid</a>
-        <a href="/account-verwijderen">Account verwijderen</a>
-      </nav>
-        <p class="foot-sources">De schermen op deze pagina zijn voorbeelden uit de app: Middelland in Rotterdam, 15 december 2026.</p>
-        <p class="foot-legal">&copy; 2026 · BuurtBabbel is van Thinkaholic, Coolsingel&nbsp;104, 3011&nbsp;AG Rotterdam, KvK&nbsp;65338340</p>
-        <button class="motion motion-foot" type="button" aria-pressed="false" data-motion-toggle><span class="motion-label">Beweging uit</span></button>
-      </div>
-    </footer>
   </div>
 </section>
 
 </main>
+
+<!-- vast:voet <p>De schermen op deze pagina zijn voorbeelden uit de app: Middelland in Rotterdam, 15 december 2026.</p> -->
+<footer class="foot">
+  <div class="wrap foot-in">
+    <nav aria-label="Over BuurtBabbel">
+      <ul class="foot-links">
+        <li><a href="/in-de-buurt">In de buurt</a></li>
+        <li><a href="/bronnen">Bronnen</a></li>
+        <li><a href="/privacy">Privacy</a></li>
+        <li><a href="/support">Hulp en contact</a></li>
+        <li><a href="/agenda">Plannen in je agenda</a></li>
+        <li><a href="/kindveiligheid">Kindveiligheid</a></li>
+        <li><a href="/account-verwijderen">Account verwijderen</a></li>
+      </ul>
+    </nav>
+    <div>
+      <p>De schermen op deze pagina zijn voorbeelden uit de app: Middelland in Rotterdam, 15 december 2026.</p>
+      <p>BuurtBabbel is geen overheidssite en hoort niet bij een gemeente.</p>
+      <p>&copy; 2026 BuurtBabbel is van Thinkaholic, Coolsingel&nbsp;104, 3011&nbsp;AG Rotterdam, KvK&nbsp;65338340</p>
+    </div>
+  </div>
+</footer>
+<!-- /vast:voet -->
 </body>
 </html>

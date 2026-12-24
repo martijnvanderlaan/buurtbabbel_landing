@@ -1,7 +1,7 @@
 // Zet alle tekeningen in één bestand: street.json, voor de app en voor de site.
 //
-//   npm run export                                        voor de site (assets/street/street.json)
-//   node export.mjs <map van de app>/assets/street/street.json    voor de app
+//   npm run export                                        voor de plaatjes van de site (motor/street.json)
+//   node export.mjs <map>/street.json                     ergens anders
 //
 // In het bestand hebben kleuren en bewegingen een nummer (de lijsten tokens en params), en zijn paden kort
 // opgeschreven (kort.js). Zie docs/street.md in de app-repo voor wat elk veld betekent.
