@@ -8,9 +8,9 @@
 // Alles hangt aan de scrollstand, niets neemt het scrollen over. De straat staat op het
 // ene canvas, de schutting met de buren op het andere: daartussen zit de telefoon.
 
-import { Brush, between, chance, clamp, dutchClock, fencePicture, layFence, lerp, lightAt, now, seasonOf, smooth, spring, sunAt } from "/assets/street/street.js?v=a752dfafcd";
-import { FRONT_DOOR, NOTICES, paintTown, S } from "/assets/home/town.js?v=daa471d254";
-import { eyes, neighbour } from "/assets/home/neighbours.js?v=ab0d47a752";
+import { Brush, between, chance, clamp, dutchClock, fencePicture, layFence, lerp, lightAt, now, seasonOf, smooth, spring, sunAt } from "/assets/street/street.js?v=13c1992b19";
+import { FRONT_DOOR, NOTICES, paintTown, S } from "/assets/home/town.js?v=af6577aaf8";
+import { eyes, neighbour } from "/assets/home/neighbours.js?v=c433e3b55d";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -99,6 +99,7 @@ export function day({ root: section, next, lines, door, seen, still }) {
     paintPlanks(H - min(heroFence, walkFence) + 8);
     // De ankers in het menu wijzen naar het moment waarop een halte er staat.
     const room = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    v.top = tall ? -Infinity : room;
     for (const s of stops) s.anchor.style.top = still() ? "" : `${(s.from + 0.12) * H + room}px`;
   }
 
@@ -123,7 +124,7 @@ export function day({ root: section, next, lines, door, seen, still }) {
     Object.assign(v, { p, cam, clock, step, sink, aside, open: smooth(between(OPENS[0], OPENS[1], p)), enter: between(ENTERS[0], ENTERS[1], p) });
     v.line = lerp(heroFence, walkFence, sink);
     v.ground = v.line - 50 * k;
-    // Op een klein scherm is er minder lucht: dan blijft de zon er nog net helemaal in.
+    // Op een klein scherm is er minder lucht: dan blijft de zon er nog net helemaal in. Op een laag en breed scherm hangt hij onder de balk (v.top).
     v.low = tall ? min(low, v.ground / k - 63) : lerp(LOW_AT_FIRST, low, sink);
     v.fence = v.line + smooth(between(0.02, 0.4, v.enter)) * (H - walkFence + 60 * kn);
   }
@@ -138,7 +139,7 @@ export function day({ root: section, next, lines, door, seen, still }) {
     const looks = lerp(focus, homeFocus, smooth(between(stops.at(-2).to, HOME.from, v.p)));
     const ox = lerp(W * looks, W / 2, smooth(between(0, 0.55, v.enter))), oy = v.ground + (FRONT_DOOR.h / 2) * k * (zoom - 1);
     street.begin({ light, date: at, clock: v.clock, time: t, live: zoom > 1.02, spare });
-    street.sky(oy, { k, x: ox + v.aside * k, low: v.low, elevation, date: at, sunFrom: tall ? 0.08 : 0.14, sunTo: tall ? 0.33 : 0.72, moonLow: 236 });
+    street.sky(oy, { k, x: ox + v.aside * k, low: v.low, elevation, date: at, sunFrom: tall ? 0.08 : 0.14, sunTo: tall ? 0.33 : 0.72, moonLow: 236, top: v.top });
     const { X, Y } = paintTown(street, { cam: v.cam, k, zoom, middle: ox, ground: oy, hour, season, time: t, bins: still() ? 99 : t - v.rolls, opened: (name, ...at) => { if (name === "homeTerrace") paintFrontDoor(...at); } });
     if (zoom < 5) paintNotices(X, Y, t);
   }

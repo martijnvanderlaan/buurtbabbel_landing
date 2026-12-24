@@ -4,10 +4,10 @@
 // Elk stuk heeft een eigen canvas en tekent alleen als het in beeld is. Met "Beweging uit" staat
 // alles stil; dan tekent een stuk alleen opnieuw als je ergens op tikt.
 
-import { Brush, between, chance, clamp, dutchMinutes, fencePicture, layFence, lightAt, now, seasonOf, smooth, spring, sunAt } from "/assets/street/street.js?v=a752dfafcd";
-import { FRONT_DOOR, paintTown, S } from "/assets/home/town.js?v=daa471d254";
-import { eyes, neighbour, pointer } from "/assets/home/neighbours.js?v=ab0d47a752";
-import { region } from "/assets/home/region.js?v=07f567b320";
+import { Brush, between, chance, clamp, dutchMinutes, fencePicture, layFence, lightAt, now, seasonOf, smooth, spring, sunAt } from "/assets/street/street.js?v=13c1992b19";
+import { FRONT_DOOR, paintTown, S } from "/assets/home/town.js?v=af6577aaf8";
+import { eyes, neighbour, pointer } from "/assets/home/neighbours.js?v=c433e3b55d";
+import { region } from "/assets/home/region.js?v=bed21ddf73";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];

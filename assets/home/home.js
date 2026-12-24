@@ -6,10 +6,10 @@
 // assets/street/street.js.
 // Zonder JavaScript, of als de tekeningen niet laden, staat alles als gewone tekst op de pagina.
 
-import { Brush, clamp, lerp, loadStreet, moonAt, paintTile, sunTimes } from "/assets/street/street.js?v=a752dfafcd";
-import { day } from "/assets/home/day.js?v=6aab02046b";
-import { followPointer } from "/assets/home/neighbours.js?v=ab0d47a752";
-import { scenes } from "/assets/home/scenes.js?v=ee480f171f";
+import { Brush, clamp, lerp, loadStreet, moonAt, paintTile, sunTimes } from "/assets/street/street.js?v=13c1992b19";
+import { day } from "/assets/home/day.js?v=4b10952e6d";
+import { followPointer } from "/assets/home/neighbours.js?v=c433e3b55d";
+import { scenes } from "/assets/home/scenes.js?v=e0bc25adec";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
