@@ -152,9 +152,11 @@ export function day({ root: section, next, lines, door, seen, still }) {
     const ox = lerp(W * looks, W / 2, smooth(between(0, 0.55, v.enter))), oy = v.ground + (FRONT_DOOR.h / 2) * k * (zoom - 1);
     street.begin({ light, date: at, clock: v.clock, time: t, live: zoom > 1.02, spare });
     const sun = ox + v.aside * k, room = (v.tight ? 31 : 40) * k;
-    street.sky(oy, { k, x: tall ? sun : clamp(sun, v.free[0] + room, v.free[1] - room), low: v.low, elevation, date: at, sunFrom: v.moon[0], sunTo: v.moon[1], moonLow: 236, top: v.top });
+    // Staat alles stil op een telefoon, dan is er naast het toestel alleen een smalle strook lucht. Daar past de maan in, onder het kaartje. De zon en de spelden niet.
+    const strip = v.strip && { elevation: elevation > -5 ? -3 : elevation, sunFrom: 0.08, sunTo: 0.08, full: Infinity, moonLow: (oy - v.strip) / k };
+    street.sky(oy, { k, x: tall ? sun : clamp(sun, v.free[0] + room, v.free[1] - room), low: v.low, elevation, date: at, sunFrom: v.moon[0], sunTo: v.moon[1], moonLow: 236, top: v.top, ...strip });
     const { X, Y } = paintTown(street, { cam: v.cam, k, zoom, middle: ox, ground: oy, hour, season, time: t, bins: still() ? 99 : t - v.rolls, opened: (name, ...at) => { if (name === "homeTerrace") paintFrontDoor(...at); } });
-    if (zoom < 5) paintNotices(X, Y, t);
+    if (zoom < 5 && !v.strip) paintNotices(X, Y, t);
   }
 
   /** De voordeur gaat open: licht op de stoep, en de hal die naar je toe komt. */
@@ -350,11 +352,13 @@ export function day({ root: section, next, lines, door, seen, still }) {
       street.fit(W, H, 1.5);
       k = tall ? clamp(W / 322, 1.05, 2.1) : clamp(H / 428, 1.15, 2.7); kn = tall ? k * 1.1 : k;
       walkFence = heroFence = H - 34 * kn; focus = homeFocus = tall ? 0.5 : 0.56; v.sayX = -999; v.free = [0, W];
+      v.strip = tall ? s.say.offsetTop + s.say.offsetHeight + 30 * k : 0;
       paintPlanks(40 * kn);
       read(s.from + 0.1);
       paintStreet(2.4 + s.from, Infinity);
       paintNear(2.4);
     }
+    v.strip = 0;
     [street, near, W, H, k, kn, walkFence, heroFence, focus, homeFocus, planks, v.sayX, v.free, tall] = keep;
   }
 
