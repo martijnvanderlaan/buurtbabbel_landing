@@ -5,11 +5,14 @@
 // app doet, met een buur die het vertelt en de telefoon ernaast. Aan het eind gaat de
 // voordeur open en loop je naar binnen, het volgende stuk van de pagina in.
 //
+// Niemand duikt op of weg: elke buur staat er al, met zijn kaartje en zijn telefoon, en jij
+// loopt erlangs. Waar je ook stopt met scrollen, iedereen staat er helemaal.
+//
 // Alles hangt aan de scrollstand, niets neemt het scrollen over. De straat staat op het
 // ene canvas, de schutting met de buren op het andere: daartussen zit de telefoon.
 
 import { Brush, between, chance, clamp, dutchClock, fencePicture, layFence, lerp, lightAt, now, seasonOf, smooth, spring, sunAt } from "/assets/street/street.js?v=13c1992b19";
-import { FRONT_DOOR, NOTICES, paintTown, S } from "/assets/home/town.js?v=af6577aaf8";
+import { FRONT_DOOR, NOTICES, paintTown, S } from "/assets/home/town.js?v=0e2ad54d83";
 import { eyes, neighbour } from "/assets/home/neighbours.js?v=c433e3b55d";
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -27,26 +30,26 @@ const STOPS = [
   { name: "om-de-hoek", at: 812, clock: 660, who: "joost", hair: 102, sun: [[-102, 200], [0, 250]] },
   { name: "agenda", at: 1650, clock: 840, who: "noor", hair: 78, sun: [[34, 185], [10, 60]] },
   { name: "nieuws", at: 2456, clock: 960, who: "henk", hair: 95, sun: [[46, 190], [-4, 168]] },
-  { name: "afval", at: 4092, clock: 1140, who: "ayse", hair: 102, sun: [[-40, 190], [0, 150]] },
-  { name: "delen", at: 3700, clock: 1214, who: "ella", hair: 98, sun: [[20, 150], [10, 90]] },
+  { name: "afval", at: 3222, clock: 1140, who: "ayse", hair: 102, sun: [[-40, 190], [0, 150]] },
+  { name: "delen", at: 3988, clock: 1214, who: "ella", hair: 98, sun: [[20, 150], [10, 90]] },
   { name: "huis", at: FRONT_DOOR.x, clock: 1320, who: "win", hair: 104, sun: [[-20, 175], [0, 60]] },
 ];
+/** Waar je begint. De schutting staat dan nog hoog en er is minder lucht: op een breed scherm hangt de zon er lager. */
+const START = { at: -800, sun: [[-13, 112], [-10, 92]] };
 /** Hoe ver de punt van een kaartje eronderuit steekt, en hoe diep een buur zakt als hij helemaal wegduikt (in maten van de buur). */
 const TAIL = 28, DUCK = 110;
-/** In het begin staat de schutting hoog en is er minder lucht: dan hangt de zon op een breed scherm lager. */
-const LOW_AT_FIRST = 112;
-// De maten van de wandeling, in schermhoogtes: de schutting zakt, dan steeds lopen en stilstaan,
+// De maten van de wandeling, in schermhoogtes: de schutting zakt en je begint te lopen, dan steeds stilstaan en lopen,
 // en aan het eind gaat de deur open en loop je naar binnen.
-const SINK = [0.1, 0.72], WALK = [0, 0.66, 0.66, 0.66, 0.86, 0.6, 0.6], REST = 0.6, DOOR = 0.36, INSIDE = 0.82;
+const SINK = [0.08, 0.6], LEAVES = 0.22, WALK = 0.66, REST = 0.6, DOOR = 0.36, INSIDE = 0.82;
 {
-  let p = SINK[1];
-  STOPS.forEach((s, i) => { s.from = p += WALK[i]; s.to = p += i === STOPS.length - 1 ? 0.34 : REST; });
+  let p = LEAVES;
+  STOPS.forEach((s, i) => { s.from = p += WALK; s.to = p += i === STOPS.length - 1 ? 0.34 : REST; });
 }
 const HOME = STOPS.at(-1), OPENS = [HOME.to - 0.08, HOME.to + DOOR], ENTERS = [HOME.to + DOOR * 0.6, HOME.to + DOOR + INSIDE];
 /** Hoe lang de wandeling is, in schermhoogtes. */
 export const LENGTH = ENTERS[1] + 0.06;
-/** Hoe snel de schutting langs je heen gaat, vergeleken met de straat. */
-const NEAR = 1.15;
+/** Hoe snel de schutting langs je heen gaat, vergeleken met de straat, en hoe ver de haltes minstens uit elkaar staan. */
+const NEAR = 1.15, APART = min(...STOPS.map((s, i) => s.at - (STOPS[i - 1] ?? START).at));
 
 /**
  * Wie er bij het begin over de schutting kijkt: [buur, plek (deel van de breedte, vanaf het midden)].
@@ -63,9 +66,12 @@ export function day({ root: section, next, lines, door, seen, still }) {
   glide.append(...stops.map(({ hour }) => Object.assign(document.createElement("b"), { textContent: hour.textContent })));
   const v = { p: 0, cam: 0, enter: 0, open: 0, light: null, rolls: Infinity };
   let street = new Brush($(".street", section)), near = new Brush($(".near", section));
-  let W = 0, H = 0, k = 2, kn = 2, tall = false, heroFence = 0, walkFence = 0, focus = 0.5, homeFocus = 0.5, planks = null, toldAt = 0, line = -1, teller = 1, turned = 0;
-  // Het moment waarop alles getekend kan worden: dan komt de straat op, en de buren één voor één boven de schutting uit.
+  let W = 0, H = 0, k = 2, kn = 2, tall = false, heroFence = 0, walkFence = 0, focus = 0.5, homeFocus = 0.5, pace = NEAR, planks = null, toldAt = 0, line = -1, teller = 1, turned = 0;
+  // Het moment waarop alles getekend kan worden: dan komt de straat op, met de buren erbij.
   let born = Infinity;
+  const fades = document.createElement("canvas");
+  // Welke spelden er hangen, en sinds wanneer.
+  const pins = NOTICES.map(() => ({ on: false, at: -9 }));
 
   // -------------------------------------------------------------- maten
 
@@ -97,6 +103,8 @@ export function day({ root: section, next, lines, door, seen, still }) {
     focus = (v.free[0] + v.free[1]) / 2 / W;
     homeFocus = tall ? 0.5 : max(focus, 0.58);
     v.sayX = tall ? gutter + 0.15 * W : say.offsetLeft + 40;
+    // De volgende buur staat net buiten beeld zolang je hier stilstaat. Op een breed en laag scherm gaat de schutting daarvoor wat sneller.
+    pace = max(NEAR, (W - v.sayX + 95 * kn) / (APART * k));
     // Waar elke halte op de planken staat: op een breed scherm als woord, op een telefoon als stip waar de speld langs loopt.
     for (const { when } of stops) when.style.opacity = "";
     v.marks = stops.map(({ hour }) => ({ from: hour.offsetLeft, to: hours.offsetWidth - hour.offsetLeft - hour.offsetWidth, pin: hour.offsetLeft + hour.offsetWidth / 2 }));
@@ -126,19 +134,20 @@ export function day({ root: section, next, lines, door, seen, still }) {
 
   /** Alles wat uit de scrollstand volgt: waar je staat, hoe laat het is en hoe hoog de schutting is. */
   function read(p) {
-    let cam = 0, clock = STOPS[0].clock, step = 0, [aside, low] = STOPS[0].sun[+tall];
-    for (let i = 1; i < STOPS.length; i++) {
-      const t = smooth(between(STOPS[i - 1].to, STOPS[i].from, p));
-      cam = lerp(cam, STOPS[i].at, t); clock = lerp(clock, STOPS[i].clock, t); step += t;
-      aside = lerp(aside, STOPS[i].sun[+tall][0], t); low = lerp(low, STOPS[i].sun[+tall][1], t);
-    }
+    let cam = START.at, clock = STOPS[0].clock, step = -1, [aside, low] = START.sun[+tall];
+    STOPS.forEach((s, i) => {
+      const t = smooth(between(STOPS[i - 1]?.to ?? LEAVES, s.from, p));
+      cam = lerp(cam, s.at, t); clock = lerp(clock, s.clock, t); step += t;
+      aside = lerp(aside, s.sun[+tall][0], t); low = lerp(low, s.sun[+tall][1] + (v.tight ? 36 : 0), t);
+    });
     const sink = smooth(between(SINK[0], SINK[1], p));
-    Object.assign(v, { p, cam, clock, step, sink, aside, open: smooth(between(OPENS[0], OPENS[1], p)), enter: between(ENTERS[0], ENTERS[1], p) });
+    Object.assign(v, { p, cam, clock, step: max(0, step), sink, aside, gone: (cam - START.at) * pace * k, open: smooth(between(OPENS[0], OPENS[1], p)), enter: between(ENTERS[0], ENTERS[1], p) });
     v.line = lerp(heroFence, walkFence, sink);
     v.ground = v.line - 50 * k;
     // Op een klein scherm is er minder lucht: dan blijft de zon er nog net helemaal in. Op een laag en breed scherm hangt hij onder de balk (v.top).
-    v.low = tall ? min(low, v.ground / k - 63) : lerp(LOW_AT_FIRST, low + (v.tight ? 36 : 0), sink);
-    v.fence = v.line + smooth(between(0.02, 0.4, v.enter)) * (H - walkFence + 60 * kn);
+    v.low = tall ? min(low, v.ground / k - 63) : low;
+    // Ga je naar binnen, dan zakt de schutting uit beeld, met wie erachter staat.
+    v.fence = v.line + smooth(between(0.02, 0.4, v.enter)) * (H - walkFence + 120 * kn);
   }
 
   // -------------------------------------------------------------- de straat achter de schutting
@@ -185,13 +194,17 @@ export function day({ root: section, next, lines, door, seen, still }) {
 
   /** De bekendmakingen als speld boven de plek waar het gebeurt, met de afstand erbij. */
   function paintNotices(X, Y, t) {
-    const s = stops[1], shown = min(between(s.from - 0.2, s.from + 0.06, v.p), 1 - between(s.to, s.to + 0.2, v.p));
-    if (shown <= 0) return;
+    // Ben je er bijna, dan springen ze na elkaar op. Daarna hangen ze er, tot je ver weg bent.
+    const s = stops[1], away = abs(v.cam - s.at) * k;
+    if (away > W * 1.1) { for (const pin of pins) Object.assign(pin, { on: false, at: -9 }); return; }
+    if (!pins[0].on && away > W * 0.18) return;
     const { ctx } = street, r = tall ? 10 : clamp(6.4 * k, 11, 15), size = tall ? 13 : clamp(7 * k, 13, 17), [free, end] = v.free, brief = end - free < 420;
     ctx.textBaseline = "middle"; ctx.textAlign = "left";
     NOTICES.forEach((n, i) => {
       // Op een telefoon is er links van het toestel plek voor één speld tegelijk.
-      const room = tall ? smooth(between(W * 0.04, W * 0.14, X(n.x))) * (1 - smooth(between(W * 0.3, W * 0.4, X(n.x)))) : 1, pop = (still() ? 1 : spring(shown * 2.4 - i * 0.28, 6, 9)) * room;
+      const pin = pins[i], on = !tall || (X(n.x) > W * 0.09 && X(n.x) < W * 0.35);
+      if (on !== pin.on) Object.assign(pin, { on, at: t + (on ? i * 0.14 : 0) });
+      const u = (t - pin.at) / (on ? 0.5 : 0.16), pop = still() ? +on : on ? spring(u, 7, 7) : 1 - smooth(clamp(u));
       if (pop <= 0.01) return;
       ctx.font = `700 ${size}px Figtree, system-ui, sans-serif`;
       // De tekst staat rechts van de speld, of links als daar de telefoon staat. Steekt hij bij de halte onder het kaartje
@@ -217,48 +230,59 @@ export function day({ root: section, next, lines, door, seen, still }) {
 
   // -------------------------------------------------------------- vlak voor je: de buren en de schutting
 
-  /** Hoe ver buur [i] al boven de schutting uit is. Eerst een kruin en twee ogen, dan pas de rest. */
-  function rise(t, i) {
-    if (still()) return 1;
-    const u = t - born - 0.15 - [0.5, 0.2, 0][i];
-    return u <= 0 ? 0 : 0.34 * smooth(min(1, u / 0.3)) + 0.66 * clamp(spring(max(0, u - 0.62) / 0.6, 6, 7));
+  /** Waar iemand op plek [x] naar kijkt. Kom je eraan of loop je weg, dan kijkt hij naar jou: [away] is hoe ver je nog bent. */
+  function sees(x, top, t, seed, away) {
+    const [ex, ey] = eyes(x, top - 60 * kn, kn, t, seed, still()), you = smooth(between(0.03 * W, 0.2 * W, abs(away)));
+    return [lerp(ex, clamp((W / 2 - x) / (0.4 * W), -0.9, 0.9), you), lerp(ey, 0, you)];
   }
 
   function paintNear(t) {
     v.near = v.light.near;
     near.begin({ light: v.near, date: new Date(), time: t, clear: near !== street });
     const { ctx } = near, top = v.fence, fronts = [], cast = tall ? CAST.tall : CAST.wide;
-    // De buren van het begin. Wie niet praat, kijkt naar wie wel praat. Ga je lopen, dan duiken ze weg.
-    const there = 1 - smooth(between(SINK[0] + 0.16, SINK[1] - 0.1, v.p)), fresh = line < 0 ? 9 : t - toldAt;
-    v.heads = cast.map(([, x]) => W / 2 + x * W);
-    if (there > 0) cast.forEach(([who], i) => {
+    // De buren van het begin. Wie niet praat, kijkt naar wie wel praat. Ga je lopen, dan blijven zij staan.
+    const fresh = line < 0 ? 9 : t - toldAt;
+    v.heads = cast.map(([, x]) => W / 2 + x * W - v.gone);
+    cast.forEach(([who], i) => {
       const x = v.heads[i], talks = i === teller && fresh < 1.7;
       // Wie vertelt kijkt naar de buur ernaast, de rest kijkt naar wie vertelt en knikt als het verhaal uit is.
       const to = v.heads[i === teller ? nextTo(teller, cast) : teller], busy = !still() && fresh < 3.6;
-      const looks = busy ? [clamp((to - x) / (120 * kn), -0.9, 0.9), -0.06] : eyes(x, top - 60 * kn, kn, t, i + 1, still());
+      const looks = busy ? [clamp((to - x) / (120 * kn), -0.9, 0.9), -0.06] : sees(x, top, t, i + 1, v.gone);
       const nods = i !== teller && fresh > 1.9 && fresh < 3.1 ? abs(sin(((fresh - 1.9) / 0.6) * PI)) : 0, brow = talks ? 0.5 : i !== teller && busy ? 0.5 * smooth(between(0.6, 1.2, fresh)) * (1 - between(3, 3.6, fresh)) : 0;
-      fronts.push(neighbour(near, who, x, top, kn, { t, seed: i + 1, light: v.near, up: smooth(there * 1.35 - i * 0.12) * rise(t, i), looks, nods, talks, pose: { brow } }));
+      fronts.push(neighbour(near, who, x, top, kn, { t, seed: i + 1, light: v.near, looks, nods, talks, pose: { brow } }));
     });
-    // Bij elke halte een andere buur.
-    stops.forEach((s, i) => {
-      const up = smooth(between(s.from - 0.2, s.from - 0.03, v.p)) * (1 - smooth(between(s.to + 0.02, s.to + 0.2, v.p))) * (1 - s.deep);
-      const talks = v.p > s.from - 0.04 && v.p < s.to && now(t, 5.5, 2.2, i) > 0.2;
-      const x = v.sayX - (v.cam - s.at) * NEAR * k;
-      fronts.push(neighbour(near, s.who, x, top, kn, { t, seed: i + 9, light: v.near, up, looks: eyes(x, top - 60 * kn, kn, t, i + 9, still()), talks }));
+    // Bij elke halte een andere buur. Staat alles stil, dan staan daar alleen de tekst en de telefoon.
+    if (!still()) stops.forEach((s, i) => {
+      const talks = v.p > s.from - 0.04 && v.p < s.to && now(t, 5.5, 2.2, i) > 0.2, away = along(s), x = v.sayX + away;
+      fronts.push(neighbour(near, s.who, x, top, kn, { t, seed: i + 9, light: v.near, up: 1 - s.deep, looks: sees(x, top, t, i + 9, away), talks }));
     });
-    // De planken. 's Avonds valt het licht van de lantaarns erop.
-    const { wide, high, plank } = planks, from = -((((v.cam * NEAR * k + plank * 0.5 - ((W / 2) % plank)) % wide) + wide) % wide);
-    if (top < H) {
-      layFence(ctx, planks.day, { from, top, wide, high, width: W });
-      if (v.light.lamp > 0) { ctx.globalAlpha = v.light.lamp; layFence(ctx, planks.night, { from, top, wide, high, width: W }); ctx.globalAlpha = 1; }
-    }
+    paintBoards(ctx, top);
     for (const front of fronts) front?.();
+    // Bij het openen komen de buren tegelijk met de straat in beeld. De planken staan er dan al.
+    const shown = still() ? 1 : smooth(between(0, 0.7, t - born));
+    if (shown >= 1) return;
+    Object.assign(fades, { width: near.canvas.width, height: near.canvas.height }).getContext("2d").drawImage(near.canvas, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    paintBoards(ctx, top);
+    ctx.globalAlpha = shown; ctx.drawImage(fades, 0, 0, W, H); ctx.globalAlpha = 1;
+  }
+
+  /** De planken. 's Avonds valt het licht van de lantaarns erop. */
+  function paintBoards(ctx, top) {
+    if (top >= H) return;
+    const { wide, high, plank } = planks, from = -((((v.cam * pace * k + plank * 0.5 - ((W / 2) % plank)) % wide) + wide) % wide);
+    layFence(ctx, planks.day, { from, top, wide, high, width: W });
+    if (v.light.lamp <= 0) return;
+    ctx.globalAlpha = v.light.lamp; layFence(ctx, planks.night, { from, top, wide, high, width: W }); ctx.globalAlpha = 1;
   }
 
   /** Naast wie iemand staat: tegen die buur praat hij. */
   const nextTo = (i, cast) => cast.map(([, x], j) => [abs(x - cast[i][1]), j]).sort((a, b) => a[0] - b[0])[1][1];
 
   // -------------------------------------------------------------- tekst, telefoons en de tekstwolk
+
+  /** Hoe ver halte [s] nog van je af is: zijn buur, zijn kaartje en zijn telefoon staan aan dezelfde schutting. */
+  const along = (s) => (s.at - v.cam) * pace * k;
 
   // Wat onzichtbaar is, blijft bestaan: een schermlezer leest de hele dag gewoon achter elkaar.
   function place(el, x, y, opacity = 1, more = "") {
@@ -268,35 +292,25 @@ export function day({ root: section, next, lines, door, seen, still }) {
   }
 
   function placeText(t) {
-    place(hero, 0, v.fence - heroFence, 1 - smooth(between(0.3, 0.78, v.sink)));
+    place(hero, -v.gone, v.fence - heroFence, 1 - smooth(between(0.3, 0.78, v.sink)));
     place(hint, 0, 0, 1 - between(0.02, 0.12, v.p));
+    const down = v.fence - walkFence;
     let here = null;
     for (const s of stops) {
-      const along = -(v.cam - s.at) * NEAR * k, come = between(s.from - 0.13, s.from + 0.02, v.p), go = between(s.to, s.to + 0.12, v.p);
-      if (tall) {
-        // Op een telefoon staat de tekst op de planken en schuift hij mee met de schutting.
-        // Alleen de halte waar je heen gaat of vandaan komt: na het nieuws loop je langs twee haltes die pas later komen.
-        const i = stops.indexOf(s), first = i ? 1 : smooth(between(0.72, 1, v.sink)), near = v.p >= (stops[i - 1]?.to ?? 0) && v.p <= (stops[i + 1]?.from ?? Infinity);
-        place(s.say, along, v.fence - walkFence, near && abs(along) < W ? first : 0);
-        // Naast de stippen staat het woord alleen als het er stilstaat: het schuift er niet onderdoor.
-        s.when.style.opacity = (1 - smooth(between(2, 14, abs(along)))).toFixed(2);
-      } else {
-        const u = s.phone ? min(come, 1 - go) : min(come, 1 - between(0, 0.12, v.enter));
-        place(s.say, along, 0, clamp(u * 3), ` scale(${max(0.01, spring(u, 5.2, 7)).toFixed(3)})`);
-      }
-      if (s.phone) {
-        const up = smooth(between(s.from - 0.26, s.from + 0.02, v.p)) * (1 - smooth(between(s.to, s.to + 0.24, v.p))), y = lerp(H + 20, v.phoneTop, up);
-        place(s.phone, 0, y, up > 0.002 ? 1 : 0, ` rotate(${((1 - up) * 5).toFixed(2)}deg)`);
-      }
+      const x = along(s), shown = abs(x) < W * 1.2 ? 1 : 0;
+      place(s.say, x, down, s.phone ? shown : shown * (1 - between(0, 0.12, v.enter)));
+      if (s.phone) place(s.phone, x, v.phoneTop + down, shown);
+      // Op een telefoon staat het woord naast de stippen alleen als het er stilstaat: het schuift er niet onderdoor.
+      if (tall) s.when.style.opacity = (1 - smooth(between(2, 14, abs(x)))).toFixed(2);
       if (v.p > s.from - 0.33) here = s;
-      if (come > 0.7 && go < 0.3) seen(s.el.dataset.scene);
+      if (v.p > s.from - 0.03 && v.p < s.to + 0.04) seen(s.el.dataset.scene);
     }
     // Ben je er bijna, dan gaat de buurvrouw met de laatste bak op pad. Kom je later terug, dan doet ze dat nog eens.
     const waste = stops[4], near = v.p > waste.from - 0.1 && v.p < waste.to + 0.3;
     if (!near) v.rolls = Infinity; else if (v.rolls === Infinity) v.rolls = t;
     if (v.p < 0.5) seen("hero");
     if (hours) {
-      const down = v.fence - walkFence, shown = smooth(between(0.8, 1, v.sink)), i = min(floor(v.step), stops.length - 2), share = v.step - i, a = v.marks[i], b = v.marks[i + 1];
+      const shown = smooth(between(0.8, 1, v.sink)), i = min(floor(v.step), stops.length - 2), share = v.step - i, a = v.marks[i], b = v.marks[i + 1];
       place(hours, 0, down, shown);
       if (tall) pin.style.transform = `translateX(${lerp(a.pin, b.pin, share).toFixed(1)}px)`;
       else glide.style.clipPath = `inset(0 ${lerp(a.to, b.to, share).toFixed(1)}px 0 ${lerp(a.from, b.from, share).toFixed(1)}px round 13px)`;
@@ -328,7 +342,7 @@ export function day({ root: section, next, lines, door, seen, still }) {
   /** Eén beeld op tijdstip [t]. Geeft terug of er nog plaatjes klaargezet moeten worden. */
   function frame(t, spare = 6) {
     clock = t;
-    if (line < 0 ? t > born + 1.5 : !still() && t - toldAt > 7 && v.p < 0.2 && turned < 24) tell(t);
+    if (line < 0 ? t > born + 0.9 : !still() && t - toldAt > 7 && v.p < 0.2 && turned < 24) tell(t);
     paintStreet(t, spare);
     paintNear(t);
     placeText(t);

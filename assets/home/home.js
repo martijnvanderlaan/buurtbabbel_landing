@@ -7,9 +7,9 @@
 // Zonder JavaScript, of als de tekeningen niet laden, staat alles als gewone tekst op de pagina.
 
 import { Brush, clamp, lerp, loadStreet, paintTile } from "/assets/street/street.js?v=13c1992b19";
-import { day } from "/assets/home/day.js?v=29427b1eae";
+import { day } from "/assets/home/day.js?v=166470b007";
 import { followPointer } from "/assets/home/neighbours.js?v=c433e3b55d";
-import { scenes } from "/assets/home/scenes.js?v=e0bc25adec";
+import { scenes } from "/assets/home/scenes.js?v=bb200d70dd";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];

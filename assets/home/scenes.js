@@ -5,9 +5,9 @@
 // alles stil; dan tekent een stuk alleen opnieuw als je ergens op tikt.
 
 import { Brush, between, chance, clamp, dutchMinutes, fencePicture, layFence, lightAt, now, seasonOf, smooth, spring, sunAt } from "/assets/street/street.js?v=13c1992b19";
-import { FRONT_DOOR, paintTown, S } from "/assets/home/town.js?v=af6577aaf8";
+import { FRONT_DOOR, paintTown, S } from "/assets/home/town.js?v=0e2ad54d83";
 import { eyes, neighbour, pointer } from "/assets/home/neighbours.js?v=c433e3b55d";
-import { region } from "/assets/home/region.js?v=bed21ddf73";
+import { region } from "/assets/home/region.js?v=f99f32a8f7";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -334,7 +334,7 @@ function asks(canvas, { still, wake }) {
 function finale(canvas, { door, still, wake }) {
   // Drie buren op een breed scherm, op een telefoon aan elke kant een. Plek is het deel van de breedte vanaf het midden.
   const CAST = { wide: [["ella", -0.255], ["bep", 0.2], ["win", 0.335]], tall: [["ella", -0.31], ["bep", 0.31]] }, section = canvas.parentElement;
-  let k = 1, kn = 1, plank = 44, top = 0, picture = null, address = "", lit = "", began = null, cheer = -9, clock = 0;
+  let k = 1, kn = 1, plank = 44, top = 0, picture = null, address = "", lit = "", cheer = -9, clock = 0;
   for (const link of $$(".store, .qr", section)) link.addEventListener("pointerenter", () => { cheer = clock; wake(); });
 
   function fitted(brush) {
@@ -364,7 +364,6 @@ function finale(canvas, { door, still, wake }) {
 
   function paint(brush, t, spare) {
     clock = t;
-    began ??= t;
     const { width: W, ctx } = brush, date = new Date(), minutes = dutchMinutes(date), { elevation, course } = sunAt(date), season = seasonOf(date), light = lightAt(elevation, season, door()), close = light.near, ground = top - 50 * k;
     planks(brush, close);
     brush.begin({ light, date, clock: minutes, time: t, spare });
@@ -374,10 +373,10 @@ function finale(canvas, { door, still, wake }) {
 
     const cheers = t - cheer < 1.8, away = still() || performance.now() - pointer.at > 4000, cast = W < 700 ? CAST.tall : CAST.wide;
     const fronts = cast.map(([who, at], i) => {
-      const x = W * (0.5 + at), side = sign(at), up = still() ? 1 : smooth((t - began - 0.3 - i * 0.14) / 0.6), talks = !still() && !cheers && floor(t / 5.4) % cast.length === i && t % 5.4 < 2.2;
+      const x = W * (0.5 + at), side = sign(at), talks = !still() && !cheers && floor(t / 5.4) % cast.length === i && t % 5.4 < 2.2;
       // Als er niets beweegt, kijken ze af en toe naar de lege plek. Wijs je de knop aan, dan kijken ze allemaal.
       const looks = cheers || (away && !still() && now(t, 11, 3.4, i) > 0.3) ? [-side * 0.9, 0.15] : look(canvas, x, top - 60 * kn, kn, t, i + 61, still());
-      return neighbour(brush, who, x, top, kn, { t, seed: i + 61, light: close, up, looks, talks, nods: cheers ? abs(sin((t - cheer) * 5.2)) : 0, pose: { brow: cheers ? 0.7 : 0 } });
+      return neighbour(brush, who, x, top, kn, { t, seed: i + 61, light: close, looks, talks, nods: cheers ? abs(sin((t - cheer) * 5.2)) : 0, pose: { brow: cheers ? 0.7 : 0 } });
     });
     layFence(ctx, picture.whole, { ...picture, top, width: W });
     for (const front of fronts) front?.();

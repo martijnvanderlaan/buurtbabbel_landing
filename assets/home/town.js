@@ -14,7 +14,7 @@ const TREE = 0.6;
 
 /** Wat ver weg staat schuift langzamer mee: [depth] is het deel van de wandeling dat het meedoet. */
 const FAR = [
-  { depth: 0.16, items: [["skyline2", -612, 0, 0.5], ["skyline", -292, 0, 0.5], ["skyline2", 28, 0, 0.5], ["skyline", 348, 0, 0.5], ["skyline2", 668, 0, 0.5], ["skyline", 988, 0, 0.5]] },
+  { depth: 0.16, items: [["skyline2", -612, 0, 0.5], ["skyline", -292, 0, 0.5], ["skyline2", 28, 0, 0.5], ["skyline", 348, 0, 0.5], ["skyline2", 668, 0, 0.5], ["skyline", 988, 0, 0.5], ["skyline2", 1308, 0, 0.5]] },
   { depth: 0.34, items: [["church", 373, 0, 0.5], ["church", 706, 0, 0.46], ["church", 1308, 0, 0.5]] },
 ];
 
@@ -22,43 +22,46 @@ const FAR = [
 const CLOUDS = { depth: 0.06, wide: 1160, items: [[-230, -268, 0.6], [70, -286, 0.5], [440, -262, 0.62], [720, -282, 0.5]] };
 
 const HOUSES = [
-  // Vandaag: het stukje straat voor je schutting
-  ["terrace3", -642.5], ["terrace7", -525], ["terrace2", -407.5], ["terrace5", -290], ["terrace", -172.5], ["flats", 26], ["newbuild", 250], ["newbuild2", 365.5],
+  // Het begin: het stukje straat voor je schutting
+  ["terrace3", -1442.5], ["terrace7", -1325], ["terrace2", -1207.5], ["terrace5", -1090], ["terrace", -972.5], ["flats", -774], ["newbuild", -550], ["newbuild2", -434.5],
+  // Vandaag: een hoog huis, en een kastje met boeken om te ruilen
+  ["terrace4", -290], ["terrace6", -172.5], ["townhouse2", 48], ["terrace3", 258], ["terrace5", 375.5],
   // Om de hoek: hier staat een huis in de steigers
   ["townhouse", 562], ["terrace3", 752], ["terrace6", 962],
   // Agenda: het plein, met het raadhuis en het buurthuis
   ["townHall", 1216], ["terrace4", 1380], ["communityHouse", 1560], ["terrace5", 1892], ["terrace2", 2009.5],
   // Nieuws: de hoek met de winkel
   ["flats2", 2176], ["shop", 2392], ["terrace7", 2650], ["terrace", 2767.5], ["terrace3", 2885],
+  // Afval en delen: de avond
+  ["terrace2", 3132], ["terrace7", 3249.5], ["terrace5", 3367], ["flats2", 3540], ["terrace6", 3736], ["detached", 4070],
   // Jouw huis, tussen de heggen
-  ["terrace4", 3036], ["homeTerrace", 3240], ["terrace6", 3448],
-  // Delen en afval: de avond
-  ["detached", 3782], ["terrace3", 4002], ["terrace7", 4119.5], ["terrace5", 4237], ["flats2", 4410],
+  ["terrace3", 4303], ["terrace4", 4454], ["homeTerrace", 4658], ["terrace6", 4866], ["terrace", 5064], ["terrace5", 5181.5], ["terrace2", 5299], ["flats", 5440],
 ];
 
 /** Wat er verder staat: [tekening, plek, voet, maat]. */
 const THINGS = [
-  ["tree", 226, 2, TREE], ["shrub2", 196, 3], ["treeRound", 520, 1, TREE], ["lamppost", 552, 3],
+  ["shrub2", -604, 3], ["tree", -574, 2, TREE], ["lamppost", -304, 3],
+  ["bench", -30, 4], ["bookExchange", 4, 4], ["shrub2", 194, 3], ["tree", 226, 2, TREE], ["treeRound", 520, 1, TREE], ["lamppost", 552, 3],
   ["treeTaped", 708, 2, TREE], ["scaffold", 811, 2], ["barrier", 906, 7], ["cone", 880, 9], ["cone", 932, 9], ["treeColumn", 1094, 1, TREE], ["tree", 1346, 1, TREE],
   ["treeRound", 1522, 1, TREE], ["adPillar", 1800, 5], ["treeRound", 1856, 1, TREE],
   ["tree", 2371, 1, TREE], ["bench", 2362, 5], ["postbox", 2546, 5], ["treeColumn", 2610, 1, TREE],
-  ["shrub2", 3158, 2], ["tree", 3190, 1, TREE], ["shrub", 3192, 2], ["shrub2", 3362, 2], ["lamppost", 3414, 3],
-  ["treeRound", 3606, 1, TREE], ["bench", 3646, 4], ["lamppost", 3684, 3], ["shrub2", 3726, 2],
-  ["treeColumn", 3974, 1, TREE], ["lamppost", 4180, 3], ["tree", 4376, 1, TREE],
+  ["shrub2", 3020, 2], ["treeColumn", 3104, 1, TREE], ["lamppost", 3310, 3], ["tree", 3508, 1, TREE],
+  ["treeRound", 3894, 1, TREE], ["bench", 3934, 4], ["lamppost", 3972, 3], ["shrub2", 4014, 2], ["treeColumn", 4262, 1, TREE],
+  ["shrub2", 4576, 2], ["tree", 4608, 1, TREE], ["shrub", 4610, 2], ["shrub2", 4780, 2], ["lamppost", 4832, 3], ["treeRound", 5024, 1, TREE],
 ];
 /** Alleen in de zomer. */
-const BLOOMING = [["hollyhock", 3228, 2, 0.6], ["hollyhock2", 3370, 2, 0.6], ["hollyhock", 566, 2, 0.6]];
+const BLOOMING = [["hollyhock", 4646, 2, 0.6], ["hollyhock2", 4788, 2, 0.6], ["hollyhock", 566, 2, 0.6]];
 
 /** Wie er bezig is, en tussen welke uren. Buiten die uren zijn ze thuis. */
 const BUSY = [
-  ["surveyor", 744, 8, 9, 16.5], ["musician", 1628, 6, 12, 17], ["chat", 1700, 9, 12, 17], ["reader", 2360, 6, 9, 18.5], ["chat", 3700, 9, 17.5, 21.6],
+  ["surveyor", 744, 8, 9, 16.5], ["musician", 1628, 6, 12, 17], ["chat", 1700, 9, 12, 17], ["reader", 2360, 6, 9, 18.5], ["chat", 3988, 9, 17.5, 21.6],
 ];
 
 /** Wie er langskomt: [tekening, van, tot, eenheden per tel (negatief: naar links), vanaf, tot uur, op het fietspad]. */
 const PASSING = [
-  ["walk_henk", -700, 1100, -17, 7, 18.4], ["walk_ella", -900, 1300, 21, 7, 18.4], ["bike1", -900, 3000, 62, 7, 18.4, true],
-  ["walk_yas", 1100, 2900, 20, 9, 18.4], ["pram", 1000, 2900, -17, 9, 17.4], ["walk_sem", 1300, 2300, 23, 13, 18.4], ["cargoBike", 200, 3000, -50, 8, 18.4, true],
-  ["dogWalk", 2900, 4600, 15, 18, 24], ["bike4", 2800, 4900, -58, 18, 24, true],
+  ["walk_henk", -1300, 1100, -17, 7, 18.4], ["walk_ella", -1400, 1300, 21, 7, 18.4], ["bike1", -1500, 3000, 62, 7, 18.4, true],
+  ["walk_yas", 1100, 2900, 20, 9, 18.4], ["pram", 1000, 2900, -17, 9, 17.4], ["walk_sem", 1300, 2300, 23, 13, 18.4], ["cargoBike", -600, 3000, -50, 8, 18.4, true],
+  ["dogWalk", 2900, 5200, 15, 18, 24], ["bike4", 2800, 5400, -58, 18, 24, true],
 ];
 
 /** De bekendmakingen van de halte Om de hoek, boven de plek waar het gebeurt. Dezelfde als in de app op de telefoon ernaast. */
@@ -67,10 +70,10 @@ export const NOTICES = [
 ];
 
 /** Jouw voordeur, in straateenheden: het midden van de drempel, de breedte en de hoogte. */
-export const FRONT_DOOR = { x: 3240 + 204 * S, w: 52 * S, h: 102 * S };
+export const FRONT_DOOR = { x: 4658 + 204 * S, w: 52 * S, h: 102 * S };
 
 /** Waar de bakken staan op de avond voor het ophalen, en waar de laatste vandaan komt. */
-const BINS = { from: 3990, places: [4116, 4134, 4152], foot: 8 };
+const BINS = { from: 3120, places: [3246, 3264, 3282], foot: 8 };
 
 /**
  * Tekent de straat rond [cam]: ver weg, de stoep, de huizen en wie er om [hour] uur buiten is.

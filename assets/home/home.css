@@ -153,7 +153,7 @@ html:not(.is-waiting) .day:not(.is-live) .hero { padding-bottom: 72px; border-to
 .is-live:is(.is-ready, .is-still) .street { opacity: 1; }
 .is-live .hero { background: none; position: absolute; z-index: 3; left: 0; right: 0; top: var(--hero-fence, 50%); height: calc(100svh - var(--hero-fence, 50%)); padding: clamp(40px, 7.4vh, 72px) var(--gutter) 0; display: flex; align-items: flex-start; justify-content: space-between; gap: 48px; will-change: transform; }
 .is-live .stop { display: contents; }
-.is-live .say { position: absolute; z-index: 3; left: max(var(--gutter), calc(50% - 640px)); bottom: calc(100svh - var(--fence) + var(--lift, 200px)); width: min(27rem, 38vw); padding: 26px 30px 28px; border-radius: 30px; background: var(--card); color: var(--ink); opacity: 0; transform-origin: 12% 108%; will-change: transform, opacity; }
+.is-live .say { position: absolute; z-index: 3; left: max(var(--gutter), calc(50% - 640px)); bottom: calc(100svh - var(--fence) + var(--lift, 200px)); width: min(27rem, 38vw); padding: 26px 30px 28px; border-radius: 30px; background: var(--card); color: var(--ink); opacity: 0; will-change: transform; }
 .is-live .say-when { display: none; }
 .is-live .say::after { content: ""; position: absolute; left: 62px; bottom: -25px; width: 38px; height: 27px; background: var(--card); clip-path: path("M4 0C5 12 3 20 0 27C15 23 28 13 36 0Z"); }
 .is-live .phone { position: absolute; z-index: 1; --pw: min(37svh, 344px); right: max(var(--gutter), calc(50% - 620px)); top: 0; will-change: transform; }
@@ -164,7 +164,8 @@ html:not(.is-waiting) .day:not(.is-live) .hero { padding-bottom: 72px; border-to
 
 .is-live .notice-qr { display: none; position: relative; align-self: flex-start; flex: none; width: 196px; margin: 6px clamp(0px, 3vw, 48px) 0 0; padding: 20px 20px 16px; border-radius: 6px; background: var(--card); color: var(--ink); font: 700 16px/1.25 var(--body); text-align: center; text-decoration: none; }
 .notice-qr img { width: 100%; height: auto; margin-bottom: 10px; }
-@media (min-width: 1100px) and (hover: hover) and (pointer: fine) { .is-live .notice-qr { display: block; } .qr { display: inline-flex; } }
+/* Zolang de tekening nog laadt, houdt de tekst de plek van de code al vrij. Dan verspringt er niets als hij erbij komt. */
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine) { .is-live .notice-qr { display: block; } .qr { display: inline-flex; } .is-waiting .hero-text { margin-right: calc(244px + clamp(0px, 3vw, 48px)); } }
 
 .is-live .scroll-hint { display: flex; align-items: center; gap: 10px; position: absolute; z-index: 3; left: 0; right: 0; bottom: 22px; justify-content: center; color: #fff; font-weight: 600; font-size: 15px; }
 .scroll-hint i { width: 11px; height: 11px; border: solid currentColor; border-width: 0 2.4px 2.4px 0; transform: rotate(45deg) translate(-2px, -2px); animation: nod 2.2s var(--std) infinite; }
