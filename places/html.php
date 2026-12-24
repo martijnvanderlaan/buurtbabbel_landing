@@ -97,7 +97,7 @@ function bb_head(array $head): void
 <link rel="stylesheet" href="/assets/places/search.css?v=0cfdf06674">
 <?php endif; ?>
 <?php if ($head['kit'] ?? false): ?>
-<link rel="stylesheet" href="/assets/places/kit.css?v=50a8a61ee3">
+<link rel="stylesheet" href="/assets/places/kit.css?v=e19bf943e0">
 <?php endif; ?>
 <script src="/assets/share/share.js?v=0933ff6daf" defer></script>
 <script src="/assets/places/places.js?v=a6af6563d4" defer></script>

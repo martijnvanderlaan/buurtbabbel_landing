@@ -131,7 +131,29 @@ const pictures = await page.evaluate(async (forServer) => {
     brush.sky(ground, { k, elevation: 40, date, sunFrom: 0.725, sunTo: 0.725, low: 60 });
     paintTown(brush, { cam: -207, k, zoom: 1, middle: W / 2, ground, hour: 8.17, season, time: 2.4 });
   });
+  /**
+   * De straat boven een mail: zo breed als de mail (600 punten, hier dubbel) en met het deksel van de schutting als onderrand.
+   * De band met de titel eronder is de rest van die schutting, dus daar moet de kleur gelijk zijn. JPEG, want Outlook kent
+   * geen WebP, en klein genoeg om met elke mail mee te gaan. Elke week staan er twee anderen.
+   */
+  function mail(names, at) {
+    const tall = 360, edge = 334, k = 1.24, kn = 2.3, canvas = document.createElement("canvas"), brush = new Brush(canvas), date = new Date(at), season = seasonOf(date), light = lightAt(40, season), ground = edge - 48 * k;
+    brush.fit(W, tall, 1);
+    brush.begin({ light, date, time: 2.4, live: true, spare: Infinity });
+    brush.sky(ground, { k, elevation: 40, date, sunFrom: 0.725, sunTo: 0.725, low: 118 });
+    paintTown(brush, { cam: -207, k, zoom: 1, middle: W / 2, ground, hour: 8.17, season, time: 2.4 });
+    const near = { light: light.near, date: new Date(seasons.summer), time: 2.4, spare: Infinity };
+    brush.begin({ ...near, clear: false });
+    const fronts = pair(names).map(({ who, looks, talk }, i) => neighbour(brush, who, W * (i ? 0.62 : 0.3), edge, kn, { t: 2.4, seed: i + 1, light: light.near, looks, pose: { blink: 0, talk } }));
+    fence(brush.ctx, 0, edge, W, tall - edge, 75, { color: TEAL });
+    // Onder het deksel alleen zijn schaduw, zonder naden: de band eronder is één kleur, en die mag in een donkere mail verschuiven.
+    const lid = edge + 17;
+    for (const paint of [`rgb(${TEAL})`, "rgba(5,72,68,0.34)"]) { brush.ctx.fillStyle = paint; brush.ctx.fillRect(0, lid, W, tall - lid); }
+    for (const front of fronts) front?.();
+    return canvas.toDataURL("image/jpeg", 0.84);
+  }
   if (forServer) return {
+    ...Object.fromEntries(Object.entries(seasons).flatMap(([season, at]) => pairs.map((names, i) => [`../../../BuurtBabbel.Application/Email/Street/${season}-${i}.jpg`, mail(names, at)]))),
     ...Object.fromEntries(Object.entries(seasons).flatMap(([season, at]) => [
       [`street-${season}.webp`, quiet(at)],
       ...["event", "music", "children", "sport", "culture", "market", "food", "outdoors"].flatMap((name) => [[`${name}-${season}-day.webp`, scene(name, at, false)], [`${name}-${season}-evening.webp`, scene(name, at, true)]]),
@@ -139,7 +161,30 @@ const pictures = await page.evaluate(async (forServer) => {
     ...Object.fromEntries(pairs.map((names) => [`${names.slice(0, 2).join("-")}.webp`, leaning(pair(names), { unit: 35 / 18, quality: 1 })])),
   };
 
+  /**
+   * De straat boven op de poster (places/delen.php): het buurthuis met de slingers, en twee buren over de schutting. Zo breed als
+   * het vel, met 300 punten per inch, en met het deksel van de schutting als onderrand; de planken eronder tekent kit.css. Boven
+   * de daken zit lucht over, want bij een lange naam is de schutting hoger en valt er een stuk van de straat af. Een poster
+   * hangt maanden: geen sjaals en geen kale boom. De kleine is voor het voorbeeld op /delen.
+   */
+  function poster(names) {
+    const u = 4, wide = 620 * u, tall = 370 * u, edge = 352.4 * u, k = 1.02 * u, kn = 1.6 * u, canvas = document.createElement("canvas"), brush = new Brush(canvas), date = new Date("2026-06-16T12:00:00+02:00"), season = seasonOf(date), light = lightAt(26, season), ground = edge - 48 * k;
+    brush.fit(wide, tall, 1);
+    brush.begin({ light, date, time: 2.4, live: true, spare: Infinity });
+    brush.sky(ground, { k, elevation: 26, date, x: 494 * u, top: 132 * u });   // zo laag dat hij ook bij een lange naam heel in beeld is
+    paintTown(brush, { cam: 1652, k, zoom: 1, middle: wide / 2, ground, hour: 13, season, time: 4.4 });   // de bakfiets heel in beeld
+    brush.begin({ light: light.near, date, time: 2.4, clear: false, spare: Infinity });
+    const fronts = pair(names).map(({ who, looks, talk }, i) => neighbour(brush, who, wide * (i ? 0.658 : 0.342), edge, kn, { t: 2.4, seed: i + 1, light: light.near, looks, pose: { blink: 0, talk } }));
+    fence(brush.ctx, 0, edge, wide, tall - edge, wide / 12, { color: TEAL });
+    for (const front of fronts) front?.();
+    const small = document.createElement("canvas"), ctx = small.getContext("2d");
+    small.width = 816; small.height = Math.round((816 * tall) / wide);
+    ctx.imageSmoothingQuality = "high"; ctx.drawImage(canvas, 0, 0, small.width, small.height);
+    return [canvas.toDataURL("image/webp", 0.88), small.toDataURL("image/webp", 0.86)];
+  }
+
   return {
+    ...Object.fromEntries(pairs.flatMap((names) => poster(names).map((url, i) => [`assets/street/poster/${names.slice(0, 2).join("-")}${i ? "-klein" : ""}.webp`, url]))),
     ...Object.fromEntries(["yas", "henk", "piet"].map((who) => [`assets/street/buren/${who}.webp`, leaning([{ who }])])),
     ...Object.fromEntries([["ella", 50], ["priya"], ["win"]].flatMap(([who, x]) => both(who, [{ who, x }], 5))),
     ...Object.fromEntries(pairs.flatMap((names) => both(names.slice(0, 2).join("-"), pair(names), 4.5))),

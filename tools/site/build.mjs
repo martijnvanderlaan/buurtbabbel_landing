@@ -23,7 +23,6 @@ const check = process.argv.includes("--check");
 const pages = [
   "index.html",
   "account-verwijderen.html",
-  "adverteren.html",
   "agenda.html",
   "bronnen.html",
   "crawler.html",

@@ -16,7 +16,7 @@ De website van BuurtBabbel. Hostinger zet elke push naar `main` binnen ongeveer 
 | `/sitemap.xml` | `sitemap.php` | Wat zoekmachines mogen tonen: de vaste pagina's en de buurtpagina's die open zijn |
 | elk ander adres | `niet-gevonden.php` | 404 in het Nederlands, met zoeken op plek |
 | `/privacy`, `/support`, ... | `*.html` | Vaste pagina's; `.htaccess` haalt `.html` uit de URL. `/privacy` (versie 2.4 sinds 23 december 2026) en `/account-verwijderen` moeten kloppen met de app: verwijderen gaat in de app bij Jij onder Privacy en werkt direct (`DELETE /me`) |
-| `/adverteren` | `adverteren.html` | Voorlopig verborgen sinds 23 december 2026: het adres stuurt door naar de homepage en niets verwijst ernaar. Terugzetten: haal de regel met `adverteren` uit `.htaccess` en `tools/site/router.php`, zet `<a href="/adverteren">Adverteren</a>` terug onderaan `index.html`, zet `/adverteren` in `qa.mjs` weer bij `pages` en haal de drie regels uit `qa-routes.mjs`. Kijk dan eerst of de tekst klopt, vooral "meer dan 100.000 buren" |
+| `/adverteren` | geen | Bestaat niet meer sinds 24 december 2026; het adres stuurt door naar de homepage. De oude pagina staat in de geschiedenis van git (`adverteren.html`) |
 | `/weekoverzicht` | `weekoverzicht.html` | Aanmelden voor het weekoverzicht per mail, met een voorbeeld, hoe we kiezen en wat we bewaren (zie [Weekoverzicht](#weekoverzicht)) |
 | `/weekoverzicht/bevestigen`, `/instellingen`, `/afmelden` | `weekoverzicht-*.html` | De pagina's achter de links in de mails |
 | `/agenda` | `agenda.html` | Hulp bij "Zet in je agenda" en "Je plannen in je agenda" in de app: per agenda (Apple, Google, Outlook, andere) hoe je het abonnement toevoegt, uitzetten, een nieuwe link. Wat hier staat moet kloppen met de app en met `docs/agenda.md` in de app-repo; privacybeleid 2.8 verwijst ernaar |
@@ -54,9 +54,9 @@ Eén pagina per gemeente (341), plaats (362) en wijk (64, alle in Rotterdam): `/
 
 Onder "Deel deze pagina" staat een link naar `/<plek>/delen` (`places/delen.php`, `assets/places/kit.css`). Daar staan een bericht voor de buurtapp, een tekst voor een Facebookgroep, een link voor een eigen site en de poster (`/<plek>/poster`).
 
-- **De poster** noemt geen dagen, aantallen of activiteiten van een ander, want hij hangt maanden. A4 is om op te hangen, A5 (`?formaat=a5`) om uit te delen, en `?inkt=zuinig` heeft geen groot kleurvlak. De browser maakt er een vel van: `--u` in `kit.css` is op het scherm een deel van de breedte en op papier een millimeter. De letters van de vraag zijn zo groot als past (`bb_poster_size`), bij de meeste plekken met hoofdletters van 1,7 cm. Bovenaan leunen dezelfde twee buren over de schutting als op de pagina van de plek (`bb_pair`).
+- **De poster** noemt geen dagen, aantallen of activiteiten van een ander, want hij hangt maanden. A4 is om op te hangen, A5 (`?formaat=a5`) om uit te delen, en `?inkt=zuinig` heeft geen groot kleurvlak. De browser maakt er een vel van: `--u` in `kit.css` is op het scherm een deel van de breedte en op papier een millimeter. De letters van de vraag zijn zo groot als past (`bb_poster_size`), bij de meeste plekken met hoofdletters van 1,5 cm. Bovenaan staat de straat, met dezelfde twee buren over de schutting als op de pagina van de plek (`bb_pair`); de plaatjes in `assets/street/poster/` komen uit `tools/site/plaatjes.mjs`, scherp genoeg om te printen, en de kleine (`-klein`) zijn voor het voorbeeld op `/delen`. Zuinig met inkt heeft alleen de buren.
 - **Het adres om over te typen** is alleen de naam (`buurtbabbel.app/middelland`) als er maar één plek zo heet.
-- **Onderaan staat altijd** van wie de poster is en waar de kaart vandaan komt. Dat moet: laat het niet weg.
+- **Onderaan staat altijd** van wie de poster is en waar de bronnen staan. Dat moet: laat het niet weg.
 - **Elke link zegt langs welke weg iemand komt:** `?via=buurtapp`, `facebook`, `mail`, `site`, `poster` of `flyer` (A5).
 - De kaart die een chat bij een link toont, tekent de backend: `GET .../public/places/<plek>/card.png`.
 - Deze pagina's hebben `noindex` en vragen de backend niets.

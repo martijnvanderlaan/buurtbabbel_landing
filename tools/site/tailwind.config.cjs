@@ -1,5 +1,5 @@
 /**
- * Tailwind voor de losse pagina's (privacy, support, adverteren, ...).
+ * Tailwind voor de losse pagina's (privacy, support, agenda, ...).
  * Dit is dezelfde configuratie die eerder inline in elke pagina stond voor de
  * Play CDN; nu bouwen we de CSS vooraf (npm run build) en laadt de pagina één
  * klein bestand. De homepage heeft eigen CSS (assets/home/home.css).
@@ -7,7 +7,6 @@
 module.exports = {
   content: [
     "../../account-verwijderen.html",
-    "../../adverteren.html",
     "../../agenda.html",
     "../../bronnen.html",
     "../../crawler.html",

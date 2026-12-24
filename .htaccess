@@ -49,8 +49,7 @@ RewriteRule ^(e|n)/?$ / [R=302,L]
 # losse bestanden in de hoofdmap: een map "weekoverzicht" zou de pagina /weekoverzicht overnemen.
 RewriteRule ^weekoverzicht/(bevestigen|instellingen|afmelden)/?$ weekoverzicht-$1.html [L]
 
-# Adverteren is voorlopig verborgen (Martijn, 23 december 2026): wie het adres nog kent, komt op de homepage
-# uit. De pagina zelf staat nog in adverteren.html. Hoe hij terugkomt, staat in README.md bij Pagina's.
+# De pagina over adverteren is er niet meer (24 december 2026): wie het adres nog kent, komt op de homepage uit.
 RewriteRule ^adverteren(\.html)?/?$ / [R=302,L]
 
 # /index.html en /index -> homepage

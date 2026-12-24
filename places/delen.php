@@ -12,9 +12,10 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/html.php';
 
-const BB_POSTER_ROOM = 164.0;    // zo breed mag een regel van de vraag zijn, in mm op A4
-const BB_POSTER_HEIGHT = 74.0;   // en zo hoog alle regels samen
-const BB_POSTER_SIZES = [26, 24, 22, 20, 17];   // letters in mm; bij 26 zijn de hoofdletters 1,8 cm
+// De vraag op de poster, in mm op A4: zo breed mag een regel zijn, zo hoog alle regels samen, en deze letters zijn er.
+// Bij 22 zijn de hoofdletters 1,5 cm. Zonder groot kleurvlak staat er geen straat boven, dus daar is meer ruimte.
+const BB_POSTER_FULL = [184.0, 60.0, [22, 20, 18, 16, 14]];
+const BB_POSTER_SPARING = [164.0, 74.0, [26, 24, 22, 20, 17]];
 
 // Breedte van de letters van Gabarito ExtraBold, in duizendsten van de lettergrootte.
 const BB_POSTER_LETTERS = [
@@ -52,31 +53,32 @@ function bb_share_texts(array $place): array
 }
 
 /** De grootste letter waarmee de vraag op de poster past, zonder een woord af te breken. */
-function bb_poster_size(string $question): int
+function bb_poster_size(string $question, bool $sparing): int
 {
+    [$room, $height, $sizes] = $sparing ? BB_POSTER_SPARING : BB_POSTER_FULL;
     $width = static fn (string $text): float => array_sum(array_map(
         static fn (string $letter): int => BB_POSTER_LETTERS[$letter] ?? BB_POSTER_LETTERS[bb_search_key($letter)] ?? 860,
         mb_str_split($text),
     )) / 1000;
-    foreach (BB_POSTER_SIZES as $size) {
+    foreach ($sizes as $size) {
         $lines = 1;
         $at = 0.0;
         foreach (preg_split('/(?<=[ -])/', $question) as $part) {
             $needed = $width(rtrim($part)) * $size;
-            if ($needed > BB_POSTER_ROOM) {
+            if ($needed > $room) {
                 continue 2;
             }
-            if ($at + $needed > BB_POSTER_ROOM) {
+            if ($at + $needed > $room) {
                 $lines++;
                 $at = 0.0;
             }
             $at += $width($part) * $size;
         }
-        if ($lines * $size * 1.02 <= BB_POSTER_HEIGHT) {
+        if ($lines * $size * 1.02 <= $height) {
             return $size;
         }
     }
-    return BB_POSTER_SIZES[array_key_last(BB_POSTER_SIZES)];
+    return $sizes[array_key_last($sizes)];
 }
 
 // ---------------------------------------------------------------- de twee pagina's
@@ -142,7 +144,7 @@ function bb_delen_html(array $place): void
         <h2 id="poster">Op het raam of prikbord</h2>
         <p class="intro">Een poster met een QR-code. Er staan geen dagen op, dus hij kan maanden blijven hangen.</p>
         <a class="poster-frame poster-small" href="/<?= bb_h($place['path']) ?>/poster" data-cta="poster_open" tabindex="-1" aria-hidden="true">
-<?php bb_poster_html($place, 'a4', false); ?>
+<?php bb_poster_html($place, 'a4', false, '-klein'); ?>
         </a>
         <p class="actions"><a class="button" data-cta="poster_open" href="/<?= bb_h($place['path']) ?>/poster">Bekijk en print de poster</a></p>
         <p class="small">Vraag altijd even of hij mag hangen. Op een lantaarnpaal, boom of stroomkast mag het bijna nergens.</p>
@@ -216,21 +218,29 @@ function bb_poster_page_html(array $place, string $paper, bool $sparing): void
 
 // ---------------------------------------------------------------- de poster zelf
 
-function bb_poster_html(array $place, string $paper, bool $sparing): void
+/** @param string $picture '-klein' voor het voorbeeld op /delen: die print niemand */
+function bb_poster_html(array $place, string $paper, bool $sparing, string $picture = ''): void
 {
     $question = bb_question($place);
     $short = bb_short_path($place);
     // Wie een A5 krijgt uitgedeeld is een andere weg dan wie een poster ziet hangen.
     $link = bb_share_link($place, $paper === 'a5' ? 'flyer' : 'poster');
+    $brand = '<p class="poster-brand" role="img" aria-label="BuurtBabbel">' . bb_wordmark() . "</p>\n";
     ?>
     <div class="poster poster-<?= $paper ?><?= $sparing ? ' poster-sparing' : '' ?>">
       <div class="poster-head">
-        <p class="poster-brand" role="img" aria-label="BuurtBabbel"><?= bb_wordmark() ?></p>
+<?php if ($sparing): ?>
+        <?= $brand ?>
         <img class="poster-neighbours" src="<?= bb_h(BB_NEIGHBOURS[bb_pair($place)][0]) ?>" alt="" width="1044" height="522">
+<?php else: ?>
+        <img class="poster-street" src="/assets/street/poster/<?= bb_pair($place) . $picture ?>.webp" alt="" width="2480" height="1480">
+<?php endif; ?>
       </div>
       <div class="poster-top">
-        <div class="poster-shape"><img class="poster-outline" src="<?= bb_h(bb_drawing($place['path'])) ?>" alt="" width="1000" height="1000"></div>
-        <p class="poster-question poster-<?= bb_poster_size($question) ?>"><?= bb_h($question) ?></p>
+<?php if (!$sparing): ?>
+        <?= $brand ?>
+<?php endif; ?>
+        <p class="poster-question poster-<?= bb_poster_size($question, $sparing) ?>"><?= bb_h($question) ?></p>
         <ul class="poster-list">
           <li>Wat er te doen is, vandaag en dit weekend</li>
           <li>Nieuws uit de buurt</li>
@@ -247,7 +257,7 @@ function bb_poster_html(array $place, string $paper, bool $sparing): void
         </div>
       </div>
       <p class="poster-tip">Staat jouw buurthuis, kerk of club er niet tussen? Geef een tip op de pagina.</p>
-      <p class="poster-imprint">BuurtBabbel is van Thinkaholic, Coolsingel 104, 3011 AG Rotterdam, <?= BB_CONTACT ?>. Geen uitgave van de gemeente. Bronnen: buurtbabbel.app/bronnen. Kaartvorm: CBS en Kadaster, CC BY 4.0, vereenvoudigd.</p>
+      <p class="poster-imprint">BuurtBabbel is van Thinkaholic, Coolsingel 104, 3011 AG Rotterdam, <?= BB_CONTACT ?>. Geen uitgave van de gemeente. Bronnen: buurtbabbel.app/bronnen.</p>
     </div>
 <?php
 }
