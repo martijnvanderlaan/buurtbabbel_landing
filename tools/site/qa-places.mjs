@@ -86,7 +86,12 @@ export async function checkPlaces({ browser, views, openTab, audit, fail }) {
   }
 }
 
-const get = (url, options) => fetch(url, { redirect: "manual", ...options });
+/** Leest het antwoord meteen helemaal: Node stopt met een fout als php een lang antwoord sluit dat niemand las. */
+const get = async (url, options) => {
+  const answer = await fetch(url, { redirect: "manual", ...options });
+  const body = await answer.text();
+  return { status: answer.status, headers: answer.headers, text: () => body };
+};
 
 async function goodAnswers({ base, backend, check }) {
   // Twintig bezoekers tegelijk op een pagina die we nog niet hebben: één vraag aan de backend.
@@ -121,6 +126,8 @@ async function goodAnswers({ base, backend, check }) {
   check("de sitemap heeft geen dichte plek", !map.includes("/rotterdam") && !map.includes("/texel"));
   const shared = await (await get(`${base}/e/${CODE}`)).text();
   check("de deelpagina wijst naar de buurtpagina", shared.includes('href="/rotterdam/middelland"'));
+  const fromMail = await (await get(`${base}/e/${CODE}?via=mail`)).text();
+  check("de deelpagina noemt de mail, behalve bij wie daaruit komt", shared.includes("Liever één mail per week?") && !fromMail.includes("Liever één mail per week?"));
 }
 
 async function badAnswers({ evening, days, check }) {

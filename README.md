@@ -34,7 +34,7 @@ Een gedeeld item is `https://buurtbabbel.app/e/<code>` (event) of `/n/<code>` (n
 - Alle deelpagina's hebben `noindex`.
 - `item.php` leest soort en code uit het pad van de aanvraag, niet uit de querystring: een eigen `?c=` of `?k=` achter de link verandert dus niets.
 
-- **Uit het weekoverzicht** (`/e/<code>?via=mail`) staat de site van de organisator voorop, dan "Zet in je agenda" (het agendabestand van de backend, `.../event.ics`) en de app pas daarna: wie de mail leest, heeft de app vaak niet.
+- **Uit het weekoverzicht** (`/e/<code>?via=mail`) staat de site van de organisator voorop, dan "Zet in je agenda" (het agendabestand van de backend, `.../event.ics`) en de app pas daarna: wie de mail leest, heeft de app vaak niet. Andere bezoekers zien onder de knoppen een link naar het weekoverzicht.
 
 ## Buurtpagina's
 
@@ -93,7 +93,7 @@ Eén keer per week een mail met wat er speelt in je buurt. Wat erin komt, hoe hi
 - **Voor wie de pagina hoort in plaats van ziet:** na een klik komt er een ander deel in beeld en gaat de aandacht daarheen. Doe dat altijd met `turnTo` in `api.js`, nooit met een losse `hidden` en `focus()`: dan blijft een schermlezer stil. Nagelopen op 23 december 2026 met Orca (Firefox en Chrome) en VoiceOver (Safari). `qa.mjs` hoort dit niet, dus luister na een grote wijziging opnieuw.
 - **Eerlijk vooraf**: na de postcode zegt het blok wat er deze week is, hoeveel daarvan in de eigen plaats (`eventsInTown`), en of dat genoeg is voor een mail. In vier van de tien plaatsen weten we zelf niets te doen; dan staat dat er.
 - **Het voorbeeld** op `/weekoverzicht` is een echte mail, iets ingekort. Ververs het vlak voor de opening en daarna een paar keer per jaar, met de voorvertoning uit `docs/weekoverzicht-beheer.md`. Neem geen krantenkoppen over.
-- `/weekoverzicht` heeft `noindex` tot de mail voor iedereen opengaat.
+- `/weekoverzicht` staat in de sitemap sinds de mail voor iedereen openging (januari 2027). De drie pagina's achter de links in de mail houden `noindex`.
 
 ## Homepage
 
@@ -134,7 +134,7 @@ Eén keer per week een mail met wat er speelt in je buurt. Wat erin komt, hoe hi
 
 `assets/share/share.js` stuurt `$pageview` en `web_cta_clicked` (welke knop) naar PostHog (EU, project 213008), met `share_id`, `item_kind`, `platform` en `page` (`share_item`, `open_fallback`, `download`, `plaats`, `plaats_storing`, `delen`, `poster`, `in_de_buurt`, `niet_gevonden`). Zonder cookies en zonder local storage: elke paginaweergave krijgt een eigen willekeurig id en er ontstaat geen persoonsprofiel. Van het adres gaat alleen het pad mee en van de vorige site alleen de naam; dat belooft privacybeleid 2.7. De sleutel in de pagina is de publieke projectsleutel, dezelfde als in de app.
 
-Een link met `?via=<kanaal>` erachter telt mee als `via`: `deel` (de knop op de pagina), `buurtapp`, `facebook`, `mail`, `site`, `poster` en `flyer` (zie [Delen](#delen)). De buurtpagina's geven ook `place` (het pad) en `place_kind` (`gemeente`, `plaats`, `wijk`) mee, en `place_row_opened` als iemand een regel opent, met `block` (in welk blok) en `target_host` (naar welke site), dus niet wélke activiteit. Hun knoppen (`cta`): `open_app_top`, `follow_place`, `app_store`, `play_store`, `share_page`, `near_me`, `tip`, `correction`; op `/delen` en `/poster` `share_whatsapp`, `share_mail`, `copy_buurtapp`, `copy_facebook`, `copy_site`, `poster_open` en `poster_print`; op de deelpagina `place_page` en `place_search`.
+Een link met `?via=<kanaal>` erachter telt mee als `via`: `deel` (de knop op de pagina), `buurtapp`, `facebook`, `mail`, `site`, `poster` en `flyer` (zie [Delen](#delen)). De buurtpagina's geven ook `place` (het pad) en `place_kind` (`gemeente`, `plaats`, `wijk`) mee, en `place_row_opened` als iemand een regel opent, met `block` (in welk blok) en `target_host` (naar welke site), dus niet wélke activiteit. Hun knoppen (`cta`): `open_app_top`, `follow_place`, `app_store`, `play_store`, `share_page`, `near_me`, `tip`, `correction`; op `/delen` en `/poster` `share_whatsapp`, `share_mail`, `copy_buurtapp`, `copy_facebook`, `copy_site`, `poster_open` en `poster_print`; op de deelpagina `place_page`, `place_search` en `weekoverzicht`.
 
 De homepage (`assets/home/home.js`) meet op dezelfde manier, met `page: home`: `$pageview`, `web_cta_clicked` (`cta`: `bar`, `nav_buurt`, `hero`, `hero_buurt`, `hero_qr`, `float`, `finale`, `finale_qr`, `agenda_help`, `weekoverzicht`; `store`), `scene_viewed` (`hero`, `app_vandaag`, `app_om_de_hoek`, `app_weekend` (de agenda), `app_nieuws`, `app_afval`, `delen`, `thuis`, `anoniem`, `nieuw`, `jouw_buurt`, `reageren`, `reviews`, `weekoverzicht`, `vragen`, `download`), `motion_toggled` en `web_demo_tapped` (`ik_ga`, `reaction`, `reach`, `buurten`, `deur`). Bij `reaction`, `reach`, `buurten` en `deur` sturen we niet mee wat iemand koos: de pagina zegt dat we een reactie in het voorbeeld niet bewaren. Er wordt alleen gemeten op buurtbabbel.app zelf, dus niet op een preview of lokaal. De storeknoppen hebben eigen campagnes (`ct=home-hero`, `home-float`, `home-finale` en `utm_campaign` voor Play), en de QR-code op de computer gaat naar `/download?utm_source=website&utm_medium=qr&utm_campaign=home-qr`.
 
