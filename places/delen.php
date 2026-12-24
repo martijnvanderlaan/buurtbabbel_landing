@@ -13,8 +13,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/html.php';
 
 const BB_POSTER_ROOM = 164.0;    // zo breed mag een regel van de vraag zijn, in mm op A4
-const BB_POSTER_HEIGHT = 91.0;   // en zo hoog alle regels samen
-const BB_POSTER_SIZES = [29, 26, 23, 20, 17];   // letters in mm; bij 29 zijn de hoofdletters 2 cm
+const BB_POSTER_HEIGHT = 74.0;   // en zo hoog alle regels samen
+const BB_POSTER_SIZES = [26, 24, 22, 20, 17];   // letters in mm; bij 26 zijn de hoofdletters 1,8 cm
 
 // Breedte van de letters van Gabarito ExtraBold, in duizendsten van de lettergrootte.
 const BB_POSTER_LETTERS = [
@@ -91,13 +91,13 @@ function bb_kit_head(array $place, string $page, string $title, string $heading,
     $parent = bb_parent($place);
     ?>
 <header class="band">
-  <div class="band-in">
+<?php bb_top(bb_pair($place), null); ?>
+  <div class="planks"><div class="band-in">
     <img class="outline" src="<?= bb_h(bb_drawing($place['path'])) ?>" alt="" width="1000" height="1000">
-<?php bb_bar(null); ?>
     <nav class="crumbs" aria-label="Kruimelpad"><?php if ($parent !== null): ?><a href="/<?= bb_h($parent['path']) ?>"><?= bb_h($parent['name']) ?></a> <span aria-hidden="true">/</span> <?php endif; ?><a href="/<?= bb_h($place['path']) ?>"><?= bb_h($place['name']) ?></a><?php if ($page === 'poster'): ?> <span aria-hidden="true">/</span> <a href="/<?= bb_h($place['path']) ?>/delen">Delen</a><?php endif; ?></nav>
     <h1><?= bb_h($heading) ?></h1>
     <p class="lead"><?= bb_h($lead) ?></p>
-  </div>
+  </div></div>
 </header>
 <?php
 }
@@ -224,9 +224,12 @@ function bb_poster_html(array $place, string $paper, bool $sparing): void
     $link = bb_share_link($place, $paper === 'a5' ? 'flyer' : 'poster');
     ?>
     <div class="poster poster-<?= $paper ?><?= $sparing ? ' poster-sparing' : '' ?>">
+      <div class="poster-head">
+        <p class="poster-brand" role="img" aria-label="BuurtBabbel"><?= bb_wordmark() ?></p>
+        <img class="poster-neighbours" src="<?= bb_h(BB_NEIGHBOURS[bb_pair($place)][0]) ?>" alt="" width="1044" height="522">
+      </div>
       <div class="poster-top">
-        <img class="poster-outline" src="<?= bb_h(bb_drawing($place['path'])) ?>" alt="" width="1000" height="1000">
-        <p class="poster-brand"><?= bb_mark_svg('currentColor', 44) ?><span class="wordmark">buurtbabbel</span></p>
+        <div class="poster-shape"><img class="poster-outline" src="<?= bb_h(bb_drawing($place['path'])) ?>" alt="" width="1000" height="1000"></div>
         <p class="poster-question poster-<?= bb_poster_size($question) ?>"><?= bb_h($question) ?></p>
         <ul class="poster-list">
           <li>Wat er te doen is, vandaag en dit weekend</li>

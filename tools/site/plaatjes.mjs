@@ -3,8 +3,9 @@
 //   og-image.png                                    het voorbeeld bij een gedeelde link naar de homepage
 //   assets/share/uitnodiging.png                    het voorbeeld bij /download en bij een pagina zonder eigen kaart
 //   assets/home/img/deelkaart-buurtmaaltijd.webp    de deelkaart in de chat op de homepage
-//   assets/street/buren/<naam>.webp                 een buur die over de schutting leunt, voor de losse pagina's
-//   assets/street/buren/samen(-avond).webp          twee buren over de schutting, voor de deelpagina (licht en donker)
+//   assets/street/buren/<naam>(-avond).webp         een buur die over de schutting leunt, voor de losse pagina's en de 404
+//   assets/street/buren/<naam>-<naam>(-avond).webp  twee buren die met elkaar praten, voor de deelpagina en de buurtpagina's;
+//                                                   -avond is voor het donkere thema
 //
 //   CHROME_PATH=/usr/bin/google-chrome node plaatjes.mjs
 //
@@ -124,13 +125,16 @@ const pictures = await page.evaluate(async () => {
     for (const front of fronts) front();
     return canvas.toDataURL("image/webp", 0.9);
   }
-  // Wie iets deelt, vertelt het over de schutting: Dwight praat, Bep luistert.
-  const sharing = [{ who: "dwight", x: 66, looks: [0.8, -0.05], talk: 0.8 }, { who: "bep", x: 50, looks: [-0.8, -0.05] }];
+  // Wie het hoort, vertelt het door: in elk paar praat er een en luistert de ander. Links staat wie van zichzelf naar
+  // rechts kijkt, rechts wie naar links kijkt; het derde is wie er praat.
+  const pairs = [["dwight", "bep", "dwight"], ["mei", "ruud", "ruud"], ["yas", "henk", "henk"], ["piet", "ayse", "ayse"]];
+  const pair = ([left, right, tells]) => [{ who: left, x: 66, looks: [0.8, -0.05] }, { who: right, x: 50, looks: [-0.8, -0.05] }].map((one) => ({ ...one, talk: one.who === tells ? 0.8 : 0 }));
+  const both = (name, people, unit) => [[`assets/street/buren/${name}.webp`, leaning(people, { unit })], [`assets/street/buren/${name}-avond.webp`, leaning(people, { unit, evening: true })]];
 
   return {
-    ...Object.fromEntries([["ella", 50], ["yas"], ["win"], ["henk"], ["priya"], ["piet"]].map(([who, x]) => [`assets/street/buren/${who}.webp`, leaning([{ who, x }])])),
-    "assets/street/buren/samen.webp": leaning(sharing, { unit: 4.5 }),
-    "assets/street/buren/samen-avond.webp": leaning(sharing, { unit: 4.5, evening: true }),
+    ...Object.fromEntries(["yas", "henk", "piet"].map((who) => [`assets/street/buren/${who}.webp`, leaning([{ who }])])),
+    ...Object.fromEntries([["ella", 50], ["priya"], ["win"]].flatMap(([who, x]) => both(who, [{ who, x }], 5))),
+    ...Object.fromEntries(pairs.flatMap((names) => both(names.slice(0, 2).join("-"), pair(names), 4.5))),
     // Dwight vertelt en Bep luistert: ze kijken elkaar aan. Bij een uitnodiging zwaait Ella naar jou.
     "og-image.png": street([{ who: "dwight", x: -0.16, looks: [0.8, -0.05], talk: 0.8 }, { who: "bep", x: 0.16, looks: [-0.8, -0.05] }], ["Wat speelt er", "bij jou om de hoek?"]),
     "assets/share/uitnodiging.png": street([{ who: "ella", x: 0.03, looks: [0, 0.05], wave: 0.5, talk: 0.5 }], ["Weet wat er speelt", "in je buurt"]),

@@ -317,7 +317,8 @@ html:not(.is-waiting) .day:not(.is-live) .hero { padding-bottom: 72px; border-to
 @media (max-width: 899px) { .reviews { grid-template-columns: 1fr; gap: 40px; max-width: 26rem; } .review:nth-child(2) { margin-top: 0; } .review:nth-child(n+2) .rope { display: block; position: absolute; left: -80px; right: -80px; top: -16px; height: 15px; border-bottom: 3px solid var(--ink); border-radius: 0 0 50% 50% / 0 0 100% 100%; } }
 
 /* Per mail: de post staat voor je deur, het formulier ligt eroverheen */
-.band-mail { background: var(--paper); }
+.band-mail { background: var(--paper); --wo-ink: var(--ink); --wo-soft: #67625D; --wo-card: var(--card); --wo-line: var(--line); --wo-edge: #8A8075; --wo-mist: var(--teal-tint); --wo-link: var(--teal); --wo-button: var(--teal); --wo-button-over: var(--teal-deep); --wo-sun: #FFF0C8; }
+.band-mail .wo-button { border-radius: 18px; }
 .band-mail:not([hidden]) + .asks { padding-top: 0; }
 .mail-more { margin-top: 22px; }
 .mail-wrap { position: relative; }
