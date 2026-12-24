@@ -7,7 +7,7 @@
 // Zonder JavaScript, of als de tekeningen niet laden, staat alles als gewone tekst op de pagina.
 
 import { Brush, clamp, lerp, loadStreet, moonAt, paintTile, sunTimes } from "/assets/street/street.js?v=13c1992b19";
-import { day } from "/assets/home/day.js?v=4b10952e6d";
+import { day } from "/assets/home/day.js?v=b332bf568c";
 import { followPointer } from "/assets/home/neighbours.js?v=c433e3b55d";
 import { scenes } from "/assets/home/scenes.js?v=e0bc25adec";
 

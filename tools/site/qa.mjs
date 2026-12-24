@@ -107,6 +107,16 @@ for (const [name, options] of plain.length === 0 ? [] : Object.entries(views)) {
           }, name);
           await page.waitForTimeout(900);
           await audit(page, `${label}#${name}`, { include: [[`[data-stop="${name}"]`], [".hours"], [".clock-now"]] });
+          // Op een breed scherm hangt het kaartje boven het hoofd van wie het vertelt, nooit ervoor.
+          const hidden = await page.evaluate((name) => {
+            const say = document.querySelector(`[data-stop="${name}"] .say`), card = say.getBoundingClientRect(), near = document.querySelector(".near");
+            if (getComputedStyle(say, "::after").display === "none") return 0;
+            const scale = near.width / near.clientWidth, width = Math.round(120 * scale), height = Math.round(card.bottom * scale);
+            const { data } = near.getContext("2d").getImageData(Math.max(0, Math.round((card.left - 20) * scale)), 0, width, height);
+            const first = data.findIndex((alpha, i) => i % 4 === 3 && alpha > 128);
+            return first < 0 ? 0 : Math.round((height - Math.floor(first / 4 / width)) / scale);
+          }, name);
+          if (hidden > 0) fail(`${label}#${name}: het kaartje hangt ${hidden} px over het hoofd van de buur`);
         }
       }
       for (const error of errors) fail(`${label}: console: ${error}`);

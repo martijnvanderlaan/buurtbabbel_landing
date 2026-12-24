@@ -19,17 +19,20 @@ const { abs, floor, max, min, round, sin, PI } = Math;
 /**
  * Waar je stilstaat, hoe laat het dan is, en wie er over de schutting kijkt. De zon heeft bij elke halte zijn eigen open stuk
  * lucht: [zoveel naast het midden, zo laag als hij kan staan], eerst voor een breed scherm en dan voor een telefoon. Hij komt dus
- * nooit achter een kaartje of een tekstwolk, en als hij laag staat zakt hij achter een dak.
+ * nooit achter een kaartje of een tekstwolk, en als hij laag staat zakt hij achter een dak. [hair] is hoe hoog die buur boven de
+ * rand uitkomt: op een breed scherm hangt het kaartje daar net boven.
  */
 const STOPS = [
-  { name: "vandaag", at: 0, clock: 581, who: "mei", sun: [[-13, 175], [-10, 92]] },
-  { name: "om-de-hoek", at: 812, clock: 660, who: "joost", sun: [[-102, 200], [0, 250]] },
-  { name: "agenda", at: 1650, clock: 840, who: "noor", sun: [[34, 185], [10, 60]] },
-  { name: "nieuws", at: 2456, clock: 960, who: "henk", sun: [[46, 190], [-4, 168]] },
-  { name: "afval", at: 4092, clock: 1140, who: "ayse", sun: [[-40, 190], [0, 150]] },
-  { name: "delen", at: 3700, clock: 1214, who: "ella", sun: [[20, 150], [10, 90]] },
-  { name: "huis", at: FRONT_DOOR.x, clock: 1320, who: "win", sun: [[-20, 175], [0, 60]] },
+  { name: "vandaag", at: 0, clock: 581, who: "mei", hair: 96, sun: [[-13, 175], [-10, 92]] },
+  { name: "om-de-hoek", at: 812, clock: 660, who: "joost", hair: 102, sun: [[-102, 200], [0, 250]] },
+  { name: "agenda", at: 1650, clock: 840, who: "noor", hair: 78, sun: [[34, 185], [10, 60]] },
+  { name: "nieuws", at: 2456, clock: 960, who: "henk", hair: 95, sun: [[46, 190], [-4, 168]] },
+  { name: "afval", at: 4092, clock: 1140, who: "ayse", hair: 102, sun: [[-40, 190], [0, 150]] },
+  { name: "delen", at: 3700, clock: 1214, who: "ella", hair: 98, sun: [[20, 150], [10, 90]] },
+  { name: "huis", at: FRONT_DOOR.x, clock: 1320, who: "win", hair: 104, sun: [[-20, 175], [0, 60]] },
 ];
+/** Hoe ver de punt van een kaartje eronderuit steekt, en hoe diep een buur zakt als hij helemaal wegduikt (in maten van de buur). */
+const TAIL = 28, DUCK = 110;
 /** In het begin staat de schutting hoog en is er minder lucht: dan hangt de zon op een breed scherm lager. */
 const LOW_AT_FIRST = 112;
 // De maten van de wandeling, in schermhoogtes: de schutting zakt, dan steeds lopen en stilstaan,
@@ -55,7 +58,7 @@ const CAST = { wide: [["yas", -0.27], ["dwight", 0.1], ["bep", 0.243]], tall: [[
 export function day({ root: section, next, lines, door, seen, still }) {
   const stage = $(".stage", section), hero = $(".hero", section), heroText = $(".hero-text", section), gossip = $(".gossip", section), said = $("span", gossip), aloud = $(".gossip-aloud", section);
   const hint = $(".scroll-hint", section), hours = $(".hours", section), clockNow = $(".clock-now", section), pin = $(".hour-pin", hours);
-  const stops = STOPS.map((s) => { const el = $(`[data-stop="${s.name}"]`, section); return { ...s, el, say: $(".say", el), phone: $(".phone", el), anchor: $("[data-anchor]", el), hour: $(`[data-hour="${s.name}"]`, hours) }; });
+  const stops = STOPS.map((s) => { const el = $(`[data-stop="${s.name}"]`, section); return { ...s, el, say: $(".say", el), when: $(".say-when", el), phone: $(".phone", el), anchor: $("[data-anchor]", el), hour: $(`[data-hour="${s.name}"]`, hours) }; });
   const v = { p: 0, cam: 0, enter: 0, open: 0, light: null, rolls: Infinity };
   let street = new Brush($(".street", section)), near = new Brush($(".near", section));
   let W = 0, H = 0, k = 2, kn = 2, tall = false, heroFence = 0, walkFence = 0, focus = 0.5, homeFocus = 0.5, planks = null, toldAt = 0, line = -1, teller = 1, turned = 0;
@@ -75,7 +78,6 @@ export function day({ root: section, next, lines, door, seen, still }) {
     tall = W < 900 || W <= H;
     k = tall ? clamp(W / 322, 1.05, 2.1) : clamp(H / 428, 1.15, 2.7);
     kn = tall ? clamp(W / 292, 1.15, 2.3) : clamp(H / 404, 1.25, 2.7);
-    stage.style.setProperty("--kn", kn.toFixed(3));
     stage.style.setProperty("--hero-h", `${H}px`);
     const style = getComputedStyle(hero), gutter = parseFloat(style.paddingLeft);
     heroFence = round(clamp(H - parseFloat(style.paddingTop) - heroText.offsetHeight - (tall ? 26 : 74), H * 0.3, H * 0.6));
@@ -86,6 +88,10 @@ export function day({ root: section, next, lines, door, seen, still }) {
     v.phoneTop = max(tall ? 96 : 24, walkFence - phone.offsetHeight * (tall ? 0.95 : 0.992));
     // Waar je naar kijkt staat midden in de ruimte naast de telefoon. Bij jouw huis is er geen telefoon.
     v.free = [tall ? 0 : say.offsetLeft + say.offsetWidth, W - right];
+    // De maan loopt zijn echte baan, maar blijft in het open stuk lucht: nooit achter het kaartje of de telefoon.
+    v.moon = tall ? [0.08, 0.33] : [v.free[0] + 44 * k, v.free[1] - 44 * k].map((x) => x / W);
+    // Is dat stuk smal, dan hangt de zon wat hoger: ernaast is geen plek, daar hangen de spelden al.
+    v.tight = !tall && v.free[1] - v.free[0] < 420;
     focus = (v.free[0] + v.free[1]) / 2 / W;
     homeFocus = tall ? 0.5 : max(focus, 0.58);
     v.sayX = tall ? gutter + 0.15 * W : say.offsetLeft + 40;
@@ -94,6 +100,15 @@ export function day({ root: section, next, lines, door, seen, still }) {
       const time = $("b", hour), x = hour.offsetLeft + hour.offsetWidth / 2;
       return { pin: x, x: tall ? gutter : hours.offsetLeft + time.offsetLeft + (time.offsetWidth - clockNow.offsetWidth) / 2, y: tall ? walkFence + 40 : hours.offsetTop + (hours.offsetHeight - clockNow.offsetHeight) / 2 };
     });
+    v.words = stops.flatMap(({ hour }) => [...hour.children]).map((el) => ({ el, from: hours.offsetLeft + el.offsetLeft, to: hours.offsetLeft + el.offsetLeft + el.offsetWidth }));
+    v.clockWide = clockNow.offsetWidth;
+    for (const el of [...stops.map((s) => s.when), ...v.words.map((w) => w.el)]) el.style.opacity = "";
+    // Is er boven zijn hoofd geen plek voor het kaartje, dan leunt die buur wat dieper.
+    for (const s of stops) {
+      const lift = s.hair * kn + TAIL, room = walkFence - s.say.offsetHeight - 16;
+      s.deep = tall ? 0 : clamp((lift - room) / (DUCK * kn));
+      s.say.style.setProperty("--lift", `${round(min(lift, room))}px`);
+    }
     const sharp = W * H > 2.2e6 ? 1.5 : 2;
     street.fit(W, H, sharp); near.fit(W, H, sharp);
     paintPlanks(H - min(heroFence, walkFence) + 8);
@@ -125,7 +140,7 @@ export function day({ root: section, next, lines, door, seen, still }) {
     v.line = lerp(heroFence, walkFence, sink);
     v.ground = v.line - 50 * k;
     // Op een klein scherm is er minder lucht: dan blijft de zon er nog net helemaal in. Op een laag en breed scherm hangt hij onder de balk (v.top).
-    v.low = tall ? min(low, v.ground / k - 63) : lerp(LOW_AT_FIRST, low, sink);
+    v.low = tall ? min(low, v.ground / k - 63) : lerp(LOW_AT_FIRST, low + (v.tight ? 36 : 0), sink);
     v.fence = v.line + smooth(between(0.02, 0.4, v.enter)) * (H - walkFence + 60 * kn);
   }
 
@@ -139,7 +154,8 @@ export function day({ root: section, next, lines, door, seen, still }) {
     const looks = lerp(focus, homeFocus, smooth(between(stops.at(-2).to, HOME.from, v.p)));
     const ox = lerp(W * looks, W / 2, smooth(between(0, 0.55, v.enter))), oy = v.ground + (FRONT_DOOR.h / 2) * k * (zoom - 1);
     street.begin({ light, date: at, clock: v.clock, time: t, live: zoom > 1.02, spare });
-    street.sky(oy, { k, x: ox + v.aside * k, low: v.low, elevation, date: at, sunFrom: tall ? 0.08 : 0.14, sunTo: tall ? 0.33 : 0.72, moonLow: 236, top: v.top });
+    const sun = ox + v.aside * k, room = (v.tight ? 31 : 40) * k;
+    street.sky(oy, { k, x: tall ? sun : clamp(sun, v.free[0] + room, v.free[1] - room), low: v.low, elevation, date: at, sunFrom: v.moon[0], sunTo: v.moon[1], moonLow: 236, top: v.top });
     const { X, Y } = paintTown(street, { cam: v.cam, k, zoom, middle: ox, ground: oy, hour, season, time: t, bins: still() ? 99 : t - v.rolls, opened: (name, ...at) => { if (name === "homeTerrace") paintFrontDoor(...at); } });
     if (zoom < 5) paintNotices(X, Y, t);
   }
@@ -182,7 +198,7 @@ export function day({ root: section, next, lines, door, seen, still }) {
       // De tekst staat rechts van de speld, of links als daar de telefoon staat. Steekt hij bij de halte onder het kaartje
       // of de telefoon, dan schuift hij op. Is er weinig plek, dan staat er alleen hoe ver het is.
       const first = brief ? 0 : ctx.measureText(`${n.what} `).width + 4, wide = first + ctx.measureText(n.far).width, side = n.left ? -(wide + r * 0.6) : 0;
-      const from = W * focus + (n.x - s.at) * k + side - r * 1.4, shift = tall ? 0 : max(0, free + 12 - from) - max(0, from + r * 3.4 + wide + 12 - end);
+      const from = W * focus + (n.x - s.at) * k + side - r * 1.4, shift = tall ? 0 : max(0, free + 12 - from) - max(0, from + r * 3.4 + wide + 12 - end) + (v.tight ? 10 : 0);
       ctx.save();
       // Op een telefoon hangt hij voor het huis: de lucht erboven is voor de zon.
       ctx.translate(X(n.x) + shift, Y(tall ? max(n.y, -150) : n.y) + (still() ? 0 : 1.4 * k * sin(t * 1.7 + i * 1.3))); ctx.scale(pop, pop);
@@ -226,7 +242,7 @@ export function day({ root: section, next, lines, door, seen, still }) {
     });
     // Bij elke halte een andere buur.
     stops.forEach((s, i) => {
-      const up = smooth(between(s.from - 0.2, s.from - 0.03, v.p)) * (1 - smooth(between(s.to + 0.02, s.to + 0.2, v.p)));
+      const up = smooth(between(s.from - 0.2, s.from - 0.03, v.p)) * (1 - smooth(between(s.to + 0.02, s.to + 0.2, v.p))) * (1 - s.deep);
       const talks = v.p > s.from - 0.04 && v.p < s.to && now(t, 5.5, 2.2, i) > 0.2;
       const x = v.sayX - (v.cam - s.at) * NEAR * k;
       fronts.push(neighbour(near, s.who, x, top, kn, { t, seed: i + 9, light: v.near, up, looks: eyes(x, top - 60 * kn, kn, t, i + 9, still()), talks }));
@@ -263,6 +279,8 @@ export function day({ root: section, next, lines, door, seen, still }) {
         // Alleen de halte waar je heen gaat of vandaan komt: na het nieuws loop je langs twee haltes die pas later komen.
         const i = stops.indexOf(s), first = i ? 1 : smooth(between(0.72, 1, v.sink)), near = v.p >= (stops[i - 1]?.to ?? 0) && v.p <= (stops[i + 1]?.from ?? Infinity);
         place(s.say, along, v.fence - walkFence, near && abs(along) < W ? first : 0);
+        // Naast de klok staat een woord alleen als het er stilstaat: het schuift niet onder de klok of de stippen door.
+        s.when.style.opacity = (1 - smooth(between(2, 14, abs(along)))).toFixed(2);
       } else {
         const u = s.phone ? min(come, 1 - go) : min(come, 1 - between(0, 0.12, v.enter));
         place(s.say, along, 0, clamp(u * 3), ` scale(${max(0.01, spring(u, 5.2, 7)).toFixed(3)})`);
@@ -281,8 +299,11 @@ export function day({ root: section, next, lines, door, seen, still }) {
     if (hours) {
       const down = v.fence - walkFence, shown = smooth(between(0.8, 1, v.sink)), i = min(floor(v.step), stops.length - 2), share = v.step - i, a = v.marks[i], b = v.marks[i + 1];
       place(hours, 0, down, shown);
-      place(clockNow, lerp(a.x, b.x, share), a.y + down, shown);
+      const x = lerp(a.x, b.x, share);
+      place(clockNow, x, a.y + down, shown);
       if (tall) pin.style.transform = `translateX(${lerp(a.pin, b.pin, share).toFixed(1)}px)`;
+      // Waar de klok langs glijdt, wijkt het woord even: dan staat er nooit een half woord achter.
+      else for (const w of v.words) w.el.style.opacity = (1 - smooth(between(0, 9, min(x + v.clockWide, w.to) - max(x, w.from)))).toFixed(2);
       const minutes = round(v.clock);
       if (minutes !== v.told) { v.told = minutes; clockNow.textContent = `${String(floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`; }
       if (here !== v.here) { v.here = here; for (const s of stops) s.hour?.toggleAttribute("aria-current", s === here); }

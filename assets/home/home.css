@@ -154,7 +154,7 @@ html:not(.is-waiting) .day:not(.is-live) .hero { padding-bottom: 72px; border-to
 .is-live:is(.is-ready, .is-still) .street { opacity: 1; }
 .is-live .hero { background: none; position: absolute; z-index: 3; left: 0; right: 0; top: var(--hero-fence, 50%); height: calc(100svh - var(--hero-fence, 50%)); padding: clamp(40px, 7.4vh, 72px) var(--gutter) 0; display: flex; align-items: flex-start; justify-content: space-between; gap: 48px; will-change: transform; }
 .is-live .stop { display: contents; }
-.is-live .say { position: absolute; z-index: 3; left: max(var(--gutter), calc(50% - 640px)); bottom: calc(100svh - var(--fence) + var(--kn, 2) * 84px); width: min(27rem, 38vw); padding: 26px 30px 28px; border-radius: 30px; background: var(--card); color: var(--ink); opacity: 0; transform-origin: 12% 108%; will-change: transform, opacity; }
+.is-live .say { position: absolute; z-index: 3; left: max(var(--gutter), calc(50% - 640px)); bottom: calc(100svh - var(--fence) + var(--lift, 200px)); width: min(27rem, 38vw); padding: 26px 30px 28px; border-radius: 30px; background: var(--card); color: var(--ink); opacity: 0; transform-origin: 12% 108%; will-change: transform, opacity; }
 .is-live .say::after { content: ""; position: absolute; left: 62px; bottom: -25px; width: 38px; height: 27px; background: var(--card); clip-path: path("M4 0C5 12 3 20 0 27C15 23 28 13 36 0Z"); }
 .is-live .phone { position: absolute; z-index: 1; --pw: min(37svh, 344px); right: max(var(--gutter), calc(50% - 620px)); top: 0; will-change: transform; }
 
