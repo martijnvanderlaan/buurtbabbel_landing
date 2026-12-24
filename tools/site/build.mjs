@@ -1,8 +1,8 @@
 // Bouwstap voor buurtbabbel.app.
 //
 //   npm run build   bouwt assets/css/tailwind.css en zet versienummers (?v=<hash>)
-//                   achter de CSS, JS, data en de plaatjes op de homepage, zodat
-//                   een nieuwe versie nooit uit een oude cache komt.
+//                   achter de CSS, JS, data en plaatjes, zodat een nieuwe versie
+//                   nooit uit een oude cache komt.
 //   npm run check   doet hetzelfde en faalt als er daarna iets anders is dan wat er
 //                   in git staat (vergeten te bouwen), of als een pagina naar een
 //                   bestand verwijst dat niet bestaat.
@@ -115,8 +115,8 @@ for (const script of ["signup", "links"]) {
   stamp(`assets/weekoverzicht/${script}.js`, ["assets/weekoverzicht/api.js"]);
 }
 stamp("assets/places/places.js", ["assets/places/plekken.json", "assets/places/postcodes.json", "assets/places/wijken.json"]);
-// De schermen en de deelkaart op de homepage: ook die krijgen bij een nieuwe opname een nieuw adres.
-const pictures = ["assets/home/app", "assets/home/img"].flatMap((folder) =>
+// De schermen en de deelkaart op de homepage en de buren op de losse pagina's: ook een nieuw plaatje krijgt een nieuw adres.
+const pictures = ["assets/home/app", "assets/home/img", "assets/street/buren"].flatMap((folder) =>
   readdirSync(join(root, folder)).filter((name) => name.endsWith(".webp")).sort().map((name) => `${folder}/${name}`));
 for (const page of [...pages, ...templates]) {
   stamp(page, [

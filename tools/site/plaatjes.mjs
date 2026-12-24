@@ -1,13 +1,16 @@
 // Tekent de plaatjes die niet in de browser van een bezoeker ontstaan, met dezelfde motor als de pagina:
 //
 //   og-image.png                                    het voorbeeld bij een gedeelde link naar de homepage
+//   assets/share/uitnodiging.png                    het voorbeeld bij /download en bij een pagina zonder eigen kaart
 //   assets/home/img/deelkaart-buurtmaaltijd.webp    de deelkaart in de chat op de homepage
+//   assets/street/buren/<naam>.webp                 een buur die over de schutting leunt, voor de losse pagina's
+//   assets/street/buren/samen(-avond).webp          twee buren over de schutting, voor de deelpagina (licht en donker)
 //
 //   CHROME_PATH=/usr/bin/google-chrome node plaatjes.mjs
 //
 // Een server is niet nodig: de bestanden komen rechtstreeks uit de repo.
 
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
@@ -71,21 +74,23 @@ const pictures = await page.evaluate(async () => {
     return { canvas, brush, ctx: brush.ctx };
   }
 
-  // Een voorbeeld wordt soms als vierkantje getoond: de twee buren en wat je moet kunnen lezen, staan daarom in het midden.
-  function home() {
-    const { canvas, brush, ctx } = fresh(), edge = 330, k = 1.36, kn = 1.9, date = new Date("2026-12-15T09:41:00+01:00"), season = seasonOf(date), { elevation } = sunAt(date), light = lightAt(elevation, season);
+  /**
+   * Een voorbeeld bij een link: de straat, buren over de schutting en een zin op de planken. Soms wordt het als vierkantje
+   * getoond: de buren en wat je moet kunnen lezen, staan daarom in het midden. Het blijft het hele jaar staan, dus geen sjaals
+   * en geen kale boom.
+   */
+  function street(people, lines) {
+    const { canvas, brush, ctx } = fresh(), edge = 330, k = 1.36, kn = 1.9, date = new Date("2026-05-20T08:10:00+02:00"), season = seasonOf(date), { elevation } = sunAt(date), light = lightAt(elevation, season);
     const ground = edge - 48 * k;
     brush.begin({ light, date, time: 2.4, live: true, spare: Infinity });
     brush.sky(ground, { k, elevation, date, sunFrom: 0.585, sunTo: 0.585, low: 120 });
-    paintTown(brush, { cam: -85, k, zoom: 1, middle: W / 2, ground, hour: 9.68, season, time: 2.4 });
+    paintTown(brush, { cam: -85, k, zoom: 1, middle: W / 2, ground, hour: 8.17, season, time: 2.4 });
     brush.begin({ light: light.near, date, time: 2.4, clear: false, spare: Infinity });
-    // Dwight vertelt en Bep luistert: ze kijken elkaar aan.
-    const fronts = [["dwight", -0.16, 0.8], ["bep", 0.16, 0]].map(([who, x, talk], i) => neighbour(brush, who, W * (0.5 + x), edge, kn, { t: 2.4, seed: i + 1, light: light.near, looks: [x < 0 ? 0.8 : -0.8, -0.05], pose: { talk, blink: 0 } }));
+    const fronts = people.map(({ who, x, looks, ...pose }, i) => neighbour(brush, who, W * (0.5 + x), edge, kn, { t: 2.4, seed: i + 1, light: light.near, looks, pose: { blink: 0, talk: 0, ...pose } }));
     fence(ctx, 0, edge, W, H - edge, 66, { color: TEAL });
     for (const front of fronts) front?.();
-    centered(ctx, "Wat speelt er", 452, "800 84px Gabarito", "#fff", -2);
-    centered(ctx, "bij jou om de hoek?", 532, "800 84px Gabarito", "#fff", -2);
-    wordmark(ctx, W / 2, 600, 38);
+    lines.forEach((line, i) => centered(ctx, line, 446 + i * 72, "800 74px Gabarito", "#fff", -1.6));
+    wordmark(ctx, W / 2, 594, 38);
     return canvas.toDataURL("image/png");
   }
 
@@ -104,12 +109,36 @@ const pictures = await page.evaluate(async () => {
     return canvas.toDataURL("image/webp", 0.86);
   }
 
+  /**
+   * Buren die over de schutting leunen, op een doorzichtige ondergrond. Per buur is het vak 116 bij 116 eenheden; de onderste 8
+   * liggen op het deksel van de schutting (.top-neighbour in tailwind.css en .neighbours in share.css leggen ze daar).
+   * Zonder sjaal: het plaatje staat er het hele jaar.
+   */
+  function leaning(people, { unit = 5, evening = false } = {}) {
+    const wide = 116 * unit, rim = 108 * unit, canvas = document.createElement("canvas"), brush = new Brush(canvas), date = new Date("2026-07-15T11:00:00+02:00");
+    brush.fit(wide * people.length, wide, 1);
+    const light = lightAt(evening ? -8 : sunAt(date).elevation, seasonOf(date)).near;
+    brush.begin({ light, date, time: 2.4, spare: Infinity });
+    const fronts = people.map(({ who, x = 58, looks = [-0.2, 0.1], talk = 0 }, i) => neighbour(brush, who, i * wide + x * unit, rim, unit / 1.02, { t: 2.4, seed: i + 1, light, looks, pose: { blink: 0, talk, wave: 0.5 } }));
+    brush.ctx.clearRect(0, rim, wide * people.length, wide - rim);
+    for (const front of fronts) front();
+    return canvas.toDataURL("image/webp", 0.9);
+  }
+  // Wie iets deelt, vertelt het over de schutting: Dwight praat, Bep luistert.
+  const sharing = [{ who: "dwight", x: 66, looks: [0.8, -0.05], talk: 0.8 }, { who: "bep", x: 50, looks: [-0.8, -0.05] }];
+
   return {
-    "og-image.png": home(),
+    ...Object.fromEntries([["ella", 50], ["yas"], ["win"], ["henk"], ["priya"], ["piet"]].map(([who, x]) => [`assets/street/buren/${who}.webp`, leaning([{ who, x }])])),
+    "assets/street/buren/samen.webp": leaning(sharing, { unit: 4.5 }),
+    "assets/street/buren/samen-avond.webp": leaning(sharing, { unit: 4.5, evening: true }),
+    // Dwight vertelt en Bep luistert: ze kijken elkaar aan. Bij een uitnodiging zwaait Ella naar jou.
+    "og-image.png": street([{ who: "dwight", x: -0.16, looks: [0.8, -0.05], talk: 0.8 }, { who: "bep", x: 0.16, looks: [-0.8, -0.05] }], ["Wat speelt er", "bij jou om de hoek?"]),
+    "assets/share/uitnodiging.png": street([{ who: "ella", x: 0.03, looks: [0, 0.05], wave: 0.5, talk: 0.5 }], ["Weet wat er speelt", "in je buurt"]),
     "assets/home/img/deelkaart-buurtmaaltijd.webp": card({ scene: "food", date: "2026-12-16T18:00:00+01:00", title: ["Buurtmaaltijd"], where: "wo 16 dec, 18:00 · Huize Middelland", leafText: ["WO", "16", "DEC"] }),
   };
 });
 for (const [file, url] of Object.entries(pictures)) {
+  mkdirSync(dirname(join(root, file)), { recursive: true });
   writeFileSync(join(root, file), Buffer.from(url.split(",")[1], "base64"));
   console.log(file);
 }

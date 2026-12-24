@@ -12,47 +12,32 @@
   <link rel="apple-touch-icon" href="app-icon.png" />
 
   <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/assets/css/tailwind.css?v=3ccddde62c" />
-
-  <style>
-    html { -webkit-tap-highlight-color: transparent; overflow-x: hidden; }
-    body { background-color: #F2F5F5; font-family: 'Figtree', system-ui, sans-serif; color: #0C1819; }
-    .prose p  { line-height: 1.75; margin-bottom: 1rem; color: #0C1819; opacity: 0.85; }
-    .prose ul { list-style: disc; padding-left: 1.5rem; margin-bottom: 1rem; }
-    .prose ul li { line-height: 1.75; color: #0C1819; opacity: 0.85; margin-bottom: 0.25rem; }
-    .prose a  { color: #04615C; text-decoration: underline; text-underline-offset: 3px; }
-    .prose a:hover { color: #0C1819; }
-    .prose strong { font-weight: 700; color: #0C1819; }
-    .section-divider { border-color: #E2E6E6; }
-  </style>
+  <link rel="stylesheet" href="/assets/css/tailwind.css?v=4254feca36" />
 </head>
-<body class="min-h-screen">
+<body class="page">
 
   <!-- Navigatie -->
-  <header class="sticky top-0 z-50 bg-paper/90 backdrop-blur border-b border-line">
-    <div class="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between">
-      <a href="/" class="flex items-center gap-2.5">
-        <img src="app-icon.png" alt="" width="32" height="32" class="w-8 h-8 rounded-xl" />
-        <span class="font-display font-extrabold text-lg tracking-[-0.02em] text-ink">buurtbabbel</span>
-      </a>
-      <a href="/" class="text-sm text-ink/60 hover:text-primary-dark transition-colors">&larr; Terug</a>
+  <nav class="bar" aria-label="BuurtBabbel">
+    <a class="wordmark" href="/" aria-label="BuurtBabbel, naar de homepage"><span aria-hidden="true">buurtbabbel</span><svg class="wordmark-mark" viewBox="-52.5 -15 105 36.2132" aria-hidden="true" focusable="false"><circle cx="-37.5" cy="0" r="15"/><circle cx="37.5" cy="0" r="15"/><path class="wordmark-pin" d="M10.6066 10.6066A15 15 0 1 0 -10.6066 10.6066L0 21.2132Z"/></svg></a>
+    <a class="bar-back" href="/">&larr; Terug</a>
+  </nav>
+
+  <!-- Koptekst -->
+  <header class="top">
+    <div class="planks">
+      <div class="column">
+        <p class="eyebrow">Veiligheid</p>
+        <h1>Kindveiligheids&shy;normen</h1>
+        <p>
+          BuurtBabbel hanteert strikte normen om kinderen te beschermen tegen seksueel misbruik en uitbuiting (CSAE). Op deze pagina leggen wij ons beleid en onze maatregelen uit.
+        </p>
+        <p class="edition">Versie 2.0 &nbsp;&middot;&nbsp; Ingegaan: 5 juli 2026</p>
+      </div>
     </div>
   </header>
 
   <!-- Inhoud -->
-  <main class="max-w-3xl mx-auto px-4 py-14 pb-24">
-
-    <!-- Koptekst -->
-    <div class="mb-10">
-      <p class="font-body text-xs text-primary-dark font-extrabold tracking-widest uppercase mb-3">Veiligheid</p>
-      <h1 class="font-display font-semibold text-3xl sm:text-4xl text-ink leading-tight mb-4">Kindveiligheidsnormen</h1>
-      <p class="text-ink/60 text-sm leading-relaxed max-w-xl">
-        BuurtBabbel hanteert strikte normen om kinderen te beschermen tegen seksueel misbruik en uitbuiting (CSAE). Op deze pagina leggen wij ons beleid en onze maatregelen uit.
-      </p>
-      <p class="text-ink/60 text-xs mt-3">Versie 2.0 &nbsp;&middot;&nbsp; Ingegaan: 5 juli 2026</p>
-    </div>
-
-    <hr class="section-divider mb-10" />
+  <main class="sheet column">
 
     <!-- Nultolerantie -->
     <div class="rounded-2xl bg-primary-tint border border-primary/20 p-6 mb-10 flex gap-4 items-start">
@@ -68,19 +53,19 @@
     <div class="prose max-w-none">
 
       <!-- 1 -->
-      <h2 class="font-display font-semibold text-xl text-ink mt-0 mb-3">1. Leeftijdsgrens en doelgroep</h2>
+      <h2 class="mb-3">1. Leeftijdsgrens en doelgroep</h2>
       <p>
         BuurtBabbel is uitsluitend bestemd voor gebruikers van <strong>16 jaar en ouder</strong>. Wij verzamelen niet bewust persoonsgegevens van minderjarigen onder de 16 jaar en staan gebruik door deze groep niet toe. Vermoedt u dat een minderjarige onrechtmatig gebruik maakt van de app? Meld dit dan direct via <a href="mailto:contact@buurtbabbel.app?subject=Veiligheid">contact@buurtbabbel.app</a>.
       </p>
 
       <!-- 2 -->
-      <h2 class="font-display font-semibold text-xl text-ink mb-3">2. Hoe BuurtBabbel is ingericht op veiligheid</h2>
+      <h2 class="mb-3">2. Hoe BuurtBabbel is ingericht op veiligheid</h2>
       <p>
         BuurtBabbel is een nieuws-app: de inhoud in de feed komt uitsluitend van geautomatiseerd verzamelde, openbare bronnen (gemeente, lokale media, agenda&rsquo;s van buurthuizen en podia). Gebruikers kunnen geen berichten, foto's of profielen plaatsen en er is geen chat- of berichtenfunctie tussen gebruikers. De enige interactie tussen gebruikers is een anonieme emoji-reactie op een bericht. Daarnaast kunnen gebruikers ons via een formulier feedback of een tip over een ontbrekende bron sturen; die is alleen voor ons zichtbaar. Dit beperkt het risico op CSAE-gerelateerd misbruik aanzienlijk, maar onderstaand beleid en de meldkanalen blijven onverkort van kracht.
       </p>
 
       <!-- 3 -->
-      <h2 class="font-display font-semibold text-xl text-ink mb-3">3. Verboden gedrag</h2>
+      <h2 class="mb-3">3. Verboden gedrag</h2>
       <p>Het volgende is ten strengste verboden bij het gebruik van BuurtBabbel en leidt direct tot accountverwijdering en aangifte:</p>
       <ul>
         <li>Elke poging om via de app in contact te komen met minderjarigen voor seksuele doeleinden.</li>
@@ -90,7 +75,7 @@
       </ul>
 
       <!-- 4 -->
-      <h2 class="font-display font-semibold text-xl text-ink mb-3">4. Moderatie en handhaving</h2>
+      <h2 class="mb-3">4. Moderatie en handhaving</h2>
       <p>
         BuurtBabbel neemt de volgende maatregelen om CSAE te voorkomen en te bestrijden:
       </p>
@@ -102,7 +87,7 @@
       </ul>
 
       <!-- 5 -->
-      <h2 class="font-display font-semibold text-xl text-ink mb-3">5. Melden van misbruik</h2>
+      <h2 class="mb-3">5. Melden van misbruik</h2>
       <p>
         Vermoedt u dat een kind gevaar loopt of heeft u CSAE-gerelateerde inhoud of gedrag gezien in verband met BuurtBabbel? Meld dit direct:
       </p>
@@ -135,7 +120,7 @@
     <div class="prose max-w-none">
 
       <!-- 6 -->
-      <h2 class="font-display font-semibold text-xl text-ink mb-3">6. Externe meldpunten</h2>
+      <h2 class="mb-3">6. Externe meldpunten</h2>
       <p>Naast BuurtBabbel kunt u ook terecht bij de volgende instanties:</p>
       <ul>
         <li><strong>Meldpunt Kinderporno (Expertise Bureau Online Kindermisbruik &ndash; EOKM)</strong> &ndash; <a href="https://www.eokm.nl" target="_blank" rel="noopener noreferrer">eokm.nl</a> / <a href="mailto:meldpunt@eokm.nl">meldpunt@eokm.nl</a></li>
@@ -145,7 +130,7 @@
       </ul>
 
       <!-- 7 -->
-      <h2 class="font-display font-semibold text-xl text-ink mb-3">7. Contactgegevens</h2>
+      <h2 class="mb-3">7. Contactgegevens</h2>
       <p>
         Voor vragen of meldingen over kindveiligheid kunt u contact opnemen met BuurtBabbel:
       </p>
@@ -157,7 +142,7 @@
       </p>
 
       <!-- 8 -->
-      <h2 class="font-display font-semibold text-xl text-ink mb-3">8. Wijzigingen</h2>
+      <h2 class="mb-3">8. Wijzigingen</h2>
       <p>
         BuurtBabbel kan dit beleid periodiek aanpassen om te voldoen aan nieuwe wet- en regelgeving of platformvereisten. De datum bovenaan deze pagina geeft aan wanneer de meest recente versie van kracht is gegaan.
       </p>
@@ -166,14 +151,15 @@
   </main>
 
   <!-- Footer -->
-  <footer class="bg-ink text-white/70">
-    <div class="max-w-3xl mx-auto px-4 py-10">
-      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-sm">
-        <a href="/" class="flex items-center gap-2">
-          <span class="font-display font-semibold text-white">Buurt<span class="text-primary-light">Babbel</span></span>
-        </a>
-        <p>&copy; 2026 &nbsp;&middot;&nbsp; <span class="text-white/70">BuurtBabbel is van Thinkaholic, Coolsingel&nbsp;104, 3011&nbsp;AG Rotterdam, KvK&nbsp;65338340</span></p>
-      </div>
+  <footer class="foot">
+    <div class="column">
+      <nav aria-label="Over BuurtBabbel">
+        <a href="/in-de-buurt">In de buurt</a>
+        <a href="/bronnen">Bronnen</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/support">Hulp en contact</a>
+      </nav>
+      <p>&copy; 2026 &nbsp;&middot;&nbsp; BuurtBabbel is van Thinkaholic, Coolsingel&nbsp;104, 3011&nbsp;AG Rotterdam, KvK&nbsp;65338340</p>
     </div>
   </footer>
 

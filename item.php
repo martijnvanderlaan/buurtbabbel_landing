@@ -91,7 +91,7 @@ if ($found) {
     $imageAlt = trim($title . ($lead !== '' ? ', ' . $lead : ''));
 } else {
     $description = 'Events, nieuws en wat de gemeente van plan is, bij jou in de buurt. Gratis, zonder account.';
-    $image = BB_SITE . '/assets/share/uitnodiging.png?v=2';
+    $image = BB_SITE . '/assets/share/uitnodiging.png?v=3';
     $imageAlt = 'BuurtBabbel: weet wat er speelt in je buurt';
 }
 
@@ -129,7 +129,8 @@ $pageTitle = $found ? $title . ' · BuurtBabbel' : ($gone ? 'Niet meer beschikba
 <title><?= bb_h($pageTitle) ?></title>
 <meta name="description" content="<?= bb_h($description) ?>">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0B7670">
+<meta name="theme-color" content="#F8F3EB" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15110E" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="<?= bb_h($canonical) ?>">
 <link rel="icon" href="/assets/share/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/share/icon-180.png">
@@ -150,15 +151,17 @@ $pageTitle = $found ? $title . ' · BuurtBabbel' : ($gone ? 'Niet meer beschikba
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/share/share.css?v=7ca524f655">
+<link rel="stylesheet" href="/assets/share/share.css?v=343b12d411">
 <script src="/assets/share/share.js?v=0933ff6daf" defer></script>
 </head>
 <body data-page="<?= $isOpenHost ? 'open_fallback' : 'share_item' ?>">
 <?= bb_json_block($data) ?>
 <header class="top">
-  <a class="brand" href="/" aria-label="BuurtBabbel">
-    <?= bb_icon_svg(36) ?><span class="wordmark">buurtbabbel</span>
-  </a>
+  <a class="brand" href="/" aria-label="BuurtBabbel"><span class="wordmark" aria-hidden="true">buurtbabbel<svg class="wordmark-mark" viewBox="-52.5 -15 105 36.2132" focusable="false"><circle cx="-37.5" cy="0" r="15"/><circle cx="37.5" cy="0" r="15"/><path class="wordmark-pin" d="M10.6066 10.6066A15 15 0 1 0 -10.6066 10.6066L0 21.2132Z"/></svg></span></a>
+  <picture class="neighbours">
+    <source srcset="/assets/street/buren/samen-avond.webp?v=98336d3532" media="(prefers-color-scheme: dark)">
+    <img src="/assets/street/buren/samen.webp?v=c96b6943e7" width="1044" height="522" alt="">
+  </picture>
 </header>
 <main class="wrap">
 <?php if ($isOpenHost): ?>

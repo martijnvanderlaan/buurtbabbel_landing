@@ -8,6 +8,9 @@ module.exports = {
   content: [
     "../../account-verwijderen.html",
     "../../adverteren.html",
+    "../../agenda.html",
+    "../../bronnen.html",
+    "../../crawler.html",
     "../../kindveiligheid.html",
     "../../privacy.html",
     "../../support.html",
@@ -18,17 +21,20 @@ module.exports = {
         display: ["Gabarito", "system-ui", "sans-serif"],
         body: ["Figtree", "system-ui", "sans-serif"],
       },
+      // Een kaart is een tint lichter dan het papier eronder, geen hard wit.
+      backgroundColor: { white: "#FFFEFB" },
+      // Dezelfde kleuren als de homepage (assets/home/home.css) en de app.
       colors: {
-        ink: "#0C1819",
-        paper: "#F2F5F5",
-        primary: { DEFAULT: "#0B7670", dark: "#04615C", light: "#31BFB6", tint: "#D5F6F2" },
+        ink: "#1F1813",
+        paper: "#F8F3EB",
+        primary: { DEFAULT: "#0B7670", dark: "#04615C", light: "#31BFB6", tint: "#DDEFE4" },
         secondary: { DEFAULT: "#9377ED", dark: "#674AB3", light: "#BFB2FC", tint: "#F0EEFF" },
-        tertiary: { DEFAULT: "#D95C9A", dark: "#A12F6B", light: "#F89DC6", tint: "#FFEAF2" },
-        line: "#E2E6E6",
+        tertiary: { DEFAULT: "#E0A21B", dark: "#7A4B00", light: "#FFC83D", tint: "#FFF1CC" },
+        line: "#E8E3DA",
       },
       boxShadow: {
-        soft: "0 1px 2px rgba(12,24,25,0.05)",
-        card: "0 1px 2px rgba(12,24,25,0.03), 0 10px 24px -18px rgba(12,24,25,0.12)",
+        soft: "0 1px 2px rgba(31,24,19,0.05)",
+        card: "0 1px 2px rgba(31,24,19,0.03), 0 10px 24px -18px rgba(31,24,19,0.12)",
         lift: "0 22px 50px -22px rgba(11,118,112,0.32)",
       },
       animation: {

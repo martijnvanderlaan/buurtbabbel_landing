@@ -91,10 +91,16 @@ p b { white-space: nowrap; }
 .anchor { position: absolute; left: 0; width: 1px; height: 1px; }
 .stage { position: relative; }
 .street, .near, .gossip, .hours, .scroll-hint, .notice-qr { display: none; }
-/* De planken met hun ronde koppen, zonder tekenvlak. Dezelfde maat als in day.js, zodat er niets verspringt. */
+/* De schutting zonder tekenvlak: planken, het deksel en zijn schaduw. Dezelfde maten en kleuren als fence() in
+ * street.js en day.js, zodat er niets verspringt als de tekening binnen is. */
 .day { --plank: clamp(55px, 10.89svh, 118.8px); }
 .stage { background: linear-gradient(#A3D8EC, #FBEBCF 62svh); }
-.hero { margin-top: 0; padding: clamp(40px, 7.4vh, 72px) var(--gutter) 74px; background: radial-gradient(circle at 50% 100%, var(--teal) calc(var(--plank) / 2 - .5px), transparent calc(var(--plank) / 2)) 50% 0 / var(--plank) calc(var(--plank) / 2) repeat-x, linear-gradient(var(--teal), var(--teal)) 0 calc(var(--plank) / 2) no-repeat; }
+.hero { margin-top: 0; padding: clamp(40px, 7.4vh, 72px) var(--gutter) 74px; background:
+  linear-gradient(#3C918D, #3C918D) 0 0 / 100% calc(var(--plank) * .059) no-repeat,
+  linear-gradient(#0C7A74, #0C7A74) 0 0 / 100% calc(var(--plank) * .227) no-repeat,
+  linear-gradient(rgba(5, 72, 68, .34), rgba(5, 72, 68, .34)) 0 calc(var(--plank) * .227) / 100% calc(var(--plank) * .114) no-repeat,
+  linear-gradient(90deg, #096A65 calc(var(--plank) * .0136), transparent 0 calc(100% - var(--plank) * .0136), #096A65 0) 50% 0 / var(--plank) 100% repeat-x,
+  #0B736D; }
 @media (max-width: 899px), (max-aspect-ratio: 1) { .day { --plank: clamp(50.6px, 15.07vw, 101.2px); } .hero { padding-top: clamp(34px, 5.4svh, 60px); padding-bottom: 26px; } }
 html:not(.is-waiting) .day:not(.is-live) .hero { padding-bottom: 72px; border-top: calc(var(--bar-h) + 96px) solid transparent; background-clip: padding-box; }
 .is-waiting .stage { display: flex; flex-direction: column; justify-content: flex-end; height: 100vh; height: 100svh; overflow: hidden; }

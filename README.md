@@ -123,7 +123,7 @@ Eén keer per week een mail met wat er speelt in je buurt. Wat erin komt, hoe hi
 ### De schermen en de plaatjes vernieuwen
 
 - `assets/home/app/*.webp` (720 x 1565) zijn schermen uit de app, gemaakt in de testomgeving van de app met echte gegevens. De witte knop "Ik ga" op het eerste scherm is een echte knop die er precies overheen ligt (`.phone-go`): verandert het scherm, meet hem dan opnieuw.
-- `og-image.png` en de deelkaart in de chat: `cd tools/site && CHROME_PATH=/usr/bin/google-chrome node plaatjes.mjs`.
+- `og-image.png`, `assets/share/uitnodiging.png`, de deelkaart in de chat en de losse buren (`assets/street/buren/`): `cd tools/site && CHROME_PATH=/usr/bin/google-chrome node plaatjes.mjs`.
 - De stippen: `python3 tools/data/koop_week.py 2026-12-07` (maandag van de week) schrijft `assets/home/data/week.json`. Het haalt de week op via de open SRU-zoekdienst van overheid.nl (Gemeenteblad, CC-0) en slaat alleen afgeronde punten op (100 m). Pas daarna ook de getallen en datums in `index.html` aan.
 - Sluit af met `cd tools/site && npm run build` voor nieuwe versienummers.
 
@@ -141,10 +141,12 @@ Het weekoverzicht (`assets/weekoverzicht/api.js`) meet ook zo, met `page`: `week
 
 Hoofdkleur is zeegroen diep `#0B7670`, gelijk aan de app (sinds 15 december 2026). Vlakken met witte tekst gebruiken `#0B7670` (5,5:1). Letters: Gabarito voor koppen en het woordmerk, Figtree voor tekst.
 
-De homepage heeft de warme basis van "De straat leeft": inkt `#1F1813` op papier `#F8F3EB`, kaarten `#FFFEFB`, vlakken `#F1EBE1`, lijnen `#E8E3DA`, links in zeegroen. De andere pagina's hebben nog de koele basis van daarvoor: tekst `#0C1819` op papier `#F2F5F5`, links `#04615C`, het beeldmerk op donker `#31BFB6`. De regels voor de tekeningen staan in `tools/straat/README.md`.
+De homepage, de losse pagina's, de deelpagina's en `/download` hebben de warme basis van "De straat leeft": inkt `#1F1813` op papier `#F8F3EB`, kaarten `#FFFEFB`, vlakken `#F1EBE1`, lijnen `#E8E3DA`, links in zeegroen. De buurtpagina's, de 404 en het weekoverzicht hebben nog de koele basis van daarvoor: tekst `#0C1819` op papier `#F2F5F5`, links `#04615C`, het beeldmerk op donker `#31BFB6`. De regels voor de tekeningen staan in `tools/straat/README.md`.
 
-- De kleuren staan in `tools/site/tailwind.config.cjs` (losse pagina's), in de variabelen bovenin `assets/home/home.css` (homepage), `assets/share/share.css` (deelpagina's) en `assets/places/places.css` (buurtpagina's); die laatste twee hebben ook een donkere variant.
-- `og-image.png` (voorbeeld bij een gedeelde link naar de homepage) komt uit dezelfde tekeningen: `tools/site/plaatjes.mjs`. Wat je moet kunnen lezen, staat in het midden, want sommige apps tonen er een vierkantje van.
+Elke pagina begint hetzelfde: het woordmerk, een buur over de schutting en de titel op (of een kaart aan) de planken. Een losse pagina heeft één buur (`.top` in `tools/site/src/tailwind.css`), de deelpagina twee die met elkaar praten, `/kindveiligheid` niemand. De buur komt één keer omhoog als de pagina opent en staat daarna stil. De planken zijn CSS met de maten en kleuren van `fence()` in `assets/street/street.js`: verandert die, pas dan ook `home.css`, `tailwind.css` en `share.css` aan.
+
+- De kleuren staan in `tools/site/tailwind.config.cjs` en `tools/site/src/tailwind.css` (losse pagina's), in de variabelen bovenin `assets/home/home.css` (homepage), `assets/share/share.css` (deelpagina's) en `assets/places/places.css` (buurtpagina's); die laatste twee hebben ook een donkere variant.
+- `og-image.png` (voorbeeld bij een gedeelde link naar de homepage) en `assets/share/uitnodiging.png` (bij `/download` en bij een pagina zonder eigen kaart) komen uit dezelfde tekeningen: `tools/site/plaatjes.mjs`. Wat je moet kunnen lezen, staat in het midden, want sommige apps tonen er een vierkantje van. Een plaatje dat het hele jaar blijft staan, is getekend op een dag in mei of juli: zonder sjaals en met blad aan de boom.
 
 ## Bouwen
 
@@ -192,7 +194,7 @@ De homepage "Het Middelpunt" staat live sinds 15 december 2026 (privacytekst 2.2
 
 - `assets/fonts/`: Gabarito en Figtree (SIL Open Font License, zie de OFL-bestanden), als woff2 met alleen Latijnse tekens. De gewichten die de site gebruikt, maak je opnieuw met `python3 tools/fonts/subset.py <map met de TTF's uit de app>` (zelfde tekenset als de bestaande bestanden).
 - `assets/share/qrcode.min.js`: QR Code Generator van Kazuhiko Arase (MIT), voor de QR-code op de computer.
-- `assets/share/uitnodiging.png`: de voorbeeldkaart van `/download`, gemaakt met dezelfde tekencode als de kaarten van de backend.
+- `assets/share/uitnodiging.png` en `assets/street/buren/`: eigen tekeningen, gemaakt met `tools/site/plaatjes.mjs`.
 - `assets/home/data/week.json`: bekendmakingen uit het Gemeenteblad via overheid.nl (CC-0), alleen een afgerond punt per bekendmaking.
 - `assets/street/street.json`: eigen tekeningen, gemaakt met `tools/straat`.
 - `assets/home/img/deelkaart-buurtmaaltijd.webp`: de deelkaart van een echt event uit de app, in de stijl van de homepage, gemaakt met `tools/site/plaatjes.mjs`. De backend maakt zijn kaarten nog in de oude stijl.
