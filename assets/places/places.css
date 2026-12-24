@@ -170,7 +170,7 @@ h3 { font: 700 1.0625rem/1.35 var(--body); }
 .row-timed { display: flex; flex-wrap: wrap; gap: 0 .85rem; }
 .row-timed .row-when { flex: 0 0 3.1rem; }
 .row-timed .row-body { flex: 1 1 11.5rem; min-width: 0; }
-.row-when { color: var(--link); font-weight: 700; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.row-when { color: var(--link); font-weight: 700; line-height: 1.4; font-variant-numeric: tabular-nums; text-wrap: balance; }
 .row-title { display: block; color: var(--ink); font-weight: 600; line-height: 1.4; text-decoration: none; overflow-wrap: anywhere; hyphens: manual; }
 a.row-title::after { content: ""; position: absolute; inset: 0; border-radius: .75rem; }
 a.row-title:hover { text-decoration: underline; text-decoration-thickness: .09em; }

@@ -92,7 +92,7 @@ function bb_head(array $head): void
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/places/places.css?v=2e609c8ebd">
+<link rel="stylesheet" href="/assets/places/places.css?v=fe6dc33e01">
 <?php if ($head['search'] ?? false): ?>
 <link rel="stylesheet" href="/assets/places/search.css?v=0cfdf06674">
 <?php endif; ?>
@@ -103,7 +103,7 @@ function bb_head(array $head): void
 <script src="/assets/places/places.js?v=a6af6563d4" defer></script>
 <?php if ($head['mail'] ?? false): ?>
 <link rel="stylesheet" href="/assets/weekoverzicht/form.css?v=a7cae1055f">
-<script type="module" src="/assets/weekoverzicht/signup.js?v=de2767aaaa"></script>
+<script type="module" src="/assets/weekoverzicht/signup.js?v=6d5689d3ad"></script>
 <?php endif; ?>
 <?php if (($head['crumbs'] ?? []) !== []): ?>
 <script type="application/ld+json"><?= bb_breadcrumbs($head['crumbs']) ?></script>
