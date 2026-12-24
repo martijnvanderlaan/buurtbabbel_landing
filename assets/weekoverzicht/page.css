@@ -193,7 +193,7 @@ h2 { font-size: clamp(28px, 3.6vw, 40px); line-height: 1.08; margin-bottom: 14px
 .narrow { padding-bottom: 48px; }
 .fence-top:has(.neighbours-one) { width: min(600px, 100% - 2 * var(--gutter)); }   /* de buur leunt boven de kaart */
 .narrow::before { content: ""; display: block; height: calc(var(--lid) + 24px + var(--over)); margin-bottom: calc(-1 * var(--over)); }
-.narrow > .wo-card, .narrow [data-state="settings"] > :not(.on-planks) { position: relative; width: min(600px, 100% - 2 * var(--gutter)); margin-inline: auto; }
+.narrow > .wo-card:not(.wo-leaving), .narrow [data-state="settings"] > :not(.on-planks) { position: relative; width: min(600px, 100% - 2 * var(--gutter)); margin-inline: auto; }
 .narrow h1 { margin-bottom: 12px; font-size: clamp(30px, 6vw, 40px); line-height: 1.06; }
 /* Bij je instellingen staat de titel zelf op de planken, met de eerste kaart er nog half op. */
 .on-planks { position: relative; padding: 4px max(var(--gutter), 50% - 300px) calc(24px + var(--over)); color: #fff; }
