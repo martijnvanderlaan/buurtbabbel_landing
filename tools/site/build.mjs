@@ -1,8 +1,9 @@
 // Bouwstap voor buurtbabbel.app.
 //
-//   npm run build   bouwt assets/css/tailwind.css en zet versienummers (?v=<hash>)
-//                   achter de CSS, JS, data en plaatjes, zodat een nieuwe versie
-//                   nooit uit een oude cache komt.
+//   npm run build   maakt assets/stijl/stijl.css uit tools/stijl (kleuren, letters en onderdelen
+//                   van de huisstijl), zet de balk, de voet en de iconen in de vaste pagina's en
+//                   zet versienummers (?v=<hash>) achter de CSS, JS, data en plaatjes, zodat een
+//                   nieuwe versie nooit uit een oude cache komt.
 //   npm run check   doet hetzelfde en faalt als er daarna iets anders is dan wat er
 //                   in git staat (vergeten te bouwen), of als een pagina naar een
 //                   bestand verwijst dat niet bestaat.
@@ -11,7 +12,7 @@
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, writeFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runInNewContext } from "node:vm";
@@ -50,7 +51,55 @@ function write(file, text) {
 const hash = (content) => createHash("sha256").update(content).digest("hex").slice(0, 10);
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-// 1. Tailwind voor de losse pagina's.
+// 1. De huisstijl: kleuren, letters en maten uit tokens.json, daarna de onderdelen en de vaste delen van een pagina.
+{
+  const tokens = JSON.parse(readFileSync(join(root, "tools/stijl/tokens.json"), "utf8"));
+  const values = (list, theme) => list.map((t) => `--${t.name}:${typeof t.value === "string" ? t.value : t.value[theme]};`).join("");
+  const colours = [...tokens.color.tokens, ...tokens.shadow.tokens];
+  const other = colours.filter((t) => t.value.dark !== t.value.light);
+  const fixed = [...tokens.spacing.tokens, ...tokens.radius.tokens, ...tokens.size.tokens];
+  const families = Object.entries(tokens.type.families).map(([name, value]) => `--font-${name}:${value};`).join("");
+  // Koppen staan altijd in ExtraBold: de Bold van Gabarito is alleen voor drukwerk en hoeft hier niet mee.
+  const faces = tokens.type.fonts.filter((f) => !(f.family === "Gabarito" && f.weight === "700")).map((f) =>
+    `@font-face{font-family:"${f.family}";font-weight:${f.weight};font-display:swap;src:url("/assets/${f.file}") format("woff2")}`).join("\n");
+  const squeeze = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").replace(/ ?([{};,]) ?/g, "$1").replace(/: /g, ":").replace(/;}/g, "}").replace(/}/g, "}\n").trim();
+  const css = [
+    "/* Gemaakt door npm run build uit tools/stijl. Pas het daar aan, niet hier. */",
+    faces,
+    `:root{${values(colours, "light")}${values(fixed)}${families}}`,
+    `@media (prefers-color-scheme:dark){:root{${values(other, "dark")}}}`,
+    squeeze(readFileSync(join(root, "tools/stijl/kit.css"), "utf8")),
+    squeeze(readFileSync(join(root, "tools/stijl/site.css"), "utf8")),
+  ].join("\n") + "\n";
+  const file = "assets/stijl/stijl.css";
+  remember(file);
+  mkdirSync(join(root, "assets/stijl"), { recursive: true });
+  if (before.get(file) !== css) writeFileSync(join(root, file), css);
+}
+
+// 2. Wat op elke vaste pagina hetzelfde is, staat één keer in places/vast en komt hier tussen <!-- vast:... --> en
+//    <!-- /vast:... -->. De pagina's uit PHP lezen dezelfde bestanden zelf (places/html.php).
+{
+  const part = (name) => readFileSync(join(root, `places/vast/${name}.html`), "utf8").trim();
+  const wordmark = part("woordmerk");
+  const make = {
+    kop: (button) => part("kop").replace("{{woordmerk}}", wordmark).replace("{{knop}}", button),
+    voet: (extra) => part("voet").replace(/\n\s*{{extra}}/, extra ? `\n      ${extra}` : ""),
+    iconen: (names) => `<svg hidden aria-hidden="true">${names.split(/\s+/).map((name) => {
+      const icon = readFileSync(join(root, `tools/stijl/iconen/${name}.svg`), "utf8");
+      return `<symbol id="i-${name}" viewBox="0 0 24 24">${icon.match(/<svg[^>]*>([\s\S]*)<\/svg>/)[1].replace(/\s+/g, " ").replace(/ ?\/>/g, "/>").trim()}</symbol>`;
+    }).join("")}</svg>`,
+  };
+  for (const page of pages) {
+    const path = join(root, page);
+    if (!existsSync(path)) continue;
+    const text = readFileSync(path, "utf8");
+    const filled = text.replace(/(<!-- vast:(\w+) ?(.*?) -->)[\s\S]*?(<!-- \/vast:\2 -->)/g, (all, open, name, what, close) => `${open}\n${make[name](what.trim())}\n${close}`);
+    if (filled !== text) write(page, filled);
+  }
+}
+
+// 3. Tailwind voor de losse pagina's die nog niet zijn overgezet.
 remember("assets/css/tailwind.css");
 execFileSync(
   join(here, "node_modules/.bin/tailwindcss"),
@@ -58,7 +107,7 @@ execFileSync(
   { cwd: here, stdio: ["ignore", "ignore", "inherit"] },
 );
 
-// 2. QR-code op de homepage voor wie op een computer kijkt: hij opent /download op de telefoon.
+// 4. QR-code op de homepage voor wie op een computer kijkt: hij opent /download op de telefoon.
 //    Gemaakt met dezelfde bibliotheek als de deelpagina's, als één pad zonder afronding.
 {
   const sandbox = {};
@@ -81,14 +130,14 @@ execFileSync(
   const size = n + quiet * 2;
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges">` +
-    `<rect width="${size}" height="${size}" fill="#fff"/><path fill="#0C1819" d="${d}"/></svg>\n`;
+    `<rect width="${size}" height="${size}" fill="#fff"/><path fill="#1F1813" d="${d}"/></svg>\n`;
   const file = "assets/home/qr-download.svg";
   const path = join(root, file);
   if (!existsSync(path) || readFileSync(path, "utf8") !== svg) write(file, svg);
   else remember(file);
 }
 
-// 3. Versienummers: eerst wat scripts zelf laden, dan de scripts en de CSS (die de pagina's laden).
+// 5. Versienummers: eerst wat scripts zelf laden, dan de scripts en de CSS (die de pagina's laden).
 function stamp(file, assets) {
   const path = join(root, file);
   if (!existsSync(path)) return;
@@ -103,13 +152,8 @@ function stamp(file, assets) {
   if (text !== readFileSync(path, "utf8")) write(file, text);
 }
 
-// De homepage laadt modules die elkaar laden. Van binnen naar buiten dus, en overal hetzelfde nummer:
-// met twee nummers voor één bestand zou de browser het twee keer laden, en dan twee keer apart bijhouden.
-{
-  const street = ["assets/street/street.js", "assets/street/street.json"];
-  const modules = ["town", "neighbours", "stops", "gossip", "region", "day", "small", "scenes", "home"].map((name) => `assets/home/${name}.js`);
-  for (const module of modules) stamp(module, [...street, ...modules, "assets/home/data/week.json", "assets/places/plekken.json"]);
-}
+stamp("assets/home/home.js", ["assets/places/plekken.json"]);
+stamp("assets/home/home.css", ["assets/home/img/nederland.webp"]);
 for (const script of ["signup", "links"]) {
   stamp(`assets/weekoverzicht/${script}.js`, ["assets/weekoverzicht/api.js"]);
 }
@@ -122,7 +166,7 @@ for (const page of [...pages, ...templates]) {
     "assets/css/tailwind.css",
     "assets/home/home.css",
     "assets/home/home.js",
-    "assets/street/street.json",
+    "assets/stijl/stijl.css",
     "assets/places/kit.css",
     "assets/places/places.css",
     "assets/places/places.js",
@@ -149,7 +193,7 @@ for (const page of [...pages, ...templates]) {
   if (stamped !== text) write(file, stamped);
 }
 
-// 4. Verwijzingen controleren: elk lokaal bestand waar een pagina naar wijst, moet bestaan.
+// 6. Verwijzingen controleren: elk lokaal bestand waar een pagina naar wijst, moet bestaan.
 const routes = {
   "/": "index.html",
   "/in-de-buurt": "in-de-buurt.php",
@@ -181,7 +225,7 @@ for (const page of [...pages, ...templates]) {
   }
 }
 
-// 5. Geen CDN's of Google Fonts meer in de pagina's.
+// 7. Geen CDN's of Google Fonts meer in de pagina's.
 for (const page of [...pages, ...templates]) {
   const path = join(root, page);
   if (!existsSync(path)) continue;
