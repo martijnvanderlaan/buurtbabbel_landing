@@ -253,7 +253,8 @@ export async function checkPages({ browser, base, openTab, wants, fail, safari =
         await PAGES[path](page, need);
       }
     } catch (error) {
-      said.push(String(error).split("\n").slice(0, 2).join(" "));
+      // Bij een wachttijd die voorbij is, staat op de derde regel waarop hij wachtte.
+      said.push(String(error).split("\n").slice(0, 3).map((line) => line.trim()).join(" "));
     }
     for (const text of [...new Set(said), ...errors.map((error) => `console: ${error}`)]) fail(`${special ? screen : `${width}x${height}${colorScheme === "dark" ? " donker" : ""}`} ${path}: ${text}`);
     await context.close();

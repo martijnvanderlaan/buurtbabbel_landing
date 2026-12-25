@@ -62,7 +62,7 @@ bb_places_headers(true, BB_PLACE_FRESH, false, bb_vast('begin'));
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/stijl/stijl.css?v=e4ddf6bb59">
+<link rel="stylesheet" href="/assets/stijl/stijl.css?v=87400d0a00">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"BuurtBabbel","item":"https://buurtbabbel.app/"},{"@type":"ListItem","position":2,"name":"Over BuurtBabbel","item":"https://buurtbabbel.app/over"}]}</script>
 <script type="application/json" id="bb-data">{"page":"over","posthogKey":"phc_t4n24ihnpAisjjniwUQ6CgUPYaKo7XC8wq4tEny8yikF"}</script>
 <script>document.documentElement.dataset.os = /android/i.test(navigator.userAgent) ? "android" : /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) ? "ios" : "desktop";
@@ -100,7 +100,7 @@ Promise.race([photo.decode(), new Promise((done) => setTimeout(done, 1200))]).ca
 })();</script>
 <!-- /vast:hoofd -->
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"AboutPage","url":"https://buurtbabbel.app/over","name":"Over BuurtBabbel","inLanguage":"nl","mainEntity":{"@type":"Organization","@id":"https://buurtbabbel.app/#org","name":"BuurtBabbel","legalName":"Thinkaholic","url":"https://buurtbabbel.app/","logo":"https://buurtbabbel.app/app-icon.png","email":"contact@buurtbabbel.app","iso6523Code":"0106:65338340","address":{"@type":"PostalAddress","streetAddress":"Coolsingel 104","postalCode":"3011 AG","addressLocality":"Rotterdam","addressCountry":"NL"},"founder":{"@type":"Person","name":"Martijn van der Laan"},"sameAs":["https://apps.apple.com/nl/app/id6785822711","https://play.google.com/store/apps/details?id=app.buurtbabbel.buurtbabbel"]}}</script>
-<link rel="stylesheet" href="/assets/site/site.css?v=c6e1df2a48">
+<link rel="stylesheet" href="/assets/site/site.css?v=6206e9aa50">
 <link rel="stylesheet" href="/assets/over/over.css?v=f40360e303">
 <script type="module" src="/assets/over/over.js?v=84bbed8e4d"></script>
 <script src="/assets/places/places.js?v=95fe7611fa" defer></script>
@@ -224,7 +224,7 @@ Promise.race([photo.decode(), new Promise((done) => setTimeout(done, 1200))]).ca
     <h2 class="bb-section" id="werkwijze-titel">Zo werkt het</h2>
     <ol class="road" data-rise>
       <li><h3 class="bb-heading">We lezen openbare sites</h3><p>Bij een agenda of een nieuwssite kijken we een paar keer per dag of er iets nieuws staat.</p></li>
-      <li><h3 class="bb-heading">AI vat het samen</h3><p>Die haalt de dag, de tijd en de plek eruit en schrijft een paar regels. Dat gaat soms mis. Daarom staat de link naar de site er altijd bij.</p></li>
+      <li><h3 class="bb-heading">We houden het kort</h3><p>We halen de dag, de tijd en de plek eruit, met een paar regels tekst. Voor een deel doet AI dat, en dat gaat soms mis. Daarom staat de link naar de site er altijd bij.</p></li>
       <li><h3 class="bb-heading">Jij kiest je buurt</h3><p>In de app bepaal je hoe ver je kijkt, van 1 tot 20 kilometer. Op deze site zie je het per stad, dorp en wijk.</p></li>
     </ol>
     <p class="road-more">Precies weten welke gegevens we gebruiken? Dat staat bij <a class="bb-link" href="/bronnen">bronnen</a>. Hoe vaak we een site bezoeken, lees je bij <a class="bb-link" href="/crawler">onze crawler</a>.</p>

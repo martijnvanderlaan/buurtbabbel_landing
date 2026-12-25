@@ -8,6 +8,8 @@
 
 /* ---------- Bovenaan: wat je eraan hebt, één knop, en de app ---------- */
 .hero { padding-top: 1.25rem; }
+/* Vanaf 360 px mag deze kop iets kleiner dan de andere: zo past "Weet op tijd wat er" daar op één regel. */
+@media (min-width: 22.5rem) { .hero .bb-hero { font-size: clamp(2.375rem, 1.45rem + 4.1vw, 4.75rem); } }
 .hero .bb-lead { margin-top: .875rem; }
 .hero .get { margin-top: 1.375rem; }
 /* De telefoon is een plaatje dat je kunt aanraken: wat erin staat schaalt mee met zijn breedte (--s), niet met de letters eromheen.
