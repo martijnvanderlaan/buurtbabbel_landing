@@ -286,7 +286,7 @@ BB_API_BASE=http://127.0.0.1:8101 php -S 127.0.0.1:8123 -t . tools/site/router.p
 # open http://127.0.0.1:8123/, /schiedam of /e/<code>
 ```
 
-`BB_NOW="2027-03-05 17:30"` zet op die server de klok van de buurtpagina's, om te zien wat er op een ander moment staat. De controles:
+`BB_NOW="2027-03-05 17:30"` zet op die server de klok van de buurtpagina's, om te zien wat er op een ander moment staat. Zet er voor de controles `PHP_CLI_SERVER_WORKERS=4` voor: met één proces wacht elk bestand op de pagina die ervoor komt, en die kan de eerste keer tien seconden duren. De controles:
 
 | Wat | Hoe |
 |---|---|

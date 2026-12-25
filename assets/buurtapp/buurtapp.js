@@ -72,7 +72,8 @@ function write() {
   const { kop, regels, code: url } = note(now);
   put(parts.kop, kop);
   for (const [name, value] of regels) if (name !== "groet") put(parts[name], value);
-  if (url !== drawn) draw(url).catch(() => {});
+  // Kwam het script niet binnen, dan proberen we het bij de volgende letter nog eens.
+  if (url !== drawn) draw(url).catch(() => { if (drawn === url) drawn = null; });
   const old = new Map([...list.children].map((line) => [line.textContent, line]));
   list.replaceChildren(...rules(now).map((rule) => {
     const line = old.get(rule) ?? Object.assign(document.createElement("li"), { textContent: rule });
