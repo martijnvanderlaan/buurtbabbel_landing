@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 const BB_SITE = 'https://buurtbabbel.app';
 // Het voorbeeld bij een gedeelde link van een pagina zonder eigen kaart: tools/site/deelbeelden.mjs maakt het.
-const BB_SHARE_IMAGE = BB_SITE . '/og-image.jpg?v=1';
+const BB_SHARE_IMAGE = BB_SITE . '/og-image.jpg?v=2';
 const BB_SHARE_IMAGE_ALT = 'Weet op tijd wat er speelt in je buurt. Ernaast een telefoon met het scherm Vandaag van BuurtBabbel.';
 const BB_OPEN_HOST = 'open.buurtbabbel.app';
 const BB_APP_STORE_ID = '6785822711';
