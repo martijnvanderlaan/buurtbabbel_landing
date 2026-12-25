@@ -78,7 +78,9 @@ RewriteRule ^([^/]+?)/?$ $1.html [L]
 # van één, twee of drie delen dat geen bestand of map is, gaat naar plaats.php; de lijst in places/ beslist
 # of het bestaat.
 RewriteRule ^in-de-buurt/?$ in-de-buurt.php [L]
-RewriteRule ^activiteiten/?$ activiteiten.php [L]
+RewriteRule ^(activiteiten|afvalkalender)/?$ $1.php [L]
+# Je ophaaldagen als bestand voor je agenda.
+RewriteRule ^afvalkalender\.ics$ afvalkalender-ics.php [L]
 RewriteRule ^sitemap\.xml$ sitemap.php [L]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
