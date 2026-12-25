@@ -296,6 +296,7 @@ BB_API_BASE=http://127.0.0.1:8101 php -S 127.0.0.1:8123 -t . tools/site/router.p
 | Elk soort adres op een echte Apache: omleidingen, dichte mappen, headers, `www.` en `open.` | `tools/site/apache.sh 8124` en `BASE_URL=http://127.0.0.1:8124 node tools/site/qa-routes.mjs` |
 | Hetzelfde op de site zelf, na het live zetten | `BASE_URL=https://buurtbabbel.app node tools/site/qa-routes.mjs` |
 | Toegankelijkheid (axe, WCAG 2.2 AA) en fouten in de console, op elke pagina | `cd tools/site && CHROME_PATH=/usr/bin/google-chrome node qa.mjs`, met daarnaast de server hierboven |
+| De homepage en de grote pagina's in de motor van Safari | `cd tools/site && npx playwright-core install --with-deps webkit`, en dan `ENGINE=webkit node qa.mjs` |
 
 `qa-paginas.mjs` hoort bij `qa.mjs` en loopt de grote pagina's na van 320 pixels tot een computer: past alles, ook met letters op 200%, is elke knop groot genoeg, doet elk onderdeel het, staat alles er zonder JavaScript, en is het stil als iemand geen beweging wil.
 

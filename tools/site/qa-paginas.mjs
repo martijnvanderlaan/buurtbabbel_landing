@@ -223,8 +223,9 @@ const measure = async (touch) => {
   return said;
 };
 
-export async function checkPages({ browser, base, openTab, wants, fail }) {
-  const jobs = Object.keys(PAGES).filter(wants).flatMap((path) => [...SCREENS.map((screen) => [path, screen]), [path, "zonder JavaScript"], [path, "zonder beweging"]]);
+export async function checkPages({ browser, base, openTab, wants, fail, safari = false }) {
+  const screens = safari ? SCREENS.filter(({ width }) => width === 390 || width === 1280) : SCREENS; // een iPhone en een Mac
+  const jobs = Object.keys(PAGES).filter(wants).flatMap((path) => [...screens.map((screen) => [path, screen]), [path, "zonder JavaScript"], [path, "zonder beweging"]]);
   const one = async ([path, screen]) => {
     const special = typeof screen === "string", { width, height, colorScheme } = special ? { width: 390, height: 844, colorScheme: "light" } : screen;
     const touch = width < 1000;
