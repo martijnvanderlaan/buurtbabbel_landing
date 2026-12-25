@@ -21,8 +21,8 @@ const routes = [
   ["/privacy", { body: "Privacy", header: ["permissions-policy", "geolocation=()"] }],
   ["/privacy.html", to("/privacy")],
   ["/bronnen", { body: "Bronnen" }],
-  ["/app", { body: "De app voor je buurt" }],
-  ["/app/", { body: "De app voor je buurt" }],
+  ["/app", { body: "Dit zit erin" }],
+  ["/app/", { body: "Dit zit erin" }],
   ["/app.html", to("/app")],
   ["/vragen", { body: "Is het echt gratis?" }],
   ["/proef/", { body: "flutter_bootstrap.js", header: ["x-robots-tag", "noindex"] }], // de app zelf, om te proberen

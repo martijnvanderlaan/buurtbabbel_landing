@@ -6,7 +6,10 @@ AddType application/wasm .wasm
 </IfModule>
 <IfModule mod_headers.c>
   Header set X-Robots-Tag "noindex"
-  Header set X-Frame-Options "SAMEORIGIN"
+  # Net als in de hoofdmap in een FilesMatch: die gaat voor op een losse regel, en zou anders DENY blijven zeggen.
+  <FilesMatch "\.html$">
+    Header set X-Frame-Options "SAMEORIGIN"
+  </FilesMatch>
   # Deze bestanden hebben geen versienummer. De browser vraagt daarom elke keer of er iets nieuws is.
   Header set Cache-Control "public, max-age=0, must-revalidate"
 </IfModule>
