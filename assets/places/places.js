@@ -141,7 +141,7 @@
         const item = document.createElement("li");
         const link = document.createElement("a");
         const small = document.createElement("span");
-        link.href = `/${path}${form.dataset.anchor ? `#${form.dataset.anchor}` : ""}`;
+        link.href = `/${path}${form.dataset.tail ?? ""}`; // "#nieuws" of "/delen": waar op de pagina van die plek je uitkomt
         link.append(name, " ");
         small.textContent = where;
         link.append(small);

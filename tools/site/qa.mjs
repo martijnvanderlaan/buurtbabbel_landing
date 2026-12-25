@@ -21,7 +21,7 @@ import { pretend, scenes as weekoverzicht } from "./qa-weekoverzicht.mjs";
 const require = createRequire(import.meta.url);
 const axeSource = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 const base = (process.env.BASE_URL || "http://127.0.0.1:8123").replace(/\/$/, "");
-const pages = (process.env.PAGES ?? "/,/app,/activiteiten,/buurtnieuws,/bekendmakingen,/afvalkalender,/vragen,/support,/privacy,/kindveiligheid,/account-verwijderen,/crawler,/bronnen,/agenda,/download").split(",").filter(Boolean);
+const pages = (process.env.PAGES ?? "/,/app,/activiteiten,/buurtnieuws,/bekendmakingen,/afvalkalender,/bezwaar-maken,/wat-betekent,/organisatoren,/buurtapp,/over,/vragen,/support,/privacy,/kindveiligheid,/account-verwijderen,/crawler,/bronnen,/agenda,/download").split(",").filter(Boolean);
 const wants = (path) => !process.env.PAGES || pages.includes(path);
 const views = {
   computer: { viewport: { width: 1280, height: 800 } },

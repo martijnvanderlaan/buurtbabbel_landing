@@ -183,13 +183,5 @@ function bb_waste_ics(array $rules, bool $evening, DateTimeImmutable $now): stri
         }
     }
     $lines[] = 'END:VCALENDAR';
-    // Een regel is hooguit 75 bytes. Wat langer is, gaat verder op de volgende, na een spatie.
-    $fold = static function (string $line): string {
-        for ($out = ''; strlen($line) > 73; $line = substr($line, strlen($part))) {
-            $part = mb_strcut($line, 0, 73);
-            $out .= $part . "\r\n ";
-        }
-        return $out . $line . "\r\n";
-    };
-    return implode('', array_map($fold, $lines));
+    return bb_ics($lines);
 }

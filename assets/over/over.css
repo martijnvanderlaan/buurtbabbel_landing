@@ -1,0 +1,94 @@
+/* /over: vier sites die één lijst worden, de sites per plaats, van wie BuurtBabbel is, en tekst en beeld voor wie erover schrijft.
+ * Wat andere pagina's ook hebben, staat in assets/site/site.css. */
+
+/* ---------- Vier sites, één lijst ---------- */
+/* Samen is het één kaart, op tijd. Los staat elke activiteit op een eigen kaart, met de site erboven. Zonder script is het samen. */
+.gather { width: calc(100% - 2rem); }
+.gather-pick { margin-bottom: .75rem; }
+.gather-card { border-radius: 1.25rem; }
+.gather-day { padding: .6875rem 1rem 0; border-radius: 1.25rem 1.25rem 0 0; background: var(--card); line-height: 1.375rem; }
+.gather ul { display: grid; margin: 0; padding: 0; list-style: none; }
+.gather li { z-index: 1; align-items: center; background: var(--card); }
+.gather li:last-child { border-radius: 0 0 1.25rem 1.25rem; }
+.gather li::before { transition: opacity .2s linear; }
+.gather-site, .gather-from { font-weight: 600; }
+.gather-site { display: none; margin-bottom: .125rem; color: var(--ink); }
+.gather-from { display: inline-block; }
+html:not([data-os]) .gather-pick { display: none; }
+html:not([data-os]) .gather-card, .is-together .gather-card { box-shadow: var(--shadow-floating); }
+[data-os] .gather:not(.is-together) :is(.gather-day, .gather-from) { display: none; }
+[data-os] .gather:not(.is-together) .gather-site { display: block; }
+[data-os] .gather:not(.is-together) ul { gap: .75rem; }
+[data-os] .gather:not(.is-together) li { border-radius: 1.25rem; box-shadow: var(--shadow-floating); }
+[data-os] .gather:not(.is-together) li::before { opacity: 0; }
+[data-os] .gather:not(.is-together) li:nth-child(1) { order: 2; }
+[data-os] .gather:not(.is-together) li:nth-child(2) { order: 4; }
+[data-os] .gather:not(.is-together) li:nth-child(3) { order: 1; }
+[data-os] .gather:not(.is-together) li:nth-child(4) { order: 3; }
+@media (min-width: 48rem) { .gather { width: calc(100% - 3rem); } }
+@media (prefers-reduced-motion: no-preference) {
+  .gather li { transition: border-radius .48s cubic-bezier(.3, 0, .1, 1), box-shadow .3s linear; }
+  .is-together .gather-card { transition: box-shadow .3s linear .3s; }
+}
+
+/* ---------- Welke sites ---------- */
+.sites-pick { margin-top: 1.75rem; }
+.sites { display: grid; margin: 1.75rem 0 0; padding: 0; list-style: none; }
+.sites p { margin: 1.25rem 0 0; }
+.sites-names { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; max-width: 62rem; margin: 0; padding: 0; list-style: none; color: var(--ink); font: 800 clamp(1.25rem, .95rem + 1.3vw, 1.875rem)/1.2 var(--font-display); letter-spacing: -.014em; }
+.sites-names li { max-width: 100%; overflow-wrap: anywhere; }
+html:not([data-os]) .sites-pick { display: none; }
+html:not([data-os]) .sites { gap: 2.5rem; }
+html:not([data-os]) .sites-names { margin-top: .75rem; }
+/* De lijsten liggen op dezelfde plek, dus er verspringt niets als je een andere plaats kiest. */
+[data-os] .sites > li { grid-area: 1 / 1; }
+[data-os] .sites > li:not(.is-now) { visibility: hidden; }
+[data-os] .sites-place { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); }
+@media (min-width: 60rem) { .sites-pick, .sites { margin-top: 2.5rem; } }
+
+/* ---------- Van wie ---------- */
+.us { padding: 1.75rem min(1.5rem, 7vw) 1rem; border-radius: 1.25rem; background: var(--card); }
+.us .bb-wordmark { width: min(100%, 14.5rem); height: auto; }
+.us dl { margin: 1.75rem 0 0; }
+.us dl > div { display: grid; grid-template-columns: 4.25rem minmax(0, 1fr); gap: 0 .75rem; padding: .875rem 0; border-top: 1px solid var(--line); }
+.us dt { color: var(--ink-meta); }
+.us dd { margin: 0; color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+.us dd a { display: inline-block; margin: -.75rem 0; padding: .75rem 0; }
+@media (max-width: 22.99rem) { .us dl > div { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 60rem) { .us { padding: 2.25rem 2rem 1.25rem; } }
+
+/* ---------- Tekst en beeld om over te nemen ---------- */
+.press { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; margin-top: 1.75rem; }
+.press-texts { align-self: start; padding: .5rem min(1.5rem, 7vw); }
+.press-texts [data-piece] { padding: 1.25rem 0 1.5rem; }
+.press-texts [data-piece] + [data-piece] { border-top: 1px solid var(--line); }
+.press-texts p { margin: .75rem 0 0; }
+.press-kind { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; min-height: 2.75rem; }
+/* Twee naast elkaar, en onder elkaar als iemand grote letters heeft. */
+.press-files { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(8.5rem, 34%)), 1fr)); gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.press-files li { position: relative; display: grid; grid-template: 1fr auto / minmax(0, 1fr) auto; align-items: center; overflow: hidden; border-radius: var(--radius-lg); background: var(--card); }
+.press-logo { grid-column: 1 / -1; }
+/* Het beeld neemt de ruimte die de tekst ernaast overlaat. */
+.press-shown { grid-column: 1 / -1; display: grid; place-items: center; align-self: stretch; min-height: 9rem; background: var(--tint); }
+.press-shown .bb-wordmark { width: min(72%, 13rem); height: auto; }
+.press-shown img { width: 4.75rem; height: auto; border-radius: 1.0625rem; }
+/* Van een scherm zie je de bovenkant: genoeg om te weten welk het is. */
+.press-screen { position: relative; overflow: hidden; }
+.press-screen img { position: absolute; top: 1rem; left: 50%; width: min(8rem, 76%); translate: -50% 0; border-radius: .875rem .875rem 0 0; box-shadow: var(--shadow-floating); }
+.press-name { padding: .75rem 0 .75rem 1rem; color: var(--ink); font-weight: 700; line-height: 1.3; }
+.press-get { display: flex; flex-wrap: wrap; justify-content: end; padding-right: .375rem; }
+.press-get a { display: inline-flex; align-items: center; justify-content: center; gap: .375rem; min-width: 2.75rem; min-height: 2.75rem; padding: 0 .625rem; }
+.press-get .bb-icon { width: 1.125rem; height: 1.125rem; }
+/* Is er één bestand, dan is de hele kaart de knop. */
+.press-all::after { content: ""; position: absolute; inset: 0; }
+@media (min-width: 60rem) {
+  .press { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 3.5rem; margin-top: 2.5rem; }
+  .press-texts { padding-inline: 2rem; }
+  .press-files { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem; }
+  .press-files li { grid-column: span 2; }
+  .press-files .press-logo { grid-column: span 4; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .press-shown img { transition: transform .3s cubic-bezier(.05, .7, .1, 1); }
+  @media (hover: hover) { .press-files li:hover img { transform: translateY(-.375rem); } }
+}

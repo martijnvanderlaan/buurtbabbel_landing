@@ -80,8 +80,8 @@ export const PAGES = {
     }
     await part.locator(".turn-pick button").nth(1).click();
     need(await part.locator(".turn-card.is-now .turn-to").isVisible(), "In gewone taal laat de gewone woorden niet zien");
-    await page.locator("[data-road]").first().scrollIntoViewIfNeeded();
-    await page.locator("[data-road].is-in").first().waitFor();
+    await page.locator(".road").first().scrollIntoViewIfNeeded();
+    await page.locator(".road.is-in").first().waitFor();
   },
   "/afvalkalender": async (page, need) => {
     const today = await page.locator("[data-calendar]").getAttribute("data-today");
@@ -107,6 +107,88 @@ export const PAGES = {
     const month = await page.locator("[data-month-name]").innerText();
     await page.locator('[data-step="1"]').click();
     need(await page.locator("[data-month-name]").innerText() !== month, "bladeren naar de volgende maand doet niets");
+  },
+  "/bezwaar-maken": async (page, need) => {
+    await page.clock.setFixedTime(new Date("2027-01-04T10:00:00+01:00"));
+    await page.reload();
+    const last = page.locator("[data-last]"), card = page.locator(".when");
+    await page.fill("#dag", "2026-12-28");
+    need(await last.innerText() === "maandag 8 februari", `zes weken na 28 december is ${await last.innerText()}`);
+    need(await page.locator("[data-ics]").getAttribute("href") === "/bezwaar-maken.ics?tot=2027-02-08&wat=besluit", "in je agenda komt een andere dag");
+    const high = await card.evaluate((node) => node.offsetHeight);
+    await card.locator('[data-kind="aanvraag"]').click();
+    need(await page.locator("[data-undated]").isVisible() && !await page.locator("#dag").isVisible(), "bij een aanvraag staat nog steeds een laatste dag");
+    // Op het smalste scherm staan de twee knoppen onder elkaar, en bij een aanvraag is er maar één.
+    need(page.viewportSize().width < 360 || await card.evaluate((node) => node.offsetHeight) === high, "de kaart wordt hoger of lager als je iets anders kiest");
+    await card.locator('[data-kind="besluit"]').click();
+    await page.fill("#plan", "een dakterras aan de Molenstraat 14");
+    await page.fill("#gemeente", "Utrecht");
+    await page.locator("[data-why] button").first().click();
+    const letter = await page.locator("[data-letter]").innerText();
+    need(letter.includes("een dakterras aan de Molenstraat 14") && letter.includes("Utrecht"), "wat je invult, komt niet in de brief");
+    await page.locator("[data-copy]").click();
+    await page.locator("[data-copy]", { hasText: "Gekopieerd" }).waitFor();
+  },
+  "/wat-betekent": async (page, need) => {
+    const said = page.locator(".mean.is-now");
+    await page.locator('.said[href="#ter-inzage"]').click();
+    need((await said.innerText()).toLowerCase().includes("ter inzage"), "een woord aantikken legt het niet uit");
+    await said.locator(".mean-close").click();
+    await page.locator("[data-modes] button").nth(1).click();
+    await page.fill("#bericht", "Verleende omgevingsvergunning voor het kappen van drie bomen aan de Stationsweg. Verzonden op 28 december 2027. Belanghebbenden kunnen binnen zes weken bezwaar maken.");
+    await page.locator('[data-paste] button[type="submit"]').click();
+    await page.locator("[data-result]").waitFor();
+    need((await said.innerText()).includes("8 februari"), `het geplakte bericht geeft: ${await said.innerText()}`);
+    await page.fill("#zoek", "zienswijze");
+    need((await page.locator("[data-found]").innerText()).trim() !== "", "zoeken naar een woord geeft niets");
+  },
+  "/organisatoren": async (page, need) => {
+    const tile = page.locator("[data-tile]"), before = await tile.getAttribute("class"), code = page.locator("[data-code]");
+    await page.fill("#hoe-heet", "Kledingruil");
+    need(await page.locator("[data-peep] [data-name]").innerText() === "Kledingruil" && await tile.getAttribute("class") !== before, "de naam of het vakje verandert niet mee");
+    await page.locator("[data-copy-code]").click();
+    need(await page.locator("[data-gaps]").isVisible(), "de code kopiëren kan zonder dag");
+    for (const [field, value] of Object.entries({ dag: "2027-06-26", van: "15:00", tot: "22:00", plek: "Speeltuin De Wip", straat: "Molenstraat 14", plaats: "Breda", pagina: "voorbeeld.nl/kledingruil" })) await page.fill(`#${field}`, value);
+    const event = JSON.parse((await code.locator(".line").allTextContents()).slice(1, -1).join("\n"));
+    need(event.name === "Kledingruil" && event.startDate.startsWith("2027-06-26T15:00") && event.location.address.addressLocality === "Breda", `de code klopt niet: ${JSON.stringify(event)}`);
+    await page.locator("[data-on] button").nth(1).click();
+    need((await code.innerText()).includes("EventCancelled"), "afgelast staat niet in de code");
+    await page.locator("[data-copy-code]").click();
+    await page.locator("[data-copy-code]", { hasText: "Gekopieerd" }).waitFor();
+  },
+  "/buurtapp": async (page, need) => {
+    const card = page.locator(".pick"), high = await card.evaluate((node) => node.offsetHeight), wishes = page.locator("#wens option");
+    const apps = new Set();
+    for (let index = 0; index < await wishes.count(); index++) {
+      await page.selectOption("#wens", { index });
+      apps.add(await page.locator("[data-picks] > .is-now .bb-heading").innerText());
+      need(await card.evaluate((node) => node.offsetHeight) === high, `de kaart verspringt bij wens ${index + 1}`);
+    }
+    need(apps.size > 4, `elf wensen geven maar ${apps.size} antwoorden`);
+    const tabs = page.locator("[data-app-tabs] button:visible");
+    if (await tabs.count()) {
+      const table = page.locator(".apps"), first = await table.innerText();
+      await tabs.last().click();
+      need(await table.innerText() !== first, "een andere app kiezen laat dezelfde zien");
+    }
+    await page.fill("#straat", "molenstraat");
+    need((await page.inputValue("#groep")).includes("Molenstraat"), "de straat komt niet in de naam van de groep");
+    await page.fill("#link", "https://buurtbabbel.app/buurtapp");
+    await page.locator("#wie").focus();
+    need(await page.locator(".slip-qr svg").count() === 0, "een link die geen groep is, wordt een QR-code");
+    await page.fill("#link", "https://chat.whatsapp.com/FbX3kPq9ZrT2LmN8vYwC1a");
+    await page.locator(".slip-qr svg").first().waitFor();
+    await page.locator('[data-take="note"]').click();
+    await page.locator('[data-take="note"]', { hasText: "Gekopieerd" }).waitFor();
+    await page.locator('[data-sheets] button[value="rules"]').click();
+    await page.locator("[data-rules]").waitFor();
+  },
+  // De kaart met vier sites hangt af van de backend. Die loopt qa-places.mjs na, met een nagemaakte.
+  "/over": async (page) => {
+    for (const button of await page.locator("[data-copy-text]").all()) {
+      await button.click();
+      await button.filter({ hasText: "Gekopieerd" }).waitFor();
+    }
   },
   "/support": async () => {},
 };

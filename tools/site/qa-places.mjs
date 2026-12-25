@@ -63,7 +63,7 @@ export async function checkPlaces({ browser, views, openTab, audit, fail }) {
     await goodAnswers({ base: afternoon, backend, check });
 
     // Elke soort pagina, licht en donker, op computer en telefoon. Alles wat openklapt staat open.
-    const pages = ["/schiedam", "/rotterdam", "/rotterdam/middelland", "/haarlemmermeer/hoofddorp", "/dongen", "/texel", "/in-de-buurt", "/in-de-buurt?q=bergen", "/anderen", "/rotterdam/middelland/delen", "/schiedam/poster", "/roerdalen/poster?formaat=a5&inkt=zuinig", `/e/${CODE}`, `/n/${"B".repeat(22)}`];
+    const pages = ["/schiedam", "/rotterdam", "/rotterdam/middelland", "/haarlemmermeer/hoofddorp", "/dongen", "/texel", "/in-de-buurt", "/in-de-buurt?q=bergen", "/anderen", "/rotterdam/middelland/delen", "/schiedam/poster", "/over", "/roerdalen/poster?formaat=a5&inkt=zuinig", `/e/${CODE}`, `/n/${"B".repeat(22)}`];
     const looks = Object.entries(views).flatMap(([name, options]) => ["light", "dark"].map((colorScheme) => [name, { ...options, colorScheme, reducedMotion: "reduce" }]));
     const lookAt = (base, paths) => Promise.all(looks.map(async ([name, options]) => {
       const context = await browser.newContext(options);
@@ -72,7 +72,7 @@ export async function checkPlaces({ browser, views, openTab, audit, fail }) {
     }));
     await lookAt(afternoon, pages);
 
-    for (const part of [searching, nearby, withoutScript, inTheApp, sharing, poster, measuring, mail]) {
+    for (const part of [searching, nearby, withoutScript, inTheApp, sharing, poster, ourSites, measuring, mail]) {
       await part({ browser, base: afternoon, check }).catch((error) => fail(`buurtpagina's, ${part.name}: ${String(error).split("\n")[0]}`));
     }
 
@@ -356,6 +356,22 @@ async function poster({ browser, base, check }) {
 }
 
 /** Meten doet de site alleen op buurtbabbel.app zelf. Daarom doet de testserver zich hier zo voor. */
+/** /over: vier activiteiten van vier sites op één dag, los en samen, en welke sites we lezen. */
+async function ourSites({ browser, base, check }) {
+  await visit(browser, { viewport: { width: 390, height: 844 }, reducedMotion: "reduce" }, async (page) => {
+    await page.goto(`${base}/over`);
+    const card = page.locator("[data-gather]"), view = page.locator(".lead .view"), high = () => view.evaluate((node) => node.offsetHeight);
+    const from = await card.locator(".gather-site").allTextContents(), times = await card.locator("time").allTextContents(), apart = await high();
+    check(`de vier komen van ${from}`, from.length === 4 && new Set(from).size === 4);
+    check(`samen staan ze niet op tijd: ${times}`, times.join() === [...times].sort().join());
+    await card.getByRole("button", { name: "Eén lijst" }).click();
+    check("samen staat de dag er niet boven", await card.locator(".gather-day").isVisible() && !await card.locator(".gather-site").first().isVisible());
+    check(`de foto wordt ${await high()} hoog in plaats van ${apart}`, Math.abs(await high() - apart) <= 1);
+    const names = await page.locator("[data-sites] .is-now .sites-names li").allTextContents();
+    check(`Schiedam leest maar ${names.length} sites`, names.length > 10 && names.includes("streekbode.example"));
+  });
+}
+
 async function measuring({ browser, base, check }) {
   await visit(browser, {}, async (page) => {
     const events = [];
@@ -368,14 +384,14 @@ async function measuring({ browser, base, check }) {
       events.push(route.request().postDataJSON());
       return route.fulfill({ status: 200, body: "" });
     });
-    await page.route(/agenda\.example/, (route) => route.fulfill({ status: 200, body: "de organisator" }));
+    await page.route(/molen\.example/, (route) => route.fulfill({ status: 200, body: "de organisator" }));
     await page.goto(`${LIVE}/schiedam?via=poster&geheim=1#nieuws`);
     await page.locator("[data-row=vandaag]").first().click();
-    await page.waitForURL(/agenda\.example/);
+    await page.waitForURL(/molen\.example/);
 
     const [view, row] = events.map((one) => ({ name: one.event, ...one.properties }));
     check("een bezoek telt met plek en kanaal", view?.name === "$pageview" && view.place === "schiedam" && view.place_kind === "gemeente" && view.via === "poster");
-    check("een regel telt met zijn blok en de site", row?.name === "place_row_opened" && row.block === "vandaag" && row.target_host === "agenda.example");
+    check("een regel telt met zijn blok en de site", row?.name === "place_row_opened" && row.block === "vandaag" && row.target_host === "molen.example");
     check("van het adres gaat alleen het pad mee", events.length === 2 && !JSON.stringify(events).includes("geheim"));
     check("er blijft niets op het toestel staan", (await page.context().cookies()).length === 0);
   });

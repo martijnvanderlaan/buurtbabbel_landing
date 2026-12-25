@@ -1,9 +1,9 @@
 // /buurtnieuws: een lang artikel wordt een kort bericht (assets/site/omzet.js), en uit een rij nieuws komt alleen naar boven wat je
 // meteen moet weten. Zoeken op plek doet places.js: wie een plek kiest, komt uit bij het nieuws van daar.
 
-import { $, $$, calm, whenSeen } from "/assets/site/site.js?v=176c1af1eb";
-import "/assets/site/omzet.js?v=df31b2efbf";
-import "/assets/site/toestel.js?v=ce7eea2dbe";
+import { $, $$, calm, whenSeen } from "/assets/site/site.js?v=6134dcc7f6";
+import "/assets/site/omzet.js?v=64fa74a422";
+import "/assets/site/toestel.js?v=1abe95b366";
 
 // In de pagina staat hoe het eindigt: de meldingen los bovenaan, de rest in één lijst. Dit speelt af hoe het zover komt: eerst
 // staan de vijf berichten op volgorde onder elkaar, dan komen die twee los en schuiven ze eruit.

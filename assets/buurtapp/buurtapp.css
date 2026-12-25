@@ -1,0 +1,93 @@
+/* /buurtapp: kiezen wat je wilt, de apps naast elkaar, en het briefje en de regels voor je eigen groep. Wat andere pagina's ook
+ * hebben, staat in assets/site/site.css. html[data-os] zegt dat er een script is: dat staat er al voor de pagina te zien is. */
+
+/* ---------- Kies wat je wilt ---------- */
+.pick { gap: 1.375rem; width: calc(100% - min(2rem, 10vw)); max-width: 27rem; }
+.pick p { margin: 0; }
+html:not([data-os]) .pick-ask { display: none; }
+.picks { display: grid; gap: 2rem; margin: 0; padding: 0; list-style: none; }
+.picks > li { display: grid; grid-template: "beeld naam" auto "woorden woorden" 1fr "knop knop" auto / auto minmax(0, 1fr); align-items: center; gap: 0 1rem; }
+.picks .pick-wish { grid-column: 1 / -1; margin-bottom: .5rem; }
+.picks .bb-thumb { grid-area: beeld; }
+.picks .bb-thumb > .bb-icon { width: 1.75rem; height: 1.75rem; }
+.picks .bb-heading { grid-area: naam; font-size: 1.4375rem; }
+.picks p:not(.bb-heading, .pick-wish) { grid-area: woorden; align-self: start; margin-top: .875rem; }
+.picks .bb-button { grid-area: knop; margin-top: 1.125rem; overflow-wrap: anywhere; }
+html:not([data-os]) .picks > li { grid-template: "wens wens" auto "beeld naam" auto "woorden woorden" 1fr "knop knop" auto / auto minmax(0, 1fr); }
+html:not([data-os]) .picks .pick-wish { grid-area: wens; }
+/* Alle antwoorden liggen op dezelfde plek: zo blijft de kaart even hoog en de knop waar hij was. */
+[data-os] .picks > li { grid-area: 1 / 1; }
+[data-os] .picks > li:not(.is-now) { visibility: hidden; }
+[data-os] .pick-wish { display: none; }
+@media (min-width: 48rem) { .pick { width: calc(100% - 3rem); padding: 1.5rem; } }
+
+/* ---------- De apps naast elkaar ---------- */
+@media (min-width: 48rem) {
+  .apps-tabs { display: none; }
+  .apps :is(th, td):first-child { width: 17%; }
+  .apps :is(th, td):last-child { width: 14%; }
+  .apps :is(th, td):not(:first-child, :last-child) { padding-right: .75rem; }
+}
+.apps-tabs { margin-top: 1.75rem; }
+html:not([data-os]) .apps-tabs { display: none; }
+@media (max-width: 47.99rem) {
+  .apps-tabs + .apps { margin-top: 1rem; }
+  .apps tr { padding: 1.375rem 1.25rem; }
+  .apps tbody th { font-size: min(1.625rem, 11vw); line-height: 1.15; letter-spacing: -.019em; }
+  .apps td { margin-top: 1.125rem; color: var(--ink); font-weight: 600; }
+  .apps td::before { content: attr(data-label); display: block; margin-bottom: .125rem; color: var(--ink-meta); font-size: .9375rem; font-weight: 500; }
+  /* De rijen liggen op elkaar, en elke vraag blijft op zijn plek. */
+  [data-os] .apps tbody { display: grid; }
+  [data-os] .apps tr { grid-area: 1 / 1; display: grid; grid-template-rows: subgrid; border: 0; }
+  @supports (grid-template-rows: subgrid) { [data-os] .apps tbody { grid-template-rows: repeat(5, auto); } [data-os] .apps tr { grid-area: 1 / 1 / 6 / 2; } }
+  [data-os] .apps tr:not(.is-now) { visibility: hidden; }
+}
+
+/* ---------- Het briefje en de regels ---------- */
+.names { margin-top: .75rem; }
+.sheets { margin-bottom: 1.25rem; }
+.stacked { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; }
+.stacked > * { min-width: 0; }
+.rules-title { margin-bottom: 1rem; }
+[data-os] .stacked > * { grid-area: 1 / 1; }
+[data-os] .stacked > :not(.is-now) { visibility: hidden; }
+[data-os] .rules-title { display: none; }
+.slip { padding: 2rem min(1.5rem, 7vw); }
+.slip p { margin: 0; }
+.slip .bb-heading { font-size: 1.875rem; text-wrap: balance; }
+.slip-words { display: grid; gap: .875rem; margin-top: 1.125rem; }
+.slip-end { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0 1.5rem; margin-top: .875rem; }
+.slip-end > p { flex: 1; min-width: 7rem; }
+.slip-code { display: grid; grid-template-rows: 0fr; }
+.slip-code.is-on { grid-template-rows: 1fr; }
+.slip-code > div { min-height: 0; overflow: hidden; }
+/* Een QR-code is ook in het donker zwart op wit, met een witte rand: anders ziet een camera hem niet. */
+.slip-qr { margin-top: .5rem; padding: .625rem; border-radius: var(--radius-sm); background: #fff; }
+.slip-qr svg { display: block; width: 7.5rem; height: auto; }
+.slip-twin { display: none; }
+.rules { display: grid; gap: .75rem; margin: 0; list-style: none; }
+.rules li { position: relative; padding-left: 1.25rem; border-radius: .25rem; }
+.rules li::before { content: ""; position: absolute; top: .625em; left: .125rem; width: .375rem; height: .375rem; border-radius: 50%; background: var(--ink-meta); }
+@media (min-width: 60rem) { .slip { padding: 2.25rem 2.5rem; } .slip-qr svg { width: 8.5rem; } }
+@media (prefers-reduced-motion: no-preference) {
+  .slip-code { transition: grid-template-rows .3s cubic-bezier(.05, .7, .1, 1); }
+  .slip-qr svg { transition: clip-path .48s cubic-bezier(.3, 0, .1, 1) .15s; clip-path: inset(0 0 100% 0); }
+  .is-on .slip-qr svg { clip-path: inset(0); }
+}
+
+/* ---------- Op papier: twee briefjes op een vel, om los te knippen ---------- */
+@media print {
+  .prints-slip { color-scheme: light; }
+  .prints-slip :is(body, .bb) { background: none; }
+  .prints-slip body > :not(main), .prints-slip main > :not(#beginnen), .prints-slip #beginnen .wrap > :not(.write), .prints-slip .write > .form, .prints-slip .sheets, .prints-slip [data-sheet="rules"], .prints-slip [data-sheet="note"] > :not(.slip) { display: none !important; }
+  .prints-slip :is(main, #beginnen, #beginnen > .wrap, .write, .write-out, .stacked, [data-sheet="note"]) { display: block; position: static; width: auto; max-width: none; margin: 0; padding: 0; }
+  .prints-slip .slip { display: flex; flex-direction: column; box-sizing: border-box; height: 148mm; padding: 14mm 20mm 12mm; border-radius: 0; background: none; box-shadow: none; font-size: 14pt; line-height: 1.5; break-inside: avoid; }
+  .prints-slip .slip-twin { border-top: .3mm dashed var(--control); }
+  .prints-slip .slip .bb-heading { font-size: 28pt; }
+  .prints-slip .slip-end { flex: 1; }
+  .prints-slip .slip-qr { padding: 0; }
+  .prints-slip .slip-qr svg { width: 38mm; clip-path: none; }
+  .prints-slip .slip :is(p, span) { background: none !important; }
+  /* Wat je niet hebt ingevuld, schrijf je er met de pen bij. */
+  .prints-slip .slip mark { border-bottom: .3mm dotted var(--ink-meta); border-radius: 0; background: none; color: transparent; }
+}

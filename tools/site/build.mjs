@@ -30,6 +30,11 @@ const pages = [
   "bekendmakingen.html",
   "buurtnieuws.html",
   "afvalkalender.php",
+  "bezwaar-maken.html",
+  "wat-betekent.html",
+  "organisatoren.html",
+  "buurtapp.html",
+  "over.php",
   "vragen.html",
   "account-verwijderen.html",
   "agenda.html",
@@ -155,9 +160,9 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     rondleiding: (lines) => `<ul class="tour-list">${lines.split("\n").map((line) => line.split("|").map((part) => part.trim())).map(([id, screen, name]) => `
       <li><a href="#${id}"><span class="tour-shot"><picture><source srcset="/assets/app/scherm/${screen}-donker-240.webp" media="(prefers-color-scheme: dark)"><img src="/assets/app/scherm/${screen}-240.webp" width="240" height="522" alt="" decoding="async"></picture></span>${name}</a></li>`).join("")}
     </ul>`,
-    // Zoeken op stad, dorp, wijk of postcode (assets/places/places.js). Zonder script zoekt /in-de-buurt. Met een anker komt wie
-    // een plek kiest, uit bij dat deel van de buurtpagina.
-    zoek: (anchor) => `<form class="search" action="/in-de-buurt" role="search" data-place-search${anchor ? ` data-anchor="${anchor}"` : ""}>
+    // Zoeken op stad, dorp, wijk of postcode (assets/places/places.js). Zonder script zoekt /in-de-buurt. [tail] zegt waar bij die
+    // plek je uitkomt: "#nieuws" is een deel van de buurtpagina, "/delen" de pagina met de poster.
+    zoek: (tail) => `<form class="search" action="/in-de-buurt" role="search" data-place-search${tail ? ` data-tail="${tail}"` : ""}>
         <label for="q">Stad, dorp, wijk of postcode</label>
         <div class="bb-field"><svg class="bb-icon" aria-hidden="true"><use href="#i-search"/></svg>
           <input id="q" name="q" type="search" maxlength="60" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" required>
@@ -302,7 +307,7 @@ const assets = (...ends) => readdirSync(join(root, "assets"), { recursive: true 
 const scripts = assets(".js").filter((name) => !name.endsWith(".min.js"));
 const files = assets(".json", ".webp", ".avif", ".jpg", ".mp4", ".svg");
 // Een script dat een ander script laadt, komt na dat andere: zijn eigen nummer hangt ervan af.
-const basis = ["assets/site/site.js", "assets/weekoverzicht/api.js"], shared = ["assets/site/toestel.js", "assets/site/proef.js", "assets/site/plek.js", "assets/site/omzet.js"];
+const basis = ["assets/site/site.js", "assets/site/termijn.js", "assets/weekoverzicht/api.js"], shared = ["toestel", "proef", "plek", "omzet", "zoek", "lees", "evenement", "vel", "briefje"].map((name) => `assets/site/${name}.js`);
 for (const script of basis) stamp(script, files);
 for (const script of shared) stamp(script, [...basis, ...files]);
 for (const script of scripts) stamp(script, [...basis, ...shared, ...files]);
@@ -324,8 +329,10 @@ const routes = {
   "/": "index.html",
   "/in-de-buurt": "in-de-buurt.php",
   "/activiteiten": "activiteiten.php",
+  "/over": "over.php",
   "/afvalkalender": "afvalkalender.php",
   "/afvalkalender.ics": "afvalkalender-ics.php",
+  "/bezwaar-maken.ics": "bezwaar-maken-ics.php",
   "/download": "download/index.html",
   "/weekoverzicht/bevestigen": "weekoverzicht-bevestigen.html",
   "/weekoverzicht/instellingen": "weekoverzicht-instellingen.html",

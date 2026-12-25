@@ -1,0 +1,80 @@
+/* /bezwaar-maken: uitrekenen tot wanneer het kan, wat je kunt doen, en de brief die meeschrijft. Wat andere pagina's ook hebben,
+ * staat in assets/site/site.css. */
+
+/* ---------- Tot wanneer ---------- */
+/* Op een telefoon komt het rekenen vóór de drie feiten. */
+@media (min-width: 60rem) {
+  .lead-parts { grid-template: "woorden beeld" 1fr "feiten beeld" 1fr / minmax(0, 1fr) minmax(0, 1fr); gap: 2rem 3.5rem; }
+  .lead-parts > .lead-words { grid-area: woorden; align-self: end; }
+  .lead-parts > .facts { grid-area: feiten; align-self: start; margin: 0; }
+  .lead-parts > .view { grid-area: beeld; }
+}
+.when { display: grid; gap: 1.25rem; width: calc(100% - min(2rem, 10vw)); max-width: 27rem; }
+.when p { margin: 0; }
+/* De twee kanten van de kaart liggen op dezelfde plek: zo blijft hij even hoog. */
+.when-stack { display: grid; grid-template-columns: minmax(0, 1fr); }
+.when-stack > * { grid-area: 1 / 1; }
+.when-stack > [hidden] { display: block !important; visibility: hidden; }
+.when-stack .bb-heading + p { margin-top: .625rem; }
+.when-answer { margin-top: 1.25rem; }
+.when-answer .bb-meta { font-size: .9375rem; }
+.when-answer [data-left] { min-height: 2.8em; }
+/* Zes weken. Wat er nog van over is, is teal; de speld staat op de laatste dag. */
+.when-weeks { --gap: .1875rem; --week: calc((100% + var(--gap)) / 6); position: relative; height: .5rem; margin: 1.875rem .5625rem .75rem 0; }
+.when-weeks::before, .when-weeks::after { content: ""; position: absolute; inset: 0; background: var(--brand-signal); clip-path: inset(0 0 0 calc(var(--gone, 0) * 100%) round 99px); mask: repeating-linear-gradient(90deg, #000 0 calc(var(--week) - var(--gap)), transparent 0 var(--week)); }
+.when-weeks::before { background: var(--line); clip-path: inset(0 round 99px); }
+.when-weeks svg { position: absolute; right: -.5625rem; bottom: .6875rem; width: 1.125rem; height: auto; overflow: visible; fill: var(--brand-signal); transform-origin: 50% 100%; }
+.is-over .when-weeks svg { fill: var(--control); }
+@media (min-width: 48rem) { .when { width: calc(100% - 3rem); padding: 1.5rem; } }
+/* Zonder script blijft de regel over: 6 weken. */
+@media (scripting: none) { .when > fieldset, .when [data-dated] > :not(.when-answer) { display: none; } .when-answer { margin: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .when-weeks::after { transition: clip-path .48s cubic-bezier(.05, .7, .1, 1); }
+  .is-new [data-last] { animation: when-in .3s linear both; }
+  .is-new .when-weeks svg { animation: when-land .48s linear both; }
+  @keyframes when-in { from { opacity: 0; } }
+  @keyframes when-land {
+    0% { opacity: 0; transform: translateY(-1.25rem); animation-timing-function: cubic-bezier(.55, 0, .85, .6); }
+    55% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(.2, 0, .2, 1); }
+    70% { transform: scale(1.07, .88); animation-timing-function: cubic-bezier(.2, 0, .2, 1); }
+    100% { transform: none; }
+  }
+}
+
+/* ---------- Wat kun je doen ---------- */
+@media (min-width: 48rem) { .ways :is(th, td):first-child { width: 25%; } .ways :is(th, td):last-child { width: 30%; } }
+
+/* ---------- De brief ---------- */
+.why { display: grid; grid-template-rows: 1fr; }
+.why > div { min-height: 0; padding-top: 1.25rem; }
+.letter p { margin: 0 0 1rem; }
+.letter p:last-child { margin: 0; }
+.letter [data-block="over"] { font-weight: 700; }
+.letter [data-block="naam"] { padding-top: 2.5rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .why { transition: grid-template-rows .3s cubic-bezier(.05, .7, .1, 1), opacity .2s linear; }
+  .why > div { overflow: clip; overflow-clip-margin: .25rem; }
+  .why.is-gone { grid-template-rows: 0fr; opacity: 0; }
+  .why.is-gone > div { overflow: hidden; }
+  @starting-style { .why { grid-template-rows: 0fr; opacity: 0; } }
+}
+
+/* ---------- Welke redenen tellen ---------- */
+.reasons > div { position: relative; padding: 1.25rem; }
+.reasons > div + div::before { content: ""; position: absolute; top: 0; right: 0; left: 1.25rem; height: 1px; background: var(--line); }
+.reasons p { margin: .25rem 0 0; }
+@media (min-width: 60rem) { .reasons > div { padding: 1.5rem 1.75rem; } .reasons > div + div::before { left: 1.75rem; } }
+
+/* ---------- Op papier: alleen de brief ---------- */
+@page { size: A4 portrait; margin: 25mm 22mm; }
+@media print {
+  :root { color-scheme: light; }
+  html, .bb { background: none; }
+  .bb { font-size: 11pt; }
+  body > :not(main), main > :not(#brief), #brief .part-head, .write > .form, .write-out > :not(.letter) { display: none !important; }
+  main, #brief, #brief > .wrap, .write, .write-out, .letter, .sheet-in { display: block; position: static; width: auto; max-width: none; min-height: 0; max-height: none; margin: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; mask: none; overflow: visible; }
+  /* Wat je nog niet hebt ingevuld, schrijf je er met de pen bij. */
+  .letter span { background: none !important; }
+  .letter mark { border-bottom: .3mm dotted var(--ink-meta); border-radius: 0; background: none; color: transparent; }
+  .letter [data-block="naam"] { padding-top: 18mm; }
+}
