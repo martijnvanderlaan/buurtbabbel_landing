@@ -9,7 +9,8 @@
 //   CHROME_PATH=/usr/bin/google-chrome node deelbeelden.mjs app     alleen wat "app" in zijn naam heeft
 //
 // Links wat het is, rechts hoe het eruitziet. WhatsApp toont geen voorbeeld boven de 300 kB: daar let dit script op.
-// Verandert er een, verhoog dan het nummer achter zijn adres (?v=...), anders houden apps het oude beeld vast.
+// Verandert og-image.jpg, verhoog dan het nummer achter zijn adres (?v=...), anders houden apps het oude beeld vast. Wat in
+// assets/ staat, krijgt zijn nummer van npm run build.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, extname, join, resolve } from "node:path";
@@ -48,6 +49,10 @@ const pictures = {
   "og-image.jpg": ["Weet op tijd wat er speelt in je buurt", view, "look", "/assets/home/home.css"],
   "assets/weekoverzicht/delen.png": ["Op vrijdag in je mail: wat er speelt in je buurt", mail, "smaller", "/assets/weekoverzicht/page.css"],
   "assets/site/delen/app.jpg": ["De app voor je buurt", phone("geveltuin-staand-1080", "vandaag"), "look", "/assets/site/site.css"],
+  "assets/site/delen/activiteiten.jpg": ["Wat is er te doen bij jou in de buurt?", phone("tafel-staand-1128", "agenda"), "look", "/assets/site/site.css"],
+  "assets/site/delen/buurtnieuws.jpg": ["Nieuws uit je eigen buurt", phone("fiets-staand-1200", "nieuws"), "look", "/assets/site/site.css"],
+  "assets/site/delen/bekendmakingen.jpg": ["Wat verandert er in je straat?", phone("hoek-staand-1200", "om-de-hoek"), "look", "/assets/site/site.css"],
+  "assets/site/delen/afvalkalender.jpg": ["Maak je eigen afval&shy;kalender", phone("kliko-staand-1200", "afval"), "look", "/assets/site/site.css"],
 };
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || "/usr/bin/google-chrome", args: ["--no-sandbox"] });

@@ -43,8 +43,12 @@ foreach ([$file . '.html', rtrim($file, '/') . '/index.html'] as $page) {
         return true;
     }
 }
-if (rtrim($uri, '/') === '/in-de-buurt') {
-    require $root . '/in-de-buurt.php';
+if (preg_match('#^/(in-de-buurt|activiteiten|afvalkalender)/?$#', $uri, $m)) {
+    require $root . '/' . $m[1] . '.php';
+    return true;
+}
+if ($uri === '/afvalkalender.ics') {
+    require $root . '/afvalkalender-ics.php';
     return true;
 }
 if ($uri === '/sitemap.xml') {

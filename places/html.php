@@ -41,13 +41,20 @@ function bb_mailto(string $subject, string $body = ''): string
     return 'mailto:' . BB_CONTACT . '?subject=' . rawurlencode($subject) . ($body === '' ? '' : '&body=' . rawurlencode($body));
 }
 
-/** Koppen die elke pagina van dit deel van de site stuurt. */
-function bb_places_headers(bool $index, int $seconds, bool $askLocation = false): void
+/** Een vast deel uit places/vast. */
+function bb_vast(string $name): string
 {
+    return trim((string) file_get_contents(__DIR__ . "/vast/{$name}.html"));
+}
+
+/** Koppen die elke pagina van dit deel van de site stuurt. [$inline] is het enige script dat in de pagina zelf mag staan. */
+function bb_places_headers(bool $index, int $seconds, bool $askLocation = false, string $inline = ''): void
+{
+    $own = $inline === '' ? '' : " 'sha256-" . base64_encode(hash('sha256', strip_tags($inline), true)) . "'";
     // Op een testserver praat het aanmeldblok van het weekoverzicht met de backend op deze computer.
     $api = BB_API . (PHP_SAPI === 'cli-server' ? ' http://127.0.0.1:5080' : '');
     header('Content-Type: text/html; charset=utf-8');
-    header("Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: " . BB_API . "; font-src 'self'; connect-src 'self' https://eu.i.posthog.com "
+    header("Content-Security-Policy: default-src 'none'; script-src 'self'{$own}; style-src 'self'; img-src 'self' data: " . BB_API . "; media-src 'self'; font-src 'self'; connect-src 'self' https://eu.i.posthog.com "
         . $api . "; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: strict-origin-when-cross-origin');
@@ -101,13 +108,13 @@ function bb_head(array $head): void
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/stijl/stijl.css?v=876295b170">
-<link rel="stylesheet" href="/assets/places/places.css?v=e65695c19a">
+<link rel="stylesheet" href="/assets/stijl/stijl.css?v=1abd1beddb">
+<link rel="stylesheet" href="/assets/places/places.css?v=da1626143c">
 <?php if ($head['kit'] ?? false): ?>
 <link rel="stylesheet" href="/assets/places/kit.css?v=e16917bb10">
 <?php endif; ?>
 <script src="/assets/share/share.js?v=0933ff6daf" defer></script>
-<script src="/assets/places/places.js?v=a6af6563d4" defer></script>
+<script src="/assets/places/places.js?v=ef2849d38f" defer></script>
 <?php if ($head['mail'] ?? false): ?>
 <link rel="stylesheet" href="/assets/weekoverzicht/form.css?v=9cd43f9ba6">
 <script type="module" src="/assets/weekoverzicht/signup.js?v=e9c2747fc2"></script>

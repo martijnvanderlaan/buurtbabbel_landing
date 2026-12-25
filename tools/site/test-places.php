@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /*
  * Test de buurtpagina's zonder netwerk en zonder browser: de lijst van plekken, het zoeken, de woorden
- * voor een dag en wat er op welk moment op een pagina staat.
+ * voor een dag en wat er op welk moment op een pagina staat. En wat /activiteiten en /afvalkalender uitrekenen.
  *
  *   php tools/site/test-places.php
  *
@@ -13,7 +13,8 @@ declare(strict_types=1);
  */
 
 require __DIR__ . '/../../places/delen.php';
-require __DIR__ . '/../../places/kort.php';
+require __DIR__ . '/../../places/weekend.php';
+require __DIR__ . '/../../places/afval.php';
 
 $failed = 0;
 $passed = 0;
@@ -589,6 +590,94 @@ test('een plan van de gemeente staat nooit op de homepage', static function (): 
     $html = (string) ob_get_clean();
     ok(!str_contains($html, 'Voorbeeldstraat'), 'het plan staat erin');
     ok(str_contains($html, 'niets op de agenda'), 'een lege week zegt dat');
+});
+
+// ---------------------------------------------------------------- /activiteiten
+
+test('door de week gaat het over het weekend dat komt, in het weekend over wat er nog van is', static function (): void {
+    same(['Dit weekend te doen', '2027-03-06', '2027-03-07'], bb_weekend(at('2027-03-03 09:00')), 'woensdag');
+    same(['Dit weekend te doen', '2027-03-05', '2027-03-07'], bb_weekend(at('2027-03-05 09:00')), 'vrijdag');
+    same(['Dit weekend te doen', '2027-03-06', '2027-03-07'], bb_weekend(at('2027-03-06 22:00')), 'zaterdag');
+    same(['Vandaag te doen', '2027-03-07', '2027-03-07'], bb_weekend(at('2027-03-07 09:00')), 'zondag');
+    same(['Deze week te doen', '2027-03-08', '2027-03-14'], bb_weekend(at('2027-03-07 18:00')), 'zondagavond');
+});
+
+test('van een plaats staan er eerst dingen van verschillende soorten', static function (): void {
+    $doc = doc([
+        act('Film een', '2027-03-06', '20:00', ['type' => 'cultuur']), act('Film twee', '2027-03-06', '15:00', ['type' => 'cultuur']), act('Markt', '2027-03-07', '10:00', ['type' => 'markt']),
+    ]);
+    $titles = static fn (int $max): array => array_column(bb_best($doc, at('2027-03-03 09:00'), '2027-03-06', '2027-03-07', $max), 'title');
+    same(['Film een', 'Markt'], $titles(2));
+    same(['Film twee', 'Film een', 'Markt'], $titles(3), 'is er niets anders, dan mag het dezelfde soort zijn');
+});
+
+test('wat voorbij is, vol zit of geen tijd heeft, is geen tip voor het weekend', static function (): void {
+    $doc = doc([
+        act('Voorbij', '2027-03-06', '08:00'), act('Vol', '2027-03-06', '20:00', ['labels' => ['uitverkocht']]), act('Zonder tijd', '2027-03-06'), act('Volgende week', '2027-03-13', '10:00'),
+        act('Wel', '2027-03-06', '14:00'), act('Wel', '2027-03-07', '14:00'),
+    ]);
+    same(['Wel'], array_column(bb_best($doc, at('2027-03-06 09:00'), '2027-03-06', '2027-03-07', 5), 'title'));
+});
+
+test('kies je een soort, dan zie je alleen die, en twee weken vooruit', static function (): void {
+    $doc = doc([
+        act('Koor', '2027-03-12', '20:00', ['type' => 'muziek']), act('Markt', '2027-03-04', '10:00', ['type' => 'markt']), act('Knutselen', '2027-03-05', '14:00', ['type' => 'cultuur', 'labels' => ['kinderen']]),
+        act('Orkest', '2027-03-20', '20:00', ['type' => 'muziek']),
+    ]);
+    $titles = static fn (?string $kind): array => array_column(bb_short_rows($doc, bb_place('schiedam'), at('2027-03-03 09:00'), $kind), 'title');
+    same(['Koor'], $titles('muziek'));
+    same(['Knutselen'], $titles('kinderen'), 'een voorstelling voor kinderen is er ook een');
+    same([], $titles('sport'));
+});
+
+// ---------------------------------------------------------------- /afvalkalender
+
+/** Op welke dagen van een maand het afval wordt opgehaald. @return list<int> */
+function collected(string $code, string $month): array
+{
+    $rule = bb_waste_rule($code) ?? throw new RuntimeException("{$code} is geen ritme");
+    return array_values(array_filter(range(1, (int) bb_day("{$month}-01")->format('t')), static fn (int $day): bool => bb_waste_on($rule, sprintf('%s-%02d', $month, $day))));
+}
+
+test('elk ritme valt op de goede dagen', static function (): void {
+    same([3, 10, 17, 24, 31], collected('wo', '2027-03'), 'elke woensdag');
+    same([1, 4, 8, 11, 15, 18, 22, 25, 29], collected('ma-do', '2027-03'), 'elke maandag en donderdag');
+    same([9, 23], collected('di.2.20261229', '2027-03'), 'om de week, over nieuwjaar heen');
+    same([6, 20], collected('di.2.20270309', '2027-04'), 'om de week, over de zomertijd heen');
+    same([1, 29], collected('do.4.20270107', '2027-04'), 'elke vier weken');
+    same([5], collected('do.m1', '2027-08'), 'de eerste donderdag');
+    same([28], collected('wo.m4', '2027-04'), 'de vierde woensdag');
+    same([25], collected('do.m5', '2027-02'), 'de laatste donderdag, in een maand met vier donderdagen');
+    same([29], collected('do.m5', '2027-04'), 'de laatste donderdag, in een maand met vijf donderdagen');
+});
+
+test('een ritme dat niet kan, telt niet mee', static function (): void {
+    foreach (['', 'zo', 'woensdag', 'wo.2', 'wo.2.20270230', 'wo.2.20270304', 'wo.5.20270303', 'wo.m6', 'wo.m0', "wo\n", 'wo-', 'wo;DROP'] as $code) {
+        same(null, bb_waste_rule($code), $code);
+    }
+});
+
+test('het agendabestand herhaalt zich, slaat feestdagen over en zegt dat je het dan moet nakijken', static function (): void {
+    $file = bb_waste_ics(['restafval' => bb_waste_rule('vr')], true, at('2026-12-20 12:00'));
+    $lines = explode("\r\n", $file);
+    same([], array_values(array_filter($lines, static fn (string $line): bool => strlen($line) > 75)), 'regels van meer dan 75 bytes');
+    ok(str_ends_with($file, "END:VCALENDAR\r\n"), 'het bestand is niet af');
+    ok(in_array('RRULE:FREQ=WEEKLY;BYDAY=TH;UNTIL=20271230T180000Z', $lines, true), 'de avond voor vrijdag is een donderdag, tot het eind van het volgende jaar');
+    // Eerste kerstdag 2026 en nieuwjaarsdag 2027 zijn vrijdagen: de reeks begint daarna.
+    ok(in_array('DTSTART;TZID=Europe/Amsterdam:20270107T190000', $lines, true), 'de reeks begint op een feestdag');
+    ok(str_contains($file, 'SUMMARY:Kijk na wanneer je restafval wordt opgehaald'), 'niets over eerste kerstdag');
+    $monthly = bb_waste_ics(['papier' => bb_waste_rule('do.m1')], false, at('2027-03-03 12:00'));
+    // Tien eerste donderdagen van maart tot en met december, en die van mei is Hemelvaartsdag.
+    same([9, 1], [substr_count($monthly, 'SUMMARY:Papier aan de straat'), substr_count($monthly, 'SUMMARY:Kijk na wanneer je papier wordt opgehaald')]);
+    ok(!str_contains($monthly, 'RRULE:FREQ=WEEKLY'), 'een ritme per maand heeft geen vaste week');
+});
+
+test('vanaf november hoort het volgende jaar erbij, en een jaar met 53 weken krijgt een waarschuwing', static function (): void {
+    same('2026-12-31', bb_waste_until('2026-10-31'));
+    same('2027-12-31', bb_waste_until('2026-11-01'));
+    same(2026, bb_waste_week53('2026-12-25'));
+    same(2026, bb_waste_week53('2027-02-28'));
+    same(null, bb_waste_week53('2027-03-01'));
 });
 
 echo $failed === 0 ? "{$passed} testen geslaagd\n" : "\n{$failed} van " . ($passed + $failed) . " testen mislukt\n";

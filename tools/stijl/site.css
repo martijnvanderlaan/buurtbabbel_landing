@@ -127,6 +127,14 @@ body { margin: 0; overflow-wrap: break-word; text-wrap: pretty; }
 .search .bb-field input { appearance: none; }
 .search .bb-field input::-webkit-search-cancel-button { display: none; }
 .search .bb-button { min-height: 2.75rem; padding: .25rem 1.125rem; border-radius: .625rem; font-size: .9375rem; }
+/* Met heel grote letters op een smal scherm is er naast de knop geen plek om te typen: dan staat hij eronder. */
+.search { container-type: inline-size; }
+@container (max-width: 12rem) {
+  .search .bb-field { flex-wrap: wrap; gap: 0; padding: .25rem; }
+  .search .bb-field > .bb-icon { display: none; }
+  .search .bb-field input { flex-basis: 100%; padding-inline: .75rem; }
+  .search .bb-button { flex: 1; }
+}
 .search-status { margin: .625rem 0 0; color: var(--ink-meta); font-size: .9375rem; }
 .search-status:empty { display: none; }
 .hits { margin-top: .625rem; }
@@ -137,6 +145,8 @@ body { margin: 0; overflow-wrap: break-word; text-wrap: pretty; }
 .hits a:focus-visible { outline-offset: -3px; }
 .hits span { color: var(--ink-meta); font-size: .9375rem; font-weight: 400; }
 .search-near { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; margin: .5rem 0 0; padding: 0; border: 0; background: none; color: var(--brand-deep); font: 700 1rem/1.3 var(--font-text); cursor: pointer; }
+/* De knop komt pas als de browser een locatie kan geven. Zijn plek is er al, dan schuift er niets op. */
+@media (scripting: enabled) { .search:has(> .search-near[hidden])::after { content: ""; display: block; height: 3.25rem; } }
 .search-near:hover { text-decoration: underline; text-underline-offset: .2em; }
 .search-near .bb-icon { width: 1.125rem; height: 1.125rem; }
 
@@ -205,6 +215,13 @@ body { margin: 0; overflow-wrap: break-word; text-wrap: pretty; }
   }
 }
 
+/* ---------- Feiten achter elkaar, met een punt ertussen ---------- */
+/* Begint een stukje vooraan een nieuwe regel, dan valt de punt ervoor buiten beeld. */
+/* De hele regel is een link. Deze woorden liggen erbovenop en laten een tik daarom door. */
+.bb-meta.facts { display: flex; flex-wrap: wrap; column-gap: .8em; overflow: hidden; overflow-wrap: anywhere; pointer-events: none; }
+.facts > span { position: relative; max-width: 100%; }
+.dot { position: absolute; right: 100%; margin-right: .25em; }
+
 /* ---------- Een foto met een kaartje uit de app ---------- */
 /* Met grote letters groeit het vlak met het kaartje mee, en boven het kaartje blijft altijd foto over. */
 .view { position: relative; display: grid; align-items: end; overflow: hidden; border-radius: 1.75rem; background: var(--tint); }
@@ -222,3 +239,15 @@ body { margin: 0; overflow-wrap: break-word; text-wrap: pretty; }
 .view-app p { margin: 0; }
 .view-app .bb-item-title { margin-bottom: .25rem; }
 @media (min-width: 48rem) { .view { border-radius: 2rem; } .view-app { margin: 1.5rem; } }
+/* Wat er op één plek te doen is, op een foto (kort.php): de kop en de regels samen op één witte kaart. */
+.view-short { max-width: 27rem; padding: .25rem 0 .125rem; border-radius: 1.25rem; background: var(--card); box-shadow: var(--shadow-floating); }
+.view-short .bb-title { min-height: 2.75rem; padding: .5rem 1rem .125rem; }
+.view-short > .bb-list { background: none; box-shadow: none; }
+@media (prefers-reduced-motion: no-preference) {
+  /* Een andere keuze: de nieuwe foto komt over de oude heen, zodat het vlak nooit leeg is. */
+  .view > picture.is-new { animation: photo-in .32s linear both; }
+  /* Woorden beginnen halverwege: ook in het eerste beeld staat er al iets op de kaart. */
+  .bb-item.is-new, [data-short].is-new > * { animation: words-in .2s linear both; }
+  @keyframes photo-in { from { opacity: 0; } }
+  @keyframes words-in { from { opacity: .4; } }
+}
