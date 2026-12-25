@@ -1,0 +1,32 @@
+/* /organisatoren: hoe je activiteit in de app staat, de code voor je eigen site, en de poster. Wat andere pagina's ook hebben,
+ * staat in assets/site/site.css. */
+
+/* ---------- Zo staat hij in de app ---------- */
+.peep { display: grid; gap: 1.25rem; width: calc(100% - min(2rem, 10vw)); max-width: 27rem; padding-bottom: .5rem; }
+.peep p { margin: 0; }
+.peep .bb-list { margin: .5rem -.875rem 0; }
+.peep .bb-item-title { margin-bottom: .25rem; }
+.peep [data-name] { border-radius: .25rem; }
+.peep .bb-thumb > .bb-icon { width: 1.5rem; height: 1.5rem; }
+@media (min-width: 48rem) { .peep { width: calc(100% - 3rem); } }
+
+/* ---------- Zo schrijf je het op, en de code ---------- */
+.code-head { margin-top: 3rem; }
+.code-head p { margin: .75rem 0 0; }
+.code-head + .write { margin-top: 2rem; }
+@media (min-width: 48rem) { .ways :is(th, td):first-child { width: 40%; } }
+@media (min-width: 60rem) { .code-head { margin-top: 5rem; } }
+.code pre { margin: 0; font: 500 .9375rem/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink-meta); }
+.code :is(mark, [data-value]) { color: var(--ink); }
+/* Elke regel springt in, ook waar hij op een smal scherm doorloopt. */
+.code .line { display: block; padding-left: calc(var(--in, 0) * 1ch + 2ch); text-indent: -2ch; }
+.form-times { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.form input[type="time"] { min-height: 3.125rem; text-align: left; }
+@container (max-width: 14rem) { .form-times { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- De poster ---------- */
+.poster-sheet { display: block; width: min(24rem, 74%); height: auto; border-radius: var(--radius-sm); box-shadow: var(--shadow-floating); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .peep .bb-thumb { transition: background-color .3s linear, color .3s linear; }
+}

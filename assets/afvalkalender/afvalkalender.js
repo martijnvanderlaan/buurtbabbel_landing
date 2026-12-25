@@ -2,8 +2,8 @@
 // het hekje: zo kun je de pagina bewaren of doorsturen, en gaat er niets naar een server. Pas als je het agendabestand haalt,
 // staat het in het adres daarvan. Hoe een ritme eruitziet, staat in places/afval.php.
 
-import { $, $$, calm, platform, send, toggle } from "/assets/site/site.js?v=176c1af1eb";
-import "/assets/site/toestel.js?v=ce7eea2dbe";
+import { $, $$, calm, platform, send, toggle } from "/assets/site/site.js?v=6134dcc7f6";
+import "/assets/site/toestel.js?v=1abe95b366";
 
 const DAYS = ["ma", "di", "wo", "do", "vr", "za"], LONG = ["maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag", "zondag"];
 const NTH = ["eerste", "tweede", "derde", "vierde", "laatste"];

@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/places/lib.php';
 
-$paths = ['/', '/app', '/activiteiten', '/buurtnieuws', '/bekendmakingen', '/afvalkalender', '/vragen', '/agenda', '/support', '/crawler', '/bronnen'];
+$paths = ['/', '/app', '/activiteiten', '/buurtnieuws', '/bekendmakingen', '/afvalkalender', '/bezwaar-maken', '/wat-betekent', '/buurtapp', '/organisatoren', '/over', '/vragen', '/agenda', '/support', '/crawler', '/bronnen'];
 
 if (BB_PLACES_ON) {
     $answer = bb_fetch_places();

@@ -11,6 +11,9 @@ import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { pathToFileURL } from "node:url";
 
+/** Elke zaal heeft een eigen site: Molen De Zwaluw staat op molen.example. */
+const site = (venue) => `${venue.split(" ")[0].normalize("NFD").replace(/[^a-z]/gi, "").toLowerCase()}.example`;
+
 /** Een deelcode zoals de backend ze maakt: 22 tekens. */
 export const CODE = "AAAAAAAAAAAAAAAAAAAAAA";
 
@@ -54,7 +57,7 @@ export function answers(today) {
     const [title, time, venue, type, labels, fromAge = null, lang = null] = ACTIVITIES[n % ACTIVITIES.length];
     const item = { title, lang, day: date, time, lastDay: null, venue, area: null, scope: "own", type, labels, fromAge, rank: ++link, ...more };
     const half = item.time === null || item.lastDay !== null ? null : new Date(Date.parse(moment(date, item.time)) + 18e5).toISOString();
-    return { ...item, goneAt: half ?? moment(item.lastDay ?? date, "23:59:59"), source: { name: venue, url: `https://agenda.example/${link}` } };
+    return { ...item, goneAt: half ?? moment(item.lastDay ?? date, "23:59:59"), source: { name: venue, url: `https://${site(venue)}/${link}` } };
   }
   const onDay = (n, count, from, more) => ({ date: day(n), items: Array.from({ length: count }, (_, i) => activity(from + i, day(n), more?.(i))), left: 0 });
   const news = (count, more = () => ({})) =>
@@ -110,7 +113,7 @@ export function answers(today) {
     }],
     [`/public/items/${CODE}`, {
       code: CODE, kind: "event", title: "Jazz op zondag", when: "zo 7 mrt · 15:00", place: "Middelland", city: "Rotterdam", summary: "Elke zondag een andere band.", status: "upcoming",
-      source: { name: "Café De Sluis", url: "https://agenda.example/jazz" }, upcoming: [],
+      source: { name: "Café De Sluis", url: `https://${site("Café")}/jazz` }, upcoming: [],
     }],
   ]);
 }

@@ -120,6 +120,14 @@ export function swap(all, wanted) {
 /** Klaar als de foto in [picture] helemaal geladen is, of niet te laden. */
 export const loaded = (picture) => $("img", picture).decode().catch(() => {});
 
+// Een link naar een vraag (/bezwaar-maken#te-laat) laat hem open zien.
+function unfold() {
+  const target = document.getElementById(location.hash.slice(1));
+  if (target?.matches("details")) target.open = true;
+}
+addEventListener("hashchange", unfold);
+unfold();
+
 /** Zet een knop aan of uit. */
 export function toggle(button, on = button.getAttribute("aria-pressed") !== "true") {
   button.setAttribute("aria-pressed", String(on));

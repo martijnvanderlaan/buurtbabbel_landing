@@ -78,9 +78,9 @@ RewriteRule ^([^/]+?)/?$ $1.html [L]
 # van één, twee of drie delen dat geen bestand of map is, gaat naar plaats.php; de lijst in places/ beslist
 # of het bestaat.
 RewriteRule ^in-de-buurt/?$ in-de-buurt.php [L]
-RewriteRule ^(activiteiten|afvalkalender)/?$ $1.php [L]
-# Je ophaaldagen als bestand voor je agenda.
-RewriteRule ^afvalkalender\.ics$ afvalkalender-ics.php [L]
+RewriteRule ^(activiteiten|afvalkalender|over)/?$ $1.php [L]
+# Je ophaaldagen, of de laatste dag om bezwaar te maken, als bestand voor je agenda.
+RewriteRule ^(afvalkalender|bezwaar-maken)\.ics$ $1-ics.php [L]
 RewriteRule ^sitemap\.xml$ sitemap.php [L]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
@@ -99,7 +99,7 @@ ErrorDocument 404 /niet-gevonden.php
     Header set Permissions-Policy "camera=(), geolocation=(), microphone=()"
   </FilesMatch>
   # Op deze pagina's kun je de plek het dichtst bij jou zoeken. De browser vraagt het eerst aan jou.
-  <FilesMatch "^(index|bekendmakingen|buurtnieuws)\.html$">
+  <FilesMatch "^(index|bekendmakingen|buurtnieuws|organisatoren|buurtapp)\.html$">
     Header set Permissions-Policy "camera=(), geolocation=(self), microphone=()"
   </FilesMatch>
   # Het weekoverzicht: hier staat een e-mailadres of een sleutel uit een mail op de pagina. Alleen

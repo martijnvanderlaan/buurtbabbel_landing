@@ -919,3 +919,18 @@ function bb_place_meta(array $place, bool $index): array
             . ' lokaal nieuws en plannen van de gemeente' . ($parent === null ? '' : ' ' . $parent['name']) . '. Altijd met bron, zonder account.',
     ];
 }
+
+// ---------------------------------------------------------------- een bestand voor je agenda
+
+/** De regels van een agendabestand. Een regel is hooguit 75 bytes: wat langer is, gaat verder op de volgende, na een spatie. */
+function bb_ics(array $lines): string
+{
+    $fold = static function (string $line): string {
+        for ($out = ''; strlen($line) > 73; $line = substr($line, strlen($part))) {
+            $part = mb_strcut($line, 0, 73);
+            $out .= $part . "\r\n ";
+        }
+        return $out . $line . "\r\n";
+    };
+    return implode('', array_map($fold, $lines));
+}

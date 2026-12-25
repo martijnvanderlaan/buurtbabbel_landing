@@ -98,14 +98,14 @@ ob_start(static fn (string $html): string => str_replace('{jaar}', $year, $html)
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/stijl/stijl.css?v=1abd1beddb">
+<link rel="stylesheet" href="/assets/stijl/stijl.css?v=a296f03767">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"BuurtBabbel","item":"https://buurtbabbel.app/"},{"@type":"ListItem","position":2,"name":"Afvalkalender","item":"https://buurtbabbel.app/afvalkalender"}]}</script>
 <script type="application/json" id="bb-data">{"page":"afvalkalender","posthogKey":"phc_t4n24ihnpAisjjniwUQ6CgUPYaKo7XC8wq4tEny8yikF"}</script>
 <script>document.documentElement.dataset.os=/android/i.test(navigator.userAgent)?"android":/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1?"ios":"desktop"</script>
 <!-- /vast:hoofd -->
-<link rel="stylesheet" href="/assets/site/site.css?v=e952272b72">
-<link rel="stylesheet" href="/assets/afvalkalender/afvalkalender.css?v=a361118f47">
-<script type="module" src="/assets/afvalkalender/afvalkalender.js?v=3dfbb16e60"></script>
+<link rel="stylesheet" href="/assets/site/site.css?v=d233cd0f73">
+<link rel="stylesheet" href="/assets/afvalkalender/afvalkalender.css?v=ef243fb091">
+<script type="module" src="/assets/afvalkalender/afvalkalender.js?v=34e4924757"></script>
 </head>
 <body class="bb">
 <!-- vast:iconen leaf newspaper milk trash-2 chevron-left chevron-right chevron-down external-link calendar-days bell -->
@@ -189,7 +189,7 @@ ob_start(static fn (string $html): string => str_replace('{jaar}', $year, $html)
 
     <div class="view view-tall waste-view">
       <!-- vast:foto kliko-staand eerst -->
-<picture><source type="image/avif" srcset="/assets/site/foto/kliko-staand-800.avif?v=4840975ba2 800w, /assets/site/foto/kliko-staand-1200.avif?v=beb662c06a 1200w" sizes="(min-width: 60rem) 36rem, 100vw"><img class="view-photo" src="/assets/site/foto/kliko-staand-800.webp?v=d3d7751ea9" srcset="/assets/site/foto/kliko-staand-800.webp?v=d3d7751ea9 800w, /assets/site/foto/kliko-staand-1200.webp?v=e704c06c75 1200w" sizes="(min-width: 60rem) 36rem, 100vw" width="1200" height="1680" alt="" fetchpriority="high"></picture>
+<picture><source type="image/avif" srcset="/assets/site/foto/kliko-staand-800.avif?v=6d684cbc56 800w, /assets/site/foto/kliko-staand-1200.avif?v=dbe540b47f 1200w" sizes="(min-width: 60rem) 36rem, 100vw"><img class="view-photo" src="/assets/site/foto/kliko-staand-800.webp?v=d3d7751ea9" srcset="/assets/site/foto/kliko-staand-800.webp?v=d3d7751ea9 800w, /assets/site/foto/kliko-staand-1200.webp?v=e704c06c75 1200w" sizes="(min-width: 60rem) 36rem, 100vw" width="1200" height="1680" alt="" fetchpriority="high"></picture>
 <!-- /vast:foto -->
       <div class="view-app calendar" data-calendar data-today="<?= $today ?>" data-until="<?= $until ?>">
         <div class="calendar-next" role="status" aria-atomic="true">
@@ -253,7 +253,7 @@ for ($each = $month; $each <= substr($until, 0, 7); $each = substr(bb_add_days("
     </div>
     <div class="view stage">
       <!-- vast:foto geveltuin-staand -->
-<picture><source type="image/avif" srcset="/assets/site/foto/geveltuin-staand-800.avif?v=9b3b30a0b1 800w, /assets/site/foto/geveltuin-staand-1080.avif?v=d65b631722 1080w" sizes="(min-width: 60rem) 36rem, 100vw"><img class="view-photo" src="/assets/site/foto/geveltuin-staand-800.webp?v=df345e02c5" srcset="/assets/site/foto/geveltuin-staand-800.webp?v=df345e02c5 800w, /assets/site/foto/geveltuin-staand-1080.webp?v=f4a9d8c92f 1080w" sizes="(min-width: 60rem) 36rem, 100vw" width="1080" height="1350" alt="" loading="lazy" decoding="async"></picture>
+<picture><source type="image/avif" srcset="/assets/site/foto/geveltuin-staand-800.avif?v=3b8772fc4c 800w, /assets/site/foto/geveltuin-staand-1080.avif?v=f4a089e4b2 1080w" sizes="(min-width: 60rem) 36rem, 100vw"><img class="view-photo" src="/assets/site/foto/geveltuin-staand-800.webp?v=df345e02c5" srcset="/assets/site/foto/geveltuin-staand-800.webp?v=df345e02c5 800w, /assets/site/foto/geveltuin-staand-1080.webp?v=f4a9d8c92f 1080w" sizes="(min-width: 60rem) 36rem, 100vw" width="1080" height="1350" alt="" loading="lazy" decoding="async"></picture>
 <!-- /vast:foto -->
       <!-- vast:toestel {"frames":[
         {"film":"afval","name":"Je ophaaldagen","alt":"De afvalkalender in de app: de komende ophaaldagen onder elkaar, met per dag wat er aan de straat moet."},
@@ -338,12 +338,17 @@ for ($each = $month; $each <= substr($until, 0, 7); $each = substr(bb_add_days("
         <p class="foot-title" id="foot-uitleg">Uitleg</p>
         <ul aria-labelledby="foot-uitleg">
           <li><a href="/vragen">Vragen</a></li>
+          <li><a href="/bezwaar-maken">Bezwaar maken</a></li>
+          <li><a href="/wat-betekent">Wat betekent dat bericht?</a></li>
+          <li><a href="/buurtapp">Buurtapp kiezen</a></li>
           <li><a href="/support">Hulp en contact</a></li>
         </ul>
       </div>
       <div>
         <p class="foot-title" id="foot-wij">BuurtBabbel</p>
         <ul aria-labelledby="foot-wij">
+          <li><a href="/over">Over BuurtBabbel</a></li>
+          <li><a href="/organisatoren">Voor organisatoren</a></li>
           <li><a href="/bronnen">Bronnen</a></li>
           <li><a href="/privacy">Privacy</a></li>
           <li><a href="/kindveiligheid">Kindveiligheid</a></li>

@@ -65,15 +65,15 @@ bb_places_headers(true, BB_PLACE_FRESH, true, bb_vast('toestel'));
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/stijl/stijl.css?v=1abd1beddb">
+<link rel="stylesheet" href="/assets/stijl/stijl.css?v=a296f03767">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"BuurtBabbel","item":"https://buurtbabbel.app/"},{"@type":"ListItem","position":2,"name":"Activiteiten","item":"https://buurtbabbel.app/activiteiten"}]}</script>
 <script type="application/json" id="bb-data">{"page":"activiteiten","posthogKey":"phc_t4n24ihnpAisjjniwUQ6CgUPYaKo7XC8wq4tEny8yikF"}</script>
 <script>document.documentElement.dataset.os=/android/i.test(navigator.userAgent)?"android":/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1?"ios":"desktop"</script>
 <!-- /vast:hoofd -->
-<link rel="stylesheet" href="/assets/site/site.css?v=e952272b72">
+<link rel="stylesheet" href="/assets/site/site.css?v=d233cd0f73">
 <link rel="stylesheet" href="/assets/activiteiten/activiteiten.css?v=e72a9462cf">
-<script type="module" src="/assets/activiteiten/activiteiten.js?v=3c177e467e"></script>
-<script src="/assets/places/places.js?v=ef2849d38f" defer></script>
+<script type="module" src="/assets/activiteiten/activiteiten.js?v=ef545eda4b"></script>
+<script src="/assets/places/places.js?v=95fe7611fa" defer></script>
 </head>
 <body class="bb">
 <!-- vast:iconen search map-pin chevron-right chevron-down music baby shopping-bag utensils palette trophy trees calendar-days sun circle-check -->
@@ -134,7 +134,7 @@ bb_places_headers(true, BB_PLACE_FRESH, true, bb_vast('toestel'));
     </div>
     <div class="view view-tall">
       <!-- vast:foto tafel-staand eerst -->
-<picture><source type="image/avif" srcset="/assets/site/foto/tafel-staand-800.avif?v=a9e1e1f1d4 800w, /assets/site/foto/tafel-staand-1128.avif?v=6350d931fe 1128w" sizes="(min-width: 60rem) 36rem, 100vw"><img class="view-photo" src="/assets/site/foto/tafel-staand-800.webp?v=e92065e15a" srcset="/assets/site/foto/tafel-staand-800.webp?v=e92065e15a 800w, /assets/site/foto/tafel-staand-1128.webp?v=7c330a44fd 1128w" sizes="(min-width: 60rem) 36rem, 100vw" width="1128" height="1408" alt="" fetchpriority="high"></picture>
+<picture><source type="image/avif" srcset="/assets/site/foto/tafel-staand-800.avif?v=1c6ecd097d 800w, /assets/site/foto/tafel-staand-1128.avif?v=c10a654a8d 1128w" sizes="(min-width: 60rem) 36rem, 100vw"><img class="view-photo" src="/assets/site/foto/tafel-staand-800.webp?v=e92065e15a" srcset="/assets/site/foto/tafel-staand-800.webp?v=e92065e15a 800w, /assets/site/foto/tafel-staand-1128.webp?v=7c330a44fd 1128w" sizes="(min-width: 60rem) 36rem, 100vw" width="1128" height="1408" alt="" fetchpriority="high"></picture>
 <!-- /vast:foto -->
       <div class="view-app view-short" data-short aria-live="polite">
 <?php bb_short_html($example, bb_short_rows($doc, $example, $now)); ?>
@@ -168,25 +168,25 @@ bb_places_headers(true, BB_PLACE_FRESH, true, bb_vast('toestel'));
     </div>
     <div class="view view-tall kinds" data-kinds>
       <!-- vast:foto podium-staand data-kind="muziek" | Mensen luisteren in de avondzon naar muziek in het park -->
-<picture data-kind="muziek"><img class="view-photo" src="/assets/site/foto/podium-staand-800.webp?v=e56dd1bfb0" srcset="/assets/site/foto/podium-staand-800.webp?v=e56dd1bfb0 800w, /assets/site/foto/podium-staand-1092.webp?v=d6c4ebc561 1092w" sizes="(min-width: 60rem) 36rem, 100vw" width="1092" height="1078" alt="Mensen luisteren in de avondzon naar muziek in het park" loading="lazy" decoding="async"></picture>
+<picture data-kind="muziek"><source type="image/avif" srcset="/assets/site/foto/podium-staand-800.avif?v=21d2fa2093 800w, /assets/site/foto/podium-staand-1092.avif?v=5d25767799 1092w" sizes="(min-width: 60rem) 36rem, 100vw"><img class="view-photo" src="/assets/site/foto/podium-staand-800.webp?v=e56dd1bfb0" srcset="/assets/site/foto/podium-staand-800.webp?v=e56dd1bfb0 800w, /assets/site/foto/podium-staand-1092.webp?v=d6c4ebc561 1092w" sizes="(min-width: 60rem) 36rem, 100vw" width="1092" height="1078" alt="Mensen luisteren in de avondzon naar muziek in het park" loading="lazy" decoding="async"></picture>
 <!-- /vast:foto -->
       <!-- vast:foto kleurpapier-staand data-kind="kinderen" hidden | Een kind plakt een regenboog van gekleurd papier -->
-<picture data-kind="kinderen" hidden><img class="view-photo" src="/assets/site/foto/kleurpapier-staand-800.webp?v=5ae797e695" srcset="/assets/site/foto/kleurpapier-staand-800.webp?v=5ae797e695 800w, /assets/site/foto/kleurpapier-staand-1200.webp?v=b32082a714 1200w" sizes="(min-width: 60rem) 36rem, 100vw" width="1200" height="1405" alt="Een kind plakt een regenboog van gekleurd papier" loading="lazy" decoding="async"></picture>
+<picture data-kind="kinderen" hidden><source type="image/avif" srcset="/assets/site/foto/kleurpapier-staand-800.avif?v=53d505006d 800w, /assets/site/foto/kleurpapier-staand-1200.avif?v=68ad73c49b 1200w" sizes="(min-width: 60rem) 36rem, 100vw"><img class="view-photo" src="/assets/site/foto/kleurpapier-staand-800.webp?v=5ae797e695" srcset="/assets/site/foto/kleurpapier-staand-800.webp?v=5ae797e695 800w, /assets/site/foto/kleurpapier-staand-1200.webp?v=b32082a714 1200w" sizes="(min-width: 60rem) 36rem, 100vw" width="1200" height="1405" alt="Een kind plakt een regenboog van gekleurd papier" loading="lazy" decoding="async"></picture>
 <!-- /vast:foto -->
       <!-- vast:foto markt-staand data-kind="markt" hidden | Een groentekraam op de markt -->
-<picture data-kind="markt" hidden><img class="view-photo" src="/assets/site/foto/markt-staand-800.webp?v=33b617eb17" srcset="/assets/site/foto/markt-staand-800.webp?v=33b617eb17 800w, /assets/site/foto/markt-staand-1200.webp?v=957020e181 1200w" sizes="(min-width: 60rem) 36rem, 100vw" width="1200" height="1500" alt="Een groentekraam op de markt" loading="lazy" decoding="async"></picture>
+<picture data-kind="markt" hidden><source type="image/avif" srcset="/assets/site/foto/markt-staand-800.avif?v=b066693b99 800w, /assets/site/foto/markt-staand-1200.avif?v=9cbb899474 1200w" sizes="(min-width: 60rem) 36rem, 100vw"><img class="view-photo" src="/assets/site/foto/markt-staand-800.webp?v=33b617eb17" srcset="/assets/site/foto/markt-staand-800.webp?v=33b617eb17 800w, /assets/site/foto/markt-staand-1200.webp?v=957020e181 1200w" sizes="(min-width: 60rem) 36rem, 100vw" width="1200" height="1500" alt="Een groentekraam op de markt" loading="lazy" decoding="async"></picture>
 <!-- /vast:foto -->
       <!-- vast:foto tafel-staand data-kind="etendrinken" hidden | Een lange tafel vol eten, van boven gezien -->
-<picture data-kind="etendrinken" hidden><source type="image/avif" srcset="/assets/site/foto/tafel-staand-800.avif?v=a9e1e1f1d4 800w, /assets/site/foto/tafel-staand-1128.avif?v=6350d931fe 1128w" sizes="(min-width: 60rem) 36rem, 100vw"><img class="view-photo" src="/assets/site/foto/tafel-staand-800.webp?v=e92065e15a" srcset="/assets/site/foto/tafel-staand-800.webp?v=e92065e15a 800w, /assets/site/foto/tafel-staand-1128.webp?v=7c330a44fd 1128w" sizes="(min-width: 60rem) 36rem, 100vw" width="1128" height="1408" alt="Een lange tafel vol eten, van boven gezien" loading="lazy" decoding="async"></picture>
+<picture data-kind="etendrinken" hidden><source type="image/avif" srcset="/assets/site/foto/tafel-staand-800.avif?v=1c6ecd097d 800w, /assets/site/foto/tafel-staand-1128.avif?v=c10a654a8d 1128w" sizes="(min-width: 60rem) 36rem, 100vw"><img class="view-photo" src="/assets/site/foto/tafel-staand-800.webp?v=e92065e15a" srcset="/assets/site/foto/tafel-staand-800.webp?v=e92065e15a 800w, /assets/site/foto/tafel-staand-1128.webp?v=7c330a44fd 1128w" sizes="(min-width: 60rem) 36rem, 100vw" width="1128" height="1408" alt="Een lange tafel vol eten, van boven gezien" loading="lazy" decoding="async"></picture>
 <!-- /vast:foto -->
       <!-- vast:foto museum-staand data-kind="cultuur" hidden | Bezoekers op een bank voor een schilderij in een museum -->
-<picture data-kind="cultuur" hidden><img class="view-photo" src="/assets/site/foto/museum-staand-800.webp?v=21f25348c5" srcset="/assets/site/foto/museum-staand-800.webp?v=21f25348c5 800w, /assets/site/foto/museum-staand-1200.webp?v=1af43bec4c 1200w" sizes="(min-width: 60rem) 36rem, 100vw" width="1200" height="1303" alt="Bezoekers op een bank voor een schilderij in een museum" loading="lazy" decoding="async"></picture>
+<picture data-kind="cultuur" hidden><source type="image/avif" srcset="/assets/site/foto/museum-staand-800.avif?v=e8fc31e103 800w, /assets/site/foto/museum-staand-1200.avif?v=328dec8f8e 1200w" sizes="(min-width: 60rem) 36rem, 100vw"><img class="view-photo" src="/assets/site/foto/museum-staand-800.webp?v=21f25348c5" srcset="/assets/site/foto/museum-staand-800.webp?v=21f25348c5 800w, /assets/site/foto/museum-staand-1200.webp?v=1af43bec4c 1200w" sizes="(min-width: 60rem) 36rem, 100vw" width="1200" height="1303" alt="Bezoekers op een bank voor een schilderij in een museum" loading="lazy" decoding="async"></picture>
 <!-- /vast:foto -->
       <!-- vast:foto veld-staand data-kind="sport" hidden | Een doel op een grasveld in de zon -->
-<picture data-kind="sport" hidden><img class="view-photo" src="/assets/site/foto/veld-staand-800.webp?v=e4ac8fb0ed" srcset="/assets/site/foto/veld-staand-800.webp?v=e4ac8fb0ed 800w, /assets/site/foto/veld-staand-1200.webp?v=2446fef7ea 1200w" sizes="(min-width: 60rem) 36rem, 100vw" width="1200" height="1404" alt="Een doel op een grasveld in de zon" loading="lazy" decoding="async"></picture>
+<picture data-kind="sport" hidden><source type="image/avif" srcset="/assets/site/foto/veld-staand-800.avif?v=cac9a1bbd3 800w, /assets/site/foto/veld-staand-1200.avif?v=3782c65be5 1200w" sizes="(min-width: 60rem) 36rem, 100vw"><img class="view-photo" src="/assets/site/foto/veld-staand-800.webp?v=e4ac8fb0ed" srcset="/assets/site/foto/veld-staand-800.webp?v=e4ac8fb0ed 800w, /assets/site/foto/veld-staand-1200.webp?v=2446fef7ea 1200w" sizes="(min-width: 60rem) 36rem, 100vw" width="1200" height="1404" alt="Een doel op een grasveld in de zon" loading="lazy" decoding="async"></picture>
 <!-- /vast:foto -->
       <!-- vast:foto geveltuin-hoog data-kind="buiten" hidden | Buren planten bloemen langs de gevel -->
-<picture data-kind="buiten" hidden><img class="view-photo" src="/assets/home/foto/geveltuin-hoog-900.webp?v=92268d3cea" srcset="/assets/home/foto/geveltuin-hoog-900.webp?v=92268d3cea 900w" sizes="(min-width: 72rem) 70rem, 100vw" width="900" height="828" alt="Buren planten bloemen langs de gevel" loading="lazy" decoding="async"></picture>
+<picture data-kind="buiten" hidden><source type="image/avif" srcset="/assets/home/foto/geveltuin-hoog-900.avif?v=5112a91cbc 900w" sizes="(min-width: 72rem) 70rem, 100vw"><img class="view-photo" src="/assets/home/foto/geveltuin-hoog-900.webp?v=92268d3cea" srcset="/assets/home/foto/geveltuin-hoog-900.webp?v=92268d3cea 900w" sizes="(min-width: 72rem) 70rem, 100vw" width="900" height="828" alt="Buren planten bloemen langs de gevel" loading="lazy" decoding="async"></picture>
 <!-- /vast:foto -->
       <div class="view-app view-short" data-kind-list aria-live="polite">
 <?php bb_short_html($example, bb_short_rows($doc, $example, $now, 'muziek'), 'Muziek'); ?>
@@ -208,7 +208,7 @@ bb_places_headers(true, BB_PLACE_FRESH, true, bb_vast('toestel'));
     </div>
     <div class="view stage">
       <!-- vast:foto fiets-staand -->
-<picture><source type="image/avif" srcset="/assets/site/foto/fiets-staand-800.avif?v=30239fec00 800w, /assets/site/foto/fiets-staand-1200.avif?v=7d3ec9ee55 1200w" sizes="(min-width: 60rem) 36rem, 100vw"><img class="view-photo" src="/assets/site/foto/fiets-staand-800.webp?v=95b986597c" srcset="/assets/site/foto/fiets-staand-800.webp?v=95b986597c 800w, /assets/site/foto/fiets-staand-1200.webp?v=36d003f267 1200w" sizes="(min-width: 60rem) 36rem, 100vw" width="1200" height="1499" alt="" loading="lazy" decoding="async"></picture>
+<picture><source type="image/avif" srcset="/assets/site/foto/fiets-staand-800.avif?v=71ed3bfefc 800w, /assets/site/foto/fiets-staand-1200.avif?v=f92490397e 1200w" sizes="(min-width: 60rem) 36rem, 100vw"><img class="view-photo" src="/assets/site/foto/fiets-staand-800.webp?v=95b986597c" srcset="/assets/site/foto/fiets-staand-800.webp?v=95b986597c 800w, /assets/site/foto/fiets-staand-1200.webp?v=36d003f267 1200w" sizes="(min-width: 60rem) 36rem, 100vw" width="1200" height="1499" alt="" loading="lazy" decoding="async"></picture>
 <!-- /vast:foto -->
       <!-- vast:toestel {"frames":[
         {"film":"agenda","name":"Agenda","alt":"De agenda in de app: een rij dagen, daaronder de activiteiten van vandaag en morgen met tijd, afstand en plek."},
@@ -244,7 +244,7 @@ bb_places_headers(true, BB_PLACE_FRESH, true, bb_vast('toestel'));
         <details name="weten"><summary>Staan alle evenementen in mijn stad erbij?<?= bb_icon('chevron-down') ?></summary><p>Nee, alleen wat een organisatie zelf online heeft gezet. Mis je iets? <a class="bb-link" href="/vragen#tip">Laat het ons weten</a>, dan zoeken we het op.</p></details>
         <details name="weten"><summary>Is alles gratis?<?= bb_icon('chevron-down') ?></summary><p>Nee, soms koop je een kaartje. Weten we zeker dat iets gratis is, dan staat dat erbij.</p></details>
         <details name="weten"><summary>In mijn dorp zie ik maar weinig. Hoe komt dat?<?= bb_icon('chevron-down') ?></summary><p>Dan staan er nog weinig agenda’s uit jouw dorp online, of kennen we ze niet. In de app zie je ook wat er iets verderop te doen is.</p></details>
-        <details name="weten"><summary>Ik organiseer iets. Hoe komt dat erbij?<?= bb_icon('chevron-down') ?></summary><p>Stuur ons de link naar je agenda. Dat is gratis. <a class="bb-link" href="/vragen#organiseren">Zo werkt het</a>.</p></details>
+        <details name="weten"><summary>Ik organiseer iets. Hoe komt dat erbij?<?= bb_icon('chevron-down') ?></summary><p>Stuur ons de link naar je agenda. Dat is gratis. <a class="bb-link" href="/organisatoren">Zo werkt het</a>.</p></details>
       </div>
     </div>
   </div>
@@ -298,12 +298,17 @@ bb_places_headers(true, BB_PLACE_FRESH, true, bb_vast('toestel'));
         <p class="foot-title" id="foot-uitleg">Uitleg</p>
         <ul aria-labelledby="foot-uitleg">
           <li><a href="/vragen">Vragen</a></li>
+          <li><a href="/bezwaar-maken">Bezwaar maken</a></li>
+          <li><a href="/wat-betekent">Wat betekent dat bericht?</a></li>
+          <li><a href="/buurtapp">Buurtapp kiezen</a></li>
           <li><a href="/support">Hulp en contact</a></li>
         </ul>
       </div>
       <div>
         <p class="foot-title" id="foot-wij">BuurtBabbel</p>
         <ul aria-labelledby="foot-wij">
+          <li><a href="/over">Over BuurtBabbel</a></li>
+          <li><a href="/organisatoren">Voor organisatoren</a></li>
           <li><a href="/bronnen">Bronnen</a></li>
           <li><a href="/privacy">Privacy</a></li>
           <li><a href="/kindveiligheid">Kindveiligheid</a></li>

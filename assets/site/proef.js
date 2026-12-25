@@ -2,7 +2,7 @@
 // erom vraagt. Op een telefoon vult hij het scherm, op een computer staat hij in een telefoon met uitleg ernaast.
 // De app praat terug: hij zegt wanneer hij klaar is, en wat er zou gebeuren als je hem echt had.
 
-import { $, $$, calm, platform, send, storeUrl, data } from "/assets/site/site.js?v=176c1af1eb";
+import { $, $$, calm, platform, send, storeUrl, data } from "/assets/site/site.js?v=6134dcc7f6";
 
 const WIDTH = 402, HEIGHT = 874; // het scherm waar de app op tekent
 const SAYS = {

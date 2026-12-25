@@ -3,7 +3,7 @@
 // Het begint vanzelf als je het ziet, en daarna kies je zelf wat je leest. Wie minder beweging wil, kiest meteen zelf. Zonder dit
 // script staan de lange tekst en de gewone woorden onder elkaar.
 
-import { $, $$, calm, send, toggle, whenSeen } from "/assets/site/site.js?v=176c1af1eb";
+import { $, $$, calm, send, toggle, whenSeen } from "/assets/site/site.js?v=6134dcc7f6";
 
 const GLIDE = "cubic-bezier(.3, 0, .1, 1)";
 const wait = (time) => new Promise((done) => setTimeout(done, time));

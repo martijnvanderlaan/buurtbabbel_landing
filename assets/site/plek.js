@@ -1,7 +1,7 @@
 // Je eigen plek kiezen en meteen zien wat er te doen is, zonder de pagina te verlaten. Voor de homepage en /activiteiten.
 // places.js zoekt mee terwijl je typt; de drie regels komen van kort.php. Lukt dat niet, dan brengt de link je naar de buurtpagina.
 
-import { $, send, whenSeen } from "/assets/site/site.js?v=176c1af1eb";
+import { $, send, whenSeen } from "/assets/site/site.js?v=6134dcc7f6";
 
 /**
  * Haalt op wat er in [path] te doen is, met een [kind] alleen die soort, en zet het in [list]. De oude regels blijven staan tot de

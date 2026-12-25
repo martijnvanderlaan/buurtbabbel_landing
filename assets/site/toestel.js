@@ -5,7 +5,7 @@
 // het stil of speel je het opnieuw. Wie minder beweging of minder data wil, ziet het eerste beeld en kiest zelf. Zonder script
 // staat dat eerste beeld er ook, met het lijstje als gewone tekst ernaast.
 
-import { $, $$, calm, choices, send } from "/assets/site/site.js?v=176c1af1eb";
+import { $, $$, calm, choices, send } from "/assets/site/site.js?v=6134dcc7f6";
 
 const dark = matchMedia("(prefers-color-scheme: dark)");
 const quiet = () => calm.matches || !!navigator.connection?.saveData;

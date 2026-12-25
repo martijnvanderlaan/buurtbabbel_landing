@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/../../places/delen.php';
 require __DIR__ . '/../../places/weekend.php';
+require __DIR__ . '/../../places/sites.php';
 require __DIR__ . '/../../places/afval.php';
 
 $failed = 0;
@@ -628,6 +629,37 @@ test('kies je een soort, dan zie je alleen die, en twee weken vooruit', static f
     same(['Koor'], $titles('muziek'));
     same(['Knutselen'], $titles('kinderen'), 'een voorstelling voor kinderen is er ook een');
     same([], $titles('sport'));
+});
+
+// ---------------------------------------------------------------- /over
+
+/** Een activiteit van een andere site. */
+function from(string $host, string $title, string $time, ?string $type, array $more = []): array
+{
+    return act($title, '2027-03-06', $time, $more + ['type' => $type, 'source' => ['name' => $host, 'url' => "https://{$host}/{$title}"]]);
+}
+
+test('de sites van een plaats: die met het meeste eerst, met elke soort bericht erbij', static function (): void {
+    $doc = doc([
+        from('kerk.example', 'Koor', '20:00', 'muziek'), from('kerk.example', 'Markt', '10:00', 'markt'),
+        from('www.theater.example', 'Film', '20:00', 'cultuur'), from('m.theater.example', 'Dans', '21:00', 'cultuur'), from('theater.example', 'Circus', '15:00', 'cultuur'),
+    ], [
+        'news' => [['title' => 'Brug open', 'source' => ['name' => 'Krant', 'url' => 'https://krant.example/1']]],
+        'nearby' => [['path' => 'delft', 'name' => 'Delft', 'url' => 'https://ergens.example']],
+    ]);
+    same(['theater.example', 'kerk.example', 'krant.example'], bb_sites($doc));
+    same([], bb_sites([]), 'zonder bewaarde kopie');
+});
+
+test('vier activiteiten naast elkaar: van vier sites, op tijd, en alleen waar je nog heen kunt', static function (): void {
+    $items = [
+        from('laat.example', 'Laat', '22:00', 'muziek'), from('laat.example', 'Nog een van die site', '09:00', 'markt'), from('vol.example', 'Vol', '12:00', 'sport', ['labels' => ['uitverkocht']]),
+        from('engels.example', 'English', '12:00', 'sport', ['lang' => 'en']), from('voorbij.example', 'Voorbij', '08:00', 'sport'), from('kerk.example', str_repeat('Lang ', 9), '12:00', 'sport'),
+        from('markt.example', 'Markt', '10:00', 'markt'), from('film.example', 'Film', '20:00', 'cultuur'), from('film2.example', 'Nog een film', '19:00', 'cultuur'), from('eten.example', 'Eten', '18:00', 'etendrinken'),
+    ];
+    $titles = static fn (bool $otherKinds): array => array_column(bb_from_different_sites($items, at('2027-03-06 09:30'), $otherKinds), 'title');
+    same(['Markt', 'Eten', 'Film', 'Laat'], $titles(true), 'van vier soorten');
+    same(['Markt', 'Nog een film', 'Film', 'Laat'], $titles(false), 'de beste vier, ook van dezelfde soort');
 });
 
 // ---------------------------------------------------------------- /afvalkalender

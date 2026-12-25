@@ -108,13 +108,13 @@ function bb_head(array $head): void
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/stijl/stijl.css?v=1abd1beddb">
+<link rel="stylesheet" href="/assets/stijl/stijl.css?v=a296f03767">
 <link rel="stylesheet" href="/assets/places/places.css?v=da1626143c">
 <?php if ($head['kit'] ?? false): ?>
 <link rel="stylesheet" href="/assets/places/kit.css?v=e16917bb10">
 <?php endif; ?>
 <script src="/assets/share/share.js?v=0933ff6daf" defer></script>
-<script src="/assets/places/places.js?v=ef2849d38f" defer></script>
+<script src="/assets/places/places.js?v=95fe7611fa" defer></script>
 <?php if ($head['mail'] ?? false): ?>
 <link rel="stylesheet" href="/assets/weekoverzicht/form.css?v=9cd43f9ba6">
 <script type="module" src="/assets/weekoverzicht/signup.js?v=e9c2747fc2"></script>
