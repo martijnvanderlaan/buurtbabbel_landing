@@ -103,9 +103,9 @@ ob_start(static fn (string $html): string => str_replace('{jaar}', $year, $html)
 <script type="application/json" id="bb-data">{"page":"afvalkalender","posthogKey":"phc_t4n24ihnpAisjjniwUQ6CgUPYaKo7XC8wq4tEny8yikF"}</script>
 <script>document.documentElement.dataset.os=/android/i.test(navigator.userAgent)?"android":/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1?"ios":"desktop"</script>
 <!-- /vast:hoofd -->
-<link rel="stylesheet" href="/assets/site/site.css?v=e952272b72">
-<link rel="stylesheet" href="/assets/afvalkalender/afvalkalender.css?v=a361118f47">
-<script type="module" src="/assets/afvalkalender/afvalkalender.js?v=3dfbb16e60"></script>
+<link rel="stylesheet" href="/assets/site/site.css?v=c99b609c6c">
+<link rel="stylesheet" href="/assets/afvalkalender/afvalkalender.css?v=ef243fb091">
+<script type="module" src="/assets/afvalkalender/afvalkalender.js?v=34e4924757"></script>
 </head>
 <body class="bb">
 <!-- vast:iconen leaf newspaper milk trash-2 chevron-left chevron-right chevron-down external-link calendar-days bell -->

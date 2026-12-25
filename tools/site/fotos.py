@@ -25,7 +25,9 @@ CACHE = Path.home() / ".cache/buurtbabbel-fotos"
 # onderwerp daarom bovenin. "-staand" is de foto achter een hele telefoon: daar zie je vooral de randen van.
 ALL = (0, 0, 1, 1)
 # De foto waar een pagina mee begint, is er ook als AVIF: een derde lichter. Een oudere telefoon krijgt de WebP.
-FIRST = {"straat", "straat-hoog", "geveltuin-staand", "tafel-staand", "hoek-staand", "fiets-staand", "huizen-staand", "kliko-staand"}
+FIRST = {"straat", "straat-hoog", "geveltuin-staand", "tafel-staand", "hoek-staand", "fiets-staand", "huizen-staand", "kliko-staand", "steiger-staand", "brievenbus-staand", "hofje-staand", "vlaggetjes-staand", "gevels-staand"}
+# Van deze foto's gaat maar een klein stuk mee. Daar is een groter origineel voor nodig.
+LARGE = {"1703953679995-645a375feb8b", "1597009513659-9366603c7e82"}
 PHOTOS = [
     ("1602941525436-839a5be074ff", "Daria Nepriakhina", [("straat", ALL, (960, 1600, 2240)), ("straat-hoog", (.18, 0, .68, 1), (760,)), ("straat-staand", (.18, 0, .70, .975), (800, 1200))]),
     ("1592417817038-d13fd7342605", "Luisa Brimble", [("tafel", (.24, .08, .83, .543), (1600,)), ("tafel-hoog", (.24, 0, .83, .80), (900,)), ("tafel-klein", (.24, .08, .83, .543), (760,)), ("tafel-staand", (.33, 0, .80, .88), (800, 1128)), ("tafel-poster", (.17, 0, 1, 1), (1990,))]),
@@ -38,6 +40,11 @@ PHOTOS = [
     ("1578163883439-fe475746b7a7", "Shyam", [("kliko-staand", (.40, .44, 1, 1), (800, 1200))]),
     ("1637578035851-c5b169722de1", "redcharlie", [("museum-staand", (.22, 0, .80, 1), (800, 1200))]),
     ("1778175164609-da1605875224", "nika tchokhonelidze", [("veld-staand", (0, .22, 1, 1), (800, 1200))]),
+    ("1778438387226-73b14195c492", "Phil Hearing", [("steiger-staand", (.26, 0, .794, 1), (800, 1200))]),
+    ("1703953679995-645a375feb8b", "Janis Ringli", [("brievenbus-staand", (.30, .40, .60, 1), (800, 1200))]),
+    ("1597009513659-9366603c7e82", "Daria Nepriakhina", [("hofje-staand", (.23, .30, .603, 1), (800, 1200))]),
+    ("1537111355507-1f73d87ecadf", "Tom Sekula", [("vlaggetjes-staand", (.30, 0, .80, .94), (800, 1200))]),
+    ("1627496143655-285ccb0e938f", "Bart Ros", [("gevels-staand", (0, 0, 1, .83), (800, 1200))]),
     ("1787677357235-063a9982610c", "Barney Goodman", [("avond", ALL, (960, 1600, 2240)), ("park", (0, .24, .68, .762), (1600,)), ("park-hoog", (0, .02, .55, .90), (900,)), ("avond-staand", (0, .02, .48, .915), (800, 1150)), ("podium-staand", (.19, .33, .645, 1), (800, 1092))]),
 ]
 
@@ -56,10 +63,11 @@ def blurred(photo: Image.Image, area: tuple) -> None:
 
 
 def original(number: str) -> Image.Image:
-    path = CACHE / f"{number}.jpg"
+    wide = 4800 if number in LARGE else 2400
+    path = CACHE / (f"{number}-{wide}.jpg" if number in LARGE else f"{number}.jpg")
     if not path.exists():
         CACHE.mkdir(parents=True, exist_ok=True)
-        with urllib.request.urlopen(f"https://images.unsplash.com/photo-{number}?fm=jpg&q=88&w=2400&fit=max", timeout=60) as answer:
+        with urllib.request.urlopen(f"https://images.unsplash.com/photo-{number}?fm=jpg&q=88&w={wide}&fit=max", timeout=60) as answer:
             path.write_bytes(answer.read())
     photo = Image.open(path)
     profile = photo.info.get("icc_profile")

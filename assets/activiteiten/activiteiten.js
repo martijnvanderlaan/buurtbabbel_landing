@@ -1,9 +1,9 @@
 // /activiteiten: je kiest een plek en een soort, en ziet wat er dan te doen is. De regels komen van kort.php. Zonder dit script
 // staat er een voorbeeld, en brengen het zoekveld en de links je naar de buurtpagina.
 
-import { $, $$, choices, loaded, send, swap, whenSeen } from "/assets/site/site.js?v=176c1af1eb";
-import { fill, placePicker } from "/assets/site/plek.js?v=8d50e0af03";
-import "/assets/site/toestel.js?v=ce7eea2dbe";
+import { $, $$, choices, loaded, send, swap, whenSeen } from "/assets/site/site.js?v=6134dcc7f6";
+import { fill, placePicker } from "/assets/site/plek.js?v=1705ca3cf9";
+import "/assets/site/toestel.js?v=1abe95b366";
 
 const part = $("[data-kinds]"), photos = $$("[data-kind]", part), list = $("[data-kind-list]");
 let place = "utrecht", kind = photos[0].dataset.kind;

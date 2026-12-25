@@ -47,8 +47,8 @@ if (preg_match('#^/(in-de-buurt|activiteiten|afvalkalender)/?$#', $uri, $m)) {
     require $root . '/' . $m[1] . '.php';
     return true;
 }
-if ($uri === '/afvalkalender.ics') {
-    require $root . '/afvalkalender-ics.php';
+if (preg_match('#^/(afvalkalender|bezwaar-maken)\.ics$#', $uri, $m)) {
+    require $root . '/' . $m[1] . '-ics.php';
     return true;
 }
 if ($uri === '/sitemap.xml') {

@@ -1,8 +1,8 @@
 // De homepage: de voorbeelden die het echt doen en wat er op je eigen plek te doen is. De downloadknoppen en het meten staan
 // in assets/site/site.js. Zonder dit script staat alles er ook; dan opent elke knop gewoon zijn link.
 
-import { $, $$, loaded, send, swap, toggle, whenSeen } from "/assets/site/site.js?v=176c1af1eb";
-import { placePicker } from "/assets/site/plek.js?v=8d50e0af03";
+import { $, $$, loaded, send, swap, toggle, whenSeen } from "/assets/site/site.js?v=6134dcc7f6";
+import { placePicker } from "/assets/site/plek.js?v=1705ca3cf9";
 
 // ---------------------------------------------------------------- de telefoon bovenaan
 const today = new Intl.DateTimeFormat("nl-NL", { weekday: "long", day: "numeric", month: "long" }).format(new Date());

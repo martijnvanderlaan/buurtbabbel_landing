@@ -30,6 +30,7 @@ const pages = [
   "bekendmakingen.html",
   "buurtnieuws.html",
   "afvalkalender.php",
+  "bezwaar-maken.html",
   "vragen.html",
   "account-verwijderen.html",
   "agenda.html",
@@ -302,7 +303,7 @@ const assets = (...ends) => readdirSync(join(root, "assets"), { recursive: true 
 const scripts = assets(".js").filter((name) => !name.endsWith(".min.js"));
 const files = assets(".json", ".webp", ".avif", ".jpg", ".mp4", ".svg");
 // Een script dat een ander script laadt, komt na dat andere: zijn eigen nummer hangt ervan af.
-const basis = ["assets/site/site.js", "assets/weekoverzicht/api.js"], shared = ["assets/site/toestel.js", "assets/site/proef.js", "assets/site/plek.js", "assets/site/omzet.js"];
+const basis = ["assets/site/site.js", "assets/site/termijn.js", "assets/weekoverzicht/api.js"], shared = ["assets/site/toestel.js", "assets/site/proef.js", "assets/site/plek.js", "assets/site/omzet.js"];
 for (const script of basis) stamp(script, files);
 for (const script of shared) stamp(script, [...basis, ...files]);
 for (const script of scripts) stamp(script, [...basis, ...shared, ...files]);
@@ -326,6 +327,7 @@ const routes = {
   "/activiteiten": "activiteiten.php",
   "/afvalkalender": "afvalkalender.php",
   "/afvalkalender.ics": "afvalkalender-ics.php",
+  "/bezwaar-maken.ics": "bezwaar-maken-ics.php",
   "/download": "download/index.html",
   "/weekoverzicht/bevestigen": "weekoverzicht-bevestigen.html",
   "/weekoverzicht/instellingen": "weekoverzicht-instellingen.html",
