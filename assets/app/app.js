@@ -2,8 +2,8 @@
 // Zonder dit script staat alles er ook, met de voorbeelden stil.
 
 import { $, $$, calm, send, whenSeen } from "/assets/site/site.js?v=442a9036c3";
-import { deviceIn } from "/assets/site/toestel.js";
-import "/assets/site/proef.js";
+import { deviceIn } from "/assets/site/toestel.js?v=fcbaa31264";
+import "/assets/site/proef.js?v=96c8ed1a10";
 
 // ---------------------------------------------------------------- hoe ver je kijkt
 {

@@ -133,7 +133,9 @@
 
 /* ---------- Het laatste deel: de app downloaden ---------- */
 .last { padding-bottom: 1rem; }
-.last-plate { padding: 2.25rem 1.5rem 1.75rem; }
+.last-plate { padding: 2.25rem min(1.5rem, 6%) 1.75rem; }
+.last-plate .get { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 29.99rem) { .last-plate .bb-button { min-width: 0; padding-inline: min(1.5rem, 8%); } }
 .last-plate .bb-lead { margin-top: .5rem; }
 .last-plate .get { margin-top: 1.5rem; }
 .last-qr { display: none; }

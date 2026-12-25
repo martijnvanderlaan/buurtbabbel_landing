@@ -149,6 +149,7 @@ body{margin:0;overflow-wrap:break-word;text-wrap:pretty}
 .get{display:grid;gap:.625rem}
 @media (min-width:30rem){.get{display:flex;flex-wrap:wrap;gap:.75rem}
 }
+[data-os="ios"] [data-store="android"],[data-os="android"] [data-store="ios"]{display:none}
 .scan{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.25rem}
 .scan > :last-child{flex:1 1 9rem}
 .scan p{margin:0}

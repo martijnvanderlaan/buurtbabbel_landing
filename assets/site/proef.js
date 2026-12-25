@@ -97,8 +97,11 @@ function close() {
 }
 
 const phone = $(".lead .device");
-for (const button of $$("[data-proef]")) {
-  button.hidden = false;
-  button.addEventListener("click", () => open(phone));
-}
-phone?.firstElementChild.addEventListener("click", () => open(phone));
+const canOpen = !!globalThis.HTMLDialogElement?.prototype.showModal;
+for (const link of $$("[data-proef]")) link.addEventListener("click", (event) => {
+  // Een oudere browser, of iemand die een nieuw tabblad wil: dan opent de link de app op een eigen pagina.
+  if (!canOpen || event.metaKey || event.ctrlKey || event.shiftKey) return;
+  event.preventDefault();
+  open(phone);
+});
+if (canOpen) phone?.firstElementChild.addEventListener("click", () => open(phone));

@@ -63,7 +63,6 @@ function mark(words) {
   CSS.highlights.set("gezocht", new Highlight(...ranges));
 }
 
-form.hidden = false;
 field.addEventListener("input", search);
 form.addEventListener("reset", () => { setTimeout(() => { search(); field.focus(); }); });
 form.addEventListener("submit", (event) => {

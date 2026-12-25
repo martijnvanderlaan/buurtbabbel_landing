@@ -101,7 +101,7 @@ function bb_head(array $head): void
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/stijl/stijl.css?v=19c36c1979">
+<link rel="stylesheet" href="/assets/stijl/stijl.css?v=876295b170">
 <link rel="stylesheet" href="/assets/places/places.css?v=e65695c19a">
 <?php if ($head['kit'] ?? false): ?>
 <link rel="stylesheet" href="/assets/places/kit.css?v=e16917bb10">

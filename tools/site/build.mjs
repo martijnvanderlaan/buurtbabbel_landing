@@ -20,6 +20,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "../..");
 const check = process.argv.includes("--check");
 const POSTHOG = "phc_t4n24ihnpAisjjniwUQ6CgUPYaKo7XC8wq4tEny8yikF"; // de publieke projectsleutel, dezelfde als in de app
+// Staat er al voordat er iets te zien is: dan verspringt er niets als de knop van de andere winkel weggaat (tools/stijl/site.css).
+const DEVICE = `<script>document.documentElement.dataset.os=/android/i.test(navigator.userAgent)?"android":/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1?"ios":"desktop"</script>`;
 
 const pages = [
   "index.html",
@@ -93,6 +95,15 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     kop: (button, _, path) => part("kop").replace("{{woordmerk}}", wordmark).replace("{{knop}}", button).replaceAll(`href="${path}" data-nav`, `href="${path}" aria-current="page" data-nav`),
     voet: (extra) => part("voet").replace(/\n\s*{{extra}}/, extra ? `\n      ${extra}` : ""),
     iconen: (names) => sprite(names.split(/\s+/)),
+    // Een foto die zijn vlak vult: de naam uit tools/site/fotos.py, "eerst" als de pagina ermee begint, en na een | wat je ziet.
+    foto: (what) => {
+      const [names, alt = ""] = what.split("|").map((part) => part.trim()), [name, first] = names.split(/\s+/);
+      const folder = `assets/${name.endsWith("-staand") ? "site" : "home"}/foto`;
+      const widths = readdirSync(join(root, folder)).flatMap((file) => file.match(new RegExp(`^${name}-(\\d+)\\.webp$`))?.[1] ?? []).map(Number).sort((a, b) => a - b);
+      const at = (width, end = "webp") => `/${folder}/${name}-${width}.${end}`, set = (end) => widths.map((width) => `${at(width, end)} ${width}w`).join(", ");
+      const largest = readFileSync(join(root, at(widths.at(-1)))), sizes = name.endsWith("-staand") ? "(min-width: 60rem) 36rem, 100vw" : "(min-width: 72rem) 70rem, 100vw";
+      return `<picture>${existsSync(join(root, at(widths[0], "avif"))) ? `<source type="image/avif" srcset="${set("avif")}" sizes="${sizes}">` : ""}<img class="view-photo" src="${at(widths[0])}" srcset="${set("webp")}" sizes="${sizes}" width="${largest.readUInt16LE(26) & 0x3fff}" height="${largest.readUInt16LE(28) & 0x3fff}" alt="${alt}"${first ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'}></picture>`;
+    },
     // Een telefoon die een scherm van de app of een filmpje laat zien (assets/site/toestel.js). In [frames] staat wat erin past:
     // { scherm | film: bestand in assets/app, alt: wat je ziet, name: hoe het heet }. Het eerste is te zien. Licht en donker
     // volgen het toestel, behalve als [thema] iets zegt.
@@ -105,7 +116,10 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
         const [width, height] = tablet ? [1032, 1376] : [804, 1748], srcset = set("").includes("w,") ? ` srcset="${set("")}" sizes="${sizes}"` : "";
         return `<picture><source srcset="${set("-donker")}"${srcset ? ` sizes="${sizes}"` : ""} media="(prefers-color-scheme: dark)"><img src="${file("", width)}"${srcset} width="${width}" height="${height}" alt="${alt}"${load(first)} decoding="async"></picture>`;
       };
-      const poster = ({ film, alt }, first) => `<picture><source srcset="/assets/app/film/${film}-donker.webp" media="(prefers-color-scheme: dark)"><img src="/assets/app/film/${film}.webp" width="720" height="1566" alt="${alt}"${load(first)} decoding="async"></picture>`;
+      const poster = ({ film, alt }, first) => {
+        const set = (dark) => `srcset="/assets/app/film/${film}${dark}-480.webp 480w, /assets/app/film/${film}${dark}.webp 720w" sizes="${sizes}"`;
+        return `<picture><source ${set("-donker")} media="(prefers-color-scheme: dark)"><img src="/assets/app/film/${film}.webp" ${set("")} width="720" height="1566" alt="${alt}"${load(first)} decoding="async"></picture>`;
+      };
       const inside = frames.map((frame, i) => `<div class="frame" data-name="${frame.name}"${frame.film ? ` data-film="/assets/app/film/${frame.film}.mp4" data-film-dark="/assets/app/film/${frame.film}-donker.mp4"` : ""}${i ? " hidden" : ""}>${frame.film ? poster(frame, !i) : still(frame, !i)}</div>`);
       return `<figure class="${["device", kind].filter(Boolean).join(" ")}"><div class="device-in">${inside.join("\n")}</div></figure>`;
     },
@@ -115,7 +129,7 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       </ul>`,
     // De inhoudsopgave van een pagina in kleine schermen: anker, scherm en naam, met | ertussen en één per regel.
     rondleiding: (lines) => `<ul class="tour-list">${lines.split("\n").map((line) => line.split("|").map((part) => part.trim())).map(([id, screen, name]) => `
-      <li><a href="#${id}"><span class="tour-shot"><picture><source srcset="/assets/app/scherm/${screen}-donker-402.webp" media="(prefers-color-scheme: dark)"><img src="/assets/app/scherm/${screen}-402.webp" width="402" height="874" alt="" decoding="async"></picture></span>${name}</a></li>`).join("")}
+      <li><a href="#${id}"><span class="tour-shot"><picture><source srcset="/assets/app/scherm/${screen}-donker-240.webp" media="(prefers-color-scheme: dark)"><img src="/assets/app/scherm/${screen}-240.webp" width="240" height="522" alt="" decoding="async"></picture></span>${name}</a></li>`).join("")}
     </ul>`,
     // De knoppen naar de winkels. [name] zegt op welke pagina en waar: zo zien we welke knop werkt.
     winkels: (name) => {
@@ -172,7 +186,8 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/stijl/stijl.css">
 <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "BuurtBabbel", item: "https://buurtbabbel.app/" }, { "@type": "ListItem", position: 2, name: crumb, item: url }] })}</script>
-<script type="application/json" id="bb-data">${JSON.stringify({ page, posthogKey: POSTHOG })}</script>`;
+<script type="application/json" id="bb-data">${JSON.stringify({ page, posthogKey: POSTHOG })}</script>
+${DEVICE}`;
     },
     // Wat er op deze pagina staat: elke kop met een anker, in de volgorde van de tekst.
     inhoud: (_, text) => `<nav class="text-nav" aria-label="Op deze pagina">\n        <ul>${[...text.matchAll(/<h2 id="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/g)].map(([, id, title]) => `\n          <li><a href="#${id}">${title}</a></li>`).join("")}\n        </ul>\n      </nav>`,
@@ -249,9 +264,12 @@ function stamp(file, assets) {
 const assets = (...ends) => readdirSync(join(root, "assets"), { recursive: true }).map((name) => `assets/${name.replaceAll("\\", "/")}`)
   .filter((name) => ends.some((end) => name.endsWith(end)) && !name.startsWith("assets/places/vorm/")).sort();
 const scripts = assets(".js").filter((name) => !name.endsWith(".min.js"));
-const files = assets(".json", ".webp", ".mp4", ".svg");
-for (const shared of ["assets/site/site.js", "assets/weekoverzicht/api.js"]) stamp(shared, files);
-for (const script of scripts) stamp(script, ["assets/site/site.js", "assets/weekoverzicht/api.js", ...files]);
+const files = assets(".json", ".webp", ".avif", ".mp4", ".svg");
+// Een script dat een ander script laadt, komt na dat andere: zijn eigen nummer hangt ervan af.
+const basis = ["assets/site/site.js", "assets/weekoverzicht/api.js"], shared = ["assets/site/toestel.js", "assets/site/proef.js"];
+for (const script of basis) stamp(script, files);
+for (const script of shared) stamp(script, [...basis, ...files]);
+for (const script of scripts) stamp(script, [...basis, ...shared, ...files]);
 for (const page of [...pages, ...templates]) stamp(page, [...assets(".css"), ...scripts, ...files]);
 
 // De tekeningen van de plekken hebben samen één versie: tools/places/maak.mjs maakt ze ook samen.

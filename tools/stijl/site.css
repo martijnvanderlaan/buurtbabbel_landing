@@ -21,6 +21,8 @@ body { margin: 0; overflow-wrap: break-word; text-wrap: pretty; }
 /* Knoppen onder elkaar op een telefoon, en naast elkaar als dat past. */
 .get { display: grid; gap: .625rem; }
 @media (min-width: 30rem) { .get { display: flex; flex-wrap: wrap; gap: .75rem; } }
+/* Een telefoon ziet alleen zijn eigen winkel. Het soort toestel staat in de kop van de pagina, dus vóór het eerste beeld. */
+[data-os="ios"] [data-store="android"], [data-os="android"] [data-store="ios"] { display: none; }
 
 /* Een QR-code voor wie op een computer kijkt. De code zelf tekent share.js. */
 .scan { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.25rem; }

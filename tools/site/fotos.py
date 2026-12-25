@@ -24,16 +24,18 @@ CACHE = Path.home() / ".cache/buurtbabbel-fotos"
 # van 0 tot 1) en de breedtes in pixels. Op een telefoon ligt het kaartje over de onderste helft: "-hoog" heeft het
 # onderwerp daarom bovenin. "-staand" is de foto achter een hele telefoon: daar zie je vooral de randen van.
 ALL = (0, 0, 1, 1)
+# De foto waar een pagina mee begint, is er ook als AVIF: een derde lichter. Een oudere telefoon krijgt de WebP.
+FIRST = {"straat", "straat-hoog", "geveltuin-staand"}
 PHOTOS = [
-    ("1602941525436-839a5be074ff", "Daria Nepriakhina", [("straat", ALL, (960, 1600, 2240)), ("straat-hoog", (.18, 0, .68, 1), (760,)), ("straat-staand", (.18, 0, .70, .975), (720, 1200))]),
+    ("1602941525436-839a5be074ff", "Daria Nepriakhina", [("straat", ALL, (960, 1600, 2240)), ("straat-hoog", (.18, 0, .68, 1), (760,)), ("straat-staand", (.18, 0, .70, .975), (800, 1200))]),
     ("1592417817038-d13fd7342605", "Luisa Brimble", [("tafel", (.24, .08, .83, .543), (1600,)), ("tafel-hoog", (.24, 0, .83, .80), (900,)), ("tafel-klein", (.24, .08, .83, .543), (760,)), ("tafel-poster", (.17, 0, 1, 1), (1990,))]),
-    ("1524247108137-732e0f642303", "Quilia", [("geveltuin", (0, .02, .80, .66), (1600,)), ("geveltuin-hoog", (.22, .03, .80, .83), (900,)), ("geveltuin-staand", (.05, 0, .50, .844), (720, 1080))]),
+    ("1524247108137-732e0f642303", "Quilia", [("geveltuin", (0, .02, .80, .66), (1600,)), ("geveltuin-hoog", (.22, .03, .80, .83), (900,)), ("geveltuin-staand", (.05, 0, .50, .844), (800, 1080))]),
     ("1613950190144-4f2a84c75e8c", "Taylor Heery", [("kleurpapier", (0, .36, 1, .75), (1600,)), ("kleurpapier-hoog", (0, .36, 1, .90), (900,))]),
-    ("1589470288084-ecad61835772", "Didier Provost", [("markt", (.42, .34, 1, .94), (800, 1200)), ("markt-staand", (.44, .34, .792, 1), (720, 1200))]),
-    ("1601129458296-749fd8b1ae04", "Alex Dudar", [("hoek", (0, .28, 1, .95), (800, 1200)), ("hoek-staand", (.12, 0, .88, .632), (720, 1200))]),
-    ("1697743992473-67e3b5167c45", "Dmitrii E.", [("fiets", ALL, (800, 1200)), ("fiets-staand", (.10, 0, .79, 1), (720, 1200))]),
-    ("1601152833038-db3ed4923f61", "M Polinder", [("huizen", ALL, (800, 1200)), ("huizen-staand", (.40, 0, .92, .975), (720, 1200))]),
-    ("1787677357235-063a9982610c", "Barney Goodman", [("avond", ALL, (960, 1600, 2240)), ("park", (0, .24, .68, .762), (1600,)), ("park-hoog", (0, .02, .55, .90), (900,)), ("avond-staand", (0, .02, .48, .915), (720, 1150))]),
+    ("1589470288084-ecad61835772", "Didier Provost", [("markt", (.42, .34, 1, .94), (800, 1200)), ("markt-staand", (.44, .34, .792, 1), (800, 1200))]),
+    ("1601129458296-749fd8b1ae04", "Alex Dudar", [("hoek", (0, .28, 1, .95), (800, 1200)), ("hoek-staand", (.12, 0, .88, .632), (800, 1200))]),
+    ("1697743992473-67e3b5167c45", "Dmitrii E.", [("fiets", ALL, (800, 1200)), ("fiets-staand", (.10, 0, .79, 1), (800, 1200))]),
+    ("1601152833038-db3ed4923f61", "M Polinder", [("huizen", ALL, (800, 1200)), ("huizen-staand", (.40, 0, .92, .975), (800, 1200))]),
+    ("1787677357235-063a9982610c", "Barney Goodman", [("avond", ALL, (960, 1600, 2240)), ("park", (0, .24, .68, .762), (1600,)), ("park-hoog", (0, .02, .55, .90), (900,)), ("avond-staand", (0, .02, .48, .915), (800, 1150))]),
 ]
 
 
@@ -61,5 +63,9 @@ for number, _, cuts in PHOTOS:
             path = ASSETS / ("site/foto" if name.endswith("-staand") else "home/foto") / f"{name}-{width}.webp"
             path.parent.mkdir(parents=True, exist_ok=True)
             # Een scherm zet deze foto's twee tot drie keer zo klein neer: dat er minder in het bestand zit, zie je dan niet.
-            cut.resize((width, round(cut.height * width / cut.width)), Image.LANCZOS).save(path, "WEBP", quality=62, method=6)
+            small = cut.resize((width, round(cut.height * width / cut.width)), Image.LANCZOS)
+            small.save(path, "WEBP", quality=62, method=6)
             print(f"{path.name}: {path.stat().st_size // 1024} kB")
+            if name in FIRST:
+                small.save(path.with_suffix(".avif"), "AVIF", quality=52, speed=3)
+                print(f"{path.stem}.avif: {path.with_suffix('.avif').stat().st_size // 1024} kB")

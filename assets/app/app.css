@@ -33,6 +33,7 @@
 html:not(.js) .reach-steps { display: none; }
 @container (max-width: 26rem) { .reach-steps button { font-size: .75rem; } .reach-place { display: none; } }
 @container (max-width: 17rem) { .reach-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (max-width: 12rem) { .reach-steps { grid-template-columns: minmax(0, 1fr); } }
 @media (min-width: 60rem) { .pair-flat { align-items: center; } .pair-flat .pair-words { align-self: center; } .reach { grid-area: beeld; padding: 1.5rem; border-radius: 2rem; } .reach-count { margin: 1.25rem .5rem; font-size: 1.125rem; } }
 
 /* ---------- Meldingen ---------- */
@@ -42,6 +43,7 @@ html:not(.js) .reach-steps { display: none; }
 .push-list li { display: grid; grid-template-rows: 1fr; }
 .push-list li > div { min-height: 0; margin-top: .5rem; background: var(--card); }
 .push-list p { margin: 0; }
+.push-choice .bb-switch::before { content: ""; position: absolute; inset: -.5rem; } /* een vinger raakt hem ook net ernaast */
 .push-choice { align-self: end; box-shadow: var(--shadow-floating); }
 .push-choice .bb-line { grid-template-columns: 1.375rem minmax(0, 1fr) auto; }
 .push-none { padding: 1rem 1.25rem; border-radius: 1.25rem; background: var(--card); box-shadow: var(--shadow-floating); }
