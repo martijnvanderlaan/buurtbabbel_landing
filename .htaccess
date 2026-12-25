@@ -97,9 +97,8 @@ ErrorDocument 404 /niet-gevonden.php
     Header set Referrer-Policy "strict-origin-when-cross-origin"
     Header set X-Frame-Options "DENY"
     Header set Permissions-Policy "camera=(), geolocation=(), microphone=()"
-    # Wijs je een link aan, dan haalt de browser die pagina alvast op. Welke pagina's dat mogen zijn, staat in dit bestand.
-    Header set Speculation-Rules "\"/assets/site/alvast.json\""
   </FilesMatch>
+  # Welke pagina's de browser alvast mag ophalen, voor de pagina's uit PHP (places/html.php). Met een ander soort bestand doet Chrome niets.
   <Files "alvast.json">
     Header set Content-Type "application/speculationrules+json"
   </Files>

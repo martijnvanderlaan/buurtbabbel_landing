@@ -59,7 +59,7 @@ function bb_places_headers(bool $index, int $seconds, bool $askLocation = false,
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: strict-origin-when-cross-origin');
     header('Permissions-Policy: camera=(), microphone=(), geolocation=' . ($askLocation ? '(self)' : '()'));
-    header('Speculation-Rules: "/assets/site/alvast.json?v=48496c6fc4"'); // zie .htaccess
+    header('Speculation-Rules: "/assets/site/alvast.json?v=48496c6fc4"'); // zie AHEAD in tools/site/build.mjs
     header('Cache-Control: ' . ($seconds > 0 ? 'public, max-age=' . $seconds : 'no-store'));
     if (!$index) {
         header('X-Robots-Tag: noindex');
