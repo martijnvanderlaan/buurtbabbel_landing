@@ -70,7 +70,7 @@ function bb_head(array $head): void
     $canonical = $head['canonical'] === null ? null : BB_SITE . $head['canonical'];
     [$image, $imageAlt] = isset($head['card'])
         ? [bb_card_url($head['card']), bb_question($head['card']) . ' Agenda, nieuws en plannen uit de buurt']
-        : [BB_SITE . '/assets/share/uitnodiging.png?v=4', 'BuurtBabbel: weet wat er speelt in je buurt'];
+        : [BB_SITE . '/assets/share/uitnodiging.png?v=5', 'BuurtBabbel: weet wat er speelt in je buurt'];
     ?>
 <!doctype html>
 <html lang="nl">
@@ -101,7 +101,7 @@ function bb_head(array $head): void
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/stijl/stijl.css?v=c43888fc22">
+<link rel="stylesheet" href="/assets/stijl/stijl.css?v=0aa3057a21">
 <link rel="stylesheet" href="/assets/places/places.css?v=f5a459c5c3">
 <?php if ($head['kit'] ?? false): ?>
 <link rel="stylesheet" href="/assets/places/kit.css?v=8bac467b0f">
@@ -109,7 +109,7 @@ function bb_head(array $head): void
 <script src="/assets/share/share.js?v=0933ff6daf" defer></script>
 <script src="/assets/places/places.js?v=a6af6563d4" defer></script>
 <?php if ($head['mail'] ?? false): ?>
-<link rel="stylesheet" href="/assets/weekoverzicht/form.css?v=f1dc669431">
+<link rel="stylesheet" href="/assets/weekoverzicht/form.css?v=9cd43f9ba6">
 <script type="module" src="/assets/weekoverzicht/signup.js?v=6d5689d3ad"></script>
 <?php endif; ?>
 <?php if (($head['crumbs'] ?? []) !== []): ?>

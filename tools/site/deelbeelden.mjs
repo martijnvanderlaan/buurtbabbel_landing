@@ -29,7 +29,7 @@ const page = (title, look, extra = "") => `<!doctype html><html lang="nl"><link 
   .bb-wordmark { width: auto; height: 44px; align-self: flex-start; }
   .smaller h1 { font-size: 76px; }
   .sample-mail { align-self: start; width: 400px; margin-top: 64px; }
-  .phone { align-self: start; margin-top: 64px; border: 11px solid #0F0B09; border-bottom: 0; border-radius: 58px 58px 0 0; overflow: hidden; }
+  .phone { align-self: start; aspect-ratio: auto; margin-top: 64px; border: 11px solid #0F0B09; border-bottom: 0; border-radius: 58px 58px 0 0; overflow: hidden; }
   .phone img { display: block; width: 100%; }
 </style><body class="bb"><div class="words${extra && " smaller"}"><h1>${title}</h1>${wordmark}</div>${look}`;
 

@@ -39,7 +39,7 @@
 /* Alleen met een muis: op een telefoon blijft een knop na een tik anders in deze kleur staan. */
 @media (hover: hover) {
   .wo-button:not([aria-disabled="true"]):hover { background: var(--brand-over); }
-  .wo-quiet:not([aria-disabled="true"]):hover { background: var(--line); }
+  .wo-quiet:not([aria-disabled="true"]):hover { background: var(--quiet); box-shadow: inset 0 0 0 4rem var(--quiet); }
 }
 .wo-wide { width: 100%; margin-top: .5rem; }
 .wo-link { display: inline; margin: 0; padding: .125rem 0; border: 0; background: none; color: var(--brand-deep); font: inherit; font-weight: 600; text-decoration: underline; text-decoration-thickness: .09em; text-underline-offset: .2em; cursor: pointer; }
