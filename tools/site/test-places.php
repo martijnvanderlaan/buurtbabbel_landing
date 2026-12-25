@@ -329,6 +329,20 @@ test('is er vandaag niets, dan zegt het eerste blok dat', static function (): vo
     ok(!isset($later['andere-dagen']), 'en ook niet nog een keer');
 });
 
+test('op een plek met een agenda staan alle dagen voor het nieuws, in een wijk erna', static function (): void {
+    $doc = doc([
+        ...array_map(static fn (int $i): array => act("Les {$i}", '2027-03-03', '20:00', ['scope' => 'near']), range(1, 5)),
+        act('Markt', '2027-03-06', '10:00', ['scope' => 'near']), act('Feest', '2027-03-12', '20:00', ['scope' => 'near']),
+    ], [
+        'news' => [['title' => 'Nieuws', 'day' => null, 'area' => null, 'scope' => 'own', 'source' => ['name' => 'x', 'url' => 'https://krant.example/1']]],
+        'running' => [act('Expositie', '2027-03-02', null, ['lastDay' => '2027-04-20', 'scope' => 'near'])],
+    ]);
+    $order = static fn (string $path): array => array_keys(blocks(page($doc, '2027-03-03 09:00', $path)));
+    same(['vandaag', 'weekend', 'andere-dagen', 'loopt-nog', 'nieuws', 'volg'], $order('schiedam'));
+    same(['vandaag', 'nieuws', 'volg', 'weekend', 'andere-dagen', 'loopt-nog'], $order('rotterdam/middelland'));
+    same(['Vandaag', 'Dit weekend', 'Andere dagen', 'Nieuws'], array_column(page($doc, '2027-03-03 09:00')['jumps'], 'label'));
+});
+
 test('geen activiteit raakt kwijt: elke regel van de backend staat op de pagina', static function (): void {
     mt_srand(7);
     $path = ['schiedam', 'rotterdam', 'haarlemmermeer/hoofddorp', 'rotterdam/middelland'];
