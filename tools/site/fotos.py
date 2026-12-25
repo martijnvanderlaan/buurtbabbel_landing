@@ -1,4 +1,6 @@
-"""Maakt de foto's van de site op maat, als WebP in assets/home/foto (de homepage) en assets/site/foto (de andere pagina's).
+"""Maakt de foto's van de site op maat, in assets/home/foto (de homepage) en assets/site/foto (de andere pagina's).
+
+Elke foto is er als AVIF, en als WebP voor een oudere telefoon. AVIF is bijna de helft lichter.
 
     python3 tools/site/fotos.py              alle foto's
     python3 tools/site/fotos.py straat hoek  alleen deze
@@ -24,8 +26,8 @@ CACHE = Path.home() / ".cache/buurtbabbel-fotos"
 # van 0 tot 1) en de breedtes in pixels. Op een telefoon ligt het kaartje over de onderste helft: "-hoog" heeft het
 # onderwerp daarom bovenin. "-staand" is de foto achter een hele telefoon: daar zie je vooral de randen van.
 ALL = (0, 0, 1, 1)
-# De foto waar een pagina mee begint, is er ook als AVIF: een derde lichter. Een oudere telefoon krijgt de WebP.
-FIRST = {"straat", "straat-hoog", "geveltuin-staand", "tafel-staand", "hoek-staand", "fiets-staand", "huizen-staand", "kliko-staand", "steiger-staand", "brievenbus-staand", "hofje-staand", "vlaggetjes-staand", "gevels-staand"}
+# Op papier telt het gewicht niet.
+PRINT = {"tafel-poster"}
 # Van deze foto's gaat maar een klein stuk mee. Daar is een groter origineel voor nodig.
 LARGE = {"1703953679995-645a375feb8b", "1597009513659-9366603c7e82"}
 PHOTOS = [
@@ -33,10 +35,10 @@ PHOTOS = [
     ("1592417817038-d13fd7342605", "Luisa Brimble", [("tafel", (.24, .08, .83, .543), (1600,)), ("tafel-hoog", (.24, 0, .83, .80), (900,)), ("tafel-klein", (.24, .08, .83, .543), (760,)), ("tafel-staand", (.33, 0, .80, .88), (800, 1128)), ("tafel-poster", (.17, 0, 1, 1), (1990,))]),
     ("1524247108137-732e0f642303", "Quilia", [("geveltuin", (0, .02, .80, .66), (1600,)), ("geveltuin-hoog", (.22, .03, .80, .83), (900,)), ("geveltuin-staand", (.05, 0, .50, .844), (800, 1080))]),
     ("1613950190144-4f2a84c75e8c", "Taylor Heery", [("kleurpapier", (0, .36, 1, .75), (1600,)), ("kleurpapier-hoog", (0, .36, 1, .90), (900,)), ("kleurpapier-staand", (.07, .43, .80, 1), (800, 1200))]),
-    ("1589470288084-ecad61835772", "Didier Provost", [("markt", (.42, .34, 1, .94), (800, 1200)), ("markt-staand", (.44, .34, .792, 1), (800, 1200))]),
-    ("1601129458296-749fd8b1ae04", "Alex Dudar", [("hoek", (0, .28, 1, .95), (800, 1200)), ("hoek-staand", (.12, 0, .88, .632), (800, 1200))]),
-    ("1697743992473-67e3b5167c45", "Dmitrii E.", [("fiets", ALL, (800, 1200)), ("fiets-staand", (.10, 0, .79, 1), (800, 1200))]),
-    ("1601152833038-db3ed4923f61", "M Polinder", [("huizen", ALL, (800, 1200)), ("huizen-staand", (.40, 0, .92, .975), (800, 1200))]),
+    ("1589470288084-ecad61835772", "Didier Provost", [("markt", (.42, .34, 1, .94), (800, 1200)), ("markt-hoog", (.498, .34, .922, .94), (850,)), ("markt-staand", (.44, .34, .792, 1), (800, 1200))]),
+    ("1601129458296-749fd8b1ae04", "Alex Dudar", [("hoek", (0, .28, 1, .95), (800, 1200)), ("hoek-hoog", (0, .289, 1, .915), (850,)), ("hoek-staand", (.12, 0, .88, .632), (800, 1200))]),
+    ("1697743992473-67e3b5167c45", "Dmitrii E.", [("fiets", ALL, (800, 1200)), ("fiets-hoog", (.042, 0, .958, 1), (850,)), ("fiets-staand", (.10, 0, .79, 1), (800, 1200))]),
+    ("1601152833038-db3ed4923f61", "M Polinder", [("huizen", ALL, (800, 1200)), ("huizen-hoog", (.146, 0, .854, 1), (850,)), ("huizen-staand", (.40, 0, .92, .975), (800, 1200))]),
     ("1578163883439-fe475746b7a7", "Shyam", [("kliko-staand", (.40, .44, 1, 1), (800, 1200))]),
     ("1637578035851-c5b169722de1", "redcharlie", [("museum-staand", (.22, 0, .80, 1), (800, 1200))]),
     ("1778175164609-da1605875224", "nika tchokhonelidze", [("veld-staand", (0, .22, 1, 1), (800, 1200))]),
@@ -117,6 +119,6 @@ for number, _, cuts in PHOTOS:
             small = cut.resize((width, round(cut.height * width / cut.width)), Image.LANCZOS)
             small.save(path, "WEBP", quality=62, method=6)
             print(f"{path.name}: {path.stat().st_size // 1024} kB")
-            if name in FIRST:
-                small.save(path.with_suffix(".avif"), "AVIF", quality=52, speed=3)
+            if name not in PRINT:
+                small.save(path.with_suffix(".avif"), "AVIF", quality=45, speed=3)
                 print(f"{path.stem}.avif: {path.with_suffix('.avif').stat().st_size // 1024} kB")
