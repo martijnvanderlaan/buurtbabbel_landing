@@ -3,7 +3,7 @@
 //   og-image.jpg                     de homepage, /download en elke pagina zonder eigen deelkaart. De foto met de telefoon
 //                                    erop is die van de homepage zelf
 //   assets/weekoverzicht/delen.png   /weekoverzicht, met het begin van het voorbeeld op die pagina
-//   assets/site/delen/*.jpg          de andere pagina's: hun titel, met een foto en een scherm uit de app
+//   assets/site/delen/*.jpg          de andere pagina's: hun titel, met een foto en een scherm uit de app of een kaart van de pagina
 //
 //   CHROME_PATH=/usr/bin/google-chrome node deelbeelden.mjs         allemaal
 //   CHROME_PATH=/usr/bin/google-chrome node deelbeelden.mjs app     alleen wat "app" in zijn naam heeft
@@ -30,7 +30,14 @@ const mail = readFileSync(join(root, "weekoverzicht.html"), "utf8").match(/<div 
 /** Een foto met de telefoon erop, met een scherm uit assets/app/scherm. */
 const phone = (photo, screen) => `<div class="view look-view"><img class="view-photo" src="/assets/site/foto/${photo}.webp" alt=""><div class="device"><div class="device-in"><div class="frame"><img src="/assets/app/scherm/${screen}-804.webp" alt=""></div></div></div></div>`;
 
-const page = (title, look, kind, css) => `<!doctype html><html lang="nl"><link rel="stylesheet" href="/assets/stijl/stijl.css"><link rel="stylesheet" href="${css}"><style>
+/** Een foto met een witte kaart erop: het kleine beeld van wat je op die pagina doet. */
+const card = (photo, inside, kind = "form-card") => `<div class="view look-view look-card"><img class="view-photo" src="/assets/site/foto/${photo}.webp" alt=""><div class="view-app ${kind}">${inside}</div></div>`;
+
+/** Hetzelfde met een lijst als kaart: [kleur, icoon, wat, waar het bij hoort]. */
+const list = (photo, ...lines) => card(photo, `<ul class="bb-list">${lines.map(([colour, icon, what, note]) => `<li class="bb-item"><span class="bb-thumb bb-kind-${colour}">${
+  readFileSync(join(root, `tools/stijl/iconen/${icon}.svg`), "utf8").replace("<svg", '<svg class="bb-icon"')}</span><div class="bb-item-words"><p class="bb-item-title">${what}</p><p class="bb-meta">${note}</p></div></li>`).join("")}</ul>`, "");
+
+const page = (title, look, kind, css) => `<!doctype html><html lang="nl"><link rel="stylesheet" href="/assets/stijl/stijl.css">${[css].flat().map((href) => `<link rel="stylesheet" href="${href}">`).join("")}<style>
   body { display: grid; grid-template-columns: 1fr 400px; gap: 56px; width: 1200px; height: 630px; padding: 0 72px; box-sizing: border-box; overflow: hidden; background: var(--paper); }
   .words { display: flex; flex-direction: column; justify-content: space-between; padding: 84px 0 68px; }
   h1 { margin: 0; color: var(--ink); font: 800 88px/1 var(--font-display); letter-spacing: -.03em; text-wrap: balance; }
@@ -43,6 +50,9 @@ const page = (title, look, kind, css) => `<!doctype html><html lang="nl"><link r
   .hero-view .phone { inset: 44px 0 0; width: 344px; }
   .look-view { display: block; height: 550px; margin: 40px 0 0; padding: 44px 0 0; border-radius: 44px; }
   .look-view .device { --w: 330px; }
+  .look-card { display: grid; align-items: end; padding: 0; }
+  .look-card .view-app { zoom: 1.35; margin: 20px; }
+  .look-card .bb-heading { margin: 4px 0 0; }
 </style><body class="bb ${kind}"><div class="words"><h1>${title}</h1>${wordmark}</div>${look}`;
 
 const pictures = {
@@ -53,6 +63,15 @@ const pictures = {
   "assets/site/delen/buurtnieuws.jpg": ["Nieuws uit je eigen buurt", phone("fiets-staand-1200", "nieuws"), "look", "/assets/site/site.css"],
   "assets/site/delen/bekendmakingen.jpg": ["Wat verandert er in je straat?", phone("hoek-staand-1200", "om-de-hoek"), "look", "/assets/site/site.css"],
   "assets/site/delen/afvalkalender.jpg": ["Maak je eigen afval&shy;kalender", phone("kliko-staand-1200", "afval"), "look", "/assets/site/site.css"],
+  "assets/site/delen/bezwaar-maken.jpg": ["Bezwaar maken bij de gemeente", card("steiger-staand-1200",
+    '<div class="when-answer" style="margin:0"><p class="bb-meta">Reageren kan tot en met</p><p class="bb-heading">maandag 8 februari</p><div class="when-weeks" style="--gone:.34"></div><p class="bb-meta">Nog 4 weken</p></div>'), "look", ["/assets/site/site.css", "/assets/bezwaar-maken/bezwaar-maken.css"]],
+  "assets/site/delen/wat-betekent.jpg": ["Wat betekent dat bericht van de gemeente?", card("brievenbus-staand-1200",
+    '<div class="reader-text"><a class="said">Verleende</a> <a class="said">omgevingsvergunning</a>, het bouwen van een dakterras. Het <a class="said">besluit</a> ligt <a class="said">ter inzage</a>.</div><div class="means" style="margin-top:16px"><p class="bb-meta">In het kort</p><p class="bb-heading">Het mag</p></div>'), "look", ["/assets/site/site.css", "/assets/wat-betekent/wat-betekent.css"]],
+  "assets/site/delen/organisatoren.jpg": ["Zet je activiteit op BuurtBabbel", phone("vlaggetjes-staand-1200", "activiteit"), "look", "/assets/site/site.css"],
+  "assets/site/delen/buurtapp.jpg": ["Welke buurtapp past bij jou?", list("hofje-staand-1200",
+    ["teal", "message-circle", "WhatsApp", "Praten met je straat"], ["teal", "calendar-days", "BuurtBabbel", "Zien wat er te doen is"], ["teal", "drill", "Peerby", "Iets lenen"]), "look", "/assets/site/site.css"],
+  "assets/site/delen/over.jpg": ["Over BuurtBabbel", list("gevels-staand-1200",
+    ["teal", "calendar-days", "Koffieochtend", "Van de site van het buurthuis"], ["sun", "baby", "Voorlezen", "Van de bibliotheek"], ["violet", "music", "Koorconcert", "Van de kerk"]), "look", "/assets/site/site.css"],
 };
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || "/usr/bin/google-chrome", args: ["--no-sandbox"] });

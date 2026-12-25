@@ -164,7 +164,7 @@ function explain() {
   else heard.textContent = `${$(".bb-heading", panels.get(null)).textContent}. ${inShort(got).text}`;
   box.focus({ preventScroll: true });
   if (card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: "start", behavior: calm.matches ? "auto" : "smooth" });
-  send("web_demo_tapped", { demo: "bericht", stand: got.state, woorden: got.words.length, dag: !!got.last });
+  send("web_demo_tapped", { demo: "bericht", stand: got.state, dag: !!got.last });
 }
 modes.forEach((button, index) => button.addEventListener("click", () => mode(index === 1)));
 paste.addEventListener("submit", (event) => { event.preventDefault(); explain(); });

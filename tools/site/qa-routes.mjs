@@ -29,6 +29,13 @@ const routes = [
   ["/activiteiten/", { header: ["content-security-policy", "default-src 'none'"] }],
   ["/bekendmakingen", { body: "Waar gaan bekendmakingen over?", header: ["permissions-policy", "geolocation=(self)"] }],
   ["/buurtnieuws", { body: "Waar het nieuws vandaan komt", header: ["permissions-policy", "geolocation=(self)"] }],
+  ["/bezwaar-maken", { body: "Welke redenen tellen?" }],
+  ["/wat-betekent", { body: "Zoek een woord op" }],
+  ["/organisatoren", { body: "Zo komt hij erin", header: ["permissions-policy", "geolocation=(self)"] }],
+  ["/buurtapp", { body: "Welke buurtapp past bij jou?", header: ["permissions-policy", "geolocation=(self)"] }],
+  ["/over", { body: "Wie maakt BuurtBabbel?", header: ["content-security-policy", "default-src 'none'"] }],
+  ["/bezwaar-maken.ics", to("/bezwaar-maken", 302)],
+  ["/bezwaar-maken.ics?tot=2027-02-08&wat=besluit", { body: "DTSTART;VALUE=DATE:20270208", header: ["content-type", "text/calendar"] }],
   ["/afvalkalender", { body: "Maak je eigen afvalkalender", header: ["content-security-policy", "default-src 'none'"] }],
   ["/afvalkalender.ics", to("/afvalkalender", 302)], // zonder ophaaldagen is er niets om in je agenda te zetten
   ["/afvalkalender.ics?gft=wo&papier=do.m1", { body: "RRULE:FREQ=WEEKLY", header: ["content-type", "text/calendar"] }],

@@ -33,6 +33,8 @@ bb_places_headers(true, BB_PLACE_FRESH, false, bb_vast('toestel'));
   "crumb": "Over BuurtBabbel",
   "title": "Over BuurtBabbel: wat het is, hoe het werkt en wie het maakt",
   "share": "Over BuurtBabbel",
+  "image": "/assets/site/delen/over.jpg?v=9595fdd586",
+  "imageAlt": "Over BuurtBabbel. Ernaast een lijst met activiteiten van het buurthuis, de bibliotheek en de kerk.",
   "text": "BuurtBabbel leest de sites van buurthuizen, theaters, omroepen en gemeenten en maakt er één lijst van voor jouw buurt. Zie welke sites we lezen en wie het maakt."
 } -->
 <meta charset="utf-8">
@@ -52,22 +54,22 @@ bb_places_headers(true, BB_PLACE_FRESH, false, bb_vast('toestel'));
 <meta property="og:url" content="https://buurtbabbel.app/over">
 <meta property="og:title" content="Over BuurtBabbel">
 <meta property="og:description" content="BuurtBabbel leest de sites van buurthuizen, theaters, omroepen en gemeenten en maakt er één lijst van voor jouw buurt. Zie welke sites we lezen en wie het maakt.">
-<meta property="og:image" content="https://buurtbabbel.app/og-image.jpg?v=2">
+<meta property="og:image" content="https://buurtbabbel.app/assets/site/delen/over.jpg?v=9595fdd586">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Weet op tijd wat er speelt in je buurt. Ernaast een telefoon met het scherm Vandaag van BuurtBabbel.">
+<meta property="og:image:alt" content="Over BuurtBabbel. Ernaast een lijst met activiteiten van het buurthuis, de bibliotheek en de kerk.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/stijl/stijl.css?v=656fe01fbc">
+<link rel="stylesheet" href="/assets/stijl/stijl.css?v=a296f03767">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"BuurtBabbel","item":"https://buurtbabbel.app/"},{"@type":"ListItem","position":2,"name":"Over BuurtBabbel","item":"https://buurtbabbel.app/over"}]}</script>
 <script type="application/json" id="bb-data">{"page":"over","posthogKey":"phc_t4n24ihnpAisjjniwUQ6CgUPYaKo7XC8wq4tEny8yikF"}</script>
 <script>document.documentElement.dataset.os=/android/i.test(navigator.userAgent)?"android":/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1?"ios":"desktop"</script>
 <!-- /vast:hoofd -->
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"AboutPage","url":"https://buurtbabbel.app/over","name":"Over BuurtBabbel","inLanguage":"nl","mainEntity":{"@type":"Organization","@id":"https://buurtbabbel.app/#org","name":"BuurtBabbel","legalName":"Thinkaholic","url":"https://buurtbabbel.app/","logo":"https://buurtbabbel.app/app-icon.png","email":"contact@buurtbabbel.app","iso6523Code":"0106:65338340","address":{"@type":"PostalAddress","streetAddress":"Coolsingel 104","postalCode":"3011 AG","addressLocality":"Rotterdam","addressCountry":"NL"},"founder":{"@type":"Person","name":"Martijn van der Laan"},"sameAs":["https://apps.apple.com/nl/app/id6785822711","https://play.google.com/store/apps/details?id=app.buurtbabbel.buurtbabbel"]}}</script>
 <link rel="stylesheet" href="/assets/site/site.css?v=d233cd0f73">
-<link rel="stylesheet" href="/assets/over/over.css?v=8c289d829c">
+<link rel="stylesheet" href="/assets/over/over.css?v=f40360e303">
 <script type="module" src="/assets/over/over.js?v=84bbed8e4d"></script>
 <script src="/assets/places/places.js?v=95fe7611fa" defer></script>
 </head>
@@ -122,7 +124,7 @@ bb_places_headers(true, BB_PLACE_FRESH, false, bb_vast('toestel'));
     </div>
     <div class="view view-tall">
       <!-- vast:foto gevels-staand eerst -->
-<picture><source type="image/avif" srcset="/assets/site/foto/gevels-staand-800.avif?v=98f31d6755 800w, /assets/site/foto/gevels-staand-1200.avif?v=8b1204714b 1200w" sizes="(min-width: 60rem) 36rem, 100vw"><img class="view-photo" src="/assets/site/foto/gevels-staand-800.webp?v=938e5852b3" srcset="/assets/site/foto/gevels-staand-800.webp?v=938e5852b3 800w, /assets/site/foto/gevels-staand-1200.webp?v=a351451b40 1200w" sizes="(min-width: 60rem) 36rem, 100vw" width="1200" height="1494" alt="" fetchpriority="high"></picture>
+<picture><source type="image/avif" srcset="/assets/site/foto/gevels-staand-800.avif?v=c39cc58a37 800w, /assets/site/foto/gevels-staand-1200.avif?v=0cd8450e0a 1200w" sizes="(min-width: 60rem) 36rem, 100vw"><img class="view-photo" src="/assets/site/foto/gevels-staand-800.webp?v=938e5852b3" srcset="/assets/site/foto/gevels-staand-800.webp?v=938e5852b3 800w, /assets/site/foto/gevels-staand-1200.webp?v=a351451b40 1200w" sizes="(min-width: 60rem) 36rem, 100vw" width="1200" height="1494" alt="" fetchpriority="high"></picture>
 <!-- /vast:foto -->
 <?php if ($four !== null): ?>
       <div class="view-app gather" data-gather>
@@ -206,12 +208,12 @@ bb_places_headers(true, BB_PLACE_FRESH, false, bb_vast('toestel'));
         <li><svg class="bb-icon" aria-hidden="true"><use href="#i-user"/></svg>We vragen je naam en e-mailadres niet. Je hoeft geen account te maken.</li>
         <li><svg class="bb-icon" aria-hidden="true"><use href="#i-megaphone-off"/></svg>Er staan geen advertenties in, en niemand kan betalen om bovenaan te komen.</li>
         <li><svg class="bb-icon" aria-hidden="true"><use href="#i-bell"/></svg>Je kiest zelf welke meldingen je krijgt. ’s&nbsp;Nachts sturen we niets.</li>
-        <li><svg class="bb-icon" aria-hidden="true"><use href="#i-trash-2"/></svg><span>Gaat een bericht over jou of je huis? <a class="bb-link" href="/vragen#over-mij">Mail ons</a>, dan halen we het binnen twee werkdagen weg.</span></li>
+        <li><svg class="bb-icon" aria-hidden="true"><use href="#i-trash-2"/></svg><p>Gaat een bericht over jou of je huis? <a class="bb-link" href="/vragen#over-mij">Mail ons</a>, dan halen we het binnen twee werkdagen weg.</p></li>
       </ul>
     </div>
     <div class="view stage">
       <!-- vast:foto huizen-staand -->
-<picture><source type="image/avif" srcset="/assets/site/foto/huizen-staand-800.avif?v=fe7f39bbd6 800w, /assets/site/foto/huizen-staand-1200.avif?v=2c4e373f36 1200w" sizes="(min-width: 60rem) 36rem, 100vw"><img class="view-photo" src="/assets/site/foto/huizen-staand-800.webp?v=50dde581a8" srcset="/assets/site/foto/huizen-staand-800.webp?v=50dde581a8 800w, /assets/site/foto/huizen-staand-1200.webp?v=ced10b3423 1200w" sizes="(min-width: 60rem) 36rem, 100vw" width="1200" height="1500" alt="" loading="lazy" decoding="async"></picture>
+<picture><source type="image/avif" srcset="/assets/site/foto/huizen-staand-800.avif?v=c22fd8b08a 800w, /assets/site/foto/huizen-staand-1200.avif?v=bca5e12260 1200w" sizes="(min-width: 60rem) 36rem, 100vw"><img class="view-photo" src="/assets/site/foto/huizen-staand-800.webp?v=50dde581a8" srcset="/assets/site/foto/huizen-staand-800.webp?v=50dde581a8 800w, /assets/site/foto/huizen-staand-1200.webp?v=ced10b3423 1200w" sizes="(min-width: 60rem) 36rem, 100vw" width="1200" height="1500" alt="" loading="lazy" decoding="async"></picture>
 <!-- /vast:foto -->
       <!-- vast:toestel {"frames":[
         {"scherm":"bericht","name":"Een bericht","alt":"Een bericht in de app: de kop, een korte samenvatting, de naam van de bron en een knop naar het hele artikel."}
@@ -324,12 +326,17 @@ bb_places_headers(true, BB_PLACE_FRESH, false, bb_vast('toestel'));
         <p class="foot-title" id="foot-uitleg">Uitleg</p>
         <ul aria-labelledby="foot-uitleg">
           <li><a href="/vragen">Vragen</a></li>
+          <li><a href="/bezwaar-maken">Bezwaar maken</a></li>
+          <li><a href="/wat-betekent">Wat betekent dat bericht?</a></li>
+          <li><a href="/buurtapp">Buurtapp kiezen</a></li>
           <li><a href="/support">Hulp en contact</a></li>
         </ul>
       </div>
       <div>
         <p class="foot-title" id="foot-wij">BuurtBabbel</p>
         <ul aria-labelledby="foot-wij">
+          <li><a href="/over">Over BuurtBabbel</a></li>
+          <li><a href="/organisatoren">Voor organisatoren</a></li>
           <li><a href="/bronnen">Bronnen</a></li>
           <li><a href="/privacy">Privacy</a></li>
           <li><a href="/kindveiligheid">Kindveiligheid</a></li>

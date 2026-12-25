@@ -12,6 +12,11 @@ De website van BuurtBabbel. Hostinger zet elke push naar `main` binnen ongeveer 
 | `/buurtnieuws` | `buurtnieuws.html` | Waar het nieuws vandaan komt, hoe kort je het leest en wanneer je een melding krijgt. Zoeken brengt je naar het nieuws op je buurtpagina |
 | `/bekendmakingen` | `bekendmakingen.html` | Wat een officiële tekst van de gemeente betekent, en wanneer je kunt reageren. Zoeken brengt je naar je straat op je buurtpagina |
 | `/afvalkalender` | `afvalkalender.php` | Je ophaaldagen kiezen, in je agenda zetten of printen (zie [De afvalkalender](#de-afvalkalender)) |
+| `/bezwaar-maken` | `bezwaar-maken.html` | Tot wanneer je bezwaar kunt maken, in je agenda, en een brief die meeschrijft (zie [Bezwaar en berichten van de gemeente](#bezwaar-en-berichten-van-de-gemeente)) |
+| `/wat-betekent` | `wat-betekent.html` | Plak een bericht van de gemeente en lees wat er staat, of zoek een woord op. Elk woord heeft een eigen adres (`/wat-betekent#ter-inzage`) |
+| `/organisatoren` | `organisatoren.html` | Hoe een activiteit op BuurtBabbel komt, de code voor op je eigen pagina, en een poster |
+| `/buurtapp` | `buurtapp.html` | Welke buurtapp waarvoor is, en een briefje en regels voor een eigen groep (zie [Buurtapps en organisatoren](#buurtapps-en-organisatoren)) |
+| `/over` | `over.php` | Wat BuurtBabbel is, welke sites we lezen, van wie het is, en tekst en beeld voor wie erover schrijft (zie [Over](#over)) |
 | `/vragen` | `vragen.html` | Alle vragen, met zoeken. Elke vraag heeft een eigen adres (`/vragen#gratis`): verander zo'n naam niet, er wijzen links naar |
 | `/proef/` | `proef/` | De app zelf, om te proberen (zie [De app in de browser](#de-app-in-de-browser)). `noindex`, en alleen onze eigen pagina's mogen hem in een venster zetten |
 | `/download` | `download/index.html` | Stuurt telefoons naar hun store. Geeft deel-id (`s`), buurt (`b`) en campagne door: App Store-campagnelink (`pt=122156765`, `ct`) en Play `referrer` met `bb_link`, zodat de app na installatie weet waar iemand vandaan kwam |
@@ -126,14 +131,14 @@ De homepage laat zien wat je aan de app hebt (sinds 25 december 2026). Van boven
 ### De foto's vernieuwen
 
 - `tools/site/fotos.py` maakt alles in `assets/home/foto/` en `assets/site/foto/`: welke foto, van wie, welke uitsnede en welke maten. Bovenin staat waar een nieuwe foto aan moet voldoen. Op een telefoon ligt het kaartje over de onderste helft, dus daar hoort een uitsnede met het onderwerp bovenin (`-hoog`). `-staand` is de foto achter een hele telefoon.
-- De foto waar een pagina mee begint, is er ook als AVIF (`FIRST` in het script): die bepaalt hoe snel de pagina er staat.
+- Elke foto is er als AVIF en als WebP. AVIF is bijna de helft lichter, WebP is voor een oudere telefoon.
 - **De voorbeelden bij een gedeelde link** (`og-image.jpg` voor de homepage, `/download` en elke pagina zonder eigen kaart, `assets/weekoverzicht/delen.png` voor het weekoverzicht, `assets/site/delen/*.jpg` voor de andere pagina's): `node tools/site/deelbeelden.mjs`. Verandert `og-image.jpg` of die van het weekoverzicht, verhoog dan het nummer achter zijn adres (`?v=`, in de pagina en in `share/lib.php`), anders houden apps het oude beeld vast. De plaatjes in `assets/site/delen/` krijgen hun nummer van de bouwstap.
-- **Wie toevallig langskomt, is niet te herkennen.** `FAR` in het script maakt de verte van een foto nog wat waziger.
+- **Wie toevallig langskomt, is niet te herkennen.** `FAR` in het script maakt de verte van een foto nog wat waziger. `SIGNS` en `NAMES` halen een bordje en de naam van een winkel weg.
 - Sluit af met `cd tools/site && npm run build` voor nieuwe versienummers.
 
 ## De grote pagina's
 
-Naast de homepage en de buurtpagina's heeft de site pagina's die elk over één ding gaan: `/app`, `/activiteiten`, `/buurtnieuws`, `/bekendmakingen`, `/afvalkalender` en `/vragen` (sinds 25 december 2026). Elke pagina is een bestand in de hoofdmap waar alle tekst in staat. Zonder JavaScript lees je alles; wat beweegt of waar je op kunt tikken, komt er met een script bij.
+Naast de homepage en de buurtpagina's heeft de site pagina's die elk over één ding gaan: `/app`, `/activiteiten`, `/buurtnieuws`, `/bekendmakingen`, `/afvalkalender`, `/bezwaar-maken`, `/wat-betekent`, `/organisatoren`, `/buurtapp`, `/over` en `/vragen` (sinds 25 december 2026). Elke pagina is een bestand in de hoofdmap waar alle tekst in staat. Zonder JavaScript lees je alles; wat beweegt of waar je op kunt tikken, komt er met een script bij.
 
 | Bestand | Wat |
 |---|---|
@@ -143,12 +148,18 @@ Naast de homepage en de buurtpagina's heeft de site pagina's die elk over één 
 | `assets/site/proef.js` | "Probeer hem hier": de app in een telefoon midden in beeld, of op een telefoon over het hele scherm |
 | `assets/site/plek.js` | Zoeken op plek zonder de pagina te verlaten: kies je er een, dan komen de drie regels van `kort.php` op de kaart. Voor de homepage en `/activiteiten` |
 | `assets/site/omzet.js` | Een lange tekst die voor je ogen kort wordt: het belangrijke wordt gemarkeerd en glijdt naar zijn plek in gewone woorden. Voor `/bekendmakingen` en `/buurtnieuws` |
+| `assets/site/zoek.js` | Zoeken in een lijst uitklappers. Voor `/vragen` en `/wat-betekent` |
+| `assets/site/termijn.js` | Rekenen met termijnen: 6 weken, weekend, feestdagen. Voor `/bezwaar-maken`, `/wat-betekent` en de dagen op `/organisatoren` |
+| `assets/site/lees.js` | Leest een geplakt bericht van de gemeente: welke woorden, of er al iets is besloten, en tot wanneer je kunt reageren |
+| `assets/site/evenement.js` | De code (schema.org) voor de pagina van een activiteit |
+| `assets/site/briefje.js` | Het briefje voor in de bus en de regels voor een groep met je buren |
+| `assets/site/vel.js` | Een vel papier dat meeschrijft: wat je net invulde licht op, en de knop om te kopiëren |
 | `assets/app/`, `assets/activiteiten/` enzovoort | Wat alleen die pagina nodig heeft |
 
-- **Een nieuwe pagina** begint met de vaste stukken hieronder. Zet haar daarna in `pages` in `build.mjs`, in `$paths` in `sitemap.php`, in `PAGES` van `qa.mjs` en `qa-paginas.mjs`, in `qa-routes.mjs`, en in het menu of de voet (`places/vast/`). Kies een adres dat geen plek is: `places/catalogus.php` en `places/omleidingen.php` gaan voor.
+- **Een nieuwe pagina** begint met de vaste stukken hieronder. Zet haar daarna in `pages` in `build.mjs`, in `$paths` in `sitemap.php`, in `PAGES` van `qa.mjs` en `qa-paginas.mjs`, in `qa-routes.mjs`, en in het menu of de voet (`places/vast/`). Staat er een zoekveld voor een plek op, zet haar dan ook bij `geolocation=(self)` in `.htaccess`. Kies een adres dat geen plek is: `places/catalogus.php` en `places/omleidingen.php` gaan voor.
 - **Een pagina die van de dag afhangt**, is een `.php` in dezelfde map: `bb_places_headers()` zet de koppen, daarna komt gewoon de HTML met dezelfde vaste stukken. Zet haar ook in `.htaccess` en in `tools/site/router.php`. In `/afvalkalender` staat `{jaar}` op elke plek waar het jaar hoort; PHP vult het in terwijl iemand kijkt.
 - **Echte gegevens op een vaste pagina:** alleen activiteiten, uit de gemeenten die open zijn voor Google, en uit de bewaarde kopieën (`bb_kept_copy`). Niemand wacht op de backend: na het antwoord werkt `bb_refresh_after` de oudste kopieën bij. Plannen van de gemeente horen alleen op de buurtpagina. Elk voorbeeld van een bericht of een plan is verzonnen, en dat staat erbij.
-- **Wat er op een pagina staat, moet de app in de winkel ook kunnen.** De schermen tonen het nieuwe uiterlijk (0.8.0); zolang dat niet in de winkels staat, zegt een regel bovenaan `/app` dat. Haal die weg zodra het er is.
+- **Wat er op een pagina staat, moet de app in de winkel ook kunnen.** De schermen tonen het nieuwe uiterlijk (0.8.0). Dat staat sinds 25 december 2026 in Google Play. Zolang de App Store het nog niet heeft, zegt een regel bovenaan `/app` dat. Haal die weg zodra het er is.
 - **Elke zin beantwoordt een vraag**, net als op de homepage. Een pagina die alleen bestaat om gevonden te worden, komt er niet.
 
 De bouwstap (`build.mjs`) vult deze stukken in een pagina. Tussen `<!-- vast:naam ... -->` en `<!-- /vast:naam -->` staat de uitkomst; verander alleen de eerste regel.
@@ -175,6 +186,28 @@ Je kiest per soort een dag en hoe vaak, en ziet het meteen in je maand. Er zit g
 - **Vanaf november** hoort het volgende jaar erbij. De feestdagen komen uit `bb_special_day` in `places/page.php`, dezelfde als op de buurtpagina's.
 - **De links naar de afvalkalenders van twaalf gemeenten** staan bovenin `afvalkalender.php`. Loop ze elk jaar in december na.
 
+### Bezwaar en berichten van de gemeente
+
+`/bezwaar-maken` en `/wat-betekent` leggen uit hoe het meestal gaat, ze geven geen advies over een zaak. Op de pagina staat dat het besluit zelf geldt, met een link naar het Juridisch Loket.
+
+- **De termijn** staat in `assets/site/termijn.js`, met de wetsartikelen erbij: 6 weken vanaf de dag na het verzenden, en eindigt dat in een weekend of op een feestdag, dan komen er dagen bij. `test-termijn.mjs` toetst het.
+- **Alleen vaste woorden.** `lees.js` zoekt naar woorden en dagen die het kent en gokt niet: staat een dag er niet in, dan zegt de kaart dat. Er komt geen AI aan te pas. De uitleg staat één keer in de pagina, bij het woord zelf.
+- **Wat iemand plakt of invult, blijft in de browser.** We meten alleen dát iemand het deed, of het een aanvraag of een besluit was en of er een dag in stond. Nooit de tekst, een datum of een naam. Ook de brief wordt nergens bewaard.
+- **In je agenda:** `/bezwaar-maken.ics?tot=2027-02-08&wat=besluit` (`bezwaar-maken-ics.php`) geeft de laatste dag, met een herinnering een week en een dag ervoor.
+- **Elk jaar in januari:** kijk op rechtspraak.nl na wat het griffierecht is, en verander het bedrag en het jaar op `/bezwaar-maken`.
+
+### Buurtapps en organisatoren
+
+- **`/buurtapp` is eerlijk over de andere apps.** Voor de meeste wensen is een ander beter, en dat staat er. Wat er per app staat, komt van de site of de winkelpagina van die app. Loop het elk halfjaar na en verander dan de datum onder de tabel.
+- **De link van een groep** wordt in de browser een QR-code. Alleen een uitnodiging van WhatsApp of Signal telt als link: zo kan niemand een briefje van ons gebruiken om ergens anders naartoe te sturen.
+- **De code op `/organisatoren`** is een `Event` van schema.org, omdat onze server die leest. Google toont zulke gegevens in Nederland niet als evenement, dus dat beloven we niet.
+
+### Over
+
+- **De vier activiteiten bovenaan en de sites per plaats zijn echt.** `places/sites.php` haalt ze uit de bewaarde kopieën van de gemeenten die open zijn voor Google. Zijn die er niet, dan blijft dat deel weg.
+- **Wat er staat, moet waar blijven:** geen advertenties, geen account, 's nachts geen meldingen, en dat AI samenvat. Verandert een van die dingen, verander het dan ook hier, op `/bronnen` en op `/vragen`.
+- **Tekst en beeld voor anderen** staan in `assets/over/pers/`: het logo (`tools/stijl/logo`), het app-icoon en drie schermen op ware grootte. Verandert de app van uiterlijk, vernieuw dan ook die drie.
+
 ### De schermen en de filmpjes
 
 `assets/app/scherm/` en `assets/app/film/` zijn getekend door de echte code van de app, met een verzonnen buurt en onze eigen foto's, in licht en donker. Geen toestel, wel precies wat de app doet. Een telefoon haalt alleen de maat die hij nodig heeft (240, 402 of 804 breed; een filmpje begint met een stil beeld van 480 of 720 breed). Hoe je ze opnieuw maakt, staat in de projectmap `grote-website/bron/` (`LEESMIJ.md`), niet in deze openbare repo.
@@ -200,7 +233,7 @@ Een link met `?via=<kanaal>` erachter telt mee als `via`: `deel` (de knop op de 
 
 De homepage (`assets/home/home.js`) meet op dezelfde manier, met `page: home`: `$pageview`, `web_cta_clicked` (`cta`: `bar`, `nav_buurt`, `hero`, `finale`, `finale_qr`, `buurt_alles`, `agenda_help`, `weekoverzicht`; `store`), `scene_viewed` (`hero`, `jouw_buurt`, `app_agenda` (waar heb je zin in), `app_weekend`, `app_om_de_hoek`, `app_nieuws`, `app_afval`, `beginnen`, `reviews`, `weekoverzicht`, `vragen`, `download`), `place_row_opened` bij een activiteit uit de lijst (`block: home`) en `web_demo_tapped` (`demo`: `ik_ga` en `plus` met `on`, `zin` met `mood`, `plek` met `place`, het pad van de gekozen plek). Er wordt alleen gemeten op buurtbabbel.app zelf, dus niet op een preview of lokaal. De storeknoppen hebben eigen campagnes (`ct=home-hero`, `home-bar`, `home-finale` en `utm_campaign` voor Play), en de QR-code op de computer gaat naar `/download?utm_source=website&utm_medium=qr&utm_campaign=home-qr`.
 
-De grote pagina's meten met hetzelfde `assets/site/site.js`, met hun eigen `page` (`app`, `activiteiten`, `buurtnieuws`, `bekendmakingen`, `afvalkalender`, `vragen`): `$pageview`, `web_cta_clicked` (`cta`: `bar`, `nav_…` voor het menu, `deel_…` en `gain_…` voor een link naar een andere pagina, `hero`, `einde`, `einde_qr`, `proef`, `stad`, `mail`), `scene_viewed` met de naam van het deel (`data-scene`) en `web_demo_tapped` met `demo`: `film` (`is`), `scherm`, `bereik` (`km`), `meldingen` (`kind`, `on`), `donker`, `proef` (`open`, `klaar`), `vraag` (welke vraag iemand opent), `plek` en `soort` (`place`, `kind`), `omzet` (`plain`), `onderwerp` (`topic`) en `afval` (`kind`, `every`, `on`), `afval_agenda`, `afval_print` en `afval_doorsturen` (`kinds`: hoeveel soorten). Op welke dag iemands afval wordt opgehaald, gaat nergens heen. Wat iemand in het zoekveld van `/vragen` typt, gaat nergens heen. In de winkels heet elke knop `<pagina>-<plek>`, zoals `app-einde`.
+De grote pagina's meten met hetzelfde `assets/site/site.js`, met hun eigen `page` (`app`, `activiteiten`, `buurtnieuws`, `bekendmakingen`, `afvalkalender`, `bezwaar`, `betekent`, `organisatoren`, `buurtapp`, `over`, `vragen`): `$pageview`, `web_cta_clicked` (`cta`: `bar`, `nav_…` voor het menu, `deel_…` en `gain_…` voor een link naar een andere pagina, `hero`, `einde`, `einde_qr`, `proef`, `stad`, `mail`), `scene_viewed` met de naam van het deel (`data-scene`) en `web_demo_tapped` met `demo`: `film` (`is`), `scherm`, `bereik` (`km`), `meldingen` (`kind`, `on`), `donker`, `proef` (`open`, `klaar`), `vraag` (welke vraag iemand opent), `plek` en `soort` (`place`, `kind`), `omzet` (`plain`), `onderwerp` (`topic`) en `afval` (`kind`, `every`, `on`), `afval_agenda`, `afval_print` en `afval_doorsturen` (`kinds`: hoeveel soorten). Verder `termijn` (`kind`), `termijn_agenda`, `brief` (`op`, `kind`, `reasons`: hoeveel redenen), `bericht` (`stand`, `dag`: gevonden of niet, `woord`: welke uitleg iemand opent), `activiteit` (`op`), `wens` (`wens`), `buurtapps` (`app`), `briefje` (`op`, `code`: met of zonder QR-code), `vier_sites` (`samen`), `sites` (`plaats`) en `pers_tekst` (`lengte`). Op welke dag iemands afval wordt opgehaald, wat iemand plakt of in een brief zet, en de link van een groep gaan nergens heen. Wat iemand in het zoekveld van `/vragen` typt, gaat nergens heen. In de winkels heet elke knop `<pagina>-<plek>`, zoals `app-einde`.
 
 Het weekoverzicht (`assets/weekoverzicht/api.js`) meet ook zo, met `page`: `weekoverzicht`, `weekoverzicht_bevestigen`, `_instellingen` of `_afmelden`, en het adres altijd zonder `?` en `#`. Het blok stuurt `weekoverzicht_place` (`result`: `enough`, `too_little`, `new` waar we nog niet naar nieuws en agenda's zoeken, of een foutcode), `weekoverzicht_form_error` (`field`) en `weekoverzicht_requested`, met `from` (de pagina waar het blok staat); wie zich afmeldt, kan een reden aantikken (`weekoverzicht_left`, `reason`). Nooit een adres, postcode of plaats. De deelpagina geeft `via: mail` mee als iemand uit de mail komt. Hoeveel mensen bevestigen en afmelden, telt de backend.
 
@@ -251,7 +284,8 @@ BB_API_BASE=http://127.0.0.1:8101 php -S 127.0.0.1:8123 -t . tools/site/router.p
 | Wat | Hoe |
 |---|---|
 | Alles gebouwd, elk bestand bestaat | `cd tools/site && npm run check` |
-| Wat er op welk moment op een buurtpagina staat, het zoeken, de lijst met plekken, het weekend op `/activiteiten` en de afvalkalender | `php tools/site/test-places.php` |
+| Wat er op welk moment op een buurtpagina staat, het zoeken, de lijst met plekken, het weekend op `/activiteiten`, de sites op `/over` en de afvalkalender | `php tools/site/test-places.php` |
+| De termijnen, een bericht van de gemeente, de code voor een activiteit en het briefje | `node --test tools/site/test-termijn.mjs tools/site/test-lees.mjs tools/site/test-evenement.mjs tools/site/test-briefje.mjs` |
 | Elk soort adres op een echte Apache: omleidingen, dichte mappen, headers, `www.` en `open.` | `tools/site/apache.sh 8124` en `BASE_URL=http://127.0.0.1:8124 node tools/site/qa-routes.mjs` |
 | Hetzelfde op de site zelf, na het live zetten | `BASE_URL=https://buurtbabbel.app node tools/site/qa-routes.mjs` |
 | Toegankelijkheid (axe, WCAG 2.2 AA) en fouten in de console, op elke pagina | `cd tools/site && CHROME_PATH=/usr/bin/google-chrome node qa.mjs`, met daarnaast de server hierboven |
@@ -272,7 +306,7 @@ De site staat sinds 25 december 2026 in de definitieve huisstijl. Terug naar een
 
 - `assets/fonts/`: Gabarito en Figtree (SIL Open Font License, zie de OFL-bestanden), als woff2 met alleen Latijnse tekens. De gewichten die de site gebruikt, maak je opnieuw met `python3 tools/fonts/subset.py <map met de TTF's uit de app>` (zelfde tekenset als de bestaande bestanden).
 - `assets/share/qrcode.min.js`: QR Code Generator van Kazuhiko Arase (MIT), voor de QR-code op de computer.
-- `assets/home/foto/`, `assets/site/foto/`: foto's van Daria Nepriakhina, Luisa Brimble, Quilia, Taylor Heery, Didier Provost, Alex Dudar, Dmitrii E., M Polinder, Barney Goodman, Shyam, redcharlie en nika tchokhonelidze op Unsplash. Hun licentie (https://unsplash.com/license) staat gebruik zonder kosten en zonder naamsvermelding toe, ook voor een bedrijf. Welke foto van wie is, staat in `tools/site/fotos.py`. Zet er geen nieuwe bij van Unsplash+: die zijn niet vrij.
+- `assets/home/foto/`, `assets/site/foto/`: foto's van Daria Nepriakhina, Luisa Brimble, Quilia, Taylor Heery, Didier Provost, Alex Dudar, Dmitrii E., M Polinder, Barney Goodman, Shyam, redcharlie, nika tchokhonelidze, Phil Hearing, Janis Ringli, Tom Sekula en Bart Ros op Unsplash. Hun licentie (https://unsplash.com/license) staat gebruik zonder kosten en zonder naamsvermelding toe, ook voor een bedrijf. Welke foto van wie is, staat in `tools/site/fotos.py`. Zet er geen nieuwe bij van Unsplash+: die zijn niet vrij.
 - `assets/places/vorm/`: de tekening van elke plek tussen zijn buren, uit de gemeenten van 2026 en de wijken en buurten van 2025 (CBS en Kadaster, via PDOK, CC BY 4.0), door ons vereenvoudigd. De vermelding staat onderaan elke buurtpagina en op `/bronnen`.
 - `assets/places/postcodes.json`, `assets/places/wijken.json`: alle adressen van Nederland met hun buurt, wijk en gemeente (CBS, 1 augustus 2026, CC BY 4.0), samengevat door `tools/places/zoeken.mjs`. De vermelding staat op `/bronnen`.
 - `places/catalogus.php`, `places/dorpen.php`, `assets/places/plekken.json`: namen en middelpunten uit CBS en BAG (via PDOK), gemaakt door `tools/places/maak.mjs`.
