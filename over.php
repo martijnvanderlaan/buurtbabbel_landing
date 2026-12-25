@@ -224,7 +224,7 @@ Promise.race([photo.decode(), new Promise((done) => setTimeout(done, 1200))]).ca
     <h2 class="bb-section" id="werkwijze-titel">Zo werkt het</h2>
     <ol class="road" data-rise>
       <li><h3 class="bb-heading">We lezen openbare sites</h3><p>Bij een agenda of een nieuwssite kijken we een paar keer per dag of er iets nieuws staat.</p></li>
-      <li><h3 class="bb-heading">AI vat het samen</h3><p>Die haalt de dag, de tijd en de plek eruit en schrijft een paar regels. Dat gaat soms mis. Daarom staat de link naar de site er altijd bij.</p></li>
+      <li><h3 class="bb-heading">We houden het kort</h3><p>We halen de dag, de tijd en de plek eruit, met een paar regels tekst. Voor een deel doet AI dat, en dat gaat soms mis. Daarom staat de link naar de site er altijd bij.</p></li>
       <li><h3 class="bb-heading">Jij kiest je buurt</h3><p>In de app bepaal je hoe ver je kijkt, van 1 tot 20 kilometer. Op deze site zie je het per stad, dorp en wijk.</p></li>
     </ol>
     <p class="road-more">Precies weten welke gegevens we gebruiken? Dat staat bij <a class="bb-link" href="/bronnen">bronnen</a>. Hoe vaak we een site bezoeken, lees je bij <a class="bb-link" href="/crawler">onze crawler</a>.</p>

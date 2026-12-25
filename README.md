@@ -205,7 +205,7 @@ Je kiest per soort een dag en hoe vaak, en ziet het meteen in je maand. Er zit g
 ### Over
 
 - **De vier activiteiten bovenaan en de sites per plaats zijn echt.** `places/sites.php` haalt ze uit de bewaarde kopieën van de gemeenten die open zijn voor Google. Zijn die er niet, dan blijft dat deel weg.
-- **Wat er staat, moet waar blijven:** geen advertenties, geen account, 's nachts geen meldingen, en dat AI samenvat. Verandert een van die dingen, verander het dan ook hier, op `/bronnen` en op `/vragen`.
+- **Wat er staat, moet waar blijven:** geen advertenties, geen account, 's nachts geen meldingen, en dat AI een deel van de teksten samenvat (de rest is het begin van het bericht zelf). Verandert een van die dingen, verander het dan ook hier, op `/bronnen` en op `/vragen`. Wat we van een site overnemen staat ook op `/organisatoren` en `/crawler`.
 - **Tekst en beeld voor anderen** staan in `assets/over/pers/`: het logo (`tools/stijl/logo`), het app-icoon en drie schermen op ware grootte. Verandert de app van uiterlijk, vernieuw dan ook die drie.
 
 ### De schermen en de filmpjes
