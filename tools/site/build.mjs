@@ -20,8 +20,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "../..");
 const check = process.argv.includes("--check");
 const POSTHOG = "phc_t4n24ihnpAisjjniwUQ6CgUPYaKo7XC8wq4tEny8yikF"; // de publieke projectsleutel, dezelfde als in de app
-// Staat er al voordat er iets te zien is: dan verspringt er niets als de knop van de andere winkel weggaat (tools/stijl/site.css).
-const DEVICE = readFileSync(join(root, "places/vast/toestel.html"), "utf8").trim();
+// Wat een pagina doet voordat er iets te zien is. De uitleg blijft in tools/site/begin.js.
+const BEGIN = `<script>${readFileSync(join(root, "tools/site/begin.js"), "utf8").replace(/^\s*\/\/.*$/gm, "").replace(/\n\s*/g, "\n").trim()}</script>`;
 
 const pages = [
   "index.html",
@@ -115,6 +115,7 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   }).join("")}</svg>`;
   const make = {
     kop: (button, _, path) => part("kop").replace("{{woordmerk}}", wordmark).replace("{{knop}}", button).replaceAll(`href="${path}" data-nav`, `href="${path}" aria-current="page" data-nav`),
+    begin: () => BEGIN,
     voet: (extra) => part("voet").replace(/\n\s*{{extra}}/, extra ? `\n      ${extra}` : ""),
     iconen: (names) => sprite(names.split(/\s+/)),
     // Een foto die zijn vlak vult: de naam uit tools/site/fotos.py, "eerst" als de pagina ermee begint, attributen voor <picture>,
@@ -241,7 +242,7 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 <link rel="stylesheet" href="/assets/stijl/stijl.css">
 <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "BuurtBabbel", item: "https://buurtbabbel.app/" }, { "@type": "ListItem", position: 2, name: crumb, item: url }] })}</script>
 <script type="application/json" id="bb-data">${JSON.stringify({ page, posthogKey: POSTHOG })}</script>
-${DEVICE}`;
+${BEGIN}`;
     },
     // Wat er op deze pagina staat: elke kop met een anker, in de volgorde van de tekst.
     inhoud: (_, text) => `<nav class="text-nav" aria-label="Op deze pagina">\n        <ul>${[...text.matchAll(/<h2 id="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/g)].map(([, id, title]) => `\n          <li><a href="#${id}">${title}</a></li>`).join("")}\n        </ul>\n      </nav>`,
@@ -257,9 +258,20 @@ ${DEVICE}`;
   // Een pagina uit PHP vraagt een icoon met bb_icon('naam'). Elk icoon waarvan de naam in zo'n pagina staat, gaat mee.
   const php = templates.map((page) => readFileSync(join(root, page), "utf8")).join("\n");
   const used = readdirSync(join(root, "tools/stijl/iconen")).map((file) => file.replace(".svg", "")).filter((name) => php.includes(`'${name}'`)).sort();
-  const icons = "places/vast/iconen.html", text = sprite(used) + "\n";
-  remember(icons);
-  if (before.get(icons) !== text) writeFileSync(join(root, icons), text);
+  // Beide stukken leest PHP ook. Alleen het script dat hier staat, mag in zo'n pagina lopen (bb_places_headers in places/html.php).
+  for (const [file, text] of [["places/vast/iconen.html", sprite(used)], ["places/vast/begin.html", BEGIN]]) {
+    remember(file);
+    if (before.get(file) !== `${text}\n`) writeFileSync(join(root, file), `${text}\n`);
+  }
+}
+
+// Welke pagina's de browser alvast mag ophalen als je een link aanwijst (.htaccess). Alleen de tekst komt dan binnen en er loopt niets, dus
+// het telt niet als bezoek. De buurtpagina's staan er niet bij: die vragen iets aan de backend.
+{
+  const paths = pages.filter((page) => !/^(weekoverzicht|download)/.test(page)).map((page) => (page === "index.html" ? "/" : `/${page.replace(/\.(html|php)$/, "")}`));
+  const file = "assets/site/alvast.json", text = `${JSON.stringify({ prefetch: [{ where: { href_matches: paths }, eagerness: "moderate" }] })}\n`;
+  remember(file);
+  if (before.get(file) !== text) write(file, text);
 }
 
 // 3. QR-codes voor wie op een computer kijkt: ze openen /download op de telefoon. Elke pagina heeft een eigen code, zodat we

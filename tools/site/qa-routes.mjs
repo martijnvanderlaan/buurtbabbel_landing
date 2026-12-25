@@ -24,7 +24,9 @@ const routes = [
   ["/app", { body: "Dit zit erin" }],
   ["/app/", { body: "Dit zit erin" }],
   ["/app.html", to("/app")],
-  ["/vragen", { body: "Is het echt gratis?" }],
+  ["/vragen", { body: "Is het echt gratis?", header: ["speculation-rules", "/assets/site/alvast.json"] }],
+  ["/over", { header: ["speculation-rules", "/assets/site/alvast.json"] }],
+  ["/assets/site/alvast.json", { body: '"/activiteiten"', header: ["content-type", "application/speculationrules+json"] }], // anders doet Chrome er niets mee
   ["/activiteiten", { body: "Waar heb je zin in?", header: ["permissions-policy", "geolocation=(self)"] }],
   ["/activiteiten/", { header: ["content-security-policy", "default-src 'none'"] }],
   ["/bekendmakingen", { body: "Waar gaan bekendmakingen over?", header: ["permissions-policy", "geolocation=(self)"] }],

@@ -67,7 +67,14 @@
 }
 
 /* ---------- Wat heb je eraan ---------- */
-.gain { margin-top: 3rem; scroll-margin-top: 6rem; }
+/* De hele foto is de link die eronder staat. Een kaart waarop je zelf iets kiest, ligt erboven. */
+.gain { position: relative; margin-top: 3rem; scroll-margin-top: 6rem; }
+.gain .bb-link::after { content: ""; position: absolute; inset: 0; }
+[data-moods] .view-app { z-index: 1; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .gain .view-photo { transition: transform .48s cubic-bezier(.05, .7, .1, 1); }
+  .gain:hover .view-photo { transform: scale(1.03); }
+}
 .worth .gain-wide { margin-top: 1.5rem; }
 .gain .view { min-height: 23rem; padding-top: 8rem; }
 .gain-words { padding-top: 1.125rem; }

@@ -23,7 +23,7 @@ $sites = bb_sites_per_town($towns);
 $four = bb_side_by_side($towns, $now);
 $away = $four === null ? 0 : bb_days_between($today, $four['day']);
 
-bb_places_headers(true, BB_PLACE_FRESH, false, bb_vast('toestel'));
+bb_places_headers(true, BB_PLACE_FRESH, false, bb_vast('begin'));
 ?>
 <!doctype html>
 <html lang="nl">
@@ -62,13 +62,44 @@ bb_places_headers(true, BB_PLACE_FRESH, false, bb_vast('toestel'));
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/stijl/stijl.css?v=f77c7fdccc">
+<link rel="stylesheet" href="/assets/stijl/stijl.css?v=e4ddf6bb59">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"BuurtBabbel","item":"https://buurtbabbel.app/"},{"@type":"ListItem","position":2,"name":"Over BuurtBabbel","item":"https://buurtbabbel.app/over"}]}</script>
 <script type="application/json" id="bb-data">{"page":"over","posthogKey":"phc_t4n24ihnpAisjjniwUQ6CgUPYaKo7XC8wq4tEny8yikF"}</script>
-<script>document.documentElement.dataset.os=/android/i.test(navigator.userAgent)?"android":/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1?"ios":"desktop"</script>
+<script>document.documentElement.dataset.os = /android/i.test(navigator.userAgent) ? "android" : /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) ? "ios" : "desktop";
+(() => {
+let named, followed;
+const photoIn = (view) => view?.querySelector("picture:not([hidden]) img");
+const forget = () => named?.style.removeProperty("view-transition-name");
+function grow(transition, other, ready = () => true) {
+forget();
+if (!transition || !other) return;
+const path = new URL(other).pathname, there = document.getElementById(location.hash.slice(1));
+const beside = [...document.querySelectorAll("main a")]
+.filter((link) => link.host === location.host && link.pathname === path)
+.map((link) => link.closest("article, section")?.querySelector(".view"));
+named = [there?.querySelector(".view"), ...beside, document.querySelector(".view")].find((view) => {
+const { top, bottom } = view?.getBoundingClientRect() ?? {};
+return bottom > 150 && top < innerHeight - 100 && ready(photoIn(view));
+});
+named?.style.setProperty("view-transition-name", "foto");
+transition.finished.then(forget, forget);
+}
+addEventListener("click", ({ target }) => { followed = target.closest?.("a")?.href; }, true);
+addEventListener("pageswap", ({ viewTransition, activation }) => grow(viewTransition, activation?.entry?.url ?? followed, (photo) => photo?.naturalWidth));
+addEventListener("pagereveal", ({ viewTransition }) => {
+if (performance.getEntriesByType("navigation")[0]?.type === "back_forward") return;
+grow(viewTransition, globalThis.navigation?.activation?.from?.url ?? document.referrer);
+const photo = photoIn(named);
+if (photo && !photo.complete) viewTransition.ready.then(() => {
+const fade = document.getAnimations().filter(({ effect }) => effect.pseudoElement === "::view-transition-new(foto)");
+for (const one of fade) one.pause();
+Promise.race([photo.decode(), new Promise((done) => setTimeout(done, 1200))]).catch(() => {}).then(() => { for (const one of fade) one.play(); });
+}, () => {});
+});
+})();</script>
 <!-- /vast:hoofd -->
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"AboutPage","url":"https://buurtbabbel.app/over","name":"Over BuurtBabbel","inLanguage":"nl","mainEntity":{"@type":"Organization","@id":"https://buurtbabbel.app/#org","name":"BuurtBabbel","legalName":"Thinkaholic","url":"https://buurtbabbel.app/","logo":"https://buurtbabbel.app/app-icon.png","email":"contact@buurtbabbel.app","iso6523Code":"0106:65338340","address":{"@type":"PostalAddress","streetAddress":"Coolsingel 104","postalCode":"3011 AG","addressLocality":"Rotterdam","addressCountry":"NL"},"founder":{"@type":"Person","name":"Martijn van der Laan"},"sameAs":["https://apps.apple.com/nl/app/id6785822711","https://play.google.com/store/apps/details?id=app.buurtbabbel.buurtbabbel"]}}</script>
-<link rel="stylesheet" href="/assets/site/site.css?v=ef383570b1">
+<link rel="stylesheet" href="/assets/site/site.css?v=25e7b06edc">
 <link rel="stylesheet" href="/assets/over/over.css?v=f40360e303">
 <script type="module" src="/assets/over/over.js?v=84bbed8e4d"></script>
 <script src="/assets/places/places.js?v=95fe7611fa" defer></script>
