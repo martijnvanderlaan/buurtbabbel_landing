@@ -7,13 +7,10 @@
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { register } from "node:module";
 import { test } from "node:test";
+import "./adressen.mjs";
 
-// In de browser begint een adres bij de hoofdmap van de site. Hier wijzen we die aan.
 const root = new URL("../../", import.meta.url);
-register("data:text/javascript," + encodeURIComponent(`export const resolve = (name, context, next) =>
-  next(name.startsWith("/assets/") ? new URL(name.slice(1).split("?")[0], "${root}").href : name, context);`));
 const { WORDS, clean, letterUrl, read } = await import(new URL("assets/site/lees.js", root));
 const { day, iso } = await import(new URL("assets/site/termijn.js", root));
 

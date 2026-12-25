@@ -65,34 +65,12 @@
 }
 
 /* ---------- De brief ---------- */
-.write { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; margin-top: 2rem; }
-.write .form { align-content: start; }
 .why { display: grid; grid-template-rows: 1fr; }
 .why > div { min-height: 0; padding-top: 1.25rem; }
-/* Een vel papier. Past de brief er op een computer niet op, dan schuift hij mee met wat je invult. */
-.letter { --marker: var(--sun-tint); border-radius: var(--radius-sm); background: var(--card); box-shadow: var(--shadow-floating); color: var(--ink); line-height: 1.6; }
-.letter-in { position: relative; padding: 2rem min(1.5rem, 7vw); }
 .letter p { margin: 0 0 1rem; }
 .letter p:last-child { margin: 0; }
-.letter :is(mark, span) { border-radius: .25rem; }
-.letter mark { margin: 0 -.125em; padding: .0625em .125em; background: var(--marker); color: var(--ink); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .letter [data-block="over"] { font-weight: 700; }
 .letter [data-block="naam"] { padding-top: 2.5rem; }
-.write-letter .get { margin-top: 1.25rem; }
-.letter-note { margin-top: 1rem; }
-@media (min-width: 60rem) {
-  .write { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4rem; margin-top: 3rem; }
-  .write:has(> .form[hidden]) { grid-template-columns: minmax(0, 40rem); }
-  .write-letter { position: sticky; top: 6.25rem; align-self: start; }
-  .letter { font-size: 1rem; }
-  .letter-in { max-height: max(24rem, 100vh - 15.5rem); overflow: auto; padding: 2.25rem 2.5rem; scrollbar-width: thin; }
-  /* Staat er onderaan nog meer, dan vervagen de laatste regels. */
-  @supports (animation-timeline: scroll()) {
-    .letter-in { --more: 0rem; mask: linear-gradient(#000 calc(100% - var(--more)), transparent); animation: letter-more linear both; animation-timeline: scroll(self); }
-    @keyframes letter-more { 0%, 85% { --more: 4rem; } 100% { --more: 0rem; } }
-  }
-}
-@property --more { syntax: "<length>"; inherits: false; initial-value: 0px; }
 @media (prefers-reduced-motion: no-preference) {
   .why { transition: grid-template-rows .3s cubic-bezier(.05, .7, .1, 1), opacity .2s linear; }
   .why > div { overflow: clip; overflow-clip-margin: .25rem; }
@@ -113,8 +91,8 @@
   :root { color-scheme: light; }
   html, .bb { background: none; }
   .bb { font-size: 11pt; }
-  body > :not(main), main > :not(#brief), #brief .part-head, .write > .form, .write-letter > :not(.letter) { display: none !important; }
-  main, #brief, #brief > .wrap, .write, .write-letter, .letter, .letter-in { display: block; position: static; width: auto; max-width: none; min-height: 0; max-height: none; margin: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; mask: none; overflow: visible; }
+  body > :not(main), main > :not(#brief), #brief .part-head, .write > .form, .write-out > :not(.letter) { display: none !important; }
+  main, #brief, #brief > .wrap, .write, .write-out, .letter, .sheet-in { display: block; position: static; width: auto; max-width: none; min-height: 0; max-height: none; margin: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; mask: none; overflow: visible; }
   /* Wat je nog niet hebt ingevuld, schrijf je er met de pen bij. */
   .letter span { background: none !important; }
   .letter mark { border-bottom: .3mm dotted var(--ink-meta); border-radius: 0; background: none; color: transparent; }

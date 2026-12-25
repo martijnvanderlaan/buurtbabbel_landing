@@ -152,6 +152,31 @@ ul.facts .bb-icon { margin-top: .0625rem; color: var(--brand-deep); }
 .form-card .bb-button { padding-inline: .75rem; }
 @container (max-width: 10rem) { .form-card .bb-field { padding-inline: .5rem; } .form-card .bb-field > .bb-icon { display: none; } .form-card input::-webkit-calendar-picker-indicator { display: none; } }
 
+/* ---------- Invullen, met ernaast wat eruit komt: een brief of een stukje code ---------- */
+.write { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; margin-top: 2rem; }
+.write .form { align-content: start; }
+.write-out .get { margin-top: 1.25rem; }
+.write-note { margin-top: 1rem; }
+/* Een vel papier. Wat je nog moet invullen, is gemarkeerd. Past het op een computer niet, dan schuift het mee met wat je typt. */
+.sheet { --marker: var(--sun-tint); border-radius: var(--radius-sm); background: var(--card); box-shadow: var(--shadow-floating); color: var(--ink); line-height: 1.6; }
+.sheet-in { position: relative; padding: 2rem min(1.5rem, 7vw); }
+.sheet :is(mark, span) { border-radius: .25rem; }
+.sheet mark { margin: 0 -.125em; padding: .0625em .125em; background: var(--marker); color: var(--ink); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+@media (min-width: 60rem) {
+  .write { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4rem; margin-top: 3rem; }
+  .write:has(> .form[hidden]) { grid-template-columns: minmax(0, 40rem); }
+  .write-out { position: sticky; top: 6.25rem; align-self: start; }
+  .sheet { font-size: 1rem; }
+  .sheet-in { max-height: max(24rem, 100vh - 15.5rem); padding: 2.25rem 2.5rem; }
+}
+/* Een vak dat in zichzelf schuift. Staat er onderaan nog meer, dan vervagen de laatste regels. */
+.fades { overflow: auto; scrollbar-width: thin; }
+@supports (animation-timeline: scroll()) {
+  .fades { --more: 0rem; mask: linear-gradient(#000 calc(100% - var(--more)), transparent); animation: fades linear both; animation-timeline: scroll(self); }
+  @keyframes fades { 0%, 85% { --more: var(--fade, 4rem); } 100% { --more: 0rem; } }
+}
+@property --more { syntax: "<length>"; inherits: false; initial-value: 0px; }
+
 /* ---------- Waar je het nog eens kunt nalezen ---------- */
 .official { max-width: 30rem; margin: 1.25rem 0 1rem; }
 
