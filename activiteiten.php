@@ -65,7 +65,7 @@ bb_places_headers(true, BB_PLACE_FRESH, true, bb_vast('begin'));
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/stijl/stijl.css?v=e4ddf6bb59">
+<link rel="stylesheet" href="/assets/stijl/stijl.css?v=87400d0a00">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"BuurtBabbel","item":"https://buurtbabbel.app/"},{"@type":"ListItem","position":2,"name":"Activiteiten","item":"https://buurtbabbel.app/activiteiten"}]}</script>
 <script type="application/json" id="bb-data">{"page":"activiteiten","posthogKey":"phc_t4n24ihnpAisjjniwUQ6CgUPYaKo7XC8wq4tEny8yikF"}</script>
 <script>document.documentElement.dataset.os = /android/i.test(navigator.userAgent) ? "android" : /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) ? "ios" : "desktop";
@@ -102,7 +102,7 @@ Promise.race([photo.decode(), new Promise((done) => setTimeout(done, 1200))]).ca
 });
 })();</script>
 <!-- /vast:hoofd -->
-<link rel="stylesheet" href="/assets/site/site.css?v=c6e1df2a48">
+<link rel="stylesheet" href="/assets/site/site.css?v=6206e9aa50">
 <link rel="stylesheet" href="/assets/activiteiten/activiteiten.css?v=e72a9462cf">
 <script type="module" src="/assets/activiteiten/activiteiten.js?v=331c1bcdea"></script>
 <script src="/assets/places/places.js?v=95fe7611fa" defer></script>
