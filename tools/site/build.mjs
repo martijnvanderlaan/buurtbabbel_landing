@@ -160,8 +160,8 @@ for (const script of ["signup", "links"]) {
   stamp(`assets/weekoverzicht/${script}.js`, ["assets/weekoverzicht/api.js"]);
 }
 stamp("assets/places/places.js", ["assets/places/plekken.json", "assets/places/postcodes.json", "assets/places/wijken.json"]);
-// De schermen en de straatbeelden: ook een nieuw plaatje krijgt een nieuw adres.
-const pictures = ["assets/home/app", "assets/home/img", "assets/street"].flatMap((folder) =>
+// De foto's en de tekeningen: ook een nieuw plaatje krijgt een nieuw adres.
+const pictures = ["assets/home/foto", "assets/street"].flatMap((folder) =>
   readdirSync(join(root, folder)).filter((name) => name.endsWith(".webp")).sort().map((name) => `${folder}/${name}`));
 for (const page of [...pages, ...templates]) {
   stamp(page, [

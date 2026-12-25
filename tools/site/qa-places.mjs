@@ -242,6 +242,10 @@ async function searching({ browser, base, check }) {
     await page.goto(`${base}/`);
     await page.getByLabel("Stad, dorp, wijk of postcode").fill("Schiedam");
     await page.getByRole("link", { name: "Schiedam Zuid-Holland" }).click();
+    // Op de homepage staat het er meteen (kort.php); "Alles" gaat naar de buurtpagina.
+    await page.getByText("Te doen in Schiedam").waitFor();
+    check("de homepage laat drie activiteiten zien", (await page.locator("[data-short] a.bb-item-title").count()) === 3);
+    await page.locator("[data-short]").getByRole("link", { name: "Alles" }).click();
     await page.waitForURL("**/schiedam");
   });
 }

@@ -16,7 +16,7 @@ const closed = { status: live ? [301, 403, 404] : [403, 404] }; // LiteSpeed zet
 const to = (location, status = 301) => ({ status, location });
 
 const routes = [
-  ["/", { body: "Bekijk je buurt", header: ["permissions-policy", "geolocation=(self)"] }],
+  ["/", { body: "Kijk wat er bij jou te doen is", header: ["permissions-policy", "geolocation=(self)"] }],
   ["/index.html", to("/")],
   ["/privacy", { body: "Privacy", header: ["permissions-policy", "geolocation=()"] }],
   ["/privacy.html", to("/privacy")],
@@ -34,6 +34,8 @@ const routes = [
   ["/rotterdam/middelland", { body: "in Middelland" }],
   ["/rotterdam/middelland/delen", { body: "In de buurtapp", header: ["x-robots-tag", "noindex"] }],
   ["/schiedam/poster?formaat=a5", { body: "poster-a5", header: ["x-robots-tag", "noindex"] }],
+  ["/kort.php?plek=schiedam", { body: "Te doen in Schiedam", header: ["x-robots-tag", "noindex"] }], // het lijstje op de homepage
+  ["/kort.php?plek=bestaat-niet", { status: 404 }],
   ["/schiedam/", to("/schiedam")],
   ["/Den%20Haag?via=poster", to("/den-haag?via=poster")],
   ["/s%C3%BAdwest-frysl%C3%A2n", to("/sudwest-fryslan")],

@@ -70,7 +70,7 @@ function bb_head(array $head): void
     $canonical = $head['canonical'] === null ? null : BB_SITE . $head['canonical'];
     [$image, $imageAlt] = isset($head['card'])
         ? [bb_card_url($head['card']), bb_question($head['card']) . ' Agenda, nieuws en plannen uit de buurt']
-        : [BB_SITE . '/assets/share/uitnodiging.png?v=6', 'BuurtBabbel: weet wat er speelt in je buurt'];
+        : [BB_SHARE_IMAGE, BB_SHARE_IMAGE_ALT];
     ?>
 <!doctype html>
 <html lang="nl">
@@ -94,14 +94,14 @@ function bb_head(array $head): void
 <meta property="og:title" content="<?= bb_h($head['share'] ?? $head['title']) ?>">
 <meta property="og:description" content="<?= bb_h($head['description']) ?>">
 <meta property="og:image" content="<?= bb_h($image) ?>">
-<meta property="og:image:type" content="image/png">
+<meta property="og:image:type" content="image/<?= $image === BB_SHARE_IMAGE ? 'jpeg' : 'png' ?>">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="<?= bb_h($imageAlt) ?>">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/stijl/stijl.css?v=9d6a6dc5f3">
+<link rel="stylesheet" href="/assets/stijl/stijl.css?v=39f52e5bd9">
 <link rel="stylesheet" href="/assets/places/places.css?v=2cc94f1121">
 <?php if ($head['kit'] ?? false): ?>
 <link rel="stylesheet" href="/assets/places/kit.css?v=8bac467b0f">
