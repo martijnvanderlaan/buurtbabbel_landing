@@ -100,7 +100,7 @@ Promise.race([photo.decode(), new Promise((done) => setTimeout(done, 1200))]).ca
 })();</script>
 <!-- /vast:hoofd -->
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"AboutPage","url":"https://buurtbabbel.app/over","name":"Over BuurtBabbel","inLanguage":"nl","mainEntity":{"@type":"Organization","@id":"https://buurtbabbel.app/#org","name":"BuurtBabbel","legalName":"Thinkaholic","url":"https://buurtbabbel.app/","logo":"https://buurtbabbel.app/app-icon.png","email":"contact@buurtbabbel.app","iso6523Code":"0106:65338340","address":{"@type":"PostalAddress","streetAddress":"Coolsingel 104","postalCode":"3011 AG","addressLocality":"Rotterdam","addressCountry":"NL"},"founder":{"@type":"Person","name":"Martijn van der Laan"},"sameAs":["https://apps.apple.com/nl/app/id6785822711","https://play.google.com/store/apps/details?id=app.buurtbabbel.buurtbabbel"]}}</script>
-<link rel="stylesheet" href="/assets/site/site.css?v=0ed51932b1">
+<link rel="stylesheet" href="/assets/site/site.css?v=c6e1df2a48">
 <link rel="stylesheet" href="/assets/over/over.css?v=f40360e303">
 <script type="module" src="/assets/over/over.js?v=84bbed8e4d"></script>
 <script src="/assets/places/places.js?v=95fe7611fa" defer></script>

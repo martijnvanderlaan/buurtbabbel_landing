@@ -135,7 +135,7 @@ Promise.race([photo.decode(), new Promise((done) => setTimeout(done, 1200))]).ca
 });
 })();</script>
 <!-- /vast:hoofd -->
-<link rel="stylesheet" href="/assets/site/site.css?v=0ed51932b1">
+<link rel="stylesheet" href="/assets/site/site.css?v=c6e1df2a48">
 <link rel="stylesheet" href="/assets/afvalkalender/afvalkalender.css?v=ef243fb091">
 <script type="module" src="/assets/afvalkalender/afvalkalender.js?v=34e4924757"></script>
 </head>
