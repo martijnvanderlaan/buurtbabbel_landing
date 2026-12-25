@@ -2,7 +2,7 @@
 // in assets/site/site.js. Zonder dit script staat alles er ook; dan opent elke knop gewoon zijn link.
 
 import { $, $$, loaded, send, swap, toggle, whenSeen } from "/assets/site/site.js?v=6134dcc7f6";
-import { placePicker } from "/assets/site/plek.js?v=1705ca3cf9";
+import { placePicker } from "/assets/site/plek.js?v=91d8ae101e";
 
 // ---------------------------------------------------------------- de telefoon bovenaan
 const today = new Intl.DateTimeFormat("nl-NL", { weekday: "long", day: "numeric", month: "long" }).format(new Date());

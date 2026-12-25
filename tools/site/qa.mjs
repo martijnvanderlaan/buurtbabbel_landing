@@ -6,8 +6,9 @@
 // faalt bij een overtreding of een fout in de console. Daarna op elke stand van
 // het weekoverzicht (qa-weekoverzicht.mjs) en op de buurtpagina's (qa-places.mjs,
 // met een eigen testserver), licht en donker. De homepage krijgt op zes schermen
-// waar je met je vinger scrolt en tikt nog een eigen ronde. Gebruikt de Chrome die al op
-// de machine staat (CHROME_PATH, anders het Chrome-kanaal van Playwright).
+// waar je met je vinger scrolt en tikt nog een eigen ronde. Op een trage
+// verbinding mag er op geen pagina iets verspringen. Gebruikt de Chrome die al
+// op de machine staat (CHROME_PATH, anders het Chrome-kanaal van Playwright).
 //
 // Eén onderdeel: PAGES=/privacy,/bronnen, PAGES=/weekoverzicht of PAGES=/in-de-buurt.
 
@@ -118,6 +119,41 @@ for (const [name, options] of plain.length === 0 ? [] : Object.entries(views)) {
     await context.close();
   }
 }
+
+// ---------------------------------------------------------------- niets verspringt
+// Op een trage verbinding komen de letters, het script en de regels uit de agenda later dan de tekst. Wat je dan al leest, blijft
+// staan waar het stond, ook terwijl je naar beneden veegt.
+async function still(path) {
+  const context = await browser.newContext(views.telefoon), { page } = await openTab(context);
+  await pretend(page, closed);
+  await page.route(/\/kort\.php/, async (route) => {
+    await new Promise((later) => setTimeout(later, 300));
+    await route.fulfill({ contentType: "text/html; charset=utf-8", body: short });
+  });
+  await page.addInitScript(() => {
+    window.moved = [];
+    const name = (node) => node?.localName ? `${node.localName}.${node.className?.baseVal ?? node.className}` : "tekst";
+    new PerformanceObserver((list) => {
+      for (const { value, sources } of list.getEntries()) {
+        window.moved.push([value, sources.slice(0, 3).map((s) => `${name(s.node)} van ${Math.round(s.previousRect.y)} naar ${Math.round(s.currentRect.y)}`).join(", ")]);
+      }
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+  const session = await context.newCDPSession(page);
+  await session.send("Network.enable");
+  await session.send("Network.emulateNetworkConditions", { offline: false, latency: 120, downloadThroughput: 3e6 / 8, uploadThroughput: 1e6 / 8 });
+  await page.goto(base + path, { waitUntil: "load" });
+  await page.waitForTimeout(400);
+  for (let left = await page.evaluate(() => document.documentElement.scrollHeight); left > 0; left -= 600) {
+    await page.mouse.wheel(0, 600);
+    await page.waitForTimeout(150);
+  }
+  const moved = (await page.evaluate(() => window.moved)).sort((a, b) => b[0] - a[0]), sum = moved.reduce((all, [value]) => all + value, 0);
+  if (sum > 0.01) fail(`telefoon ${path}: er verspringt iets op een trage verbinding (${sum.toFixed(3)}): ${moved[0][1]}`);
+  await context.close();
+}
+const queue = plain.filter((path) => path !== "/download"); // die stuurt een telefoon door naar de winkel
+await Promise.all([1, 2, 3].map(async () => { for (let path; (path = queue.shift());) await still(path); }));
 
 // ---------------------------------------------------------------- de homepage onder je duim
 // Alles past in de breedte, ook met letters op 200%, het eerste scherm heeft een knop, elke knop is groot genoeg voor een

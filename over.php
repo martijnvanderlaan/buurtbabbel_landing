@@ -35,12 +35,12 @@ bb_places_headers(true, BB_PLACE_FRESH, false, bb_vast('toestel'));
   "share": "Over BuurtBabbel",
   "image": "/assets/site/delen/over.jpg?v=9595fdd586",
   "imageAlt": "Over BuurtBabbel. Ernaast een lijst met activiteiten van het buurthuis, de bibliotheek en de kerk.",
-  "text": "BuurtBabbel leest de sites van buurthuizen, theaters, omroepen en gemeenten en maakt er één lijst van voor jouw buurt. Zie welke sites we lezen en wie het maakt."
+  "text": "BuurtBabbel leest de sites van buurthuizen, theaters, omroepen en gemeenten en maakt er één lijst van voor jouw buurt. Zie welke sites, en wie het maakt."
 } -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Over BuurtBabbel: wat het is, hoe het werkt en wie het maakt</title>
-<meta name="description" content="BuurtBabbel leest de sites van buurthuizen, theaters, omroepen en gemeenten en maakt er één lijst van voor jouw buurt. Zie welke sites we lezen en wie het maakt.">
+<meta name="description" content="BuurtBabbel leest de sites van buurthuizen, theaters, omroepen en gemeenten en maakt er één lijst van voor jouw buurt. Zie welke sites, en wie het maakt.">
 <link rel="canonical" href="https://buurtbabbel.app/over">
 <meta name="theme-color" content="#F8F3EB" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15110E" media="(prefers-color-scheme: dark)">
@@ -53,7 +53,7 @@ bb_places_headers(true, BB_PLACE_FRESH, false, bb_vast('toestel'));
 <meta property="og:site_name" content="BuurtBabbel">
 <meta property="og:url" content="https://buurtbabbel.app/over">
 <meta property="og:title" content="Over BuurtBabbel">
-<meta property="og:description" content="BuurtBabbel leest de sites van buurthuizen, theaters, omroepen en gemeenten en maakt er één lijst van voor jouw buurt. Zie welke sites we lezen en wie het maakt.">
+<meta property="og:description" content="BuurtBabbel leest de sites van buurthuizen, theaters, omroepen en gemeenten en maakt er één lijst van voor jouw buurt. Zie welke sites, en wie het maakt.">
 <meta property="og:image" content="https://buurtbabbel.app/assets/site/delen/over.jpg?v=9595fdd586">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
@@ -62,13 +62,13 @@ bb_places_headers(true, BB_PLACE_FRESH, false, bb_vast('toestel'));
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/stijl/stijl.css?v=a296f03767">
+<link rel="stylesheet" href="/assets/stijl/stijl.css?v=f77c7fdccc">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"BuurtBabbel","item":"https://buurtbabbel.app/"},{"@type":"ListItem","position":2,"name":"Over BuurtBabbel","item":"https://buurtbabbel.app/over"}]}</script>
 <script type="application/json" id="bb-data">{"page":"over","posthogKey":"phc_t4n24ihnpAisjjniwUQ6CgUPYaKo7XC8wq4tEny8yikF"}</script>
 <script>document.documentElement.dataset.os=/android/i.test(navigator.userAgent)?"android":/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1?"ios":"desktop"</script>
 <!-- /vast:hoofd -->
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"AboutPage","url":"https://buurtbabbel.app/over","name":"Over BuurtBabbel","inLanguage":"nl","mainEntity":{"@type":"Organization","@id":"https://buurtbabbel.app/#org","name":"BuurtBabbel","legalName":"Thinkaholic","url":"https://buurtbabbel.app/","logo":"https://buurtbabbel.app/app-icon.png","email":"contact@buurtbabbel.app","iso6523Code":"0106:65338340","address":{"@type":"PostalAddress","streetAddress":"Coolsingel 104","postalCode":"3011 AG","addressLocality":"Rotterdam","addressCountry":"NL"},"founder":{"@type":"Person","name":"Martijn van der Laan"},"sameAs":["https://apps.apple.com/nl/app/id6785822711","https://play.google.com/store/apps/details?id=app.buurtbabbel.buurtbabbel"]}}</script>
-<link rel="stylesheet" href="/assets/site/site.css?v=d233cd0f73">
+<link rel="stylesheet" href="/assets/site/site.css?v=ef383570b1">
 <link rel="stylesheet" href="/assets/over/over.css?v=f40360e303">
 <script type="module" src="/assets/over/over.js?v=84bbed8e4d"></script>
 <script src="/assets/places/places.js?v=95fe7611fa" defer></script>

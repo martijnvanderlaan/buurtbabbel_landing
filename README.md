@@ -256,6 +256,10 @@ De definitieve huisstijl van BuurtBabbel (24 december 2026) staat in het merkboe
 - **Hooguit één groen vlak per pagina**, en alleen voor wat je op die pagina het liefst doet.
 - **Elke pagina gebruikt hem.** Een pagina die meer nodig heeft, zet alleen haar indeling in een eigen bestand: `assets/home/home.css`, `assets/places/places.css`, `assets/places/kit.css` (delen en poster), `assets/share/share.css` (deelpagina), `assets/weekoverzicht/form.css` en `page.css`. Ook daar komen kleuren en maten uit de tokens.
 - **Groot lezen kan.** Elke pagina werkt met letters op 200% en op een scherm van 320 breed; `qa.mjs` meet het na.
+- **Er verspringt niets bij het laden**, ook niet op een trage verbinding; `qa.mjs` meet ook dat na.
+  - Zolang onze letters onderweg zijn, staan er Roboto of Arial, even breed gemaakt (`standIns` in `build.mjs`). De maten komen uit de letterbreedtes, opgeteld over de tekst van de site.
+  - Wat alleen met een script werkt, krijgt de klasse `with-script` in plaats van `hidden`. Dan staat het er al bij de eerste blik, en niet pas als het script binnen is.
+  - Wat later uit de agenda komt, wordt meteen na het laden opgehaald, voordat iemand erbij is.
 
 ## Bouwen
 
@@ -292,7 +296,7 @@ BB_API_BASE=http://127.0.0.1:8101 php -S 127.0.0.1:8123 -t . tools/site/router.p
 
 `qa-paginas.mjs` hoort bij `qa.mjs` en loopt de grote pagina's na van 320 pixels tot een computer: past alles, ook met letters op 200%, is elke knop groot genoeg, doet elk onderdeel het, staat alles er zonder JavaScript, en is het stil als iemand geen beweging wil.
 
-`qa.mjs` kijkt op computer- en telefoonbreedte, op de homepage ook met minder beweging. De homepage loopt hij ook na op zes schermen waar je met je vinger scrolt, van 320 pixels tot een tablet: niets is te breed, ook niet met letters op 200%, het eerste scherm heeft een knop, elke knop is groot genoeg voor een vinger, en "Ik ga" met zijn melding, de keuzes, de plus en het zoeken doen het. Eén onderdeel nakijken: `PAGES=/privacy,/bronnen`, `PAGES=/weekoverzicht` of `PAGES=/in-de-buurt`.
+`qa.mjs` kijkt op computer- en telefoonbreedte, op de homepage ook met minder beweging. De homepage loopt hij ook na op zes schermen waar je met je vinger scrolt, van 320 pixels tot een tablet: niets is te breed, ook niet met letters op 200%, het eerste scherm heeft een knop, elke knop is groot genoeg voor een vinger, en "Ik ga" met zijn melding, de keuzes, de plus en het zoeken doen het. Elke pagina laadt hij ook een keer op een trage verbinding: dan mag er niets verspringen. Eén onderdeel nakijken: `PAGES=/privacy,/bronnen`, `PAGES=/weekoverzicht` of `PAGES=/in-de-buurt`.
 
 `router.php` doet lokaal ongeveer wat `.htaccess` op Hostinger doet, maar leest het bestand niet. Wie een regel in `.htaccess` verandert, past ook `router.php` aan en test met `apache.sh`. De GitHub Action `Site` draait alles bij elke pull request. Elke pull request krijgt ook een preview op Vercel (achter de Vercel-login van het team); `vercel.json` zorgt daar voor dezelfde nette adressen als `.htaccess`. Alles met PHP (deellinks, buurtpagina's, 404) werkt alleen op Hostinger.
 
