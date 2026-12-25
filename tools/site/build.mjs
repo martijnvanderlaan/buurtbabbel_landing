@@ -27,6 +27,9 @@ const pages = [
   "index.html",
   "app.html",
   "activiteiten.php",
+  "bekendmakingen.html",
+  "buurtnieuws.html",
+  "afvalkalender.html",
   "vragen.html",
   "account-verwijderen.html",
   "agenda.html",
@@ -129,6 +132,25 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     keuzes: (lines) => `<ul class="shots" data-shots>${lines.split("\n").map((line) => line.split("|").map((part) => part.trim())).map(([name, label, meta]) => `
         <li><div class="bb-line"><svg class="bb-icon" aria-hidden="true"><use href="#i-${name}"/></svg><span class="bb-line-words"><span class="bb-line-label">${label}</span><span class="bb-meta">${meta}</span></span></div></li>`).join("")}
       </ul>`,
+    // Van een lange tekst naar wat er staat (assets/site/omzet.js). In [from] staat wat ertoe doet als [deel: woorden]; [title] en
+    // [facts] zeggen hetzelfde in gewone woorden: [deel, waar het over gaat, wat er staat]. In plaats van feiten kan er een korte
+    // tekst staan ([short], met dezelfde delen) en waar hij vandaan komt ([meta]). Meer dan één kaart: er is er één te zien.
+    omzet: (json) => {
+      const { labels, cards } = JSON.parse(json);
+      const mark = (text, tag = "mark") => text.replace(/\[(\w+): ([^\]]+)\]/g, `<${tag} data-part="$1">$2</${tag}>`);
+      return `<div class="view-app turn" data-turn>
+  <ul class="bb-pills turn-pick" aria-label="Kies wat je leest">${labels.map((label, i) => `<li><button class="bb-pill" type="button" aria-pressed="${i === 0}">${label}</button></li>`).join("")}</ul>
+  <div class="turn-cards" aria-live="polite">${cards.map(({ from, title, facts, short, meta }, i) => `
+    <div class="turn-card${i ? "" : " is-now"}">
+      <p class="turn-from">${mark(from)}</p>
+      <div class="turn-to">
+        <p class="bb-heading"><span data-part="${title[0]}">${title[1]}</span></p>
+        ${facts ? `<dl>${facts.map(([part, label, words]) => `<div><dt>${label}</dt><dd><span data-part="${part}">${words}</span></dd></div>`).join("")}</dl>` : `<p class="turn-short">${mark(short, "span")}</p><p class="bb-meta">${mark(meta, "span")}</p>`}
+      </div>
+    </div>`).join("")}
+  </div>
+</div>`;
+    },
     // De inhoudsopgave van een pagina in kleine schermen: anker, scherm en naam, met | ertussen en één per regel.
     rondleiding: (lines) => `<ul class="tour-list">${lines.split("\n").map((line) => line.split("|").map((part) => part.trim())).map(([id, screen, name]) => `
       <li><a href="#${id}"><span class="tour-shot"><picture><source srcset="/assets/app/scherm/${screen}-donker-240.webp" media="(prefers-color-scheme: dark)"><img src="/assets/app/scherm/${screen}-240.webp" width="240" height="522" alt="" decoding="async"></picture></span>${name}</a></li>`).join("")}
@@ -280,7 +302,7 @@ const assets = (...ends) => readdirSync(join(root, "assets"), { recursive: true 
 const scripts = assets(".js").filter((name) => !name.endsWith(".min.js"));
 const files = assets(".json", ".webp", ".avif", ".mp4", ".svg");
 // Een script dat een ander script laadt, komt na dat andere: zijn eigen nummer hangt ervan af.
-const basis = ["assets/site/site.js", "assets/weekoverzicht/api.js"], shared = ["assets/site/toestel.js", "assets/site/proef.js", "assets/site/plek.js"];
+const basis = ["assets/site/site.js", "assets/weekoverzicht/api.js"], shared = ["assets/site/toestel.js", "assets/site/proef.js", "assets/site/plek.js", "assets/site/omzet.js"];
 for (const script of basis) stamp(script, files);
 for (const script of shared) stamp(script, [...basis, ...files]);
 for (const script of scripts) stamp(script, [...basis, ...shared, ...files]);

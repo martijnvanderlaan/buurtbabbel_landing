@@ -68,8 +68,8 @@ bb_places_headers(true, BB_PLACE_FRESH, true, bb_vast('toestel'));
 <script type="application/json" id="bb-data">{"page":"activiteiten","posthogKey":"phc_t4n24ihnpAisjjniwUQ6CgUPYaKo7XC8wq4tEny8yikF"}</script>
 <script>document.documentElement.dataset.os=/android/i.test(navigator.userAgent)?"android":/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1?"ios":"desktop"</script>
 <!-- /vast:hoofd -->
-<link rel="stylesheet" href="/assets/site/site.css?v=93b92cd76c">
-<link rel="stylesheet" href="/assets/activiteiten/activiteiten.css?v=f695a515b9">
+<link rel="stylesheet" href="/assets/site/site.css?v=5647babefc">
+<link rel="stylesheet" href="/assets/activiteiten/activiteiten.css?v=e72a9462cf">
 <script type="module" src="/assets/activiteiten/activiteiten.js?v=3c177e467e"></script>
 <script src="/assets/places/places.js?v=ef2849d38f" defer></script>
 </head>
@@ -200,7 +200,7 @@ bb_places_headers(true, BB_PLACE_FRESH, true, bb_vast('toestel'));
     </div>
     <div class="view stage">
       <!-- vast:foto fiets-staand -->
-<picture><img class="view-photo" src="/assets/site/foto/fiets-staand-800.webp?v=4925e8f6e8" srcset="/assets/site/foto/fiets-staand-800.webp?v=4925e8f6e8 800w, /assets/site/foto/fiets-staand-1200.webp?v=5b7aa7499c 1200w" sizes="(min-width: 60rem) 36rem, 100vw" width="1200" height="1499" alt="" loading="lazy" decoding="async"></picture>
+<picture><source type="image/avif" srcset="/assets/site/foto/fiets-staand-800.avif?v=4d9b6639ca 800w, /assets/site/foto/fiets-staand-1200.avif?v=05b2091f19 1200w" sizes="(min-width: 60rem) 36rem, 100vw"><img class="view-photo" src="/assets/site/foto/fiets-staand-800.webp?v=4925e8f6e8" srcset="/assets/site/foto/fiets-staand-800.webp?v=4925e8f6e8 800w, /assets/site/foto/fiets-staand-1200.webp?v=5b7aa7499c 1200w" sizes="(min-width: 60rem) 36rem, 100vw" width="1200" height="1499" alt="" loading="lazy" decoding="async"></picture>
 <!-- /vast:foto -->
       <!-- vast:toestel {"frames":[
         {"film":"agenda","name":"Agenda","alt":"De agenda in de app: een rij dagen, daaronder de activiteiten van vandaag en morgen met tijd, afstand en plek."},
