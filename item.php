@@ -90,9 +90,9 @@ if ($found) {
     $image = BB_API . '/public/items/' . rawurlencode($code) . '/card.png';
     $imageAlt = trim($title . ($lead !== '' ? ', ' . $lead : ''));
 } else {
-    $description = 'Gratis app met activiteiten, nieuws en plannen van de gemeente uit jouw buurt. Zonder account.';
-    $image = BB_SITE . '/assets/share/uitnodiging.png?v=6';
-    $imageAlt = 'BuurtBabbel: weet wat er speelt in je buurt';
+    $description = 'Weet op tijd wat er speelt in je buurt: activiteiten, nieuws en plannen van de gemeente. Gratis en zonder account.';
+    $image = BB_SHARE_IMAGE;
+    $imageAlt = BB_SHARE_IMAGE_ALT;
 }
 
 // Niet gevonden: 404. Backend onbereikbaar: toch 200 met de algemene kaart,
@@ -141,18 +141,18 @@ $pageTitle = $found ? $title . ' · BuurtBabbel' : ($gone ? 'Niet meer beschikba
 <meta property="og:site_name" content="BuurtBabbel">
 <meta property="og:locale" content="nl_NL">
 <meta property="og:url" content="<?= bb_h($canonical) ?>">
-<meta property="og:title" content="<?= bb_h($found ? $title : 'BuurtBabbel: weet wat er speelt in je buurt') ?>">
+<meta property="og:title" content="<?= bb_h($found ? $title : 'BuurtBabbel: weet op tijd wat er speelt in je buurt') ?>">
 <meta property="og:description" content="<?= bb_h($description) ?>">
 <meta property="og:image" content="<?= bb_h($image) ?>">
-<meta property="og:image:type" content="image/png">
+<meta property="og:image:type" content="image/<?= $image === BB_SHARE_IMAGE ? 'jpeg' : 'png' ?>">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="<?= bb_h($imageAlt) ?>">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/stijl/stijl.css?v=9d6a6dc5f3">
-<link rel="stylesheet" href="/assets/share/share.css?v=138a480f5b">
+<link rel="stylesheet" href="/assets/stijl/stijl.css?v=39f52e5bd9">
+<link rel="stylesheet" href="/assets/share/share.css?v=1c96c44f15">
 <script src="/assets/share/share.js?v=0933ff6daf" defer></script>
 </head>
 <body class="bb" data-page="<?= $isOpenHost ? 'open_fallback' : 'share_item' ?>">
@@ -163,8 +163,8 @@ $pageTitle = $found ? $title . ' · BuurtBabbel' : ($gone ? 'Niet meer beschikba
 <?php
 $stores = static function () use ($appStoreUrl, $playUrl): void { ?>
     <div class="get" id="bb-stores">
-      <a class="bb-button bb-button-quiet store" data-cta="app_store" data-platform="ios" href="<?= bb_h($appStoreUrl) ?>">Download in de App Store</a>
-      <a class="bb-button bb-button-quiet store" data-cta="play_store" data-platform="android" href="<?= bb_h($playUrl) ?>">Ontdek het op Google Play</a>
+      <a class="bb-button bb-button-quiet store" data-cta="app_store" data-platform="ios" href="<?= bb_h($appStoreUrl) ?>">Download voor iPhone</a>
+      <a class="bb-button bb-button-quiet store" data-cta="play_store" data-platform="android" href="<?= bb_h($playUrl) ?>">Download voor Android</a>
     </div>
 <?php };
 if ($isOpenHost): ?>

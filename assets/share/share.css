@@ -20,15 +20,16 @@
 .shared-empty { max-width: 34rem; }
 .empty-picture { display: block; width: 100%; height: auto; margin-bottom: .75rem; border-radius: var(--radius-xl); }
 
-.invite { padding-top: 1.5rem; overflow: clip; }
+.invite { padding-block: 1.5rem; }
+.invite-view { min-height: 23rem; padding-top: 8rem; }
 .invite .bb-lead { margin-top: 1rem; }
 .invite .get { margin-top: 1.5rem; }
 .invite-look { margin: .5rem 0 0; }
 .invite-look a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 
 @media (min-width: 48rem) {
-  .invite { padding-top: 0; }
-  .invite .phone { margin-top: 1.5rem; }
+  .invite { padding-block: 2rem 3rem; }
+  .invite-view { min-height: 34rem; }
 }
 @media (min-width: 60rem) {
   .shared { grid-template-columns: minmax(0, 1fr) 20rem; grid-template-rows: auto 1fr; gap: 2rem 5rem; align-items: start; padding-block: 2.5rem 3rem; }
