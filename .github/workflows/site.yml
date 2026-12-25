@@ -1,7 +1,8 @@
 # Controleert elke pull request en elke push naar main: is alles gebouwd, bestaat elk
 # bestand waar een pagina naar wijst, klopt wat er op een buurtpagina staat, komt elk adres
 # op een echte Apache goed uit, en doorstaan alle pagina's axe (WCAG 2.2 AA) zonder fouten
-# in de console, op computer- en telefoonbreedte.
+# in de console, op computer- en telefoonbreedte. Daarnaast de grote pagina's in de motor
+# van Safari, want een iPhone rekent en tekent soms anders dan Chrome.
 name: Site
 
 on:
@@ -48,3 +49,22 @@ jobs:
           php -S 127.0.0.1:8123 -t . tools/site/router.php > /tmp/php.log 2>&1 &
           for i in $(seq 1 20); do curl -fs http://127.0.0.1:8123/ > /dev/null && break; sleep 0.5; done
           cd tools/site && CHROME_PATH="$(command -v google-chrome)" node qa.mjs
+
+  safari:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/site/package-lock.json
+      - name: Afhankelijkheden
+        working-directory: tools/site
+        run: npm ci && npx playwright-core install --with-deps webkit
+      - name: De homepage en de grote pagina's
+        run: |
+          php -S 127.0.0.1:8123 -t . tools/site/router.php > /tmp/php.log 2>&1 &
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8123/ > /dev/null && break; sleep 0.5; done
+          cd tools/site && ENGINE=webkit node qa.mjs

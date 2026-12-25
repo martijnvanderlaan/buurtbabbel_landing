@@ -29,6 +29,11 @@ if (preg_match('#^/weekoverzicht/(bevestigen|instellingen|afmelden)/?$#', $uri, 
     $uri = '/weekoverzicht-' . $m[1];
 }
 $file = $root . $uri;
+if ($uri === '/assets/site/alvast.json') { // met een ander type leest geen browser de regels, zie .htaccess
+    header('Content-Type: application/speculationrules+json');
+    readfile($file);
+    return true;
+}
 if ($uri !== '/' && is_file($file)) {
     return false;
 }

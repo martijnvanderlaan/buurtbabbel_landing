@@ -12,6 +12,7 @@ document.documentElement.dataset.os = /android/i.test(navigator.userAgent) ? "an
   const forget = () => named?.style.removeProperty("view-transition-name");
   function grow(transition, other, ready = () => true) {
     forget();
+    transition?.ready.catch(() => {}); // slaat Safari een overgang over, dan meldt het dat als een fout
     if (!transition || !other) return;
     const path = new URL(other).pathname, there = document.getElementById(location.hash.slice(1));
     const beside = [...document.querySelectorAll("main a")]

@@ -6,9 +6,9 @@
 .pick p { margin: 0; }
 html:not([data-os]) .pick-ask { display: none; }
 .picks { display: grid; gap: 2rem; margin: 0; padding: 0; list-style: none; }
-.picks > li { display: grid; grid-template: "beeld naam" auto "woorden woorden" 1fr "knop knop" auto / auto minmax(0, 1fr); align-items: center; gap: 0 1rem; }
+.picks > li { display: grid; grid-template: "beeld naam" auto "woorden woorden" 1fr "knop knop" auto / auto minmax(0, 1fr); align-items: center; }
 .picks .pick-wish { grid-column: 1 / -1; margin-bottom: .5rem; }
-.picks .bb-thumb { grid-area: beeld; }
+.picks .bb-thumb { grid-area: beeld; margin-right: 1rem; }
 .picks .bb-thumb > .bb-icon { width: 1.75rem; height: 1.75rem; }
 .picks .bb-heading { grid-area: naam; font-size: 1.4375rem; }
 .picks p:not(.bb-heading, .pick-wish) { grid-area: woorden; align-self: start; margin-top: .875rem; }

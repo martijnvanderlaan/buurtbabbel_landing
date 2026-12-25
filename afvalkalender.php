@@ -108,6 +108,7 @@ const photoIn = (view) => view?.querySelector("picture:not([hidden]) img");
 const forget = () => named?.style.removeProperty("view-transition-name");
 function grow(transition, other, ready = () => true) {
 forget();
+transition?.ready.catch(() => {}); // slaat Safari een overgang over, dan meldt het dat als een fout
 if (!transition || !other) return;
 const path = new URL(other).pathname, there = document.getElementById(location.hash.slice(1));
 const beside = [...document.querySelectorAll("main a")]
@@ -134,7 +135,7 @@ Promise.race([photo.decode(), new Promise((done) => setTimeout(done, 1200))]).ca
 });
 })();</script>
 <!-- /vast:hoofd -->
-<link rel="stylesheet" href="/assets/site/site.css?v=8b774c9f22">
+<link rel="stylesheet" href="/assets/site/site.css?v=c6e1df2a48">
 <link rel="stylesheet" href="/assets/afvalkalender/afvalkalender.css?v=ef243fb091">
 <script type="module" src="/assets/afvalkalender/afvalkalender.js?v=34e4924757"></script>
 </head>
