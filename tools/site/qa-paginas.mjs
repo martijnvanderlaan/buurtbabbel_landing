@@ -43,6 +43,65 @@ export const PAGES = {
     await page.locator("#gratis summary").click();
     need(new URL(page.url()).hash === "#gratis", "een open vraag staat niet in het adres");
   },
+  "/activiteiten": async (page, need) => {
+    const asked = page.waitForRequest((request) => request.url().includes("/kort.php?plek=rotterdam%2Fmiddelland&soort="));
+    await page.fill("#q", "middelland");
+    await page.locator("[data-hits] a").first().click();
+    await asked;
+    await page.locator("[data-short].is-new").waitFor();
+    await page.locator("[data-kind-choice] button").nth(1).click();
+    await page.locator('picture[data-kind="kinderen"]:visible').waitFor();
+    await page.locator('picture[data-kind="muziek"]').waitFor({ state: "hidden" });
+    need(new URL(page.url()).pathname === "/activiteiten", "een plek kiezen brengt je weg van de pagina");
+  },
+  "/buurtnieuws": async (page, need) => {
+    const long = page.locator(".turn-from"), short = page.locator(".turn-to");
+    await page.locator(".turn-pick button").nth(1).click();
+    await long.waitFor({ state: "hidden" });
+    need(await short.isVisible(), "Kort laat het korte bericht niet zien");
+    await page.locator(".turn-pick button").first().click();
+    await short.waitFor({ state: "hidden" });
+    need(await long.isVisible(), "terug naar het artikel lukt niet");
+    await page.locator("[data-sift]").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(2200);
+    need(await page.locator("[data-sift] .bb-push:visible").count() === 2, "de twee meldingen staan er niet");
+  },
+  "/bekendmakingen": async (page, need) => {
+    const topics = page.locator("[data-topics] button"), part = page.locator("section", { has: page.locator("[data-topics]") });
+    for (let index = await topics.count() - 1; index > 0; index--) {
+      await topics.nth(index).click();
+      need(await part.locator(".turn-card").nth(index).isVisible(), `onderwerp ${index + 1} laat zijn tekst niet zien`);
+    }
+    await part.locator(".turn-pick button").nth(1).click();
+    need(await part.locator(".turn-card.is-now .turn-to").isVisible(), "In gewone taal laat de gewone woorden niet zien");
+    await page.locator("[data-road]").first().scrollIntoViewIfNeeded();
+    await page.locator("[data-road].is-in").first().waitFor();
+  },
+  "/afvalkalender": async (page, need) => {
+    const today = await page.locator("[data-calendar]").getAttribute("data-today");
+    const filled = () => page.locator(".month:visible td[data-day]").evaluateAll((all, today) => all.filter((day) => day.dataset.day > today).flatMap((day) => [...day.querySelectorAll(".bin")].map((bin) => `${day.dataset.day} ${bin.getAttribute("aria-label")}`)), today);
+    // Het voorbeeld rekent PHP uit. Met hetzelfde ritme in het adres rekent de browser: dan horen dezelfde dagen vol te zijn.
+    const example = await filled(), rhythms = [["gft", "Gft", "wo"], ["papier", "Papier", "do.4."], ["plastic", "Plastic", "ma.2."], ["restafval", "Restafval", "wo.4."]];
+    const same = rhythms.flatMap(([kind, name, code]) => { const first = example.find((one) => one.endsWith(name)); return first ? [[kind, code.endsWith(".") ? code + first.slice(0, 10).replaceAll("-", "") : code]] : []; });
+    await page.goto(`${page.url()}#${new URLSearchParams(same)}`);
+    await page.reload();
+    need((await filled()).join() === example.join(), `de browser rekent anders dan PHP: ${await filled()} in plaats van ${example}`);
+
+    const gft = page.locator('[data-kind="gft"]'), file = () => page.locator("[data-ics]").getAttribute("href");
+    await gft.locator("[data-clear]").click();
+    need(!(await file()).includes("gft="), "Haal weg laat gft staan");
+    await gft.locator('[data-day-code="di"]').click();
+    await gft.locator('[data-every="2"]').click();
+    await gft.locator("[data-which] button").nth(1).click();
+    await page.locator('[data-remind="ochtend"]').click();
+    need(/gft=di\.2\.\d{8}.*op=ochtend/.test(await file()), `het agendabestand krijgt een ander ritme: ${await file()}`);
+    need(page.url().includes("gft=di.2."), "wat je kiest staat niet in het adres");
+    const calendar = await page.evaluate(async (href) => (await fetch(href)).text(), await file());
+    need(calendar.startsWith("BEGIN:VCALENDAR") && calendar.includes("INTERVAL=2;BYDAY=TU"), "het agendabestand klopt niet");
+    const month = await page.locator("[data-month-name]").innerText();
+    await page.locator('[data-step="1"]').click();
+    need(await page.locator("[data-month-name]").innerText() !== month, "bladeren naar de volgende maand doet niets");
+  },
   "/support": async () => {},
 };
 
@@ -67,9 +126,11 @@ const measure = async (touch) => {
   root.style.fontSize = "";
   await tick();
   if (touch) for (const el of document.querySelectorAll("main a, main button, main summary, main input")) {
-    if (!el.offsetWidth || el.matches("p a, li > a.bb-link, .skip") || el.disabled || getComputedStyle(el).visibility === "hidden") continue;
+    // Wat in een dichte <details> zit, heeft wel een maat maar is er niet.
+    if (!el.offsetWidth || !el.checkVisibility({ visibilityProperty: true }) || el.matches("p a, li > a.bb-link, .skip") || el.disabled) continue;
     el.scrollIntoView({ block: "center", behavior: "instant" });
-    const { left, top, width, height } = el.getBoundingClientRect(), x = left + width / 2, y = top + height / 2;
+    // Bij een regel in een lijst is de hele regel de link, niet alleen de titel.
+    const { left, top, width, height } = (el.matches(".bb-item-title, .bb-line-label") && el.closest(".bb-item, .bb-line") || el).getBoundingClientRect(), x = left + width / 2, y = top + height / 2;
     const missed = [[0, -21], [0, 21], [-18, 0], [18, 0]].filter(([dx, dy]) => {
       const hit = document.elementFromPoint(x + dx, y + dy);
       return !el.contains(hit) && !(hit && el.labels && [...el.labels].some((label) => label.contains(hit)));

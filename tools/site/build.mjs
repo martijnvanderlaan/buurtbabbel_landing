@@ -300,7 +300,7 @@ function stamp(file, assets) {
 const assets = (...ends) => readdirSync(join(root, "assets"), { recursive: true }).map((name) => `assets/${name.replaceAll("\\", "/")}`)
   .filter((name) => ends.some((end) => name.endsWith(end)) && !name.startsWith("assets/places/vorm/")).sort();
 const scripts = assets(".js").filter((name) => !name.endsWith(".min.js"));
-const files = assets(".json", ".webp", ".avif", ".mp4", ".svg");
+const files = assets(".json", ".webp", ".avif", ".jpg", ".mp4", ".svg");
 // Een script dat een ander script laadt, komt na dat andere: zijn eigen nummer hangt ervan af.
 const basis = ["assets/site/site.js", "assets/weekoverzicht/api.js"], shared = ["assets/site/toestel.js", "assets/site/proef.js", "assets/site/plek.js", "assets/site/omzet.js"];
 for (const script of basis) stamp(script, files);
@@ -324,6 +324,7 @@ const routes = {
   "/": "index.html",
   "/in-de-buurt": "in-de-buurt.php",
   "/activiteiten": "activiteiten.php",
+  "/afvalkalender": "afvalkalender.php",
   "/afvalkalender.ics": "afvalkalender-ics.php",
   "/download": "download/index.html",
   "/weekoverzicht/bevestigen": "weekoverzicht-bevestigen.html",

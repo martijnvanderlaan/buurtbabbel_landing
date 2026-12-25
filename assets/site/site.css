@@ -29,6 +29,8 @@
 .part[id] { scroll-margin-top: -2.5rem; }
 .part-head { max-width: 42rem; }
 .part-head .bb-lead, .pair-words .bb-lead { margin-top: .875rem; }
+.pair-more { margin: 1rem 0 0; }
+.view-short .bb-title { flex-wrap: wrap; }
 @media (min-width: 60rem) { .part { padding-top: 9rem; } .part[id] { scroll-margin-top: -5rem; } .part-head .bb-lead, .pair-words .bb-lead { margin-top: 1.25rem; } }
 
 /* Woorden naast een beeld. Op een telefoon: de woorden, wat je kunt kiezen en dan het beeld. Op een computer om en om. */

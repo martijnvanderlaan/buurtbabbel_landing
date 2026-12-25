@@ -15,7 +15,7 @@ import sys
 import urllib.request
 from pathlib import Path
 
-from PIL import Image, ImageCms, ImageOps
+from PIL import Image, ImageChops, ImageCms, ImageFilter, ImageOps
 
 ASSETS = Path(__file__).resolve().parents[2] / "assets"
 CACHE = Path.home() / ".cache/buurtbabbel-fotos"
@@ -41,6 +41,19 @@ PHOTOS = [
     ("1787677357235-063a9982610c", "Barney Goodman", [("avond", ALL, (960, 1600, 2240)), ("park", (0, .24, .68, .762), (1600,)), ("park-hoog", (0, .02, .55, .90), (900,)), ("avond-staand", (0, .02, .48, .915), (800, 1150)), ("podium-staand", (.19, .33, .645, 1), (800, 1092))]),
 ]
 
+# Wie toevallig langskomt, hoort zichzelf niet terug te vinden. Per foto het vlak in de verte dat nog wat waziger wordt, zoals bij
+# een uitsnede. Het loopt naar onderen en opzij uit, dus je ziet niet waar het ophoudt.
+FAR = {"1697743992473-67e3b5167c45": (0, 0, .43, .46)}
+
+
+def blurred(photo: Image.Image, area: tuple) -> None:
+    left, top, right, bottom = area
+    box = (round(left * photo.width), round(top * photo.height), round(right * photo.width), round(bottom * photo.height))
+    far = photo.crop(box)
+    fade = Image.linear_gradient("L").rotate(180).point(lambda value: min(255, value * 2)).resize(far.size)
+    side = Image.linear_gradient("L").rotate(-90).point(lambda value: min(255, value * 9)).resize(far.size)
+    photo.paste(far.filter(ImageFilter.GaussianBlur(photo.width / 270)), box, ImageChops.multiply(fade, side))
+
 
 def original(number: str) -> Image.Image:
     path = CACHE / f"{number}.jpg"
@@ -53,7 +66,10 @@ def original(number: str) -> Image.Image:
     photo = ImageOps.exif_transpose(photo)
     if profile:
         photo = ImageCms.profileToProfile(photo, ImageCms.ImageCmsProfile(io.BytesIO(profile)), ImageCms.createProfile("sRGB"), outputMode="RGB")
-    return photo.convert("RGB")
+    photo = photo.convert("RGB")
+    if number in FAR:
+        blurred(photo, FAR[number])
+    return photo
 
 
 for number, _, cuts in PHOTOS:
