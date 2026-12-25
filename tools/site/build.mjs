@@ -49,6 +49,12 @@ const pages = [
   "weekoverzicht-afmelden.html",
   "download/index.html",
 ];
+// Welke pagina's de browser alvast mag ophalen als je een link aanwijst. Alleen de tekst komt dan binnen en er loopt niets, dus het telt niet
+// als bezoek. De buurtpagina's staan er niet bij: die vragen iets aan de backend. Een gewone pagina krijgt dit onder de voet mee. Een pagina
+// uit PHP noemt assets/site/alvast.json in een kop, want daar mag geen ander script in staan. In .htaccess kan die kop niet: Hostinger zet
+// er backslashes in, en dan leest Chrome hem niet.
+const apart = (page) => /^(weekoverzicht|download)/.test(page);
+const AHEAD = JSON.stringify({ prefetch: [{ where: { href_matches: pages.filter((page) => !apart(page)).map((page) => (page === "index.html" ? "/" : `/${page.replace(/\.(html|php)$/, "")}`)) }, eagerness: "moderate" }] });
 // Pagina's uit PHP: dezelfde versienummers en dezelfde controle van vaste verwijzingen.
 const templates = ["item.php", "places/html.php", "places/delen.php", "in-de-buurt.php", "niet-gevonden.php"];
 
@@ -116,7 +122,7 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const make = {
     kop: (button, _, path) => part("kop").replace("{{woordmerk}}", wordmark).replace("{{knop}}", button).replaceAll(`href="${path}" data-nav`, `href="${path}" aria-current="page" data-nav`),
     begin: () => BEGIN,
-    voet: (extra) => part("voet").replace(/\n\s*{{extra}}/, extra ? `\n      ${extra}` : ""),
+    voet: (extra, text, path) => part("voet").replace(/\n\s*{{extra}}/, extra ? `\n      ${extra}` : "") + (apart(path.slice(1)) || text.startsWith("<?php") ? "" : `\n<script type="speculationrules">${AHEAD}</script>`),
     iconen: (names) => sprite(names.split(/\s+/)),
     // Een foto die zijn vlak vult: de naam uit tools/site/fotos.py, "eerst" als de pagina ermee begint, attributen voor <picture>,
     // en na een | wat je ziet.
@@ -265,14 +271,8 @@ ${BEGIN}`;
   }
 }
 
-// Welke pagina's de browser alvast mag ophalen als je een link aanwijst (.htaccess). Alleen de tekst komt dan binnen en er loopt niets, dus
-// het telt niet als bezoek. De buurtpagina's staan er niet bij: die vragen iets aan de backend.
-{
-  const paths = pages.filter((page) => !/^(weekoverzicht|download)/.test(page)).map((page) => (page === "index.html" ? "/" : `/${page.replace(/\.(html|php)$/, "")}`));
-  const file = "assets/site/alvast.json", text = `${JSON.stringify({ prefetch: [{ where: { href_matches: paths }, eagerness: "moderate" }] })}\n`;
-  remember(file);
-  if (before.get(file) !== text) write(file, text);
-}
+remember("assets/site/alvast.json");
+if (before.get("assets/site/alvast.json") !== `${AHEAD}\n`) write("assets/site/alvast.json", `${AHEAD}\n`);
 
 // 3. QR-codes voor wie op een computer kijkt: ze openen /download op de telefoon. Elke pagina heeft een eigen code, zodat we
 //    zien welke werkt. Gemaakt met dezelfde bibliotheek als de deelpagina's, als één pad zonder afronding.
