@@ -24,7 +24,7 @@ bb_head([
     'page' => 'niet_gevonden',
 ]);
 bb_empty_html(
-    'zoek',
+    'map-pin-off',
     'Deze pagina kennen we niet',
     BB_PLACES_ON ? 'Misschien is het adres veranderd. Zoek je wat er speelt in een stad, dorp of wijk?' : 'Misschien is het adres veranderd.',
     static function () use ($hits): void {

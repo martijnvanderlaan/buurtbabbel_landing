@@ -107,9 +107,6 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   if (before.get(icons) !== text) writeFileSync(join(root, icons), text);
 }
 
-// Een plaatje waar de stijl zelf naar wijst, krijgt hier al zijn versienummer.
-stamp("assets/stijl/stijl.css", ["assets/home/img/nederland.webp"]);
-
 // 3. QR-code op de homepage voor wie op een computer kijkt: hij opent /download op de telefoon.
 //    Gemaakt met dezelfde bibliotheek als de deelpagina's, als één pad zonder afronding.
 {
@@ -160,8 +157,8 @@ for (const script of ["signup", "links"]) {
   stamp(`assets/weekoverzicht/${script}.js`, ["assets/weekoverzicht/api.js"]);
 }
 stamp("assets/places/places.js", ["assets/places/plekken.json", "assets/places/postcodes.json", "assets/places/wijken.json"]);
-// De foto's en de tekeningen: ook een nieuw plaatje krijgt een nieuw adres.
-const pictures = ["assets/home/foto", "assets/street"].flatMap((folder) =>
+// De foto's: ook een nieuwe foto krijgt een nieuw adres.
+const pictures = ["assets/home/foto"].flatMap((folder) =>
   readdirSync(join(root, folder)).filter((name) => name.endsWith(".webp")).sort().map((name) => `${folder}/${name}`));
 for (const page of [...pages, ...templates]) {
   stamp(page, [

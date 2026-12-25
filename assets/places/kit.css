@@ -41,31 +41,31 @@
 .poster-18 { font-size: calc(var(--u) * 18); }
 .poster-16 { font-size: calc(var(--u) * 16); }
 .poster-30 { font-size: calc(var(--u) * 30); }
-/* De straat krijgt de hoogte die overblijft. Bij een lange naam valt er lucht af, nooit een buur. */
-.poster-street { display: block; flex: 1 1 0; width: 100%; min-height: 0; margin-top: calc(var(--u) * 9); border-radius: calc(var(--u) * 6) calc(var(--u) * 6) 0 0; object-fit: cover; object-position: 50% 100%; }
-.poster .poster-list { margin-top: calc(var(--u) * 8); font-size: calc(var(--u) * 6.8); font-weight: 600; line-height: 1.25; }
-.poster-list li { display: flex; align-items: center; gap: calc(var(--u) * 4); }
-.poster-list li + li { margin-top: calc(var(--u) * 2.6); }
-.poster-list .bb-icon { width: calc(var(--u) * 7.6); height: calc(var(--u) * 7.6); color: #0B7670; }
+.poster .poster-lead { margin-top: calc(var(--u) * 7); color: #4B443D; font-size: calc(var(--u) * 8); line-height: 1.35; text-wrap: balance; }
 
-.poster-go { display: flex; align-items: center; gap: calc(var(--u) * 9); padding: calc(var(--u) * 5) calc(var(--u) * 7) calc(var(--u) * 7); border-radius: 0 0 calc(var(--u) * 6) calc(var(--u) * 6); background: #0B7670; color: #fff; }
-.poster-qr { flex: none; width: calc(var(--u) * 52); height: calc(var(--u) * 52); padding: calc(var(--u) * 3.5); border-radius: calc(var(--u) * 3); background: #fff; }
+/* De foto krijgt de hoogte die overblijft. Het kaartje staat onderin, zoals op de site en in de app. */
+.poster-view { position: relative; display: flex; flex: 1 1 0; align-items: flex-end; min-height: 0; margin-top: calc(var(--u) * 10); padding: calc(var(--u) * 6); border-radius: calc(var(--u) * 9); overflow: hidden; }
+.poster-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.poster-go { position: relative; display: flex; flex: 1; align-items: center; gap: calc(var(--u) * 8); min-width: 0; padding: calc(var(--u) * 6) calc(var(--u) * 7); border-radius: calc(var(--u) * 6); background: #fff; }
+.poster-go > :last-child { min-width: 0; }
+.poster-qr { flex: none; width: calc(var(--u) * 42); height: calc(var(--u) * 42); background: #fff; }
 .poster-qr svg { display: block; width: 100%; height: 100%; }
-.poster-scan { font: 800 calc(var(--u) * 9.6)/1.1 var(--font-display); letter-spacing: -.015em; }
-.poster .poster-or { margin-top: calc(var(--u) * 2.2); font-size: calc(var(--u) * 5.4); }
-.poster-address { font-size: calc(var(--u) * 8.8); font-weight: 700; line-height: 1.12; }
-.poster-address-long { font-size: calc(var(--u) * 7.2); }
-.poster .poster-free { margin-top: calc(var(--u) * 2.8); font-size: calc(var(--u) * 5.4); }
-.poster .poster-tip { margin-top: calc(var(--u) * 6); font-size: calc(var(--u) * 4.2); font-weight: 600; }
+.poster-scan { font: 800 calc(var(--u) * 9)/1.1 var(--font-display); letter-spacing: -.015em; }
+.poster .poster-or { margin-top: calc(var(--u) * 2); color: #4B443D; font-size: calc(var(--u) * 5.4); }
+.poster-address { font-size: calc(var(--u) * 6.8); font-weight: 700; line-height: 1.2; }
+.poster-address-long { font-size: calc(var(--u) * 6); }
+.poster-address span { white-space: nowrap; }
+.poster .poster-free { margin-top: calc(var(--u) * 2.4); color: #4B443D; font-size: calc(var(--u) * 5.4); }
+.poster .poster-tip { margin-top: calc(var(--u) * 7); font-size: calc(var(--u) * 4.2); font-weight: 600; }
 .poster .poster-imprint { margin-top: calc(var(--u) * 1.4); color: #67625D; font-size: calc(var(--u) * 2.85); }
 
-/* Zuinig met inkt: geen plaatje en geen kleurvlak, wel een vraag die nog groter is. Ook in zwart-wit goed te lezen. */
-.poster-sparing .poster-list { margin-top: calc(var(--u) * 14); font-size: calc(var(--u) * 8.2); }
-.poster-sparing .poster-list li + li { margin-top: calc(var(--u) * 4); }
-.poster-sparing .poster-go { margin-top: auto; padding: 0; background: none; color: #1F1813; }
-.poster-sparing .poster-qr { width: calc(var(--u) * 66); height: calc(var(--u) * 66); padding: 0; border-radius: 0; }
+/* Zuinig met inkt: zonder foto, met een vraag die nog groter is en een grotere code. Ook in zwart-wit goed te lezen. */
+.poster-sparing .poster-lead { margin-top: calc(var(--u) * 10); font-size: calc(var(--u) * 10); }
+.poster-sparing .poster-view { padding: 0; border-radius: 0; }
+.poster-sparing .poster-go { padding: 0; border-radius: 0; }
+.poster-sparing .poster-qr { width: calc(var(--u) * 66); height: calc(var(--u) * 66); }
 .poster-sparing .poster-scan { font-size: calc(var(--u) * 11); }
-.poster-sparing .poster-address { color: #0B7670; }
+.poster-sparing .poster-address { font-size: calc(var(--u) * 7.6); }
 
 /* ---------- op papier ---------- */
 

@@ -145,7 +145,8 @@
   .js [data-rise]:not(.is-in) .view-app { opacity: 0; transform: translateY(1.5rem); }
   /* Een andere keuze: de nieuwe foto komt over de oude heen, zodat het vlak nooit leeg is. */
   .view > .is-new { animation: photo-in .32s linear both; }
-  .bb-item.is-new { animation: photo-in .2s linear both; }
-  .look-list.is-new > * { animation: photo-in .2s linear both; }
+  /* Woorden beginnen halverwege: ook in het eerste beeld staat er al iets op de kaart. */
+  .bb-item.is-new, .look-list.is-new > * { animation: words-in .2s linear both; }
   @keyframes photo-in { from { opacity: 0; } }
+  @keyframes words-in { from { opacity: .4; } }
 }
