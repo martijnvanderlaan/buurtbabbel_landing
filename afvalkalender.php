@@ -98,12 +98,12 @@ ob_start(static fn (string $html): string => str_replace('{jaar}', $year, $html)
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/stijl/stijl.css?v=a296f03767">
+<link rel="stylesheet" href="/assets/stijl/stijl.css?v=f77c7fdccc">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"BuurtBabbel","item":"https://buurtbabbel.app/"},{"@type":"ListItem","position":2,"name":"Afvalkalender","item":"https://buurtbabbel.app/afvalkalender"}]}</script>
 <script type="application/json" id="bb-data">{"page":"afvalkalender","posthogKey":"phc_t4n24ihnpAisjjniwUQ6CgUPYaKo7XC8wq4tEny8yikF"}</script>
 <script>document.documentElement.dataset.os=/android/i.test(navigator.userAgent)?"android":/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1?"ios":"desktop"</script>
 <!-- /vast:hoofd -->
-<link rel="stylesheet" href="/assets/site/site.css?v=d233cd0f73">
+<link rel="stylesheet" href="/assets/site/site.css?v=ef383570b1">
 <link rel="stylesheet" href="/assets/afvalkalender/afvalkalender.css?v=ef243fb091">
 <script type="module" src="/assets/afvalkalender/afvalkalender.js?v=34e4924757"></script>
 </head>

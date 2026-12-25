@@ -170,12 +170,10 @@ modes.forEach((button, index) => button.addEventListener("click", () => mode(ind
 paste.addEventListener("submit", (event) => { event.preventDefault(); explain(); });
 field.addEventListener("paste", () => setTimeout(explain));
 
-const open = $("[data-open]");
-open.addEventListener("click", () => {
+$("[data-open]").addEventListener("click", () => {
   mode(true);
   card.scrollIntoView({ block: "center", behavior: calm.matches ? "auto" : "smooth" });
   send("web_demo_tapped", { demo: "bericht", open: true });
 });
-open.hidden = $("[data-modes]", card).hidden = false;
 example();
 whenSeen([card], 0.5, () => { if (!box.classList.contains("is-read") && !result.hidden) setTimeout(light, calm.matches ? 0 : 500); });

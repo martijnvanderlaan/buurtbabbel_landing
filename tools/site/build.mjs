@@ -71,7 +71,19 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const colours = [...tokens.color.tokens, ...tokens.shadow.tokens];
   const other = colours.filter((t) => t.value.dark !== t.value.light);
   const fixed = [...tokens.spacing.tokens, ...tokens.radius.tokens, ...tokens.size.tokens];
-  const families = Object.entries(tokens.type.families).map(([name, value]) => `--font-${name}:${value};`).join("");
+  // Zolang onze letter nog onderweg is, staat er een die al op het toestel zit, even breed gemaakt. Dan verspringt er niets als
+  // de onze komt. Per letter: de dikte, hoe hij op een toestel heet, de breedte, en hoe hoog en diep de regel is.
+  const standIns = [
+    ["Figtree", "Roboto", "400 500", ["Roboto", "Roboto-Regular"], 101.1, 94, 24.7],
+    ["Figtree", "Roboto", "600 700", ["Roboto Bold", "Roboto-Bold", "Roboto"], 102.9, 92.4, 24.3],
+    ["Figtree", "Arial", "400 500", ["Arial", "ArialMT", "Liberation Sans"], 100, 95, 25],
+    ["Figtree", "Arial", "600 700", ["Arial Bold", "Arial-BoldMT", "Liberation Sans Bold"], 96.1, 98.9, 26],
+    ["Gabarito", "Roboto", "800", ["Roboto Bold", "Roboto-Bold", "Roboto"], 102.7, 91.5, 25.3],
+    ["Gabarito", "Arial", "800", ["Arial Bold", "Arial-BoldMT", "Liberation Sans Bold"], 95.5, 98.4, 27.2],
+  ];
+  const stand = standIns.map(([ours, theirs, weight, names, wide, up, down]) => `@font-face{font-family:"${ours} ${theirs}";font-weight:${weight};src:${names.map((name) => `local("${name}")`).join(",")};size-adjust:${wide}%;ascent-override:${up}%;descent-override:${down}%;line-gap-override:0%}`).join("\n");
+  const behind = (value) => value.replace(/"(Figtree|Gabarito)"/, '"$1","$1 Roboto","$1 Arial"');
+  const families = Object.entries(tokens.type.families).map(([name, value]) => `--font-${name}:${behind(value)};`).join("");
   // Koppen staan altijd in ExtraBold: de Bold van Gabarito is alleen voor drukwerk en hoeft hier niet mee.
   const faces = tokens.type.fonts.filter((f) => !(f.family === "Gabarito" && f.weight === "700")).map((f) =>
     `@font-face{font-family:"${f.family}";font-weight:${f.weight};font-display:swap;src:url("/assets/${f.file}") format("woff2")}`).join("\n");
@@ -79,6 +91,7 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const css = [
     "/* Gemaakt door npm run build uit tools/stijl. Pas het daar aan, niet hier. */",
     faces,
+    stand,
     `:root{${values(colours, "light")}${values(fixed)}${families}}`,
     `@media (prefers-color-scheme:dark){:root{${values(other, "dark")}}}`,
     squeeze(readFileSync(join(root, "tools/stijl/kit.css"), "utf8")),

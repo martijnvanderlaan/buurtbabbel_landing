@@ -67,6 +67,9 @@
 .stage-plain { border-radius: 1.75rem; background: var(--tint); }
 @media (min-width: 48rem) { .stage { padding: 3rem 2rem; } .stage-plain { border-radius: 2rem; } }
 
+/* Wat alleen met een script werkt. html[data-os] staat er al voordat je iets ziet: zo verspringt er niets als het script binnen is. */
+html:not([data-os]) .with-script { display: none !important; }
+
 /* Wat je kunt kiezen. De witte kaart ligt achter wat de telefoon laat zien, en schuift mee als je iets anders kiest. */
 .shots { position: relative; margin: 0; padding: 0; list-style: none; }
 .shots .bb-line { width: 100%; min-height: 4.25rem; margin: 0; border: 0; border-radius: var(--radius-lg); background: none; font: inherit; text-align: left; }
@@ -75,17 +78,17 @@
 .shots :is(button, a):hover .bb-line-label { text-decoration: underline; text-decoration-thickness: .08em; text-underline-offset: .2em; }
 .shots button[aria-pressed="true"] .bb-icon { color: var(--brand-deep); }
 .shots button[aria-pressed="true"]:hover .bb-line-label { text-decoration: none; }
-.js .shots::before { content: ""; position: absolute; top: 0; right: 0; left: 0; height: var(--h, 4.25rem); border-radius: var(--radius-lg); background: var(--card); transform: translateY(var(--y, 0)); }
+[data-os] .shots::before { content: ""; position: absolute; top: 0; right: 0; left: 0; height: var(--h, 4.25rem); border-radius: var(--radius-lg); background: var(--card); transform: translateY(var(--y, 0)); }
 .shots-now { display: none; }
 /* Op een telefoon zijn het pillen, vlak boven het toestel, met eronder de uitleg bij wat je ziet. */
 @media (max-width: 59.99rem) {
-  .js .shots { display: flex; flex-wrap: wrap; gap: .5rem; }
-  .js .shots::before { display: none; }
-  .js .shots .bb-line { position: relative; display: inline-flex; min-height: 2.25rem; padding: .25rem .875rem; border-radius: var(--radius-pill); background: var(--card); color: var(--ink); transition: background-color .12s linear, color .12s linear; }
-  .js .shots .bb-line::after { content: ""; position: absolute; inset: -.25rem 0; }
-  .js .shots .bb-line-label { font-size: .9375rem; }
-  .js .shots :is(.bb-icon, .bb-meta) { display: none; }
-  .js .shots button[aria-pressed="true"] { background: var(--brand); color: var(--on-brand); }
+  [data-os] .shots { display: flex; flex-wrap: wrap; gap: .5rem; }
+  [data-os] .shots::before { display: none; }
+  [data-os] .shots .bb-line { position: relative; display: inline-flex; min-height: 2.25rem; padding: .25rem .875rem; border-radius: var(--radius-pill); background: var(--card); color: var(--ink); transition: background-color .12s linear, color .12s linear; }
+  [data-os] .shots .bb-line::after { content: ""; position: absolute; inset: -.25rem 0; }
+  [data-os] .shots .bb-line-label { font-size: .9375rem; }
+  [data-os] .shots :is(.bb-icon, .bb-meta) { display: none; }
+  [data-os] .shots button[aria-pressed="true"] { background: var(--brand); color: var(--on-brand); }
   .shots-now { display: block; margin: -.625rem 0 -.25rem; font-size: .9375rem; }
 }
 

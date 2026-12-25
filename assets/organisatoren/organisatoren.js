@@ -112,5 +112,8 @@ $("[data-forward]").addEventListener("click", () => {
   send("web_demo_tapped", { demo: "activiteit", op: "mail" });
 });
 
-form.hidden = go.hidden = $("[data-peep-ask]").hidden = $("[data-code-do]").hidden = false;
+form.hidden = go.hidden = $("[data-code-do]").hidden = false;
+// Wie op een trage verbinding al begon te typen, is niets kwijt.
+now.name = long.value = short.value;
+show();
 write();
