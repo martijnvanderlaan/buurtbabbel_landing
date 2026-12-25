@@ -25,17 +25,19 @@ CACHE = Path.home() / ".cache/buurtbabbel-fotos"
 # onderwerp daarom bovenin. "-staand" is de foto achter een hele telefoon: daar zie je vooral de randen van.
 ALL = (0, 0, 1, 1)
 # De foto waar een pagina mee begint, is er ook als AVIF: een derde lichter. Een oudere telefoon krijgt de WebP.
-FIRST = {"straat", "straat-hoog", "geveltuin-staand"}
+FIRST = {"straat", "straat-hoog", "geveltuin-staand", "tafel-staand"}
 PHOTOS = [
     ("1602941525436-839a5be074ff", "Daria Nepriakhina", [("straat", ALL, (960, 1600, 2240)), ("straat-hoog", (.18, 0, .68, 1), (760,)), ("straat-staand", (.18, 0, .70, .975), (800, 1200))]),
-    ("1592417817038-d13fd7342605", "Luisa Brimble", [("tafel", (.24, .08, .83, .543), (1600,)), ("tafel-hoog", (.24, 0, .83, .80), (900,)), ("tafel-klein", (.24, .08, .83, .543), (760,)), ("tafel-poster", (.17, 0, 1, 1), (1990,))]),
+    ("1592417817038-d13fd7342605", "Luisa Brimble", [("tafel", (.24, .08, .83, .543), (1600,)), ("tafel-hoog", (.24, 0, .83, .80), (900,)), ("tafel-klein", (.24, .08, .83, .543), (760,)), ("tafel-staand", (.33, 0, .80, .88), (800, 1128)), ("tafel-poster", (.17, 0, 1, 1), (1990,))]),
     ("1524247108137-732e0f642303", "Quilia", [("geveltuin", (0, .02, .80, .66), (1600,)), ("geveltuin-hoog", (.22, .03, .80, .83), (900,)), ("geveltuin-staand", (.05, 0, .50, .844), (800, 1080))]),
-    ("1613950190144-4f2a84c75e8c", "Taylor Heery", [("kleurpapier", (0, .36, 1, .75), (1600,)), ("kleurpapier-hoog", (0, .36, 1, .90), (900,))]),
+    ("1613950190144-4f2a84c75e8c", "Taylor Heery", [("kleurpapier", (0, .36, 1, .75), (1600,)), ("kleurpapier-hoog", (0, .36, 1, .90), (900,)), ("kleurpapier-staand", (.07, .43, .80, 1), (800, 1200))]),
     ("1589470288084-ecad61835772", "Didier Provost", [("markt", (.42, .34, 1, .94), (800, 1200)), ("markt-staand", (.44, .34, .792, 1), (800, 1200))]),
     ("1601129458296-749fd8b1ae04", "Alex Dudar", [("hoek", (0, .28, 1, .95), (800, 1200)), ("hoek-staand", (.12, 0, .88, .632), (800, 1200))]),
     ("1697743992473-67e3b5167c45", "Dmitrii E.", [("fiets", ALL, (800, 1200)), ("fiets-staand", (.10, 0, .79, 1), (800, 1200))]),
     ("1601152833038-db3ed4923f61", "M Polinder", [("huizen", ALL, (800, 1200)), ("huizen-staand", (.40, 0, .92, .975), (800, 1200))]),
-    ("1787677357235-063a9982610c", "Barney Goodman", [("avond", ALL, (960, 1600, 2240)), ("park", (0, .24, .68, .762), (1600,)), ("park-hoog", (0, .02, .55, .90), (900,)), ("avond-staand", (0, .02, .48, .915), (800, 1150))]),
+    ("1637578035851-c5b169722de1", "redcharlie", [("museum-staand", (.22, 0, .80, 1), (800, 1200))]),
+    ("1778175164609-da1605875224", "nika tchokhonelidze", [("veld-staand", (0, .22, 1, 1), (800, 1200))]),
+    ("1787677357235-063a9982610c", "Barney Goodman", [("avond", ALL, (960, 1600, 2240)), ("park", (0, .24, .68, .762), (1600,)), ("park-hoog", (0, .02, .55, .90), (900,)), ("avond-staand", (0, .02, .48, .915), (800, 1150)), ("podium-staand", (.19, .33, .645, 1), (800, 1092))]),
 ]
 
 

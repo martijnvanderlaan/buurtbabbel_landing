@@ -30,12 +30,12 @@
 
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/stijl/stijl.css?v=876295b170">
-<link rel="stylesheet" href="/assets/home/home.css?v=79433def9b">
+<link rel="stylesheet" href="/assets/stijl/stijl.css?v=fd6b8b0b68">
+<link rel="stylesheet" href="/assets/home/home.css?v=40e040eecc">
 <link rel="stylesheet" href="/assets/weekoverzicht/form.css?v=9cd43f9ba6">
-<script type="module" src="/assets/home/home.js?v=5d2b6a5e4e"></script>
+<script type="module" src="/assets/home/home.js?v=697fc7caab"></script>
 <script type="module" src="/assets/weekoverzicht/signup.js?v=e9c2747fc2"></script>
-<script src="/assets/places/places.js?v=a6af6563d4" defer></script>
+<script src="/assets/places/places.js?v=ef2849d38f" defer></script>
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -124,7 +124,8 @@
   <div class="wrap look-in">
     <div class="look-words">
       <h2 class="bb-section" id="look-title">Kijk wat er bij jou te doen is</h2>
-      <form class="search" action="/in-de-buurt" role="search" data-place-search>
+      <!-- vast:zoek -->
+<form class="search" action="/in-de-buurt" role="search" data-place-search>
         <label for="q">Stad, dorp, wijk of postcode</label>
         <div class="bb-field"><svg class="bb-icon" aria-hidden="true"><use href="#i-search"/></svg>
           <input id="q" name="q" type="search" maxlength="60" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" required>
@@ -134,6 +135,7 @@
         <ul class="hits bb-list" data-hits hidden></ul>
         <button class="search-near" type="button" data-near hidden><svg class="bb-icon" aria-hidden="true"><use href="#i-map-pin"/></svg>Gebruik mijn locatie</button>
       </form>
+<!-- /vast:zoek -->
     </div>
     <div class="look-list" data-short aria-live="polite" hidden></div>
   </div>

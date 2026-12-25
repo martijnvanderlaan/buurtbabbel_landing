@@ -75,6 +75,51 @@ export function glide(list, chosen) {
   list.style.setProperty("--h", `${chosen.offsetHeight}px`);
 }
 
+/**
+ * Maakt van elke regel in [list] (.shots) een knop en roept [choose] aan met het nummer van de regel. De witte kaart ligt achter
+ * wat je ziet en schuift mee. Op een telefoon zijn het pillen, en dan staat de uitleg bij wat je ziet er één keer onder.
+ */
+export function choices(list, choose) {
+  const now = document.createElement("p");
+  now.className = "bb-meta shots-now";
+  now.ariaHidden = "true";
+  list.after(now);
+  const buttons = [...list.children].map((item, index) => {
+    const line = item.firstElementChild, button = document.createElement("button");
+    button.type = "button";
+    button.className = line.className;
+    button.append(...line.childNodes);
+    button.setAttribute("aria-pressed", String(index === 0));
+    line.replaceWith(button);
+    button.addEventListener("click", () => {
+      for (const other of buttons) other.setAttribute("aria-pressed", String(other === button));
+      place();
+      choose(index);
+    });
+    return button;
+  });
+  const place = () => {
+    const chosen = buttons.find((button) => button.getAttribute("aria-pressed") === "true");
+    glide(list, chosen);
+    now.textContent = $(".bb-meta", chosen).textContent;
+  };
+  place();
+  new ResizeObserver(place).observe(list);
+}
+
+/** Laat van de foto's [all] in één vlak alleen [wanted] zien. De nieuwe ligt bovenop en komt op, de oude gaat pas daarna weg. */
+export function swap(all, wanted) {
+  for (const one of all) one.classList.remove("is-new");
+  const old = all.filter((one) => !one.hidden && one !== wanted);
+  wanted.parentNode.insertBefore(wanted, $(".view-app", wanted.parentNode));
+  wanted.hidden = false;
+  wanted.classList.add("is-new");
+  setTimeout(() => { for (const one of old) if (one !== all.now) one.hidden = true; }, 340);
+  all.now = wanted;
+}
+/** Klaar als de foto in [picture] helemaal geladen is, of niet te laden. */
+export const loaded = (picture) => $("img", picture).decode().catch(() => {});
+
 /** Zet een knop aan of uit. */
 export function toggle(button, on = button.getAttribute("aria-pressed") !== "true") {
   button.setAttribute("aria-pressed", String(on));

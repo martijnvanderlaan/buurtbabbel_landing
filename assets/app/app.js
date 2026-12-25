@@ -1,9 +1,9 @@
 // De app-pagina: wat je hier kunt proberen. De telefoons staan in assets/site/toestel.js, de app zelf in assets/site/proef.js.
 // Zonder dit script staat alles er ook, met de voorbeelden stil.
 
-import { $, $$, calm, send, whenSeen } from "/assets/site/site.js?v=442a9036c3";
-import { deviceIn } from "/assets/site/toestel.js?v=fcbaa31264";
-import "/assets/site/proef.js?v=96c8ed1a10";
+import { $, $$, calm, send, whenSeen } from "/assets/site/site.js?v=176c1af1eb";
+import { deviceIn } from "/assets/site/toestel.js?v=ce7eea2dbe";
+import "/assets/site/proef.js?v=e752318f1b";
 
 // ---------------------------------------------------------------- hoe ver je kijkt
 {

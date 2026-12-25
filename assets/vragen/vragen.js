@@ -1,7 +1,7 @@
 // De vragen: zoeken terwijl je typt, het onderwerp waar je bent licht op, en elke vraag heeft een eigen adres (/vragen#gratis).
 // Wat je typt, blijft in je browser. Zonder dit script staan alle vragen en antwoorden er ook.
 
-import { $, $$, glide, send } from "/assets/site/site.js?v=442a9036c3";
+import { $, $$, glide, send } from "/assets/site/site.js?v=176c1af1eb";
 
 const plain = (text) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’'‑-]/g, "");
 const asks = $$(".ask-body details").map((details) => ({

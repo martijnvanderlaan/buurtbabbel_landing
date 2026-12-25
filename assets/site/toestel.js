@@ -5,7 +5,7 @@
 // het stil of speel je het opnieuw. Wie minder beweging of minder data wil, ziet het eerste beeld en kiest zelf. Zonder script
 // staat dat eerste beeld er ook, met het lijstje als gewone tekst ernaast.
 
-import { $, $$, calm, glide, send } from "/assets/site/site.js?v=442a9036c3";
+import { $, $$, calm, choices, send } from "/assets/site/site.js?v=176c1af1eb";
 
 const dark = matchMedia("(prefers-color-scheme: dark)");
 const quiet = () => calm.matches || !!navigator.connection?.saveData;
@@ -126,32 +126,8 @@ for (const figure of devices.keys()) { near.observe(figure); watcher.observe(fig
 // ---------------------------------------------------------------- het lijstje naast een telefoon
 for (const list of $$("[data-shots]")) {
   const device = deviceIn(list.closest("section"));
-  // Elke regel wordt een knop. De witte kaart ligt achter de regel die je ziet en schuift mee naar de volgende. Op een telefoon
-  // zijn het pillen, en dan staat de uitleg bij wat je ziet er één keer onder.
-  const now = document.createElement("p");
-  now.className = "bb-meta shots-now";
-  now.ariaHidden = "true";
-  list.after(now);
-  const buttons = [...list.children].map((item, index) => {
-    const line = item.firstElementChild, button = document.createElement("button");
-    button.type = "button";
-    button.className = line.className;
-    button.append(...line.childNodes);
-    button.setAttribute("aria-pressed", String(index === 0));
-    line.replaceWith(button);
-    button.addEventListener("click", () => {
-      for (const other of buttons) other.setAttribute("aria-pressed", String(other === button));
-      place();
-      device.show(index);
-      send("web_demo_tapped", { demo: "scherm", film: device.now.dataset.name });
-    });
-    return button;
+  choices(list, (index) => {
+    device.show(index);
+    send("web_demo_tapped", { demo: "scherm", film: device.now.dataset.name });
   });
-  const place = () => {
-    const chosen = buttons.find((button) => button.getAttribute("aria-pressed") === "true");
-    glide(list, chosen);
-    now.textContent = $(".bb-meta", chosen).textContent;
-  };
-  place();
-  new ResizeObserver(place).observe(list);
 }

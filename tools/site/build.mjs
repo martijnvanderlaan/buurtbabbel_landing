@@ -21,11 +21,12 @@ const root = resolve(here, "../..");
 const check = process.argv.includes("--check");
 const POSTHOG = "phc_t4n24ihnpAisjjniwUQ6CgUPYaKo7XC8wq4tEny8yikF"; // de publieke projectsleutel, dezelfde als in de app
 // Staat er al voordat er iets te zien is: dan verspringt er niets als de knop van de andere winkel weggaat (tools/stijl/site.css).
-const DEVICE = `<script>document.documentElement.dataset.os=/android/i.test(navigator.userAgent)?"android":/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1?"ios":"desktop"</script>`;
+const DEVICE = readFileSync(join(root, "places/vast/toestel.html"), "utf8").trim();
 
 const pages = [
   "index.html",
   "app.html",
+  "activiteiten.php",
   "vragen.html",
   "account-verwijderen.html",
   "agenda.html",
@@ -95,14 +96,15 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     kop: (button, _, path) => part("kop").replace("{{woordmerk}}", wordmark).replace("{{knop}}", button).replaceAll(`href="${path}" data-nav`, `href="${path}" aria-current="page" data-nav`),
     voet: (extra) => part("voet").replace(/\n\s*{{extra}}/, extra ? `\n      ${extra}` : ""),
     iconen: (names) => sprite(names.split(/\s+/)),
-    // Een foto die zijn vlak vult: de naam uit tools/site/fotos.py, "eerst" als de pagina ermee begint, en na een | wat je ziet.
+    // Een foto die zijn vlak vult: de naam uit tools/site/fotos.py, "eerst" als de pagina ermee begint, attributen voor <picture>,
+    // en na een | wat je ziet.
     foto: (what) => {
-      const [names, alt = ""] = what.split("|").map((part) => part.trim()), [name, first] = names.split(/\s+/);
+      const [names, alt = ""] = what.split("|").map((part) => part.trim()), [name, ...more] = names.split(/\s+/), first = more.includes("eerst"), own = more.filter((one) => one !== "eerst").map((one) => ` ${one}`).join("");
       const folder = `assets/${name.endsWith("-staand") ? "site" : "home"}/foto`;
       const widths = readdirSync(join(root, folder)).flatMap((file) => file.match(new RegExp(`^${name}-(\\d+)\\.webp$`))?.[1] ?? []).map(Number).sort((a, b) => a - b);
       const at = (width, end = "webp") => `/${folder}/${name}-${width}.${end}`, set = (end) => widths.map((width) => `${at(width, end)} ${width}w`).join(", ");
       const largest = readFileSync(join(root, at(widths.at(-1)))), sizes = name.endsWith("-staand") ? "(min-width: 60rem) 36rem, 100vw" : "(min-width: 72rem) 70rem, 100vw";
-      return `<picture>${existsSync(join(root, at(widths[0], "avif"))) ? `<source type="image/avif" srcset="${set("avif")}" sizes="${sizes}">` : ""}<img class="view-photo" src="${at(widths[0])}" srcset="${set("webp")}" sizes="${sizes}" width="${largest.readUInt16LE(26) & 0x3fff}" height="${largest.readUInt16LE(28) & 0x3fff}" alt="${alt}"${first ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'}></picture>`;
+      return `<picture${own}>${existsSync(join(root, at(widths[0], "avif"))) ? `<source type="image/avif" srcset="${set("avif")}" sizes="${sizes}">` : ""}<img class="view-photo" src="${at(widths[0])}" srcset="${set("webp")}" sizes="${sizes}" width="${largest.readUInt16LE(26) & 0x3fff}" height="${largest.readUInt16LE(28) & 0x3fff}" alt="${alt}"${first ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'}></picture>`;
     },
     // Een telefoon die een scherm van de app of een filmpje laat zien (assets/site/toestel.js). In [frames] staat wat erin past:
     // { scherm | film: bestand in assets/app, alt: wat je ziet, name: hoe het heet }. Het eerste is te zien. Licht en donker
@@ -131,6 +133,18 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     rondleiding: (lines) => `<ul class="tour-list">${lines.split("\n").map((line) => line.split("|").map((part) => part.trim())).map(([id, screen, name]) => `
       <li><a href="#${id}"><span class="tour-shot"><picture><source srcset="/assets/app/scherm/${screen}-donker-240.webp" media="(prefers-color-scheme: dark)"><img src="/assets/app/scherm/${screen}-240.webp" width="240" height="522" alt="" decoding="async"></picture></span>${name}</a></li>`).join("")}
     </ul>`,
+    // Zoeken op stad, dorp, wijk of postcode (assets/places/places.js). Zonder script zoekt /in-de-buurt. Met een anker komt wie
+    // een plek kiest, uit bij dat deel van de buurtpagina.
+    zoek: (anchor) => `<form class="search" action="/in-de-buurt" role="search" data-place-search${anchor ? ` data-anchor="${anchor}"` : ""}>
+        <label for="q">Stad, dorp, wijk of postcode</label>
+        <div class="bb-field"><svg class="bb-icon" aria-hidden="true"><use href="#i-search"/></svg>
+          <input id="q" name="q" type="search" maxlength="60" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" required>
+          <button class="bb-button" type="submit">Kijk</button>
+        </div>
+        <p class="search-status" role="status"></p>
+        <ul class="hits bb-list" data-hits hidden></ul>
+        <button class="search-near" type="button" data-near hidden><svg class="bb-icon" aria-hidden="true"><use href="#i-map-pin"/></svg>Gebruik mijn locatie</button>
+      </form>`,
     // De knoppen naar de winkels. [name] zegt op welke pagina en waar: zo zien we welke knop werkt.
     winkels: (name) => {
       const [page] = name.split("-"), play = encodeURIComponent(`utm_source=website&utm_medium=${page}&utm_campaign=${name}`);
@@ -196,7 +210,7 @@ ${DEVICE}`;
     const path = join(root, page);
     if (!existsSync(path)) continue;
     const text = readFileSync(path, "utf8");
-    const address = page === "index.html" ? "/" : `/${page.replace(/(\/index)?\.html$/, "")}`;
+    const address = page === "index.html" ? "/" : `/${page.replace(/(\/index)?\.(html|php)$/, "")}`;
     const filled = text.replace(/(<!-- vast:(\w+) ?([\s\S]*?) -->)[\s\S]*?(<!-- \/vast:\2 -->)/g, (all, open, name, what, close) => `${open}\n${make[name](what.trim(), text, address)}\n${close}`);
     if (filled !== text) write(page, filled);
   }
@@ -266,7 +280,7 @@ const assets = (...ends) => readdirSync(join(root, "assets"), { recursive: true 
 const scripts = assets(".js").filter((name) => !name.endsWith(".min.js"));
 const files = assets(".json", ".webp", ".avif", ".mp4", ".svg");
 // Een script dat een ander script laadt, komt na dat andere: zijn eigen nummer hangt ervan af.
-const basis = ["assets/site/site.js", "assets/weekoverzicht/api.js"], shared = ["assets/site/toestel.js", "assets/site/proef.js"];
+const basis = ["assets/site/site.js", "assets/weekoverzicht/api.js"], shared = ["assets/site/toestel.js", "assets/site/proef.js", "assets/site/plek.js"];
 for (const script of basis) stamp(script, files);
 for (const script of shared) stamp(script, [...basis, ...files]);
 for (const script of scripts) stamp(script, [...basis, ...shared, ...files]);
@@ -287,6 +301,7 @@ for (const page of [...pages, ...templates]) stamp(page, [...assets(".css"), ...
 const routes = {
   "/": "index.html",
   "/in-de-buurt": "in-de-buurt.php",
+  "/activiteiten": "activiteiten.php",
   "/download": "download/index.html",
   "/weekoverzicht/bevestigen": "weekoverzicht-bevestigen.html",
   "/weekoverzicht/instellingen": "weekoverzicht-instellingen.html",

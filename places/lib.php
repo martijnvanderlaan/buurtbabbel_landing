@@ -239,6 +239,18 @@ function bb_fetch_place(string $path): array
     return bb_read_through($path, '/public/places/' . $path, static fn (array $doc): bool => isset($doc['place']['path'], $doc['validUntil'], $doc['days']));
 }
 
+/**
+ * De bewaarde kopie van één pagina, of van de lijst met alle plekken als [$path] leeg is, zonder de backend iets te
+ * vragen. Null als die er niet is, of ouder is dan 48 uur.
+ *
+ * @return ?array{at: int, doc: array<string, mixed>}
+ */
+function bb_kept_copy(string $path): ?array
+{
+    $copy = bb_read_copy(bb_places_dir() . '/' . hash('sha256', $path) . '.json');
+    return bb_old_copy($copy)['doc'] === null ? null : $copy;
+}
+
 /** Alle plekken met hun aantallen, voor het overzicht en de sitemap. */
 function bb_fetch_places(): array
 {

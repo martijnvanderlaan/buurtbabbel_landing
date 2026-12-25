@@ -34,10 +34,6 @@
 .box { border-radius: var(--radius-lg); background: var(--card); }
 .untimed { padding: 1rem 1rem .125rem; font-weight: 600; }
 .bb-item-title, .bb-line-label { overflow-wrap: anywhere; }
-/* Begint een stukje vooraan een nieuwe regel, dan valt de punt ervoor buiten beeld. */
-.bb-meta.facts { display: flex; flex-wrap: wrap; column-gap: .8em; overflow: hidden; overflow-wrap: anywhere; }
-.facts > span { position: relative; max-width: 100%; }
-.dot { position: absolute; right: 100%; margin-right: .25em; }
 .due { margin-top: .125rem; }
 
 .fold { position: relative; }

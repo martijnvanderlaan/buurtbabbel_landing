@@ -205,6 +205,12 @@ body { margin: 0; overflow-wrap: break-word; text-wrap: pretty; }
   }
 }
 
+/* ---------- Feiten achter elkaar, met een punt ertussen ---------- */
+/* Begint een stukje vooraan een nieuwe regel, dan valt de punt ervoor buiten beeld. */
+.bb-meta.facts { display: flex; flex-wrap: wrap; column-gap: .8em; overflow: hidden; overflow-wrap: anywhere; }
+.facts > span { position: relative; max-width: 100%; }
+.dot { position: absolute; right: 100%; margin-right: .25em; }
+
 /* ---------- Een foto met een kaartje uit de app ---------- */
 /* Met grote letters groeit het vlak met het kaartje mee, en boven het kaartje blijft altijd foto over. */
 .view { position: relative; display: grid; align-items: end; overflow: hidden; border-radius: 1.75rem; background: var(--tint); }
@@ -222,3 +228,15 @@ body { margin: 0; overflow-wrap: break-word; text-wrap: pretty; }
 .view-app p { margin: 0; }
 .view-app .bb-item-title { margin-bottom: .25rem; }
 @media (min-width: 48rem) { .view { border-radius: 2rem; } .view-app { margin: 1.5rem; } }
+/* Wat er op één plek te doen is, op een foto (kort.php): de kop en de regels samen op één witte kaart. */
+.view-short { max-width: 27rem; padding: .25rem 0 .125rem; border-radius: 1.25rem; background: var(--card); box-shadow: var(--shadow-floating); }
+.view-short .bb-title { min-height: 2.75rem; padding: .5rem 1rem .125rem; }
+.view-short > .bb-list { background: none; box-shadow: none; }
+@media (prefers-reduced-motion: no-preference) {
+  /* Een andere keuze: de nieuwe foto komt over de oude heen, zodat het vlak nooit leeg is. */
+  .view > picture.is-new { animation: photo-in .32s linear both; }
+  /* Woorden beginnen halverwege: ook in het eerste beeld staat er al iets op de kaart. */
+  .bb-item.is-new, [data-short].is-new > * { animation: words-in .2s linear both; }
+  @keyframes photo-in { from { opacity: 0; } }
+  @keyframes words-in { from { opacity: .4; } }
+}
