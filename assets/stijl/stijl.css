@@ -136,7 +136,7 @@ a.bb-item-title{display:block}
 @media (prefers-reduced-motion:reduce){.bb *,.bb *::before,.bb *::after{transition-duration:.01ms !important;animation-duration:.01ms !important;animation-iteration-count:1 !important}
 }
 html{background:var(--paper);color-scheme:light dark;scroll-padding-top:6rem}
-body{margin:0;overflow-wrap:break-word}
+body{margin:0;overflow-wrap:break-word;text-wrap:pretty}
 [hidden]{display:none !important}
 .wrap{width:min(100% - 2.5rem,70rem);margin-inline:auto}
 .nowrap{white-space:nowrap}
@@ -216,9 +216,9 @@ body{margin:0;overflow-wrap:break-word}
 .text-body h2{margin:2.75rem 0 .75rem;color:var(--ink);font:800 1.375rem/1.2 var(--font-display);letter-spacing:-.015em;text-wrap:balance}
 .text-body h3{margin:1.75rem 0 .375rem;color:var(--ink);font:700 1.0625rem/1.4 var(--font-text)}
 .text-body h2 + h3{margin-top:1rem}
-.text-body p{margin:0 0 1rem;text-wrap:pretty}
+.text-body p{margin:0 0 1rem}
 .text-body ul{margin:0 0 1rem;padding-left:1.25rem}
-.text-body li{margin-bottom:.5rem;padding-left:.25rem;text-wrap:pretty}
+.text-body li{margin-bottom:.5rem;padding-left:.25rem}
 .text-body li::marker{color:var(--ink-meta)}
 .text-body strong{color:var(--ink);font-weight:700}
 .text-body a,.text-head .bb-lead a{color:var(--brand-deep);font-weight:600;text-decoration:underline;text-decoration-thickness:.08em;text-underline-offset:.2em}
@@ -252,6 +252,6 @@ body{margin:0;overflow-wrap:break-word}
 .asks summary:focus-visible{outline-offset:-3px}
 .asks summary .bb-icon{width:1.25rem;height:1.25rem;color:var(--ink-meta);transition:transform .2s cubic-bezier(.3,0,.1,1)}
 .asks [open] summary .bb-icon{transform:rotate(180deg)}
-.asks details p{margin:-.25rem 0 0;padding:0 1.25rem 1.25rem;text-wrap:pretty}
+.asks details p{margin:-.25rem 0 0;padding:0 1.25rem 1.25rem}
 .phone{container-type:inline-size;position:relative;width:min(100%,22.5rem);aspect-ratio:402 / 572;margin:0 auto;border:solid #0F0B09;border-width:.625rem .625rem 0;border-radius:3.25rem 3.25rem 0 0;background:#0F0B09;box-shadow:0 0 0 1px var(--line);overflow:hidden}
 .phone img{display:block;width:100%;height:auto;border-radius:2.6rem 2.6rem 0 0}
