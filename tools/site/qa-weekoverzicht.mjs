@@ -18,7 +18,7 @@ const PREVIEW = {
   reachMeters: 3000,
   worthSending: true,
   examples: [
-    { title: "Kerstmarkt op het Heemraadsplein", meta: "za 20 dec, 14.00 uur · 400 m" },
+    { title: "Kerstmarkt op het Heemraadsplein", meta: "Za 20 dec, 14:00 · 400 m" },
     { title: "Terras, Henegouwerlaan", meta: "200 m · vergunning gegeven" },
   ],
 };

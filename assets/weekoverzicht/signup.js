@@ -298,7 +298,7 @@ function exampleOf({ title, meta }) {
 /** Houdt een getal bij zijn woord op dezelfde regel: "do 24 dec", "1,6 km". De mail doet dat ook. */
 const whole = (text) => text
   .replace(/(\d) (?=(?:km|m|uur|jan|feb|mrt|apr|mei|jun|jul|aug|sep|okt|nov|dec)\b)/g, "$1\u00A0")
-  .replace(/\b(ma|di|wo|do|vr|za|zo) (?=\d)/g, "$1\u00A0");
+  .replace(/\b(ma|di|wo|do|vr|za|zo) (?=\d)/gi, "$1\u00A0");
 
 // De andere pagina's met een blok melden hun bezoek zelf.
 if (document.body.dataset.page === "weekoverzicht") send("$pageview");

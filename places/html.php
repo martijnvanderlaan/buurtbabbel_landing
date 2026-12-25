@@ -110,7 +110,7 @@ function bb_head(array $head): void
 <script src="/assets/places/places.js?v=a6af6563d4" defer></script>
 <?php if ($head['mail'] ?? false): ?>
 <link rel="stylesheet" href="/assets/weekoverzicht/form.css?v=9cd43f9ba6">
-<script type="module" src="/assets/weekoverzicht/signup.js?v=6d5689d3ad"></script>
+<script type="module" src="/assets/weekoverzicht/signup.js?v=e9c2747fc2"></script>
 <?php endif; ?>
 <?php if (($head['crumbs'] ?? []) !== []): ?>
 <script type="application/ld+json"><?= bb_breadcrumbs($head['crumbs']) ?></script>
