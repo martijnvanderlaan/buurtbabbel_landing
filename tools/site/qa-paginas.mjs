@@ -234,7 +234,7 @@ export async function checkPages({ browser, base, openTab, wants, fail, safari =
     page.setDefaultTimeout(6000);
     const need = (ok, text) => { if (!ok) said.push(text); };
     try {
-      await page.goto(base + path, { waitUntil: "load" });
+      await page.goto(base + path, { waitUntil: "load", timeout: 30000 }); // de eerste keer vraagt PHP alles nog op bij de backend
       if (screen === "zonder JavaScript") {
         // Zonder script is er niets te kiezen, maar alle tekst staat er: niets blijft wachten op een script.
         const lost = await page.locator("main [data-rise], main h2, main summary").evaluateAll((all) => all.filter((el) => { const style = getComputedStyle(el); return style.visibility === "hidden" || +style.opacity < 1; }).length);

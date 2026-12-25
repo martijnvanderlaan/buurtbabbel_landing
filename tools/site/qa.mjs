@@ -56,7 +56,8 @@ async function openTab(context) {
   const errors = [];
   page.on("pageerror", (error) => errors.push(String(error)));
   page.on("console", (message) => {
-    if (message.type() === "error") errors.push(message.text());
+    // Safari haalt alleen via https iets vooruit op, en hier is het http.
+    if (message.type() === "error" && !message.text().startsWith("Prefetch request denied")) errors.push(message.text());
   });
   await page.route(/eu\.i\.posthog\.com/, (route) => route.fulfill({ status: 200, body: "" }));
   await page.route(/\/kort\.php/, (route) => route.fulfill({ contentType: "text/html; charset=utf-8", body: short }));
@@ -180,6 +181,8 @@ async function follow(keeping, [name, options]) {
     const photo = page.locator(`#${part} .view`);
     await photo.evaluate((view) => scrollBy({ top: view.getBoundingClientRect().top - 90, behavior: "instant" }));
     await page.waitForFunction((id) => { const image = document.querySelector(`#${id} picture:not([hidden]) img`); return image.complete && image.naturalWidth; }, part);
+    // Een mens kijkt ook even. Tik je in hetzelfde ogenblik dat de foto eronder begint te laden, dan haalt Chrome die na teruggaan niet meer op.
+    await page.waitForTimeout(300);
     let open;
     if (path === "/bekendmakingen") await page.route(/hoek-staand/, async (route) => { await new Promise((done) => { open = done; }); await route.continue(); });
     // Op de foto zelf: die hoort bij de link eronder.
