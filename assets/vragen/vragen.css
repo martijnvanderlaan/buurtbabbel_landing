@@ -1,0 +1,33 @@
+/* De vragen: links zoeken en de onderwerpen, rechts de vragen. Op een telefoon onder elkaar. De lijst met uitklappers staat in
+ * assets/stijl/stijl.css (.asks), het schuivende witte vlak in assets/site/site.css (.shots). */
+
+.ask { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-block: 1.5rem 1rem; }
+.ask-head .bb-section { font-size: clamp(2.125rem, 1.6rem + 2.4vw, 3.25rem); }
+.ask-search { margin-top: 1.25rem; }
+@media (scripting: none) { .ask-search { display: none; } }
+.ask-search .bb-field { min-height: 3.75rem; padding-inline: 1.25rem .5rem; }
+.ask-search .bb-field input { appearance: none; font-size: 1.125rem; }
+.ask-search .bb-field input::-webkit-search-cancel-button { display: none; }
+.ask-search .bb-meta { min-height: 1.375rem; margin-top: .625rem; font-size: .9375rem; }
+.ask-clear { display: grid; flex: none; place-items: center; width: 2.75rem; height: 2.75rem; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink-meta); cursor: pointer; }
+.ask-clear .bb-icon { width: 1.25rem; height: 1.25rem; }
+.topics .bb-line { min-height: 3.25rem; color: var(--ink); text-decoration: none; }
+.topics a[aria-current] .bb-icon { color: var(--brand-deep); }
+.ask-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.75rem; max-width: 44rem; }
+.ask-body section { scroll-margin-top: 1rem; }
+.ask-body .bb-heading { margin-bottom: .875rem; }
+.ask-body details { scroll-margin-top: 6rem; }
+.ask-body details p + p { margin-top: -.5rem; }
+.ask-body p a:not(.bb-button) { color: var(--brand-deep); font-weight: 600; text-decoration: underline; text-decoration-thickness: .08em; text-underline-offset: .2em; }
+.ask-body p a:hover { text-decoration-thickness: .14em; }
+.ask-none .bb-button { margin-top: .5rem; }
+::highlight(gezocht) { background-color: color-mix(in srgb, var(--brand-signal) 26%, transparent); color: var(--ink); }
+
+@media (max-width: 59.99rem) { .topics { margin-top: .25rem; } }
+@media (min-width: 60rem) {
+  .ask { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 5rem; align-items: start; padding-block: 3.5rem 0; }
+  .ask-search { max-width: 26rem; margin-top: 2rem; }
+  .topics { max-width: 22rem; margin-top: .75rem; margin-left: -1rem; }
+}
+/* Past het zoeken in beeld, dan blijft het staan terwijl je leest. */
+@media (min-width: 60rem) and (min-height: 44rem) { .ask-head { position: sticky; top: 7.5rem; } }

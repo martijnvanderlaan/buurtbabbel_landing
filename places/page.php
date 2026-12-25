@@ -453,20 +453,16 @@ function bb_place_page(array $doc, array $place, DateTimeImmutable $now): array
     $follow = ['id' => 'volg', 'type' => 'follow', 'heading' => bb_ucfirst(bb_spoken($place)) . ' volgen?'];
     $quiet = $count === 0 && !$isWijk ? bb_quiet_block($place, $announced !== null) : null;
 
-    // Drie groepen, in de volgorde van een telefoon. Op een breed scherm staan "now" en "later" links onder elkaar
-    // en "side" ernaast. Een plek zonder agenda begint met wat er wel is: het nieuws en de straat.
+    // Drie groepen, in de volgorde van een telefoon. Op een breed scherm staat "side" naast "now". Een plek met een
+    // agenda heet "Wat te doen in ...", dus daar gaan alle dagen voor het nieuws. In een wijk gaat het eerst over de
+    // wijk zelf. Een plek zonder agenda begint met wat er wel is: het nieuws en de straat.
     if ($hasAgenda) {
+        $rows = [...$agenda['weekend'], $children, ...$agenda['later']];
         $groups = [
-            'now' => [$own, ...$agenda['now']],
+            'now' => [$own, ...$agenda['now'], ...($isWijk ? [] : $rows)],
             'side' => [$news, $street, $follow],
-            'later' => $isWijk
-                ? [...$agenda['weekend'], $children, $announced, ...$agenda['later'], $rest]
-                : [$announced, ...$agenda['later'], $rest],
+            'later' => [...($isWijk ? $rows : []), $announced, $rest],
         ];
-        if (!$isWijk) {
-            array_push($groups['now'], ...$agenda['weekend']);
-            $groups['now'][] = $children;
-        }
     } else {
         $groups = [
             'now' => [$announced, $news, $street],
@@ -589,7 +585,7 @@ function bb_other_days_block(array $days, array $place, string $today): array
     if ($later !== []) {
         $folds[] = ['label' => $folds === [] ? 'Na deze week' : 'Later', 'count' => array_sum(array_column($later, 1)), 'groups' => array_column($later, 0)];
     }
-    return ['id' => 'andere-dagen', 'jump' => null, 'type' => 'folds', 'heading' => 'Andere dagen', 'intro' => null, 'folds' => $folds];
+    return ['id' => 'andere-dagen', 'jump' => 'Andere dagen', 'type' => 'folds', 'heading' => 'Andere dagen', 'intro' => null, 'folds' => $folds];
 }
 
 function bb_running_block(array $running, array $place, string $today): ?array
@@ -818,7 +814,7 @@ function bb_jumps(array $groups, array $place): array
         }
     }
     // Vijf passen er in twee rijen op een telefoon. Wat mensen het minst zoeken, valt eerst af.
-    foreach (['aangekondigd', 'morgen', 'komt'] as $id) {
+    foreach (['aangekondigd', 'morgen', 'komt', 'andere-dagen'] as $id) {
         if (count($jumps) > 5) {
             $jumps = array_values(array_filter($jumps, static fn (array $jump): bool => $jump['id'] !== $id));
         }

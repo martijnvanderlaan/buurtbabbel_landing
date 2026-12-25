@@ -1,0 +1,20 @@
+/* /buurtnieuws: waar het vandaan komt, en wat een melding wordt. Wat andere pagina's ook hebben, staat in assets/site/site.css. */
+
+/* ---------- Waar het nieuws vandaan komt ---------- */
+.origins { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1.75rem 2.5rem; margin: 2rem 0 0; padding: 0; list-style: none; }
+.origins .bb-icon { width: 1.75rem; height: 1.75rem; margin-bottom: .75rem; color: var(--brand-deep); }
+.origins p { margin: .375rem 0 0; }
+@media (max-width: 47.99rem) { .origins li { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); gap: 0 1rem; } .origins .bb-icon { grid-row: span 2; margin: 0; } }
+@media (min-width: 60rem) { .origins { margin-top: 3.5rem; } }
+
+/* ---------- Wat je meteen moet weten, komt eruit ---------- */
+.sift-now, .sift-later { margin: 0; padding: 0; list-style: none; }
+.sift-now { position: relative; z-index: 1; display: grid; gap: .5rem; margin-bottom: .5rem; }
+.sift-now .bb-push { margin: 0; background: var(--card); box-shadow: var(--shadow-floating); }
+/* Het witte vel ligt los onder de regels: het kan langer zijn zonder dat de regels meebewegen. */
+.sift .sift-later { position: relative; background: none; box-shadow: none; }
+.sift-later::before { content: ""; position: absolute; inset: 0; border-radius: var(--radius-lg); background: var(--card); box-shadow: var(--shadow-floating); }
+.sift-row { position: relative; display: grid; gap: .125rem; padding: .875rem 1rem; }
+.sift-row b { color: var(--ink); font-weight: 600; line-height: 1.3; }
+.sift-row span { color: var(--ink-meta); font-size: .875rem; font-weight: 500; line-height: 1.4; }
+.sift-row + .sift-row::before { content: ""; position: absolute; top: 0; right: 0; left: 1rem; height: 1px; background: var(--line); }

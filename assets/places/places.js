@@ -141,7 +141,7 @@
         const item = document.createElement("li");
         const link = document.createElement("a");
         const small = document.createElement("span");
-        link.href = `/${path}`;
+        link.href = `/${path}${form.dataset.anchor ? `#${form.dataset.anchor}` : ""}`;
         link.append(name, " ");
         small.textContent = where;
         link.append(small);

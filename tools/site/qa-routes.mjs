@@ -21,6 +21,19 @@ const routes = [
   ["/privacy", { body: "Privacy", header: ["permissions-policy", "geolocation=()"] }],
   ["/privacy.html", to("/privacy")],
   ["/bronnen", { body: "Bronnen" }],
+  ["/app", { body: "Dit zit erin" }],
+  ["/app/", { body: "Dit zit erin" }],
+  ["/app.html", to("/app")],
+  ["/vragen", { body: "Is het echt gratis?" }],
+  ["/activiteiten", { body: "Waar heb je zin in?", header: ["permissions-policy", "geolocation=(self)"] }],
+  ["/activiteiten/", { header: ["content-security-policy", "default-src 'none'"] }],
+  ["/bekendmakingen", { body: "Waar gaan bekendmakingen over?", header: ["permissions-policy", "geolocation=(self)"] }],
+  ["/buurtnieuws", { body: "Waar het nieuws vandaan komt", header: ["permissions-policy", "geolocation=(self)"] }],
+  ["/afvalkalender", { body: "Maak je eigen afvalkalender", header: ["content-security-policy", "default-src 'none'"] }],
+  ["/afvalkalender.ics", to("/afvalkalender", 302)], // zonder ophaaldagen is er niets om in je agenda te zetten
+  ["/afvalkalender.ics?gft=wo&papier=do.m1", { body: "RRULE:FREQ=WEEKLY", header: ["content-type", "text/calendar"] }],
+  ["/proef/", { body: "flutter_bootstrap.js", header: ["x-robots-tag", "noindex"] }], // de app zelf, om te proberen
+  ["/proef/", { header: ["x-frame-options", "SAMEORIGIN"] }],
   ["/adverteren", to("/", 302)], // bestaat niet meer
   ["/adverteren/", to("/", 302)],
   ["/adverteren.html", to("/", 302)],

@@ -1,4 +1,4 @@
-"""Maakt de foto's van de site op maat, als WebP in assets/home/foto.
+"""Maakt de foto's van de site op maat, als WebP in assets/home/foto (de homepage) en assets/site/foto (de andere pagina's).
 
     python3 tools/site/fotos.py              alle foto's
     python3 tools/site/fotos.py straat hoek  alleen deze
@@ -15,27 +15,44 @@ import sys
 import urllib.request
 from pathlib import Path
 
-from PIL import Image, ImageCms, ImageOps
+from PIL import Image, ImageChops, ImageCms, ImageFilter, ImageOps
 
-OUT = Path(__file__).resolve().parents[2] / "assets/home/foto"
+ASSETS = Path(__file__).resolve().parents[2] / "assets"
 CACHE = Path.home() / ".cache/buurtbabbel-fotos"
 
 # Per foto: nummer bij Unsplash, maker, en de uitsnedes. Een uitsnede heeft een naam, een vlak (links, boven, rechts, onder,
 # van 0 tot 1) en de breedtes in pixels. Op een telefoon ligt het kaartje over de onderste helft: "-hoog" heeft het
-# onderwerp daarom bovenin.
+# onderwerp daarom bovenin. "-staand" is de foto achter een hele telefoon: daar zie je vooral de randen van.
 ALL = (0, 0, 1, 1)
+# De foto waar een pagina mee begint, is er ook als AVIF: een derde lichter. Een oudere telefoon krijgt de WebP.
+FIRST = {"straat", "straat-hoog", "geveltuin-staand", "tafel-staand", "hoek-staand", "fiets-staand", "huizen-staand", "kliko-staand"}
 PHOTOS = [
-    ("1602941525436-839a5be074ff", "Daria Nepriakhina", [("straat", ALL, (960, 1600, 2240)), ("straat-hoog", (.18, 0, .68, 1), (760,))]),
-    ("1592417817038-d13fd7342605", "Luisa Brimble", [("tafel", (.16, 0, 1, .66), (1600,)), ("tafel-hoog", (.17, 0, .93, .96), (900,)), ("tafel-klein", (.16, 0, 1, .66), (760,)), ("tafel-poster", (.17, 0, 1, 1), (1990,))]),
-    ("1524247108137-732e0f642303", "Quilia", [("geveltuin", (0, .02, .80, .66), (1600,)), ("geveltuin-hoog", (.22, .03, .80, .83), (900,))]),
-    ("1613950190144-4f2a84c75e8c", "Taylor Heery", [("kleurpapier", (0, .36, 1, .75), (1600,)), ("kleurpapier-hoog", (0, .36, 1, .90), (900,))]),
-    ("1785811608416-495404dc79d3", "Mario Gogh", [("bandje", (.12, .24, .95, .86), (1600,)), ("bandje-hoog", (.22, .30, .84, 1), (900,))]),
-    ("1589470288084-ecad61835772", "Didier Provost", [("markt", ALL, (800, 1200))]),
-    ("1601129458296-749fd8b1ae04", "Alex Dudar", [("hoek", (0, .28, 1, .95), (800, 1200))]),
-    ("1697743992473-67e3b5167c45", "Dmitrii E.", [("fiets", ALL, (800, 1200))]),
-    ("1601152833038-db3ed4923f61", "M Polinder", [("huizen", ALL, (800, 1200))]),
-    ("1787677357235-063a9982610c", "Barney Goodman", [("avond", ALL, (960, 1600, 2240))]),
+    ("1602941525436-839a5be074ff", "Daria Nepriakhina", [("straat", ALL, (960, 1600, 2240)), ("straat-hoog", (.18, 0, .68, 1), (760,)), ("straat-staand", (.18, 0, .70, .975), (800, 1200))]),
+    ("1592417817038-d13fd7342605", "Luisa Brimble", [("tafel", (.24, .08, .83, .543), (1600,)), ("tafel-hoog", (.24, 0, .83, .80), (900,)), ("tafel-klein", (.24, .08, .83, .543), (760,)), ("tafel-staand", (.33, 0, .80, .88), (800, 1128)), ("tafel-poster", (.17, 0, 1, 1), (1990,))]),
+    ("1524247108137-732e0f642303", "Quilia", [("geveltuin", (0, .02, .80, .66), (1600,)), ("geveltuin-hoog", (.22, .03, .80, .83), (900,)), ("geveltuin-staand", (.05, 0, .50, .844), (800, 1080))]),
+    ("1613950190144-4f2a84c75e8c", "Taylor Heery", [("kleurpapier", (0, .36, 1, .75), (1600,)), ("kleurpapier-hoog", (0, .36, 1, .90), (900,)), ("kleurpapier-staand", (.07, .43, .80, 1), (800, 1200))]),
+    ("1589470288084-ecad61835772", "Didier Provost", [("markt", (.42, .34, 1, .94), (800, 1200)), ("markt-staand", (.44, .34, .792, 1), (800, 1200))]),
+    ("1601129458296-749fd8b1ae04", "Alex Dudar", [("hoek", (0, .28, 1, .95), (800, 1200)), ("hoek-staand", (.12, 0, .88, .632), (800, 1200))]),
+    ("1697743992473-67e3b5167c45", "Dmitrii E.", [("fiets", ALL, (800, 1200)), ("fiets-staand", (.10, 0, .79, 1), (800, 1200))]),
+    ("1601152833038-db3ed4923f61", "M Polinder", [("huizen", ALL, (800, 1200)), ("huizen-staand", (.40, 0, .92, .975), (800, 1200))]),
+    ("1578163883439-fe475746b7a7", "Shyam", [("kliko-staand", (.40, .44, 1, 1), (800, 1200))]),
+    ("1637578035851-c5b169722de1", "redcharlie", [("museum-staand", (.22, 0, .80, 1), (800, 1200))]),
+    ("1778175164609-da1605875224", "nika tchokhonelidze", [("veld-staand", (0, .22, 1, 1), (800, 1200))]),
+    ("1787677357235-063a9982610c", "Barney Goodman", [("avond", ALL, (960, 1600, 2240)), ("park", (0, .24, .68, .762), (1600,)), ("park-hoog", (0, .02, .55, .90), (900,)), ("avond-staand", (0, .02, .48, .915), (800, 1150)), ("podium-staand", (.19, .33, .645, 1), (800, 1092))]),
 ]
+
+# Wie toevallig langskomt, hoort zichzelf niet terug te vinden. Per foto het vlak in de verte dat nog wat waziger wordt, zoals bij
+# een uitsnede. Het loopt naar onderen en opzij uit, dus je ziet niet waar het ophoudt.
+FAR = {"1697743992473-67e3b5167c45": (0, 0, .43, .46)}
+
+
+def blurred(photo: Image.Image, area: tuple) -> None:
+    left, top, right, bottom = area
+    box = (round(left * photo.width), round(top * photo.height), round(right * photo.width), round(bottom * photo.height))
+    far = photo.crop(box)
+    fade = Image.linear_gradient("L").rotate(180).point(lambda value: min(255, value * 2)).resize(far.size)
+    side = Image.linear_gradient("L").rotate(-90).point(lambda value: min(255, value * 9)).resize(far.size)
+    photo.paste(far.filter(ImageFilter.GaussianBlur(photo.width / 270)), box, ImageChops.multiply(fade, side))
 
 
 def original(number: str) -> Image.Image:
@@ -49,7 +66,10 @@ def original(number: str) -> Image.Image:
     photo = ImageOps.exif_transpose(photo)
     if profile:
         photo = ImageCms.profileToProfile(photo, ImageCms.ImageCmsProfile(io.BytesIO(profile)), ImageCms.createProfile("sRGB"), outputMode="RGB")
-    return photo.convert("RGB")
+    photo = photo.convert("RGB")
+    if number in FAR:
+        blurred(photo, FAR[number])
+    return photo
 
 
 for number, _, cuts in PHOTOS:
@@ -59,7 +79,12 @@ for number, _, cuts in PHOTOS:
     for name, (left, top, right, bottom), widths in cuts:
         cut = photo.crop((round(left * photo.width), round(top * photo.height), round(right * photo.width), round(bottom * photo.height)))
         for width in widths:
-            path = OUT / f"{name}-{width}.webp"
+            path = ASSETS / ("site/foto" if name.endswith("-staand") else "home/foto") / f"{name}-{width}.webp"
+            path.parent.mkdir(parents=True, exist_ok=True)
             # Een scherm zet deze foto's twee tot drie keer zo klein neer: dat er minder in het bestand zit, zie je dan niet.
-            cut.resize((width, round(cut.height * width / cut.width)), Image.LANCZOS).save(path, "WEBP", quality=62, method=6)
+            small = cut.resize((width, round(cut.height * width / cut.width)), Image.LANCZOS)
+            small.save(path, "WEBP", quality=62, method=6)
             print(f"{path.name}: {path.stat().st_size // 1024} kB")
+            if name in FIRST:
+                small.save(path.with_suffix(".avif"), "AVIF", quality=52, speed=3)
+                print(f"{path.stem}.avif: {path.with_suffix('.avif').stat().st_size // 1024} kB")

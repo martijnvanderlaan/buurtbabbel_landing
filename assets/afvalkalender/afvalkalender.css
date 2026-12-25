@@ -1,0 +1,115 @@
+/* /afvalkalender: per soort kiezen, de maand ernaast, en het vel papier dat je print. Wat andere pagina's ook hebben, staat in
+ * assets/site/site.css. */
+
+/* ---------- Het bakje ---------- */
+.bin { flex: none; box-sizing: border-box; width: 1.25rem; height: 1.25rem; padding: .1875rem; border-radius: .375rem; background: var(--bin); color: var(--card); fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+.bin-gft { --bin: var(--kind-green); }
+.bin-papier { --bin: var(--kind-sky); }
+.bin-plastic { --bin: var(--kind-orange); }
+.bin-restafval { --bin: var(--kind-slate); }
+
+/* ---------- Kiezen ---------- */
+.waste { margin-top: 1.5rem; }
+.waste summary { justify-content: flex-start; padding: .75rem 1rem; }
+.waste summary .bin { width: 2rem; height: 2rem; padding: .375rem; border-radius: .625rem; stroke-width: 2; transition: background-color .2s linear, color .2s linear; }
+.waste summary .bin-off { background: var(--tint); color: var(--ink-meta); }
+.waste summary .bb-line-words { flex: 1; min-width: 0; }
+.waste summary .bb-meta { font-weight: 500; }
+.waste-ask { display: grid; justify-items: start; gap: 1.125rem; padding: .25rem 1rem 1.25rem; }
+.waste-ask fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.waste-ask legend { margin-bottom: .5rem; padding: 0; color: var(--ink); font-size: .9375rem; font-weight: 600; }
+.waste-ask .bb-pill:not([aria-pressed="true"]) { background: var(--quiet); }
+.waste-ask .bb-pills { gap: .5rem .375rem; }
+/* Hier kies je achter elkaar door: elke keuze is zo groot als je duim. */
+.waste-ask .bb-pill, .waste-get .bb-pill { min-height: 2.75rem; padding-inline: 1rem; }
+/* In een raster: zo verspringt er niets als het lettertype er is. */
+.waste-ask :is([data-days], [data-often]) { justify-self: stretch; }
+.waste-ask :is([data-days], [data-often]) .bb-pills { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.25rem, 1fr)); }
+.waste-ask [data-days] .bb-pills { grid-template-columns: repeat(auto-fit, minmax(2.25rem, 1fr)); gap: .25rem; max-width: 23rem; }
+.waste-ask :is([data-day-code], [data-every]) { justify-content: center; padding-inline: 0; }
+.waste-clear { margin: 0; padding: .25rem 0; border: 0; background: none; font: 600 .9375rem/1.4 var(--font-text); cursor: pointer; }
+.waste-help { margin-top: 1rem; }
+.waste-get { margin-top: 1.75rem; }
+.waste-get .bb-pills { margin-top: .75rem; }
+.lead .waste-get .get { margin-top: 1.25rem; }
+@media (min-width: 60rem) {
+  .waste { max-width: 32rem; margin-top: 2rem; }
+  /* Links groeit mee met wat je kiest. Rechts blijft dan staan waar het stond. */
+  .lead-tool { align-items: start; }
+  .lead-tool > :first-child { padding: 1.5rem 0; }
+  .lead-tool .view { position: sticky; top: 1.5rem; }
+}
+@media (prefers-reduced-motion: no-preference) { .waste-get { animation: words-in .3s linear both; } }
+
+/* ---------- De maand ---------- */
+.calendar { width: calc(100% - 2rem); max-width: 27rem; padding: 1rem .75rem .75rem; border-radius: 1.25rem; background: var(--card); box-shadow: var(--shadow-floating); }
+.calendar-next { display: grid; gap: .5rem; padding: 0 .5rem .875rem; border-bottom: 1px solid var(--line); }
+.calendar .calendar-kinds { display: flex; flex-wrap: wrap; gap: .375rem .875rem; color: var(--ink); font-weight: 600; }
+.calendar-kinds > span { display: inline-flex; align-items: center; gap: .375rem; }
+.calendar-bar { display: flex; align-items: center; justify-content: space-between; padding: .25rem 0; }
+.calendar-step { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink); cursor: pointer; }
+.calendar-step .bb-icon { width: 1.25rem; height: 1.25rem; }
+.calendar-step:disabled { color: var(--ink-meta); opacity: .4; cursor: default; }
+.month { width: 100%; border-spacing: 0; table-layout: fixed; }
+.month caption { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); }
+.month th { padding: 0 0 .375rem; color: var(--ink-meta); font-size: .75rem; font-weight: 600; }
+.month td { height: 2.875rem; padding: .125rem 0; vertical-align: top; color: var(--ink-body); font-size: .8125rem; font-weight: 500; font-variant-numeric: tabular-nums; line-height: 1.25; text-align: center; }
+.bins { display: flex; flex-wrap: wrap; justify-content: center; gap: .125rem; padding-top: .125rem; }
+/* Een ophaaldag op een feestdag: het gele teken dat ook in de app 'let op' zegt. */
+.is-clash time::after { content: ""; display: inline-block; width: .375rem; height: .375rem; margin-left: .1875rem; border-radius: 50%; background: var(--sun); vertical-align: .125rem; }
+.calendar .calendar-note { margin: .25rem .25rem .25rem; padding: .625rem .75rem; border-radius: var(--radius-md); background: var(--sun-tint); color: var(--sun-deep); font-size: .875rem; font-weight: 500; line-height: 1.4; }
+/* Met heel grote letters blijven de zeven dagen naast elkaar staan. */
+@container (max-width: 13rem) {
+  .month th, .month td { font-size: .5625rem; }
+  .bin { width: 1rem; height: 1rem; padding: .125rem; border-radius: .25rem; }
+}
+.calendar-title, .calendar-key { display: none; }
+@media (prefers-reduced-motion: no-preference) { .month.is-new { animation: words-in .2s linear both; } }
+@media (min-width: 48rem) { .calendar { width: calc(100% - 3rem); padding: 1.25rem 1rem 1rem; } .month td { height: 3.125rem; } }
+/* De blauwe container van de foto staat boven de kaart. */
+.waste-view { padding-top: 13rem; }
+.waste-view .view-photo { height: 130%; object-position: 100% 100%; transform: translateY(-23%); }
+@media (min-width: 60rem) { .waste-view .view-photo { height: 100%; transform: none; } }
+
+/* ---------- Waar je je dagen vindt ---------- */
+.sources { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.25rem), 1fr)); gap: .5rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+.sources a { display: grid; grid-template-columns: minmax(0, 1fr) 1.125rem; align-items: center; gap: 0 .75rem; min-height: 3.75rem; padding: .625rem 1rem; border-radius: var(--radius-lg); background: var(--card); color: var(--ink); text-decoration: none; }
+.sources b { font-weight: 600; }
+.sources .bb-meta { grid-row: 2; }
+.sources .bb-icon { grid-area: 1 / 2 / span 2; width: 1.125rem; height: 1.125rem; color: var(--ink-meta); }
+.sources a:hover b { text-decoration: underline; text-decoration-thickness: .08em; text-underline-offset: .2em; }
+.sources-more { margin: 1.25rem 0 0; }
+@media (max-width: 29.99rem) { .sources a { grid-template-columns: minmax(0, 1fr); } .sources .bb-icon { display: none; } }
+@media (min-width: 48rem) { .sources { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .75rem; margin-top: 2.5rem; } }
+
+/* ---------- Feestdagen ---------- */
+.feasts { margin: 0; padding: 0; list-style: none; }
+.feasts li { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .125rem 1rem; padding: .875rem 1.25rem; }
+.feasts li + li::before { content: ""; position: absolute; top: 0; right: 0; left: 1.25rem; height: 1px; background: var(--line); }
+.feasts b { min-width: 0; color: var(--ink); font-weight: 600; hyphens: auto; overflow-wrap: anywhere; }
+.split-in .bb-lead { margin-top: .875rem; }
+@media (min-width: 60rem) { .split-in .bb-lead { margin-top: 1.25rem; } }
+
+/* ---------- Op papier ---------- */
+@page { size: A4 portrait; margin: 12mm; }
+@media print {
+  :root { color-scheme: light; }
+  .bb { background: none; font-size: 9pt; }
+  body > :not(main), main > :not(.lead), .lead-tool > :first-child, .waste-view > picture, .calendar-next, .calendar-bar, .calendar .calendar-note { display: none !important; }
+  main, .lead, .lead-tool, .lead .view, .calendar { display: block; position: static; min-height: 0; max-width: none; width: auto; margin: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+  .calendar .calendar-title { display: block; margin: 0 0 4mm; color: var(--ink); font: 800 22pt/1.1 var(--font-display); }
+  .calendar-months { display: grid; grid-template-columns: repeat(3, 1fr); align-items: start; gap: 4mm 7mm; }
+  .month, .month[hidden] { display: table !important; break-inside: avoid; }
+  /* Een jaar past op één vel. Wat er nog over is van het oude jaar, hoeft er niet bij. */
+  .month.is-before { display: none !important; }
+  .month caption { position: static; width: auto; height: auto; clip-path: none; margin-bottom: 1.5mm; color: var(--ink); font: 700 11pt/1.2 var(--font-text); text-align: left; }
+  .month th { padding: 0 0 .75mm; font-size: 7pt; }
+  .month td { height: 7.8mm; padding: 0; font-size: 7.5pt; }
+  .bins { gap: .4mm; padding-top: .3mm; }
+  .bin { width: 3.6mm; height: 3.6mm; padding: .5mm; border-radius: 1mm; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .is-clash time::after { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .calendar-key { display: flex; flex-wrap: wrap; gap: 1.5mm 7mm; margin-top: 4mm; padding-top: 3mm; border-top: .3mm solid var(--line); }
+  .calendar-key p { display: inline-flex; align-items: center; gap: 1.5mm; color: var(--ink); }
+  .calendar .calendar-check { display: block; flex-basis: 100%; color: var(--ink-body); }
+  .calendar-key::after { content: "buurtbabbel.app/afvalkalender"; flex-basis: 100%; color: var(--ink-meta); }
+}
