@@ -43,7 +43,7 @@ foreach ([$file . '.html', rtrim($file, '/') . '/index.html'] as $page) {
         return true;
     }
 }
-if (preg_match('#^/(in-de-buurt|activiteiten|afvalkalender)/?$#', $uri, $m)) {
+if (preg_match('#^/(in-de-buurt|activiteiten|afvalkalender|over)/?$#', $uri, $m)) {
     require $root . '/' . $m[1] . '.php';
     return true;
 }

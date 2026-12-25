@@ -55,6 +55,9 @@ FAR = {"1697743992473-67e3b5167c45": (0, 0, .43, .46)}
 # Een bordje met een grap in een raam leidt af. Er komt een stuk van hetzelfde raam overheen, van vlak erboven.
 SIGNS = {"1597009513659-9366603c7e82": (.5583, .8313, .5818, .8511)}
 
+# De naam van een winkel op een uithangbord. Het bord blijft hangen, de lichte letters worden zo donker als wat eromheen zit.
+NAMES = {"1627496143655-285ccb0e938f": [(.5192, .3774, .5550, .3995), (.7771, .2516, .8611, .2628)]}
+
 
 def covered(photo: Image.Image, area: tuple) -> None:
     left, top, right, bottom = (round(part * size) for part, size in zip(area, photo.size * 2))
@@ -63,6 +66,11 @@ def covered(photo: Image.Image, area: tuple) -> None:
     fade = Image.new("L", piece.size, 255)
     fade.paste(Image.linear_gradient("L").resize((piece.width, soft)), (0, 0))
     photo.paste(piece, (left, top), fade)
+
+
+def wiped(photo: Image.Image, area: tuple) -> None:
+    box = tuple(round(part * size) for part, size in zip(area, photo.size * 2))
+    photo.paste(photo.crop(box).filter(ImageFilter.MinFilter(9)), box)
 
 
 def blurred(photo: Image.Image, area: tuple) -> None:
@@ -91,6 +99,8 @@ def original(number: str) -> Image.Image:
         blurred(photo, FAR[number])
     if number in SIGNS:
         covered(photo, SIGNS[number])
+    for area in NAMES.get(number, []):
+        wiped(photo, area)
     return photo
 
 
