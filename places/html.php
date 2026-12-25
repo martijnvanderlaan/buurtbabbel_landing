@@ -86,7 +86,7 @@ function bb_head(array $head): void
 <link rel="canonical" href="<?= bb_h($canonical) ?>">
 <meta property="og:url" content="<?= bb_h($canonical) ?>">
 <?php endif; ?>
-<link rel="icon" href="/assets/share/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/share/icon.svg?v=aa23aceadf" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/share/icon-180.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BuurtBabbel">
@@ -101,7 +101,7 @@ function bb_head(array $head): void
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/stijl/stijl.css?v=808b54b271">
+<link rel="stylesheet" href="/assets/stijl/stijl.css?v=876295b170">
 <link rel="stylesheet" href="/assets/places/places.css?v=e65695c19a">
 <?php if ($head['kit'] ?? false): ?>
 <link rel="stylesheet" href="/assets/places/kit.css?v=e16917bb10">
@@ -120,7 +120,7 @@ function bb_head(array $head): void
 <?= bb_json_block(['page' => $head['page'], 'posthogKey' => BB_POSTHOG_KEY] + ($head['data'] ?? [])) ?>
 
 <?php
-    echo bb_header_html($head['button'] ?? '<a class="bb-button bb-button-small" href="/#download" data-cta="bar">Download</a>');
+    echo bb_header_html($head['button'] ?? '<a class="bb-button bb-button-small" href="/#download" data-cta="bar">Download</a>', $head['here'] ?? '/in-de-buurt');
 }
 
 function bb_breadcrumbs(array $crumbs): string

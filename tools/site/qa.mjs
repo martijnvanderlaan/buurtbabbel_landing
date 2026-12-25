@@ -14,13 +14,14 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { chromium } from "playwright-core";
+import { checkPages } from "./qa-paginas.mjs";
 import { checkPlaces } from "./qa-places.mjs";
 import { pretend, scenes as weekoverzicht } from "./qa-weekoverzicht.mjs";
 
 const require = createRequire(import.meta.url);
 const axeSource = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 const base = (process.env.BASE_URL || "http://127.0.0.1:8123").replace(/\/$/, "");
-const pages = (process.env.PAGES ?? "/,/support,/privacy,/kindveiligheid,/account-verwijderen,/crawler,/bronnen,/agenda,/download").split(",").filter(Boolean);
+const pages = (process.env.PAGES ?? "/,/app,/vragen,/support,/privacy,/kindveiligheid,/account-verwijderen,/crawler,/bronnen,/agenda,/download").split(",").filter(Boolean);
 const wants = (path) => !process.env.PAGES || pages.includes(path);
 const views = {
   computer: { viewport: { width: 1280, height: 800 } },
@@ -186,6 +187,9 @@ async function thumb([width, height, colorScheme = "light"]) {
   await context.close();
 }
 if (wants("/")) await Promise.all([[320, 568], [360, 640], [412, 780, "dark"], [448, 562], [800, 360], [820, 1180]].map(thumb));
+
+// ---------------------------------------------------------------- de grote pagina's: de app, de vragen en de rest
+await checkPages({ browser, base, openTab, wants, fail });
 
 // ---------------------------------------------------------------- het weekoverzicht
 async function visit(context, name, { path, answers, only, steps }) {

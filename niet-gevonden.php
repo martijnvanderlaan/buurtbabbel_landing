@@ -22,6 +22,7 @@ bb_head([
     'canonical' => null,
     'index' => false,
     'page' => 'niet_gevonden',
+    'here' => '',
 ]);
 bb_empty_html(
     'map-pin-off',

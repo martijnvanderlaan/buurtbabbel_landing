@@ -2,10 +2,21 @@
   <div class="wrap top-in">
     <a class="top-brand" href="/" aria-label="BuurtBabbel, naar de homepage">{{woordmerk}}</a>
     <nav class="top-wide" aria-label="Menu">
-      <a class="top-link" href="/in-de-buurt" data-cta="nav_buurt">Jouw buurt</a>
-      <a class="top-link" href="/#app">De app</a>
-      <a class="top-link" href="/#vragen">Vragen</a>
+      <a class="top-link" href="/in-de-buurt" data-nav="buurt" data-cta="nav_buurt">Jouw buurt</a>
+      <a class="top-link" href="/app" data-nav="app" data-cta="nav_app">De app</a>
+      <a class="top-link" href="/vragen" data-nav="vragen" data-cta="nav_vragen">Vragen</a>
     </nav>
     {{knop}}
+    <details class="top-menu">
+      <summary><span class="bb-hidden">Menu</span><svg class="bb-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16"/><path d="M4 16h16"/></svg></summary>
+      <nav class="top-panel" aria-label="Menu">
+        <ul class="wrap">
+          <li><a href="/in-de-buurt" data-nav="buurt" data-cta="nav_buurt">Jouw buurt</a></li>
+          <li><a href="/app" data-nav="app" data-cta="nav_app">De app</a></li>
+          <li><a href="/vragen" data-nav="vragen" data-cta="nav_vragen">Vragen</a></li>
+        </ul>
+      </nav>
+    </details>
   </div>
 </header>
+<script src="/assets/stijl/kop.js?v=dce67de546" defer></script>

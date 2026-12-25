@@ -3,13 +3,15 @@
 //   og-image.jpg                     de homepage, /download en elke pagina zonder eigen deelkaart. De foto met de telefoon
 //                                    erop is die van de homepage zelf
 //   assets/weekoverzicht/delen.png   /weekoverzicht, met het begin van het voorbeeld op die pagina
+//   assets/site/delen/*.jpg          de andere pagina's: hun titel, met een foto en een scherm uit de app
 //
-//   CHROME_PATH=/usr/bin/google-chrome node deelbeelden.mjs
+//   CHROME_PATH=/usr/bin/google-chrome node deelbeelden.mjs         allemaal
+//   CHROME_PATH=/usr/bin/google-chrome node deelbeelden.mjs app     alleen wat "app" in zijn naam heeft
 //
 // Links wat het is, rechts hoe het eruitziet. WhatsApp toont geen voorbeeld boven de 300 kB: daar let dit script op.
 // Verandert er een, verhoog dan het nummer achter zijn adres (?v=...), anders houden apps het oude beeld vast.
 
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
@@ -24,6 +26,9 @@ const icons = home.match(/<!-- vast:iconen [\s\S]*?<!-- \/vast:iconen -->/)[0];
 const view = icons + home.match(/<div class="view hero-view">[\s\S]*?<\/figure>\s*<\/div>/)[0].replace("data-today></p>", "data-today>Zaterdag 19 juni</p>");
 const mail = readFileSync(join(root, "weekoverzicht.html"), "utf8").match(/<div class="sample-mail">[\s\S]*?(?=\s*<figcaption)/)[0];
 
+/** Een foto met de telefoon erop, met een scherm uit assets/app/scherm. */
+const phone = (photo, screen) => `<div class="view look-view"><img class="view-photo" src="/assets/site/foto/${photo}.webp" alt=""><div class="device"><div class="device-in"><div class="frame"><img src="/assets/app/scherm/${screen}-804.webp" alt=""></div></div></div></div>`;
+
 const page = (title, look, kind, css) => `<!doctype html><html lang="nl"><link rel="stylesheet" href="/assets/stijl/stijl.css"><link rel="stylesheet" href="${css}"><style>
   body { display: grid; grid-template-columns: 1fr 400px; gap: 56px; width: 1200px; height: 630px; padding: 0 72px; box-sizing: border-box; overflow: hidden; background: var(--paper); }
   .words { display: flex; flex-direction: column; justify-content: space-between; padding: 84px 0 68px; }
@@ -35,11 +40,14 @@ const page = (title, look, kind, css) => `<!doctype html><html lang="nl"><link r
   .look h1 { font-size: 84px; }
   .hero-view { height: 550px; margin: 40px 0 0; border-radius: 44px; }
   .hero-view .phone { inset: 44px 0 0; width: 344px; }
+  .look-view { display: block; height: 550px; margin: 40px 0 0; padding: 44px 0 0; border-radius: 44px; }
+  .look-view .device { --w: 330px; }
 </style><body class="bb ${kind}"><div class="words"><h1>${title}</h1>${wordmark}</div>${look}`;
 
 const pictures = {
   "og-image.jpg": ["Weet op tijd wat er speelt in je buurt", view, "look", "/assets/home/home.css"],
   "assets/weekoverzicht/delen.png": ["Op vrijdag in je mail: wat er speelt in je buurt", mail, "smaller", "/assets/weekoverzicht/page.css"],
+  "assets/site/delen/app.jpg": ["De app voor je buurt", phone("geveltuin-staand-1080", "vandaag"), "look", "/assets/site/site.css"],
 };
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || "/usr/bin/google-chrome", args: ["--no-sandbox"] });
@@ -51,9 +59,11 @@ await tab.route("http://buurtbabbel.test/**", (route) => {
 });
 await tab.goto("http://buurtbabbel.test/");
 for (const [file, parts] of Object.entries(pictures)) {
+  if (process.argv[2] && !file.includes(process.argv[2])) continue;
   await tab.setContent(page(...parts), { waitUntil: "networkidle" });
   await tab.evaluate(() => document.fonts.ready);
   const image = await tab.screenshot(file.endsWith(".jpg") ? { type: "jpeg", quality: 88 } : {});
+  mkdirSync(dirname(join(root, file)), { recursive: true });
   writeFileSync(join(root, file), image);
   console.log(`${file}: ${Math.round(image.length / 1024)} kB`);
   if (image.length > 300 * 1024) { console.error(`${file} is te groot voor WhatsApp`); process.exitCode = 1; }
