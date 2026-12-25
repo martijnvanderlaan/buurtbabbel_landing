@@ -70,7 +70,7 @@ bb_places_headers(true, BB_PLACE_FRESH, true, bb_vast('toestel'));
 <script type="application/json" id="bb-data">{"page":"activiteiten","posthogKey":"phc_t4n24ihnpAisjjniwUQ6CgUPYaKo7XC8wq4tEny8yikF"}</script>
 <script>document.documentElement.dataset.os=/android/i.test(navigator.userAgent)?"android":/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1?"ios":"desktop"</script>
 <!-- /vast:hoofd -->
-<link rel="stylesheet" href="/assets/site/site.css?v=6c06096cab">
+<link rel="stylesheet" href="/assets/site/site.css?v=d233cd0f73">
 <link rel="stylesheet" href="/assets/activiteiten/activiteiten.css?v=e72a9462cf">
 <script type="module" src="/assets/activiteiten/activiteiten.js?v=ef545eda4b"></script>
 <script src="/assets/places/places.js?v=95fe7611fa" defer></script>

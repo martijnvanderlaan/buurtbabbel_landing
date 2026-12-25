@@ -52,6 +52,18 @@ PHOTOS = [
 # een uitsnede. Het loopt naar onderen en opzij uit, dus je ziet niet waar het ophoudt.
 FAR = {"1697743992473-67e3b5167c45": (0, 0, .43, .46)}
 
+# Een bordje met een grap in een raam leidt af. Er komt een stuk van hetzelfde raam overheen, van vlak erboven.
+SIGNS = {"1597009513659-9366603c7e82": (.5583, .8313, .5818, .8511)}
+
+
+def covered(photo: Image.Image, area: tuple) -> None:
+    left, top, right, bottom = (round(part * size) for part, size in zip(area, photo.size * 2))
+    high, soft = bottom - top, (bottom - top) // 8
+    piece = photo.crop((left, top - high, right, bottom - high))
+    fade = Image.new("L", piece.size, 255)
+    fade.paste(Image.linear_gradient("L").resize((piece.width, soft)), (0, 0))
+    photo.paste(piece, (left, top), fade)
+
 
 def blurred(photo: Image.Image, area: tuple) -> None:
     left, top, right, bottom = area
@@ -77,6 +89,8 @@ def original(number: str) -> Image.Image:
     photo = photo.convert("RGB")
     if number in FAR:
         blurred(photo, FAR[number])
+    if number in SIGNS:
+        covered(photo, SIGNS[number])
     return photo
 
 

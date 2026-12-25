@@ -103,7 +103,7 @@ ob_start(static fn (string $html): string => str_replace('{jaar}', $year, $html)
 <script type="application/json" id="bb-data">{"page":"afvalkalender","posthogKey":"phc_t4n24ihnpAisjjniwUQ6CgUPYaKo7XC8wq4tEny8yikF"}</script>
 <script>document.documentElement.dataset.os=/android/i.test(navigator.userAgent)?"android":/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1?"ios":"desktop"</script>
 <!-- /vast:hoofd -->
-<link rel="stylesheet" href="/assets/site/site.css?v=6c06096cab">
+<link rel="stylesheet" href="/assets/site/site.css?v=d233cd0f73">
 <link rel="stylesheet" href="/assets/afvalkalender/afvalkalender.css?v=ef243fb091">
 <script type="module" src="/assets/afvalkalender/afvalkalender.js?v=34e4924757"></script>
 </head>

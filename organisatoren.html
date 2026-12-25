@@ -38,9 +38,9 @@
 <script type="application/json" id="bb-data">{"page":"organisatoren","posthogKey":"phc_t4n24ihnpAisjjniwUQ6CgUPYaKo7XC8wq4tEny8yikF"}</script>
 <script>document.documentElement.dataset.os=/android/i.test(navigator.userAgent)?"android":/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1?"ios":"desktop"</script>
 <!-- /vast:hoofd -->
-<link rel="stylesheet" href="/assets/site/site.css?v=6c06096cab">
-<link rel="stylesheet" href="/assets/organisatoren/organisatoren.css?v=d45353def1">
-<script type="module" src="/assets/organisatoren/organisatoren.js?v=351ee37fac"></script>
+<link rel="stylesheet" href="/assets/site/site.css?v=d233cd0f73">
+<link rel="stylesheet" href="/assets/organisatoren/organisatoren.css?v=90a4ba86b6">
+<script type="module" src="/assets/organisatoren/organisatoren.js?v=1d30995b75"></script>
 <script src="/assets/places/places.js?v=95fe7611fa" defer></script>
 </head>
 <body class="bb">
@@ -166,7 +166,20 @@
   <div class="wrap">
     <div class="part-head">
       <h2 class="bb-section" id="code-titel">Zorg dat de dag en de tijd kloppen</h2>
-      <p class="bb-lead">Zet de dag, de tijd en het adres als tekst op je pagina, niet alleen op een plaatje. Met dit stukje code erbij lezen we het zeker goed.</p>
+      <p class="bb-lead">Geef elke activiteit een eigen pagina, en zet alles erop als tekst. Van een poster of een plaatje kunnen we het niet lezen.</p>
+    </div>
+    <table class="ways">
+      <thead><tr><th scope="col">Wat</th><th scope="col">Schrijf het zo</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">De dag, met het jaar</th><td>Zaterdag 26 juni 2027</td></tr>
+        <tr><th scope="row">De tijd</th><td>Aanvang 15.00 uur</td></tr>
+        <tr><th scope="row">De plek, met het adres</th><td>Locatie: Buurthuis De Brug, Molenstraat 14, Breda</td></tr>
+        <tr><th scope="row">Gaat het niet door?</th><td>Geannuleerd: Speelmiddag</td></tr>
+      </tbody>
+    </table>
+    <div class="part-head code-head">
+      <h3 class="bb-screen" id="code-maken">Nog zekerder: met een stukje code</h3>
+      <p>Vul het in en plak de code op de pagina van je activiteit. Dan staat er precies wat jij bedoelt.</p>
     </div>
     <div class="write">
       <form class="form" data-event autocomplete="off" hidden>
@@ -272,7 +285,7 @@
       <details name="weten" id="kosten"><summary>Kost het iets?<svg class="bb-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><p>Nee. Je hoeft ook geen account te maken.</p></details>
       <details name="weten" id="hoe-snel"><summary>Hoe snel staat hij erin?<svg class="bb-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><p>Kennen we je agenda, dan meestal dezelfde dag. Een nieuwe agenda bekijken we eerst: niet elke site is goed te lezen. Je krijgt altijd antwoord.</p></details>
       <details name="weten" id="geen-site"><summary>Ik heb geen site. Wat nu?<svg class="bb-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><p>Vraag of je activiteit in de agenda van je buurthuis, bibliotheek, wijk of stad mag. Veel van die agenda’s lezen we al. Twijfel je, mail ons dan welke agenda het is.</p></details>
-      <details name="weten" id="afgelast"><summary>Het gaat niet door, of de tijd verandert<svg class="bb-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><p>Pas het aan op je eigen pagina. Gaat het niet door, zet dan “afgelast” in de titel. Kort voor het begin kijken we nog een keer op je pagina. Is er haast bij, mail dan <a href="mailto:contact@buurtbabbel.app?subject=Gaat%20niet%20door">contact@buurtbabbel.app</a>.</p></details>
+      <details name="weten" id="afgelast"><summary>Het gaat niet door, of de tijd verandert<svg class="bb-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><p>Pas het aan op je eigen pagina. Gaat het niet door, zet dan “geannuleerd” of “afgelast” in de titel. Kort voor het begin kijken we nog een keer op je pagina. Is er haast bij, mail dan <a href="mailto:contact@buurtbabbel.app?subject=Gaat%20niet%20door">contact@buurtbabbel.app</a>.</p></details>
       <details name="weten" id="wat-gebruiken"><summary>Wat nemen jullie over van mijn site?<svg class="bb-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><p>De titel, de dag, de tijd, de plek, de naam van je site en een link naar je pagina. In de app staan er ook een korte samenvatting en de voorbeeldfoto van je pagina bij. Hoe we je site lezen, staat bij <a href="/crawler">onze crawler</a>.</p></details>
       <details name="weten" id="weghalen"><summary>Kan ik hem laten weghalen?<svg class="bb-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><p>Ja. Mail ons de link en we halen hem weg. Wil je helemaal niet op BuurtBabbel staan, zeg dat er dan bij. We slaan je site voortaan over.</p></details>
       <details name="weten" id="vergunning"><summary>Heb ik een vergunning nodig voor een buurtfeest?<svg class="bb-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><p>Voor een klein feest in je eigen straat is een melding vaak genoeg. In <a href="https://ondernemersplein.overheid.nl/wetten-en-regels/evenementen-organiseren/gemeente/gouda/" rel="noopener">Gouda</a> en <a href="https://stichtsevecht.nl/onderwerp/1923/klein-evenement-melden" rel="noopener">Stichtse Vecht</a> doe je die uiterlijk 2 weken van tevoren. Wordt het groter of harder, dan heb je een vergunning nodig. Vraag die op tijd aan: soms moet dat maanden van tevoren.</p></details>

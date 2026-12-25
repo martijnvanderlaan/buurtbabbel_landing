@@ -42,27 +42,7 @@
 }
 
 /* ---------- Wat kun je doen ---------- */
-.ways { width: 100%; margin-top: 2rem; border-spacing: 0; border-radius: var(--radius-lg); background: var(--card); text-align: left; }
-.ways :is(th, td) { padding: 1.25rem 1.25rem; font-weight: 400; vertical-align: top; }
-.ways thead th { padding-block: 1.125rem 0; color: var(--ink-meta); font-size: .9375rem; font-weight: 500; }
-.ways tbody th { color: var(--ink); font: 800 1.1875rem/1.3 var(--font-display); letter-spacing: -.012em; }
-.ways td:last-child { color: var(--ink); font-weight: 600; }
-.ways-more { margin: 1.25rem 0 0; }
-@media (min-width: 48rem) {
-  .ways { margin-top: 3rem; table-layout: fixed; }
-  .ways :is(th, td):first-child { width: 25%; padding-left: 1.75rem; }
-  .ways :is(th, td):last-child { width: 30%; padding-right: 1.75rem; }
-  .ways tbody tr + tr > * { border-top: 1px solid var(--line); }
-}
-/* Op een telefoon staat elke rij onder elkaar. */
-@media (max-width: 47.99rem) {
-  .ways, .ways tbody, .ways tr, .ways :is(th, td) { display: block; }
-  .ways thead { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); }
-  .ways tr { padding: 1.125rem 1.25rem; }
-  .ways tr + tr { border-top: 1px solid var(--line); }
-  .ways tbody :is(th, td) { padding: 0; }
-  .ways td { margin-top: .25rem; }
-}
+@media (min-width: 48rem) { .ways :is(th, td):first-child { width: 25%; } .ways :is(th, td):last-child { width: 30%; } }
 
 /* ---------- De brief ---------- */
 .why { display: grid; grid-template-rows: 1fr; }

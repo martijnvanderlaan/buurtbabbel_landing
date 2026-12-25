@@ -4,6 +4,7 @@
 
 import { $, $$, calm, send, toggle } from "/assets/site/site.js?v=6134dcc7f6";
 import { eventCode, eventData, kindOf } from "/assets/site/evenement.js?v=4fcf04ebf1";
+import { copies, flash } from "/assets/site/vel.js?v=8928efaff6";
 import "/assets/site/toestel.js?v=1abe95b366";
 
 const form = $("[data-event]"), peep = $("[data-peep]"), code = $("[data-code]"), gaps = $("[data-gaps]");
@@ -17,13 +18,6 @@ const TILES = { muziek: ["violet", "music"], kinderen: ["sun", "baby"], sport: [
 const title = $("[data-name]", peep), tile = $("[data-tile]", peep), example = title.textContent;
 let kind = "";
 
-/** Wat je net invulde licht even op: zo zie je waar het terechtkomt. */
-function flash(node) {
-  if (calm.matches) return;
-  for (const old of node.getAnimations()) old.cancel();
-  const marker = getComputedStyle($(".sheet")).getPropertyValue("--marker");
-  node.animate([{ backgroundColor: marker }, { backgroundColor: marker, offset: 0.5 }, { backgroundColor: "transparent" }], { duration: 1400, easing: "linear" });
-}
 function show() {
   const name = now.name.trim() || example, next = kindOf(name);
   if (title.textContent !== name) {
@@ -109,20 +103,8 @@ for (const button of states) button.addEventListener("click", () => {
   write();
 });
 
-const text = () => eventCode(eventData(now)), copy = $("[data-copy-code]");
-copy.addEventListener("click", async () => {
-  if (!ready()) return;
-  try { await navigator.clipboard.writeText(text()); }
-  catch {
-    // Zonder toestemming voor het klembord: selecteren wat er staat, dan kan het ook met de hand.
-    getSelection().selectAllChildren(code);
-    if (!document.execCommand("copy")) return;
-  }
-  copy.textContent = "Gekopieerd";
-  clearTimeout(copy.timer);
-  copy.timer = setTimeout(() => { copy.textContent = "Kopieer de code"; }, 2500);
-  send("web_demo_tapped", { demo: "activiteit", op: "kopie" });
-});
+const text = () => eventCode(eventData(now));
+copies($("[data-copy-code]"), () => ready() && text(), code, () => send("web_demo_tapped", { demo: "activiteit", op: "kopie" }));
 $("[data-forward]").addEventListener("click", () => {
   if (!ready()) return;
   const name = now.name.trim(), words = `Hoi,\n\nWil je deze code op de pagina van ${name} zetten? Bezoekers zien er niets van. Apps en zoekmachines lezen zo de goede dag, tijd en plek.\n\n${text()}\n\nGroet,\n`;

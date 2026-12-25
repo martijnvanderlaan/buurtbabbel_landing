@@ -4,6 +4,7 @@
 
 import { $, $$, calm, send, toggle } from "/assets/site/site.js?v=6134dcc7f6";
 import { between, day, inWords, iso, lastDay, today, weekday, withYear } from "/assets/site/termijn.js?v=181349cfb3";
+import { copies, flash } from "/assets/site/vel.js?v=8928efaff6";
 import "/assets/site/toestel.js?v=1abe95b366";
 
 const card = $("[data-when]"), form = $("[data-write]"), letter = $("[data-letter]");
@@ -142,10 +143,7 @@ function fill(line, parts) {
     span.replaceChildren(empty ? Object.assign(document.createElement("mark"), { textContent: text }) : text);
     if (fresh || empty || still) return;
     follow(span);
-    if (calm.matches) return;
-    const marker = getComputedStyle(letter).getPropertyValue("--marker");
-    for (const old of span.getAnimations()) old.cancel();
-    span.animate([{ backgroundColor: marker }, { backgroundColor: marker, offset: 0.5 }, { backgroundColor: "transparent" }], { duration: 1400, easing: "linear" });
+    flash(span);
   });
 }
 
@@ -239,19 +237,8 @@ $("[data-why]", form).append(...Object.entries(WHY).map(([name, [label, , ask]])
 }));
 
 // ---------------------------------------------------------------- kopiëren en printen
-const copy = $("[data-copy]"), done = (op) => send("web_demo_tapped", { demo: "brief", op, kind: now.kind, reasons: now.why.size });
-copy.addEventListener("click", async () => {
-  try { await navigator.clipboard.writeText(plain()); }
-  catch {
-    // Zonder toestemming voor het klembord: selecteren wat er staat, dan kan het ook met de hand.
-    getSelection().selectAllChildren(letter);
-    if (!document.execCommand("copy")) return;
-  }
-  copy.textContent = "Gekopieerd";
-  clearTimeout(copy.timer);
-  copy.timer = setTimeout(() => { copy.textContent = "Kopieer je brief"; }, 2500);
-  done("kopie");
-});
+const done = (op) => send("web_demo_tapped", { demo: "brief", op, kind: now.kind, reasons: now.why.size });
+copies($("[data-copy]"), plain, letter, () => done("kopie"));
 $("[data-print]").addEventListener("click", () => { done("print"); print(); });
 // Wie er een pdf van maakt, krijgt een bestand met een naam die iets zegt.
 const title = document.title;
