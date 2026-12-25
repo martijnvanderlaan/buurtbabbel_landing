@@ -35,12 +35,12 @@ bb_places_headers(true, BB_PLACE_FRESH, false, bb_vast('toestel'));
   "share": "Over BuurtBabbel",
   "image": "/assets/site/delen/over.jpg?v=9595fdd586",
   "imageAlt": "Over BuurtBabbel. Ernaast een lijst met activiteiten van het buurthuis, de bibliotheek en de kerk.",
-  "text": "BuurtBabbel leest de sites van buurthuizen, theaters, omroepen en gemeenten en maakt er één lijst van voor jouw buurt. Zie welke sites we lezen en wie het maakt."
+  "text": "BuurtBabbel leest de sites van buurthuizen, theaters, omroepen en gemeenten en maakt er één lijst van voor jouw buurt. Zie welke sites, en wie het maakt."
 } -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Over BuurtBabbel: wat het is, hoe het werkt en wie het maakt</title>
-<meta name="description" content="BuurtBabbel leest de sites van buurthuizen, theaters, omroepen en gemeenten en maakt er één lijst van voor jouw buurt. Zie welke sites we lezen en wie het maakt.">
+<meta name="description" content="BuurtBabbel leest de sites van buurthuizen, theaters, omroepen en gemeenten en maakt er één lijst van voor jouw buurt. Zie welke sites, en wie het maakt.">
 <link rel="canonical" href="https://buurtbabbel.app/over">
 <meta name="theme-color" content="#F8F3EB" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15110E" media="(prefers-color-scheme: dark)">
@@ -53,7 +53,7 @@ bb_places_headers(true, BB_PLACE_FRESH, false, bb_vast('toestel'));
 <meta property="og:site_name" content="BuurtBabbel">
 <meta property="og:url" content="https://buurtbabbel.app/over">
 <meta property="og:title" content="Over BuurtBabbel">
-<meta property="og:description" content="BuurtBabbel leest de sites van buurthuizen, theaters, omroepen en gemeenten en maakt er één lijst van voor jouw buurt. Zie welke sites we lezen en wie het maakt.">
+<meta property="og:description" content="BuurtBabbel leest de sites van buurthuizen, theaters, omroepen en gemeenten en maakt er één lijst van voor jouw buurt. Zie welke sites, en wie het maakt.">
 <meta property="og:image" content="https://buurtbabbel.app/assets/site/delen/over.jpg?v=9595fdd586">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
