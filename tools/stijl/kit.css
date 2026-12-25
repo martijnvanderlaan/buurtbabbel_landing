@@ -34,7 +34,7 @@
 .bb-button .bb-icon { width: 1.125rem; height: 1.125rem; }
 .bb-button:hover, .bb-button:active { background: var(--brand-over); }
 .bb-button-quiet { background: var(--quiet); color: var(--ink); }
-.bb-button-quiet:hover, .bb-button-quiet:active { background: var(--line); }
+.bb-button-quiet:hover, .bb-button-quiet:active { box-shadow: inset 0 0 0 4rem var(--quiet); }
 .bb-button-gone { background: #B3392E; color: var(--on-brand); }
 .bb-button-gone:hover, .bb-button-gone:active { background: #9A2F25; }
 .bb-button-small { min-height: 2.75rem; padding: .375rem 1.125rem; font-size: .9375rem; }
