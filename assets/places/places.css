@@ -80,15 +80,14 @@
 .about p { margin: 0 0 1rem; }
 .about strong { color: var(--ink); }
 
-/* ---------- /in-de-buurt: zoeken, met Nederland ernaast ---------- */
+/* ---------- /in-de-buurt: zoeken, met een straat ernaast ---------- */
 .find .bb-lead { margin-top: .75rem; }
 .find .search { margin-top: 1.5rem; }
-.find .land-map { display: none; }
+.find .view { display: none; }
 
-/* ---------- Er is niets: één rustig beeld en één stap verder ---------- */
+/* ---------- Er is niets: één icoon en één stap verder ---------- */
 .empty { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; max-width: 34rem; padding-block: 1rem 3rem; }
 .empty > * { margin: 0; }
-.empty-picture { display: block; width: 100%; height: auto; margin-bottom: .75rem; border-radius: var(--radius-xl); }
 .empty .search { margin-top: .5rem; }
 
 /* ---------- Een breed scherm ---------- */
@@ -100,7 +99,7 @@
   .updated { margin-top: 1rem; }
   .jumps { margin-top: 1.5rem; }
   .cols { margin-top: 3rem; }
-  .find .land-map { display: block; width: min(100%, 24rem); margin-inline: auto; }
+  .find .view { display: block; aspect-ratio: 3 / 2; }
   .empty { padding-block: 2.5rem 4rem; }
 }
 @media (min-width: 60rem) {

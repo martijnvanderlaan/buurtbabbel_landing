@@ -14,7 +14,8 @@ require_once __DIR__ . '/html.php';
 const BB_SHORT_ROWS = 3;
 
 /**
- * Van elke dag het beste, tot er genoeg zijn: zo zie je dat er vaker iets is, en niet drie keer vandaag.
+ * Van elke dag het beste, tot er genoeg zijn: zo zie je dat er vaker iets is, en niet drie keer vandaag. Wat op
+ * meer dagen is, staat er één keer.
  *
  * @return list<array<string, mixed>>
  */
@@ -30,13 +31,18 @@ function bb_short_rows(array $doc, array $place, DateTimeImmutable $now): array
         $days[] = $items;
     }
     $chosen = [];
-    for ($turn = 0; count($chosen) < BB_SHORT_ROWS && array_filter($days, static fn (array $items): bool => isset($items[$turn])) !== []; $turn++) {
-        foreach ($days as $items) {
-            if (isset($items[$turn]) && count($chosen) < BB_SHORT_ROWS) {
-                $chosen[] = $items[$turn];
+    do {
+        $before = count($chosen);
+        foreach ($days as &$items) {
+            while ($items !== [] && isset($chosen[mb_strtolower($items[0]['title'])])) {
+                array_shift($items);
+            }
+            if ($items !== [] && count($chosen) < BB_SHORT_ROWS) {
+                $chosen[mb_strtolower($items[0]['title'])] = array_shift($items);
             }
         }
-    }
+        unset($items);
+    } while (count($chosen) > $before && count($chosen) < BB_SHORT_ROWS);
     usort($chosen, 'bb_by_time');
     return array_map(static function (array $item) use ($place, $today): array {
         // Binnen een week is de dag genoeg: "Zondag, 14:00". Bij welke bron het vandaan komt, staat op de buurtpagina.

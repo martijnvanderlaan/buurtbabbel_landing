@@ -555,6 +555,11 @@ test('is er maar één dag iets, dan staan er daar drie van', static function ()
     same(['Een', 'Twee', 'Drie'], short(doc([act('Een', '2027-03-03', '11:00'), act('Twee', '2027-03-03', '12:00'), act('Drie', '2027-03-03', '13:00'), act('Vier', '2027-03-03', '14:00')]), '2027-03-03 09:00'));
 });
 
+test('wat op meer dagen is, staat op de homepage één keer', static function (): void {
+    $doc = doc([act('Kerstballentocht', '2027-03-03', '13:00'), act('Kerstballentocht', '2027-03-04', '13:00'), act('Markt', '2027-03-04', '14:00'), act('Kerstballentocht', '2027-03-05', '13:00')]);
+    same(['Kerstballentocht', 'Markt'], short($doc, '2027-03-03 09:00'));
+});
+
 test('op de homepage staat niets wat je niet meer kunt doen, en niets van volgende week', static function (): void {
     same(['Wel'], short(doc([
         act('Voorbij', '2027-03-03', '08:00'), act('Uitverkocht', '2027-03-03', '20:00', ['labels' => ['uitverkocht']]), act('Zonder tijd', '2027-03-03'),

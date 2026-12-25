@@ -26,7 +26,7 @@ CACHE = Path.home() / ".cache/buurtbabbel-fotos"
 ALL = (0, 0, 1, 1)
 PHOTOS = [
     ("1602941525436-839a5be074ff", "Daria Nepriakhina", [("straat", ALL, (960, 1600, 2240)), ("straat-hoog", (.18, 0, .68, 1), (760,))]),
-    ("1592417817038-d13fd7342605", "Luisa Brimble", [("tafel", ALL, (1600,)), ("tafel-hoog", (.05, 0, .84, 1), (900,)), ("tafel-klein", (0, .11, 1, .89), (760,))]),
+    ("1592417817038-d13fd7342605", "Luisa Brimble", [("tafel", (.16, 0, 1, .66), (1600,)), ("tafel-hoog", (.17, 0, .93, .96), (900,)), ("tafel-klein", (.16, 0, 1, .66), (760,)), ("tafel-poster", (.17, 0, 1, 1), (1990,))]),
     ("1524247108137-732e0f642303", "Quilia", [("geveltuin", (0, .02, .80, .66), (1600,)), ("geveltuin-hoog", (.22, .03, .80, .83), (900,))]),
     ("1613950190144-4f2a84c75e8c", "Taylor Heery", [("kleurpapier", (0, .36, 1, .75), (1600,)), ("kleurpapier-hoog", (0, .36, 1, .90), (900,))]),
     ("1785811608416-495404dc79d3", "Mario Gogh", [("bandje", (.12, .24, .95, .86), (1600,)), ("bandje-hoog", (.22, .30, .84, 1), (900,))]),

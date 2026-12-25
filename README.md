@@ -55,7 +55,7 @@ Eén pagina per gemeente (341), plaats (362) en wijk (64, alle in Rotterdam): `/
 
 Onder "Deel deze pagina" staat een link naar `/<plek>/delen` (`places/delen.php`, `assets/places/kit.css`). Daar staan een bericht voor de buurtapp, een tekst voor een Facebookgroep, een link voor een eigen site en de poster (`/<plek>/poster`).
 
-- **De poster** noemt geen dagen, aantallen of activiteiten van een ander, want hij hangt maanden. A4 is om op te hangen, A5 (`?formaat=a5`) om uit te delen, en `?inkt=zuinig` heeft geen groot kleurvlak. Van boven naar beneden: het woordmerk, de vraag heel groot, drie regels over wat je vindt, en één beeld met het groene vlak eronder waar de QR-code en het adres op staan. De browser maakt er een vel van: `--u` in `kit.css` is op het scherm een deel van de breedte en op papier een millimeter. De letters van de vraag zijn zo groot als past, het liefst op twee regels (`bb_poster_size`). Het beeld is de straat met drie buren (`assets/street/poster.webp`, scherp genoeg om te printen; `poster-klein.webp` is voor het voorbeeld op `/delen`). Zuinig met inkt heeft geen beeld en geen vlak, wel een grotere QR-code.
+- **De poster** noemt geen dagen, aantallen of activiteiten van een ander, want hij hangt maanden. A4 is om op te hangen, A5 (`?formaat=a5`) om uit te delen, en `?inkt=zuinig` heeft geen foto, wel een grotere vraag en een grotere QR-code. Van boven naar beneden: het woordmerk, de vraag heel groot, één zin over wat je vindt, en een foto van een lange tafel met daarop een wit kaartje: de QR-code, het adres en "Geen app nodig. Geen account." De browser maakt er een vel van: `--u` in `kit.css` is op het scherm een deel van de breedte en op papier een millimeter. De letters van de vraag zijn zo groot als past, het liefst op twee regels (`bb_poster_size`). De foto is `assets/home/foto/tafel-poster-1990.webp`, scherp genoeg om te printen; het voorbeeld op `/delen` gebruikt een kleine.
 - **Het adres om over te typen** is alleen de naam (`buurtbabbel.app/middelland`) als er maar één plek zo heet.
 - **Onderaan staat altijd** van wie de poster is en waar de bronnen staan. Dat moet: laat het niet weg.
 - **Elke link zegt langs welke weg iemand komt:** `?via=buurtapp`, `facebook`, `mail`, `site`, `poster` of `flyer` (A5).
@@ -119,8 +119,6 @@ De homepage laat zien wat je aan de app hebt (sinds 25 december 2026). Van boven
 
 - `tools/site/fotos.py` maakt alles in `assets/home/foto/`: welke foto, van wie, welke uitsnede en welke maten. Bovenin staat waar een nieuwe foto aan moet voldoen. Op een telefoon ligt het kaartje over de onderste helft, dus daar hoort een uitsnede met het onderwerp bovenin (`-hoog`).
 - **De voorbeelden bij een gedeelde link** (`og-image.jpg` voor de homepage, `/download` en elke pagina zonder eigen kaart, `assets/weekoverzicht/delen.png` voor het weekoverzicht): `node tools/site/deelbeelden.mjs`. Verandert er een, verhoog dan het nummer achter zijn adres (`?v=`, in de pagina en in `share/lib.php`), anders houden apps het oude beeld vast.
-- **Nederland in stippen** op `/in-de-buurt` (`assets/home/img/nederland.webp`): `python3 tools/data/koop_week.py 2026-12-07` (maandag van de week) schrijft `tools/stijl/week.json`, daarna maakt `python3 tools/stijl/nederland.py` het plaatje.
-- **De straat** bij een lege pagina en op de poster (`assets/street/`): `node tools/site/plaatjes.mjs`.
 - Sluit af met `cd tools/site && npm run build` voor nieuwe versienummers.
 
 ## Meten
@@ -200,9 +198,6 @@ De site staat sinds 25 december 2026 in de definitieve huisstijl. Terug naar een
 - `assets/fonts/`: Gabarito en Figtree (SIL Open Font License, zie de OFL-bestanden), als woff2 met alleen Latijnse tekens. De gewichten die de site gebruikt, maak je opnieuw met `python3 tools/fonts/subset.py <map met de TTF's uit de app>` (zelfde tekenset als de bestaande bestanden).
 - `assets/share/qrcode.min.js`: QR Code Generator van Kazuhiko Arase (MIT), voor de QR-code op de computer.
 - `assets/home/foto/`: foto's van Daria Nepriakhina, Luisa Brimble, Quilia, Taylor Heery, Mario Gogh, Didier Provost, Alex Dudar, Dmitrii E., M Polinder en Barney Goodman op Unsplash. Hun licentie (https://unsplash.com/license) staat gebruik zonder kosten en zonder naamsvermelding toe, ook voor een bedrijf. Welke foto van wie is, staat in `tools/site/fotos.py`. Zet er geen nieuwe bij van Unsplash+: die zijn niet vrij.
-- `assets/street/`: eigen tekeningen, gemaakt met `tools/site/plaatjes.mjs`.
-- `tools/stijl/week.json`: bekendmakingen uit het Gemeenteblad via overheid.nl (CC-0), alleen een afgerond punt per bekendmaking.
-- `tools/straat/motor/street.json`: eigen tekeningen, gemaakt met `tools/straat`.
 - `assets/places/vorm/`: de tekening van elke plek tussen zijn buren, uit de gemeenten van 2026 en de wijken en buurten van 2025 (CBS en Kadaster, via PDOK, CC BY 4.0), door ons vereenvoudigd. De vermelding staat onderaan elke buurtpagina en op `/bronnen`.
 - `assets/places/postcodes.json`, `assets/places/wijken.json`: alle adressen van Nederland met hun buurt, wijk en gemeente (CBS, 1 augustus 2026, CC BY 4.0), samengevat door `tools/places/zoeken.mjs`. De vermelding staat op `/bronnen`.
 - `places/catalogus.php`, `places/dorpen.php`, `assets/places/plekken.json`: namen en middelpunten uit CBS en BAG (via PDOK), gemaakt door `tools/places/maak.mjs`.

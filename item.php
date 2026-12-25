@@ -151,8 +151,8 @@ $pageTitle = $found ? $title . ' · BuurtBabbel' : ($gone ? 'Niet meer beschikba
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/stijl/stijl.css?v=39f52e5bd9">
-<link rel="stylesheet" href="/assets/share/share.css?v=1c96c44f15">
+<link rel="stylesheet" href="/assets/stijl/stijl.css?v=808b54b271">
+<link rel="stylesheet" href="/assets/share/share.css?v=fe30176afc">
 <script src="/assets/share/share.js?v=0933ff6daf" defer></script>
 </head>
 <body class="bb" data-page="<?= $isOpenHost ? 'open_fallback' : 'share_item' ?>">
@@ -253,10 +253,7 @@ if ($isOpenHost): ?>
 <?php endif; ?>
 <?php else: ?>
   <div class="shared-words shared-empty">
-    <picture>
-      <source srcset="/assets/street/<?= $gone ? 'zoek' : 'brug' ?>-donker.webp" media="(prefers-color-scheme: dark)">
-      <img class="empty-picture" src="/assets/street/<?= $gone ? 'zoek' : 'brug' ?>.webp" width="1200" height="600" alt="">
-    </picture>
+    <span class="bb-thumb"><?= bb_icon($gone ? 'calendar-x' : 'cloud-off') ?></span>
 <?php if ($gone): ?>
     <h1 class="bb-section">Dit is niet meer beschikbaar</h1>
     <p class="bb-lead"><?= $kind === 'news' ? 'Het bericht' : 'De activiteit' ?> is verlopen of verwijderd. In BuurtBabbel zie je wat er nu speelt in je buurt.</p>
