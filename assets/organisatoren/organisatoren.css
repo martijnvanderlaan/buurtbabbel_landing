@@ -16,7 +16,7 @@
 .code-head + .write { margin-top: 2rem; }
 @media (min-width: 48rem) { .ways :is(th, td):first-child { width: 40%; } }
 @media (min-width: 60rem) { .code-head { margin-top: 5rem; } }
-.code pre { margin: 0; font: 500 .9375rem/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink-meta); }
+.code pre { margin: 0; font: 500 clamp(.6875rem, 2.9vw, .9375rem)/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink-meta); }
 .code :is(mark, [data-value]) { color: var(--ink); }
 /* Elke regel springt in, ook waar hij op een smal scherm doorloopt. */
 .code .line { display: block; padding-left: calc(var(--in, 0) * 1ch + 2ch); text-indent: -2ch; }

@@ -6,7 +6,7 @@
 import { pretend } from "./qa-weekoverzicht.mjs";
 
 /** Aanmelden voor het weekoverzicht is open: dan staat dat blok er ook. */
-const MAIL_OPEN = { "GET /email/signup": { open: true, reason: null, nextMailOn: "2030-01-04", atOnce: false } };
+export const MAIL_OPEN = { "GET /email/signup": { open: true, reason: null, nextMailOn: "2030-01-04", atOnce: false } };
 
 const SCREENS = [
   { width: 320, height: 640, colorScheme: "dark" },
@@ -229,8 +229,9 @@ const measure = async (touch) => {
   return said;
 };
 
-export async function checkPages({ browser, base, openTab, wants, fail }) {
-  const jobs = Object.keys(PAGES).filter(wants).flatMap((path) => [...SCREENS.map((screen) => [path, screen]), [path, "zonder JavaScript"], [path, "zonder beweging"]]);
+export async function checkPages({ browser, base, openTab, wants, fail, safari = false }) {
+  const screens = safari ? SCREENS.filter(({ width }) => width === 390 || width === 1280) : SCREENS; // een iPhone en een Mac
+  const jobs = Object.keys(PAGES).filter(wants).flatMap((path) => [...screens.map((screen) => [path, screen]), [path, "zonder JavaScript"], [path, "zonder beweging"]]);
   const one = async ([path, screen]) => {
     const special = typeof screen === "string", { width, height, colorScheme } = special ? { width: 390, height: 844, colorScheme: "light" } : screen;
     const touch = width < 1000;
@@ -240,7 +241,7 @@ export async function checkPages({ browser, base, openTab, wants, fail }) {
     await pretend(page, MAIL_OPEN);
     const need = (ok, text) => { if (!ok) said.push(text); };
     try {
-      await page.goto(base + path, { waitUntil: "load" });
+      await page.goto(base + path, { waitUntil: "load", timeout: 30000 }); // de eerste keer vraagt PHP alles nog op bij de backend
       if (screen === "zonder JavaScript") {
         // Zonder script is er niets te kiezen, maar alle tekst staat er: niets blijft wachten op een script.
         const lost = await page.locator("main [data-rise], main h2, main summary").evaluateAll((all) => all.filter((el) => { const style = getComputedStyle(el); return style.visibility === "hidden" || +style.opacity < 1; }).length);

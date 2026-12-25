@@ -98,6 +98,10 @@ ErrorDocument 404 /niet-gevonden.php
     Header set X-Frame-Options "DENY"
     Header set Permissions-Policy "camera=(), geolocation=(), microphone=()"
   </FilesMatch>
+  # Welke pagina's de browser alvast mag ophalen, voor de pagina's uit PHP (places/html.php). Met een ander soort bestand doet Chrome niets.
+  <Files "alvast.json">
+    Header set Content-Type "application/speculationrules+json"
+  </Files>
   # Op deze pagina's kun je de plek het dichtst bij jou zoeken. De browser vraagt het eerst aan jou.
   <FilesMatch "^(index|bekendmakingen|buurtnieuws|organisatoren|buurtapp)\.html$">
     Header set Permissions-Policy "camera=(), geolocation=(self), microphone=()"

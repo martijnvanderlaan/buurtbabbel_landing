@@ -124,7 +124,7 @@ De homepage laat zien wat je aan de app hebt (sinds 25 december 2026). Van boven
 - **Eén kaartje per foto**, en het is een onderdeel uit de app in HTML, geen plaatje: "Ik ga" geeft de herinnering die de app ook stuurt, de keuzes wisselen de foto, de plus doet het. De teksten van een melding zijn letterlijk die van de app.
 - **Kijk wat er bij jou te doen is** (`#jouw-buurt`): zoeken op stad, dorp, wijk of postcode, met hetzelfde formulier en script als `/in-de-buurt`. Kies je een plek, dan staan er meteen drie echte activiteiten van die plek; zonder keuze die van Utrecht. Alleen activiteiten: plannen en besluiten van de gemeente horen alleen op de buurtpagina zelf, met `data-nosnippet`. Lukt het ophalen niet, dan opent de buurtpagina.
 - **Wat een voorbeeld is, zegt dat onderaan de pagina.** De reviews zijn echt, uit de Nederlandse App Store van 15 december 2026; het gemiddelde staat er op verzoek van Martijn niet bij (20 december).
-- **De telefoon bovenaan is een plaatje dat je kunt aanraken:** alles erin schaalt mee met zijn breedte, niet met de letters van de pagina. De vlakken met een foto groeien wel mee als de letters groter staan; `qa.mjs` kijkt of elk kaartje dan nog op zijn foto past.
+- **De telefoon bovenaan is een plaatje dat je kunt aanraken:** alles erin schaalt mee met zijn breedte (`--s` in `home.css`, in vaste stappen per schermbreedte), niet met de letters van de pagina. De vlakken met een foto groeien wel mee als de letters groter staan; `qa.mjs` kijkt of elk kaartje dan nog op zijn foto past.
 - **Beweging:** elk kaartje komt één keer binnen, niets herhaalt zichzelf en niets beweegt mee met het scrollen. Staat "minder beweging" aan, dan staat alles er meteen. Zonder JavaScript ook.
 - **Geen link naar een echt gedeeld item.** De backend gooit een event een week na afloop weg, dus zo'n link op de homepage gaat vanzelf stuk.
 
@@ -248,6 +248,7 @@ De definitieve huisstijl van BuurtBabbel (24 december 2026) staat in het merkboe
 | `tools/stijl/site.css` | Wat elke pagina deelt: de balk met het menu, de voet, het logo dat praat, tekstpagina's, uitklappers en het zoekveld |
 | `tools/stijl/iconen/`, `tools/stijl/logo/` | De iconen die de site gebruikt, en het logo als lijnen (`maak.py`) |
 | `places/vast/` | De HTML van de balk, het woordmerk en de voet: één keer voor alle pagina's. `assets/stijl/kop.js` sluit het menu en laat het logo één keer praten; het leest en verstuurt niets |
+| `tools/site/begin.js` | Wat een pagina doet voordat je iets ziet: het toestel, en welke foto meegroeit naar de volgende pagina. De bouwstap zet het in elke `<head>` en in `places/vast/begin.html`, want een pagina uit PHP laat alleen precies die tekst toe |
 | `assets/stijl/stijl.css` | Wat de browser krijgt. Gemaakt door `npm run build`, dus niet met de hand aanpassen |
 
 - **Vaste stukken in een pagina.** Tussen `<!-- vast:kop ... -->`, `<!-- vast:voet ... -->` of `<!-- vast:iconen naam naam -->` en de bijbehorende sluitregel zet de bouwstap de balk, de voet en de iconen. Verander ze in `places/vast` of `tools/stijl`, nooit in de pagina zelf.
@@ -256,6 +257,12 @@ De definitieve huisstijl van BuurtBabbel (24 december 2026) staat in het merkboe
 - **Hooguit één groen vlak per pagina**, en alleen voor wat je op die pagina het liefst doet.
 - **Elke pagina gebruikt hem.** Een pagina die meer nodig heeft, zet alleen haar indeling in een eigen bestand: `assets/home/home.css`, `assets/places/places.css`, `assets/places/kit.css` (delen en poster), `assets/share/share.css` (deelpagina), `assets/weekoverzicht/form.css` en `page.css`. Ook daar komen kleuren en maten uit de tokens.
 - **Groot lezen kan.** Elke pagina werkt met letters op 200% en op een scherm van 320 breed; `qa.mjs` meet het na.
+- **Er verspringt niets bij het laden**, ook niet op een trage verbinding; `qa.mjs` meet ook dat na.
+- **Van pagina naar pagina groeit de foto mee**: die bij de link waar je op tikt, wordt de foto bovenaan de volgende pagina, en gaat mee terug (`tools/site/begin.js`, `tools/stijl/site.css`). De vorige foto blijft staan tot de nieuwe geladen is. Een nieuwe pagina krijgt dit vanzelf als bovenaan een `.view` met een foto staat.
+- **De volgende pagina staat al klaar**: wijs je een link aan, dan haalt Chrome die pagina alvast op (de regels staan onder de voet; een pagina uit PHP noemt `assets/site/alvast.json` in een kop). Alleen de tekst komt binnen en er loopt niets, dus het telt niet als bezoek. De bouwstap zet elke pagina uit `pages` erin; de buurtpagina's niet, die vragen iets aan de backend.
+  - Zolang onze letters onderweg zijn, staan er Roboto of Arial, even breed gemaakt (`standIns` in `build.mjs`). De maten komen uit de letterbreedtes, opgeteld over de tekst van de site.
+  - Wat alleen met een script werkt, krijgt de klasse `with-script` in plaats van `hidden`. Dan staat het er al bij de eerste blik, en niet pas als het script binnen is.
+  - Wat later uit de agenda komt, wordt meteen na het laden opgehaald, voordat iemand erbij is.
 
 ## Bouwen
 
@@ -289,10 +296,11 @@ BB_API_BASE=http://127.0.0.1:8101 php -S 127.0.0.1:8123 -t . tools/site/router.p
 | Elk soort adres op een echte Apache: omleidingen, dichte mappen, headers, `www.` en `open.` | `tools/site/apache.sh 8124` en `BASE_URL=http://127.0.0.1:8124 node tools/site/qa-routes.mjs` |
 | Hetzelfde op de site zelf, na het live zetten | `BASE_URL=https://buurtbabbel.app node tools/site/qa-routes.mjs` |
 | Toegankelijkheid (axe, WCAG 2.2 AA) en fouten in de console, op elke pagina | `cd tools/site && CHROME_PATH=/usr/bin/google-chrome node qa.mjs`, met daarnaast de server hierboven |
+| De homepage, de grote pagina's en het weekoverzicht in de motor van Safari | `cd tools/site && npx playwright-core install --with-deps webkit`, en dan `ENGINE=webkit node qa.mjs` |
 
 `qa-paginas.mjs` hoort bij `qa.mjs` en loopt de grote pagina's na van 320 pixels tot een computer: past alles, ook met letters op 200%, is elke knop groot genoeg, doet elk onderdeel het, staat alles er zonder JavaScript, en is het stil als iemand geen beweging wil.
 
-`qa.mjs` kijkt op computer- en telefoonbreedte, op de homepage ook met minder beweging. De homepage loopt hij ook na op zes schermen waar je met je vinger scrolt, van 320 pixels tot een tablet: niets is te breed, ook niet met letters op 200%, het eerste scherm heeft een knop, elke knop is groot genoeg voor een vinger, en "Ik ga" met zijn melding, de keuzes, de plus en het zoeken doen het. Eén onderdeel nakijken: `PAGES=/privacy,/bronnen`, `PAGES=/weekoverzicht` of `PAGES=/in-de-buurt`.
+`qa.mjs` kijkt op computer- en telefoonbreedte, op de homepage ook met minder beweging. De homepage loopt hij ook na op zes schermen waar je met je vinger scrolt, van 320 pixels tot een tablet: niets is te breed, ook niet met letters op 200%, het eerste scherm heeft een knop, elke knop is groot genoeg voor een vinger, en "Ik ga" met zijn melding, de keuzes, de plus en het zoeken doen het. Elke pagina laadt hij ook een keer op een trage verbinding: dan mag er niets verspringen. Eén onderdeel nakijken: `PAGES=/privacy,/bronnen`, `PAGES=/weekoverzicht` of `PAGES=/in-de-buurt`.
 
 `router.php` doet lokaal ongeveer wat `.htaccess` op Hostinger doet, maar leest het bestand niet. Wie een regel in `.htaccess` verandert, past ook `router.php` aan en test met `apache.sh`. De GitHub Action `Site` draait alles bij elke pull request. Elke pull request krijgt ook een preview op Vercel (achter de Vercel-login van het team); `vercel.json` zorgt daar voor dezelfde nette adressen als `.htaccess`. Alles met PHP (deellinks, buurtpagina's, 404) werkt alleen op Hostinger.
 

@@ -20,8 +20,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "../..");
 const check = process.argv.includes("--check");
 const POSTHOG = "phc_t4n24ihnpAisjjniwUQ6CgUPYaKo7XC8wq4tEny8yikF"; // de publieke projectsleutel, dezelfde als in de app
-// Staat er al voordat er iets te zien is: dan verspringt er niets als de knop van de andere winkel weggaat (tools/stijl/site.css).
-const DEVICE = readFileSync(join(root, "places/vast/toestel.html"), "utf8").trim();
+// Wat een pagina doet voordat er iets te zien is. De uitleg blijft in tools/site/begin.js.
+const BEGIN = `<script>${readFileSync(join(root, "tools/site/begin.js"), "utf8").replace(/^\s*\/\/.*$/gm, "").replace(/\n\s*/g, "\n").trim()}</script>`;
 
 const pages = [
   "index.html",
@@ -49,6 +49,12 @@ const pages = [
   "weekoverzicht-afmelden.html",
   "download/index.html",
 ];
+// Welke pagina's de browser alvast mag ophalen als je een link aanwijst. Alleen de tekst komt dan binnen en er loopt niets, dus het telt niet
+// als bezoek. De buurtpagina's staan er niet bij: die vragen iets aan de backend. Een gewone pagina krijgt dit onder de voet mee. Een pagina
+// uit PHP noemt assets/site/alvast.json in een kop, want daar mag geen ander script in staan. In .htaccess kan die kop niet: Hostinger zet
+// er backslashes in, en dan leest Chrome hem niet.
+const apart = (page) => /^(weekoverzicht|download)/.test(page);
+const AHEAD = JSON.stringify({ prefetch: [{ where: { href_matches: pages.filter((page) => !apart(page)).map((page) => (page === "index.html" ? "/" : `/${page.replace(/\.(html|php)$/, "")}`)) }, eagerness: "moderate" }] });
 // Pagina's uit PHP: dezelfde versienummers en dezelfde controle van vaste verwijzingen.
 const templates = ["item.php", "places/html.php", "places/delen.php", "in-de-buurt.php", "niet-gevonden.php"];
 
@@ -71,7 +77,19 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const colours = [...tokens.color.tokens, ...tokens.shadow.tokens];
   const other = colours.filter((t) => t.value.dark !== t.value.light);
   const fixed = [...tokens.spacing.tokens, ...tokens.radius.tokens, ...tokens.size.tokens];
-  const families = Object.entries(tokens.type.families).map(([name, value]) => `--font-${name}:${value};`).join("");
+  // Zolang onze letter nog onderweg is, staat er een die al op het toestel zit, even breed gemaakt. Dan verspringt er niets als
+  // de onze komt. Per letter: de dikte, hoe hij op een toestel heet, de breedte, en hoe hoog en diep de regel is.
+  const standIns = [
+    ["Figtree", "Roboto", "400 500", ["Roboto", "Roboto-Regular"], 101.1, 94, 24.7],
+    ["Figtree", "Roboto", "600 700", ["Roboto Bold", "Roboto-Bold", "Roboto"], 102.9, 92.4, 24.3],
+    ["Figtree", "Arial", "400 500", ["Arial", "ArialMT", "Liberation Sans"], 100, 95, 25],
+    ["Figtree", "Arial", "600 700", ["Arial Bold", "Arial-BoldMT", "Liberation Sans Bold"], 96.1, 98.9, 26],
+    ["Gabarito", "Roboto", "800", ["Roboto Bold", "Roboto-Bold", "Roboto"], 102.7, 91.5, 25.3],
+    ["Gabarito", "Arial", "800", ["Arial Bold", "Arial-BoldMT", "Liberation Sans Bold"], 95.5, 98.4, 27.2],
+  ];
+  const stand = standIns.map(([ours, theirs, weight, names, wide, up, down]) => `@font-face{font-family:"${ours} ${theirs}";font-weight:${weight};src:${names.map((name) => `local("${name}")`).join(",")};size-adjust:${wide}%;ascent-override:${up}%;descent-override:${down}%;line-gap-override:0%}`).join("\n");
+  const behind = (value) => value.replace(/"(Figtree|Gabarito)"/, '"$1","$1 Roboto","$1 Arial"');
+  const families = Object.entries(tokens.type.families).map(([name, value]) => `--font-${name}:${behind(value)};`).join("");
   // Koppen staan altijd in ExtraBold: de Bold van Gabarito is alleen voor drukwerk en hoeft hier niet mee.
   const faces = tokens.type.fonts.filter((f) => !(f.family === "Gabarito" && f.weight === "700")).map((f) =>
     `@font-face{font-family:"${f.family}";font-weight:${f.weight};font-display:swap;src:url("/assets/${f.file}") format("woff2")}`).join("\n");
@@ -79,6 +97,7 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const css = [
     "/* Gemaakt door npm run build uit tools/stijl. Pas het daar aan, niet hier. */",
     faces,
+    stand,
     `:root{${values(colours, "light")}${values(fixed)}${families}}`,
     `@media (prefers-color-scheme:dark){:root{${values(other, "dark")}}}`,
     squeeze(readFileSync(join(root, "tools/stijl/kit.css"), "utf8")),
@@ -102,7 +121,8 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   }).join("")}</svg>`;
   const make = {
     kop: (button, _, path) => part("kop").replace("{{woordmerk}}", wordmark).replace("{{knop}}", button).replaceAll(`href="${path}" data-nav`, `href="${path}" aria-current="page" data-nav`),
-    voet: (extra) => part("voet").replace(/\n\s*{{extra}}/, extra ? `\n      ${extra}` : ""),
+    begin: () => BEGIN,
+    voet: (extra, text, path) => part("voet").replace(/\n\s*{{extra}}/, extra ? `\n      ${extra}` : "") + (apart(path.slice(1)) || text.startsWith("<?php") ? "" : `\n<script type="speculationrules">${AHEAD}</script>`),
     iconen: (names) => sprite(names.split(/\s+/)),
     // Een foto die zijn vlak vult: de naam uit tools/site/fotos.py, "eerst" als de pagina ermee begint, attributen voor <picture>,
     // en na een | wat je ziet.
@@ -228,7 +248,7 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 <link rel="stylesheet" href="/assets/stijl/stijl.css">
 <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "BuurtBabbel", item: "https://buurtbabbel.app/" }, { "@type": "ListItem", position: 2, name: crumb, item: url }] })}</script>
 <script type="application/json" id="bb-data">${JSON.stringify({ page, posthogKey: POSTHOG })}</script>
-${DEVICE}`;
+${BEGIN}`;
     },
     // Wat er op deze pagina staat: elke kop met een anker, in de volgorde van de tekst.
     inhoud: (_, text) => `<nav class="text-nav" aria-label="Op deze pagina">\n        <ul>${[...text.matchAll(/<h2 id="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/g)].map(([, id, title]) => `\n          <li><a href="#${id}">${title}</a></li>`).join("")}\n        </ul>\n      </nav>`,
@@ -244,10 +264,15 @@ ${DEVICE}`;
   // Een pagina uit PHP vraagt een icoon met bb_icon('naam'). Elk icoon waarvan de naam in zo'n pagina staat, gaat mee.
   const php = templates.map((page) => readFileSync(join(root, page), "utf8")).join("\n");
   const used = readdirSync(join(root, "tools/stijl/iconen")).map((file) => file.replace(".svg", "")).filter((name) => php.includes(`'${name}'`)).sort();
-  const icons = "places/vast/iconen.html", text = sprite(used) + "\n";
-  remember(icons);
-  if (before.get(icons) !== text) writeFileSync(join(root, icons), text);
+  // Beide stukken leest PHP ook. Alleen het script dat hier staat, mag in zo'n pagina lopen (bb_places_headers in places/html.php).
+  for (const [file, text] of [["places/vast/iconen.html", sprite(used)], ["places/vast/begin.html", BEGIN]]) {
+    remember(file);
+    if (before.get(file) !== `${text}\n`) writeFileSync(join(root, file), `${text}\n`);
+  }
 }
+
+remember("assets/site/alvast.json");
+if (before.get("assets/site/alvast.json") !== `${AHEAD}\n`) write("assets/site/alvast.json", `${AHEAD}\n`);
 
 // 3. QR-codes voor wie op een computer kijkt: ze openen /download op de telefoon. Elke pagina heeft een eigen code, zodat we
 //    zien welke werkt. Gemaakt met dezelfde bibliotheek als de deelpagina's, als één pad zonder afronding.

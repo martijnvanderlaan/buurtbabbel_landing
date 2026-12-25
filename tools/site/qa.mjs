@@ -6,15 +6,21 @@
 // faalt bij een overtreding of een fout in de console. Daarna op elke stand van
 // het weekoverzicht (qa-weekoverzicht.mjs) en op de buurtpagina's (qa-places.mjs,
 // met een eigen testserver), licht en donker. De homepage krijgt op zes schermen
-// waar je met je vinger scrolt en tikt nog een eigen ronde. Gebruikt de Chrome die al op
-// de machine staat (CHROME_PATH, anders het Chrome-kanaal van Playwright).
+// waar je met je vinger scrolt en tikt nog een eigen ronde. Op een trage
+// verbinding mag er op geen pagina iets verspringen, en van pagina naar pagina
+// groeit de foto mee. Gebruikt de Chrome die al op de machine staat
+// (CHROME_PATH, anders het Chrome-kanaal van Playwright).
+//
+// ENGINE=webkit loopt de homepage, de grote pagina's en het weekoverzicht na in de motor van Safari: een iPhone rekent en
+// tekent soms anders.
+// Eerst één keer: npx playwright-core install --with-deps webkit
 //
 // Eén onderdeel: PAGES=/privacy,/bronnen, PAGES=/weekoverzicht of PAGES=/in-de-buurt.
 
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { chromium } from "playwright-core";
-import { checkPages } from "./qa-paginas.mjs";
+import { chromium, webkit } from "playwright-core";
+import { checkPages, MAIL_OPEN } from "./qa-paginas.mjs";
 import { checkPlaces } from "./qa-places.mjs";
 import { pretend, scenes as weekoverzicht } from "./qa-weekoverzicht.mjs";
 
@@ -28,10 +34,11 @@ const views = {
   telefoon: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
 };
 
-const launch = process.env.CHROME_PATH
+const safari = process.env.ENGINE === "webkit";
+const launch = safari ? {} : process.env.CHROME_PATH
   ? { executablePath: process.env.CHROME_PATH, args: ["--no-sandbox"] }
   : { channel: "chrome", args: ["--no-sandbox"] };
-const browser = await chromium.launch(launch);
+const browser = await (safari ? webkit : chromium).launch(launch);
 let failures = 0;
 
 function fail(text) {
@@ -50,7 +57,8 @@ async function openTab(context) {
   const errors = [];
   page.on("pageerror", (error) => errors.push(String(error)));
   page.on("console", (message) => {
-    if (message.type() === "error") errors.push(message.text());
+    // Safari haalt alleen via https iets vooruit op, en hier is het http.
+    if (message.type() === "error" && !message.text().startsWith("Prefetch request denied")) errors.push(message.text());
   });
   await page.route(/eu\.i\.posthog\.com/, (route) => route.fulfill({ status: 200, body: "" }));
   await page.route(/\/kort\.php/, (route) => route.fulfill({ contentType: "text/html; charset=utf-8", body: short }));
@@ -78,7 +86,7 @@ async function audit(page, label, part = { exclude: [] }) {
 
 const closed = { "GET /email/signup": { open: false, reason: "off", nextMailOn: null } };
 const plain = pages.filter((path) => !["/weekoverzicht", "/in-de-buurt"].includes(path));
-for (const [name, options] of plain.length === 0 ? [] : Object.entries(views)) {
+for (const [name, options] of safari || plain.length === 0 ? [] : Object.entries(views)) {
   for (const reduced of [false, true]) {
     const context = await browser.newContext({ ...options, reducedMotion: reduced ? "reduce" : "no-preference" });
     for (const path of plain) {
@@ -119,6 +127,94 @@ for (const [name, options] of plain.length === 0 ? [] : Object.entries(views)) {
   }
 }
 
+// ---------------------------------------------------------------- niets verspringt
+// Op een trage verbinding komen de letters, het script en de regels uit de agenda later dan de tekst. Wat je dan al leest, blijft
+// staan waar het stond, ook terwijl je naar beneden veegt.
+async function still(path) {
+  const context = await browser.newContext(views.telefoon), { page } = await openTab(context);
+  await pretend(page, MAIL_OPEN); // het blok over de mail komt er pas bij als het antwoord er is, en duwt dan niets weg
+  await page.route(/\/kort\.php/, async (route) => {
+    await new Promise((later) => setTimeout(later, 300));
+    await route.fulfill({ contentType: "text/html; charset=utf-8", body: short });
+  });
+  await page.addInitScript(() => {
+    window.moved = [];
+    const name = (node) => node?.localName ? `${node.localName}.${node.className?.baseVal ?? node.className}` : "tekst";
+    new PerformanceObserver((list) => {
+      for (const { value, sources } of list.getEntries()) {
+        window.moved.push([value, sources.slice(0, 3).map((s) => `${name(s.node)} van ${Math.round(s.previousRect.y)} naar ${Math.round(s.currentRect.y)}`).join(", ")]);
+      }
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+  const session = await context.newCDPSession(page);
+  await session.send("Network.enable");
+  await session.send("Network.emulateNetworkConditions", { offline: false, latency: 120, downloadThroughput: 3e6 / 8, uploadThroughput: 1e6 / 8 });
+  await page.goto(base + path, { waitUntil: "load" });
+  await page.waitForTimeout(400);
+  for (let left = await page.evaluate(() => document.documentElement.scrollHeight); left > 0; left -= 600) {
+    await page.mouse.wheel(0, 600);
+    await page.waitForTimeout(150);
+  }
+  const moved = (await page.evaluate(() => window.moved)).sort((a, b) => b[0] - a[0]), sum = moved.reduce((all, [value]) => all + value, 0);
+  if (sum > 0.01) fail(`telefoon ${path}: er verspringt iets op een trage verbinding (${sum.toFixed(3)}): ${moved[0][1]}`);
+  await context.close();
+}
+const queue = safari ? [] : plain.filter((path) => path !== "/download"); // die stuurt een telefoon door naar de winkel
+await Promise.all([1, 2, 3].map(async () => { for (let path; (path = queue.shift());) await still(path); }));
+
+// ---------------------------------------------------------------- van pagina naar pagina
+// Je tikt op een foto en die groeit naar de foto bovenaan de volgende pagina (tools/site/begin.js). Is de nieuwe nog onderweg, dan
+// blijft de vorige staan. Ga je terug, dan gaat hij ook terug. Wie minder beweging wil, krijgt de pagina gewoon.
+async function follow(keeping, [name, options]) {
+  const context = await keeping.newContext(options), { page, errors } = await openTab(context);
+  await pretend(page, closed);
+  await page.addInitScript(() => {
+    addEventListener("pagehide", () => { globalThis.grown = undefined; }); // teruggaan haalt de pagina uit het geheugen, met alles erin
+    addEventListener("pagereveal", ({ viewTransition }) => {
+      globalThis.grown = viewTransition ? viewTransition.ready.then(() => document.getAnimations().map(({ effect }) => effect.pseudoElement).includes("::view-transition-group(foto)")) : false;
+      globalThis.settled = viewTransition?.finished;
+    });
+  });
+  const grown = () => page.waitForFunction(() => globalThis.grown !== undefined).then(() => page.evaluate(() => globalThis.grown));
+  const wanted = options.reducedMotion !== "reduce";
+  await page.goto(`${base}/`, { waitUntil: "load" });
+  for (const [part, path] of [["in-de-agenda", "/activiteiten"], ["om-de-hoek", "/bekendmakingen"], ["in-het-nieuws", "/buurtnieuws"], ["afval", "/afvalkalender"]]) {
+    const photo = page.locator(`#${part} .view`);
+    await photo.evaluate((view) => scrollBy({ top: view.getBoundingClientRect().top - 90, behavior: "instant" }));
+    await page.waitForFunction((id) => { const image = document.querySelector(`#${id} picture:not([hidden]) img`); return image.complete && image.naturalWidth; }, part);
+    // Een mens kijkt ook even. Tik je in hetzelfde ogenblik dat de foto eronder begint te laden, dan haalt Chrome die na teruggaan niet meer op.
+    await page.waitForTimeout(300);
+    let open;
+    if (path === "/bekendmakingen") await page.route(/hoek-staand/, async (route) => { await new Promise((done) => { open = done; }); await route.continue(); });
+    // Op de foto zelf: die hoort bij de link eronder.
+    const { x, y } = await photo.boundingBox();
+    await page.mouse.click(x + 60, y + 40);
+    await page.waitForURL(base + path, { waitUntil: "domcontentloaded" });
+    // Op een telefoon staat de foto van de afvalkalender pas onder de keuzes. Dan is er niets om naartoe te groeien.
+    const near = await page.evaluate(() => { const { top } = document.querySelector(".view").getBoundingClientRect(); return top < innerHeight - 100; });
+    if (await grown() !== (wanted && near)) fail(`${name} / naar ${path}: de foto groeit ${wanted && near ? "niet mee" : "mee, en dat hoort niet"}`);
+    if (wanted && open) {
+      await page.waitForTimeout(500);
+      const waits = await page.evaluate(() => document.getAnimations().some(({ effect, playState }) => effect.pseudoElement === "::view-transition-new(foto)" && playState === "paused"));
+      if (!waits) fail(`${name} / naar ${path}: de vorige foto blijft niet staan tot de nieuwe er is`);
+    }
+    open?.();
+    await page.evaluate(() => globalThis.settled);
+    if (await page.locator("[style*=view-transition-name]").count()) fail(`${name} ${path}: de foto houdt zijn naam na de overgang`);
+    await page.evaluate(() => { history.back(); });
+    await page.waitForURL(`${base}/`, { waitUntil: "commit" });
+    if (await grown() !== (wanted && near)) fail(`${name} ${path} terug naar /: de foto gaat ${wanted && near ? "niet mee terug" : "mee terug, en dat hoort niet"}`);
+    await page.evaluate(() => globalThis.settled);
+  }
+  for (const error of errors) fail(`${name}, van pagina naar pagina: ${error}`);
+  await context.close();
+}
+if (wants("/") && !safari) {
+  const keeping = await chromium.launch({ ...launch, ignoreDefaultArgs: ["--disable-back-forward-cache"] }); // zoals bij iedereen
+  await Promise.all([...Object.entries(views), ["telefoon met minder beweging", { ...views.telefoon, reducedMotion: "reduce" }]].map((view) => follow(keeping, view)));
+  await keeping.close();
+}
+
 // ---------------------------------------------------------------- de homepage onder je duim
 // Alles past in de breedte, ook met letters op 200%, het eerste scherm heeft een knop, elke knop is groot genoeg voor een
 // vinger, wat bij het scrollen verschijnt staat er daarna ook echt, en de voorbeelden doen het: "Ik ga" met zijn melding,
@@ -136,6 +232,8 @@ async function thumb([width, height, colorScheme = "light"]) {
     const box = (selector) => document.querySelector(selector).getBoundingClientRect();
     if (innerHeight >= 600 && box(".hero .get").bottom > innerHeight) said.push("de downloadknop staat niet op het eerste scherm");
     if (box("[data-ik-ga]").bottom > box(".hero-view").bottom) said.push("de knop Ik ga valt buiten beeld");
+    const spare = box(".screen").width - box(".screen-in").width;
+    if (Math.abs(spare) > 1) said.push(`wat er in de telefoon staat, is ${Math.round(Math.abs(spare))} px te ${spare < 0 ? "breed" : "smal"} voor zijn scherm`);
 
     for (let y = 0; y < root.scrollHeight; y += innerHeight / 3) { scrollTo(0, y); await tick(); }
     await new Promise((r) => setTimeout(r, 1200));
@@ -188,10 +286,11 @@ async function thumb([width, height, colorScheme = "light"]) {
   for (const text of [...said, ...errors.map((error) => `console: ${error}`)]) fail(`${label}: ${text}`);
   await context.close();
 }
-if (wants("/")) await Promise.all([[320, 568], [360, 640], [412, 780, "dark"], [448, 562], [800, 360], [820, 1180]].map(thumb));
+const phones = safari ? [[320, 568], [375, 667], [393, 852], [440, 956, "dark"]] : [[320, 568], [360, 640], [412, 780, "dark"], [448, 562], [800, 360], [820, 1180]];
+if (wants("/")) await Promise.all(phones.map(thumb));
 
 // ---------------------------------------------------------------- de grote pagina's: de app, de vragen en de rest
-await checkPages({ browser, base, openTab, wants, fail });
+await checkPages({ browser, base, openTab, wants, fail, safari });
 
 // ---------------------------------------------------------------- het weekoverzicht
 async function visit(context, name, { path, answers, only, steps }) {
@@ -222,7 +321,8 @@ async function visit(context, name, { path, answers, only, steps }) {
 }
 
 if (wants("/weekoverzicht")) {
-  const combinations = Object.entries(views).flatMap(([name, options]) => ["light", "dark"].map((scheme) => [name, options, scheme]));
+  const schemes = safari ? ["light"] : ["light", "dark"]; // de kleuren zijn in elke motor dezelfde
+  const combinations = Object.entries(views).flatMap(([name, options]) => schemes.map((scheme) => [name, options, scheme]));
   await Promise.all(combinations.map(async ([name, options, colorScheme]) => {
     const context = await browser.newContext({ ...options, colorScheme, reducedMotion: "reduce" });
     for (const scene of weekoverzicht) await visit(context, `${name} ${colorScheme === "dark" ? "donker" : "licht"}`, scene);
@@ -231,7 +331,7 @@ if (wants("/weekoverzicht")) {
 }
 
 // ---------------------------------------------------------------- de buurtpagina's
-if (wants("/in-de-buurt")) await checkPlaces({ browser, views, openTab, audit, fail });
+if (wants("/in-de-buurt") && !safari) await checkPlaces({ browser, views, openTab, audit, fail });
 
 await browser.close();
 if (failures) {

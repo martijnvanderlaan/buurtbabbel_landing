@@ -47,10 +47,10 @@ function bb_vast(string $name): string
     return trim((string) file_get_contents(__DIR__ . "/vast/{$name}.html"));
 }
 
-/** Koppen die elke pagina van dit deel van de site stuurt. [$inline] is het enige script dat in de pagina zelf mag staan. */
+/** Koppen die elke pagina van dit deel van de site stuurt. [$inline] is het enige script dat in de pagina zelf mag staan, met <script> eromheen. */
 function bb_places_headers(bool $index, int $seconds, bool $askLocation = false, string $inline = ''): void
 {
-    $own = $inline === '' ? '' : " 'sha256-" . base64_encode(hash('sha256', strip_tags($inline), true)) . "'";
+    $own = $inline === '' ? '' : " 'sha256-" . base64_encode(hash('sha256', substr($inline, strlen('<script>'), -strlen('</script>')), true)) . "'";
     // Op een testserver praat het aanmeldblok van het weekoverzicht met de backend op deze computer.
     $api = BB_API . (PHP_SAPI === 'cli-server' ? ' http://127.0.0.1:5080' : '');
     header('Content-Type: text/html; charset=utf-8');
@@ -59,6 +59,7 @@ function bb_places_headers(bool $index, int $seconds, bool $askLocation = false,
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: strict-origin-when-cross-origin');
     header('Permissions-Policy: camera=(), microphone=(), geolocation=' . ($askLocation ? '(self)' : '()'));
+    header('Speculation-Rules: "/assets/site/alvast.json?v=48496c6fc4"'); // zie AHEAD in tools/site/build.mjs
     header('Cache-Control: ' . ($seconds > 0 ? 'public, max-age=' . $seconds : 'no-store'));
     if (!$index) {
         header('X-Robots-Tag: noindex');
@@ -108,7 +109,7 @@ function bb_head(array $head): void
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/stijl/stijl.css?v=a296f03767">
+<link rel="stylesheet" href="/assets/stijl/stijl.css?v=e4ddf6bb59">
 <link rel="stylesheet" href="/assets/places/places.css?v=da1626143c">
 <?php if ($head['kit'] ?? false): ?>
 <link rel="stylesheet" href="/assets/places/kit.css?v=e16917bb10">
