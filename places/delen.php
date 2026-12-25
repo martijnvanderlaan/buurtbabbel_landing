@@ -247,7 +247,7 @@ function bb_poster_html(array $place, string $paper, bool $sparing, bool $small 
       <p class="poster-lead">Activiteiten, nieuws en plannen van de gemeente, bij jou om de hoek.</p>
       <div class="poster-view">
 <?php if (!$sparing): ?>
-        <img class="poster-photo" src="/assets/home/foto/tafel-<?= $small ? 'klein-760' : '2240' ?>.webp" alt="" width="2240" height="1493">
+        <img class="poster-photo" src="/assets/home/foto/tafel-<?= $small ? 'klein-760' : 'poster-1990' ?>.webp" alt="" width="1990" height="1599">
 <?php endif; ?>
         <div class="poster-go">
           <div class="poster-qr" data-qr="<?= bb_h($link) ?>" role="img" aria-label="QR-code naar buurtbabbel.app/<?= bb_h($short) ?>"></div>

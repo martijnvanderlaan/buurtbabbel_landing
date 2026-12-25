@@ -45,7 +45,7 @@
 
 /* De foto krijgt de hoogte die overblijft. Het kaartje staat onderin, zoals op de site en in de app. */
 .poster-view { position: relative; display: flex; flex: 1 1 0; align-items: flex-end; min-height: 0; margin-top: calc(var(--u) * 10); padding: calc(var(--u) * 6); border-radius: calc(var(--u) * 9); overflow: hidden; }
-.poster-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.poster-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
 .poster-go { position: relative; display: flex; flex: 1; align-items: center; gap: calc(var(--u) * 8); min-width: 0; padding: calc(var(--u) * 6) calc(var(--u) * 7); border-radius: calc(var(--u) * 6); background: #fff; }
 .poster-go > :last-child { min-width: 0; }
 .poster-qr { flex: none; width: calc(var(--u) * 42); height: calc(var(--u) * 42); background: #fff; }
