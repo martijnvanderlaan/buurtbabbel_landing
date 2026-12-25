@@ -38,6 +38,11 @@ function fail(text) {
   console.log(`✗ ${text}`);
 }
 
+/** Wat kort.php geeft (places/kort.php): zo hangt deze controle niet af van de backend. qa-routes.mjs vraagt de echte. */
+const short = `<p class="bb-title"><strong class="bb-subheading">Te doen in Utrecht</strong><a class="bb-more" href="/utrecht">Alles</a></p><ul class="bb-list">${
+  ["Koffie in het buurthuis", "Wandeling met een gids langs het water en door het oude park", "Jazz"].map((title) =>
+    `<li class="bb-item"><span class="bb-thumb"></span><div class="bb-item-words"><a class="bb-item-title" href="https://agenda.example/">${title}</a><p class="bb-meta"><b>Morgen, 10:00</b> · Buurthuis</p></div></li>`).join("")}</ul>`;
+
 /** Een nieuw tabblad dat fouten in de console onthoudt. Meten gaat in deze controle nergens heen. */
 async function openTab(context) {
   const page = await context.newPage();
@@ -47,6 +52,7 @@ async function openTab(context) {
     if (message.type() === "error") errors.push(message.text());
   });
   await page.route(/eu\.i\.posthog\.com/, (route) => route.fulfill({ status: 200, body: "" }));
+  await page.route(/\/kort\.php/, (route) => route.fulfill({ contentType: "text/html; charset=utf-8", body: short }));
   return { page, errors };
 }
 
@@ -111,8 +117,9 @@ for (const [name, options] of plain.length === 0 ? [] : Object.entries(views)) {
 }
 
 // ---------------------------------------------------------------- de homepage onder je duim
-// Alles past in de breedte, het eerste scherm heeft een knop, elke knop is groot genoeg voor een vinger, wat bij het scrollen
-// verschijnt staat er daarna ook echt, en de voorbeelden doen het: "Ik ga", de plus, de dagen en de speld bij het zoeken.
+// Alles past in de breedte, ook met letters op 200%, het eerste scherm heeft een knop, elke knop is groot genoeg voor een
+// vinger, wat bij het scrollen verschijnt staat er daarna ook echt, en de voorbeelden doen het: "Ik ga" met zijn melding,
+// waar je zin in hebt, de plus, en wat er te doen is als je een plek kiest.
 async function thumb([width, height, colorScheme = "light"]) {
   const context = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true, colorScheme }), { page, errors } = await openTab(context);
   page.setDefaultTimeout(5000);
@@ -125,16 +132,28 @@ async function thumb([width, height, colorScheme = "light"]) {
     const said = [], root = document.documentElement, tick = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     const box = (selector) => document.querySelector(selector).getBoundingClientRect();
     if (innerHeight >= 600 && box(".hero .get").bottom > innerHeight) said.push("de downloadknop staat niet op het eerste scherm");
-    if (box(".phone-go").bottom > box(".phone").bottom) said.push("de knop Ik ga valt buiten de telefoon");
+    if (box("[data-ik-ga]").bottom > box(".hero-view").bottom) said.push("de knop Ik ga valt buiten beeld");
 
     for (let y = 0; y < root.scrollHeight; y += innerHeight / 3) { scrollTo(0, y); await tick(); }
     await new Promise((r) => setTimeout(r, 1200));
     const gone = [...document.querySelectorAll("[data-rise]")].filter((el) => +getComputedStyle(el).opacity < 1);
     if (gone.length) said.push(`${gone.length} voorbeelden blijven onzichtbaar`);
-    if (root.scrollWidth > root.clientWidth) said.push(`de pagina is ${root.scrollWidth - root.clientWidth} px te breed`);
+    const measure = (letters) => {
+      if (root.scrollWidth > root.clientWidth) said.push(`de pagina is ${root.scrollWidth - root.clientWidth} px te breed${letters}`);
+      for (const card of document.querySelectorAll(".view-app, .last-card")) {
+        const { top, left, right, bottom } = card.getBoundingClientRect(), photo = card.closest(".view").getBoundingClientRect();
+        if (top < photo.top + 40 || bottom > photo.bottom || left < photo.left || right > photo.right) said.push(`het kaartje "${card.textContent.trim().slice(0, 24)}" past niet op zijn foto${letters}`);
+      }
+    };
+    measure("");
+    root.style.fontSize = "200%";
+    await tick();
+    measure(" met grote letters");
+    root.style.fontSize = "";
+    await tick();
     // Raakt een vinger de knop nog, 21 punten boven en onder en 18 punten naast het midden? Een link in een zin telt niet mee.
     for (const el of document.querySelectorAll("a, button, summary, input")) {
-      if (!el.offsetWidth || (el.matches("p a, .skip") && !el.closest(".hero-look"))) continue;
+      if (!el.offsetWidth || el.matches("p:not(.bb-title) a, .skip")) continue;
       el.scrollIntoView({ block: "center", behavior: "instant" });
       const { left, top, width, height } = el.getBoundingClientRect(), x = left + width / 2, y = top + height / 2;
       const missed = [[0, -21], [0, 21], [-18, 0], [18, 0]].filter(([dx, dy]) => !el.contains(document.elementFromPoint(x + dx, y + dy)));
@@ -145,21 +164,24 @@ async function thumb([width, height, colorScheme = "light"]) {
 
   await page.locator("[data-ik-ga]").tap();
   if (await page.locator("[data-ik-ga]").innerText() !== "Je gaat") said.push("Ik ga doet niets");
-  const day = await page.locator('[data-day][aria-pressed="false"]').first().getAttribute("data-day");
-  await page.locator(`[data-day="${day}"]`).tap();
-  const panel = page.locator(`[data-panel="${day}"]`), plus = panel.locator("[data-plus]").first();
-  if (!await panel.isVisible() || await page.locator("[data-panel]:not([hidden])").count() !== 1) said.push("een dag kiezen doet niets");
-  if (await plus.count()) {
-    await plus.tap();
-    if (await plus.getAttribute("aria-pressed") !== "true") said.push("de plus doet niets");
+  await page.locator("[data-reminder].is-in").waitFor({ timeout: 3000 }).catch(() => said.push("na Ik ga komt er geen melding"));
+  for (const mood of ["eten", "muziek", "buiten", "kinderen"]) {
+    await page.locator(`[data-mood="${mood}"]`).tap();
+    await page.waitForTimeout(500);
+    const seen = await page.evaluate(() => ["row", "photo"].map((part) => [...document.querySelectorAll(`[data-mood-${part}]:not([hidden])`)].map((el) => el.getAttribute(`data-mood-${part}`)).join()));
+    if (seen.some((name) => name !== mood)) said.push(`kies je ${mood}, dan staat er ${seen.join(" bij een foto van ")}`);
+    if (!await page.evaluate(() => { const photo = document.querySelector("[data-mood-photo]:not([hidden]) img"); return photo.complete && photo.naturalWidth > 0; })) said.push(`de foto bij ${mood} laadt niet`);
   }
+  const plus = page.locator("[data-mood-row]:not([hidden]) [data-plus]");
+  await plus.tap();
+  if (await plus.getAttribute("aria-pressed") !== "true") said.push("de plus doet niets");
   await page.locator("#q").fill("3021");
-  await page.locator("[data-hits] a").first().waitFor({ timeout: 4000 }).catch(() => said.push("zoeken op 3021 vindt niets"));
-  const pinned = await page.locator("[data-pin]").waitFor({ timeout: 4000 }).then(() => page.evaluate(() => {
-    const pin = document.querySelector("[data-pin]").getBoundingClientRect(), map = document.querySelector(".land-map").getBoundingClientRect();
-    return pin.left > map.left && pin.right < map.right && pin.bottom > map.top && pin.bottom < map.bottom;
-  }), () => false);
-  if (!pinned) said.push("er komt geen speld op de kaart");
+  const place = page.locator("[data-hits] a").first();
+  await place.waitFor({ timeout: 4000 }).catch(() => said.push("zoeken op 3021 vindt niets"));
+  const asked = page.waitForRequest(/kort\.php\?plek=rotterdam/, { timeout: 4000 }).catch(() => said.push("een plek kiezen vraagt niets op"));
+  await place.tap();
+  await asked;
+  if (new URL(page.url()).pathname !== "/" || !await page.locator("[data-short] .bb-item").first().isVisible()) said.push("een plek kiezen laat niet zien wat er te doen is");
   for (const text of [...said, ...errors.map((error) => `console: ${error}`)]) fail(`${label}: ${text}`);
   await context.close();
 }

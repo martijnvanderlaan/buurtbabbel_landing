@@ -107,7 +107,7 @@ a.bb-item-title { display: block; }
 .bb-title { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.75rem; margin-bottom: .25rem; }
 .bb-title .bb-meta { font-size: .9375rem; }
 .bb-title > span:first-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .625rem; }
-.bb-more { display: inline-flex; align-items: center; gap: .25rem; min-height: 2.75rem; color: var(--brand-deep); font-size: .9375rem; font-weight: 700; text-decoration: none; }
+.bb-more { display: inline-flex; align-items: center; justify-content: flex-end; gap: .25rem; min-width: 2.75rem; min-height: 2.75rem; color: var(--brand-deep); font-size: .9375rem; font-weight: 700; text-decoration: none; }
 .bb-more .bb-icon { width: 1.125rem; height: 1.125rem; }
 .bb-more:hover { text-decoration: underline; text-underline-offset: .2em; }
 

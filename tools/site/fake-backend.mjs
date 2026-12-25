@@ -127,7 +127,7 @@ export async function startBackend({ today, port = 0 }) {
     // Net als de echte: niet meteen. Zo is te zien of bezoekers tegelijk niet allemaal opnieuw vragen.
     await new Promise((done) => setTimeout(done, 40));
     if (request.url.endsWith("/card.png")) {
-      response.writeHead(200, { "Content-Type": "image/png" }).end(readFileSync(new URL("../../assets/share/uitnodiging.png", import.meta.url)));
+      response.writeHead(200, { "Content-Type": "image/png" }).end(readFileSync(new URL("../../assets/weekoverzicht/delen.png", import.meta.url)));
       return;
     }
     const status = backend.broken ? 503 : known[request.url] ? 200 : 404;

@@ -13,6 +13,7 @@ declare(strict_types=1);
  */
 
 require __DIR__ . '/../../places/delen.php';
+require __DIR__ . '/../../places/kort.php';
 
 $failed = 0;
 $passed = 0;
@@ -534,6 +535,41 @@ test('titel en omschrijving passen in een zoekresultaat, voor elke plek', static
             ok(mb_strlen($meta['description']) <= 200, "{$path}: omschrijving van " . mb_strlen($meta['description']));
         }
     }
+});
+
+// ---------------------------------------------------------------- het lijstje op de homepage (kort.php)
+
+/** De titels die de homepage laat zien. */
+function short(array $doc, string $moment): array
+{
+    return array_column(bb_short_rows($doc, bb_place('schiedam'), at($moment)), 'title');
+}
+
+test('de homepage laat van drie dagen het beste zien, op volgorde van de klok', static function (): void {
+    $doc = doc([act('Vandaag beste', '2027-03-03', '20:00'), act('Vandaag tweede', '2027-03-03', '19:00'), act('Morgen', '2027-03-04', '10:00'), act('Zaterdag', '2027-03-06', '14:00')]);
+    same(['Vandaag beste', 'Morgen', 'Zaterdag'], short($doc, '2027-03-03 09:00'));
+    same(['Vandaag, 20:00', 'Morgen, 10:00', 'Zaterdag, 14:00'], array_column(bb_short_rows($doc, bb_place('schiedam'), at('2027-03-03 09:00')), 'when'));
+});
+
+test('is er maar één dag iets, dan staan er daar drie van', static function (): void {
+    same(['Een', 'Twee', 'Drie'], short(doc([act('Een', '2027-03-03', '11:00'), act('Twee', '2027-03-03', '12:00'), act('Drie', '2027-03-03', '13:00'), act('Vier', '2027-03-03', '14:00')]), '2027-03-03 09:00'));
+});
+
+test('op de homepage staat niets wat je niet meer kunt doen, en niets van volgende week', static function (): void {
+    same(['Wel'], short(doc([
+        act('Voorbij', '2027-03-03', '08:00'), act('Uitverkocht', '2027-03-03', '20:00', ['labels' => ['uitverkocht']]), act('Zonder tijd', '2027-03-03'),
+        act('Wel', '2027-03-04', '10:00'), act('Volgende week', '2027-03-10', '10:00'),
+    ]), '2027-03-03 09:00'));
+});
+
+test('een plan van de gemeente staat nooit op de homepage', static function (): void {
+    $street = ['items' => [['text' => 'Bomen', 'street' => 'Voorbeeldstraat', 'area' => null, 'status' => null, 'day' => '2027-03-01', 'respondUntil' => null, 'source' => ['name' => '', 'url' => null]]], 'left' => 0, 'building' => null];
+    $rows = bb_short_rows(doc([], ['street' => $street]), bb_place('schiedam'), at('2027-03-03 09:00'));
+    ob_start();
+    bb_short_html(bb_place('schiedam'), $rows);
+    $html = (string) ob_get_clean();
+    ok(!str_contains($html, 'Voorbeeldstraat'), 'het plan staat erin');
+    ok(str_contains($html, 'niets op de agenda'), 'een lege week zegt dat');
 });
 
 echo $failed === 0 ? "{$passed} testen geslaagd\n" : "\n{$failed} van " . ($passed + $failed) . " testen mislukt\n";
