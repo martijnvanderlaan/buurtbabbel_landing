@@ -47,7 +47,7 @@ const page = (title, look, kind, css) => `<!doctype html><html lang="nl"><link r
   .look { grid-template-columns: 1fr 520px; gap: 48px; padding: 0 40px 0 64px; }
   .look h1 { font-size: 84px; }
   .hero-view { height: 550px; margin: 40px 0 0; border-radius: 44px; }
-  .hero-view .phone { inset: 44px 0 0; width: 344px; }
+  .hero-view .phone { --s: 1; inset: 44px 0 0; }
   .look-view { display: block; height: 550px; margin: 40px 0 0; padding: 44px 0 0; border-radius: 44px; }
   .look-view .device { --w: 330px; }
   .look-card { display: grid; align-items: end; padding: 0; }
