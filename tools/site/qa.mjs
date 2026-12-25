@@ -7,8 +7,9 @@
 // het weekoverzicht (qa-weekoverzicht.mjs) en op de buurtpagina's (qa-places.mjs,
 // met een eigen testserver), licht en donker. De homepage krijgt op zes schermen
 // waar je met je vinger scrolt en tikt nog een eigen ronde. Op een trage
-// verbinding mag er op geen pagina iets verspringen. Gebruikt de Chrome die al
-// op de machine staat (CHROME_PATH, anders het Chrome-kanaal van Playwright).
+// verbinding mag er op geen pagina iets verspringen, en van pagina naar pagina
+// groeit de foto mee. Gebruikt de Chrome die al op de machine staat
+// (CHROME_PATH, anders het Chrome-kanaal van Playwright).
 //
 // Eén onderdeel: PAGES=/privacy,/bronnen, PAGES=/weekoverzicht of PAGES=/in-de-buurt.
 
@@ -154,6 +155,57 @@ async function still(path) {
 }
 const queue = plain.filter((path) => path !== "/download"); // die stuurt een telefoon door naar de winkel
 await Promise.all([1, 2, 3].map(async () => { for (let path; (path = queue.shift());) await still(path); }));
+
+// ---------------------------------------------------------------- van pagina naar pagina
+// Je tikt op een foto en die groeit naar de foto bovenaan de volgende pagina (tools/site/begin.js). Is de nieuwe nog onderweg, dan
+// blijft de vorige staan. Ga je terug, dan gaat hij ook terug. Wie minder beweging wil, krijgt de pagina gewoon.
+async function follow(keeping, [name, options]) {
+  const context = await keeping.newContext(options), { page, errors } = await openTab(context);
+  await pretend(page, closed);
+  await page.addInitScript(() => {
+    addEventListener("pagehide", () => { globalThis.grown = undefined; }); // teruggaan haalt de pagina uit het geheugen, met alles erin
+    addEventListener("pagereveal", ({ viewTransition }) => {
+      globalThis.grown = viewTransition ? viewTransition.ready.then(() => document.getAnimations().map(({ effect }) => effect.pseudoElement).includes("::view-transition-group(foto)")) : false;
+      globalThis.settled = viewTransition?.finished;
+    });
+  });
+  const grown = () => page.waitForFunction(() => globalThis.grown !== undefined).then(() => page.evaluate(() => globalThis.grown));
+  const wanted = options.reducedMotion !== "reduce";
+  await page.goto(`${base}/`, { waitUntil: "load" });
+  for (const [part, path] of [["in-de-agenda", "/activiteiten"], ["om-de-hoek", "/bekendmakingen"], ["in-het-nieuws", "/buurtnieuws"], ["afval", "/afvalkalender"]]) {
+    const photo = page.locator(`#${part} .view`);
+    await photo.evaluate((view) => scrollBy({ top: view.getBoundingClientRect().top - 90, behavior: "instant" }));
+    await page.waitForFunction((id) => { const image = document.querySelector(`#${id} picture:not([hidden]) img`); return image.complete && image.naturalWidth; }, part);
+    let open;
+    if (path === "/bekendmakingen") await page.route(/hoek-staand/, async (route) => { await new Promise((done) => { open = done; }); await route.continue(); });
+    // Op de foto zelf: die hoort bij de link eronder.
+    const { x, y } = await photo.boundingBox();
+    await page.mouse.click(x + 60, y + 40);
+    await page.waitForURL(base + path, { waitUntil: "domcontentloaded" });
+    // Op een telefoon staat de foto van de afvalkalender pas onder de keuzes. Dan is er niets om naartoe te groeien.
+    const near = await page.evaluate(() => { const { top } = document.querySelector(".view").getBoundingClientRect(); return top < innerHeight - 100; });
+    if (await grown() !== (wanted && near)) fail(`${name} / naar ${path}: de foto groeit ${wanted && near ? "niet mee" : "mee, en dat hoort niet"}`);
+    if (wanted && open) {
+      await page.waitForTimeout(500);
+      const waits = await page.evaluate(() => document.getAnimations().some(({ effect, playState }) => effect.pseudoElement === "::view-transition-new(foto)" && playState === "paused"));
+      if (!waits) fail(`${name} / naar ${path}: de vorige foto blijft niet staan tot de nieuwe er is`);
+    }
+    open?.();
+    await page.evaluate(() => globalThis.settled);
+    if (await page.locator("[style*=view-transition-name]").count()) fail(`${name} ${path}: de foto houdt zijn naam na de overgang`);
+    await page.evaluate(() => { history.back(); });
+    await page.waitForURL(`${base}/`, { waitUntil: "commit" });
+    if (await grown() !== (wanted && near)) fail(`${name} ${path} terug naar /: de foto gaat ${wanted && near ? "niet mee terug" : "mee terug, en dat hoort niet"}`);
+    await page.evaluate(() => globalThis.settled);
+  }
+  for (const error of errors) fail(`${name}, van pagina naar pagina: ${error}`);
+  await context.close();
+}
+if (wants("/")) {
+  const keeping = await chromium.launch({ ...launch, ignoreDefaultArgs: ["--disable-back-forward-cache"] }); // zoals bij iedereen
+  await Promise.all([...Object.entries(views), ["telefoon met minder beweging", { ...views.telefoon, reducedMotion: "reduce" }]].map((view) => follow(keeping, view)));
+  await keeping.close();
+}
 
 // ---------------------------------------------------------------- de homepage onder je duim
 // Alles past in de breedte, ook met letters op 200%, het eerste scherm heeft een knop, elke knop is groot genoeg voor een

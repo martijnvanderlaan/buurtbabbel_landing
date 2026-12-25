@@ -27,12 +27,43 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/stijl/stijl.css?v=f77c7fdccc">
+<link rel="stylesheet" href="/assets/stijl/stijl.css?v=e4ddf6bb59">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"BuurtBabbel","item":"https://buurtbabbel.app/"},{"@type":"ListItem","position":2,"name":"De app","item":"https://buurtbabbel.app/app"}]}</script>
 <script type="application/json" id="bb-data">{"page":"app","posthogKey":"phc_t4n24ihnpAisjjniwUQ6CgUPYaKo7XC8wq4tEny8yikF"}</script>
-<script>document.documentElement.dataset.os=/android/i.test(navigator.userAgent)?"android":/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1?"ios":"desktop"</script>
+<script>document.documentElement.dataset.os = /android/i.test(navigator.userAgent) ? "android" : /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) ? "ios" : "desktop";
+(() => {
+let named, followed;
+const photoIn = (view) => view?.querySelector("picture:not([hidden]) img");
+const forget = () => named?.style.removeProperty("view-transition-name");
+function grow(transition, other, ready = () => true) {
+forget();
+if (!transition || !other) return;
+const path = new URL(other).pathname, there = document.getElementById(location.hash.slice(1));
+const beside = [...document.querySelectorAll("main a")]
+.filter((link) => link.host === location.host && link.pathname === path)
+.map((link) => link.closest("article, section")?.querySelector(".view"));
+named = [there?.querySelector(".view"), ...beside, document.querySelector(".view")].find((view) => {
+const { top, bottom } = view?.getBoundingClientRect() ?? {};
+return bottom > 150 && top < innerHeight - 100 && ready(photoIn(view));
+});
+named?.style.setProperty("view-transition-name", "foto");
+transition.finished.then(forget, forget);
+}
+addEventListener("click", ({ target }) => { followed = target.closest?.("a")?.href; }, true);
+addEventListener("pageswap", ({ viewTransition, activation }) => grow(viewTransition, activation?.entry?.url ?? followed, (photo) => photo?.naturalWidth));
+addEventListener("pagereveal", ({ viewTransition }) => {
+if (performance.getEntriesByType("navigation")[0]?.type === "back_forward") return;
+grow(viewTransition, globalThis.navigation?.activation?.from?.url ?? document.referrer);
+const photo = photoIn(named);
+if (photo && !photo.complete) viewTransition.ready.then(() => {
+const fade = document.getAnimations().filter(({ effect }) => effect.pseudoElement === "::view-transition-new(foto)");
+for (const one of fade) one.pause();
+Promise.race([photo.decode(), new Promise((done) => setTimeout(done, 1200))]).catch(() => {}).then(() => { for (const one of fade) one.play(); });
+}, () => {});
+});
+})();</script>
 <!-- /vast:hoofd -->
-<link rel="stylesheet" href="/assets/site/site.css?v=ef383570b1">
+<link rel="stylesheet" href="/assets/site/site.css?v=25e7b06edc">
 <link rel="stylesheet" href="/assets/app/app.css?v=b59f1fcdf7">
 <script type="module" src="/assets/app/app.js?v=cca2a136f8"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"MobileApplication","name":"BuurtBabbel","url":"https://buurtbabbel.app/app","operatingSystem":"iOS 15 of nieuwer, Android 7 of nieuwer","applicationCategory":"LifestyleApplication","inLanguage":["nl","en"],"description":"App met activiteiten, nieuws, plannen van de gemeente en een afvalkalender voor jouw buurt.","featureList":["Agenda met activiteiten in de buurt","Lokaal nieuws, kort samengevat","Bekendmakingen van de gemeente in gewone taal","Afvalkalender met herinnering","Meldingen waar je zelf voor kiest"],"screenshot":["https://buurtbabbel.app/assets/app/scherm/vandaag-804.webp?v=a89eb66975","https://buurtbabbel.app/assets/app/scherm/agenda-804.webp?v=524ce4dca9","https://buurtbabbel.app/assets/app/scherm/nieuws-804.webp?v=0d0bffea59"],"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"publisher":{"@id":"https://buurtbabbel.app/#org"},"downloadUrl":["https://apps.apple.com/app/id6785822711","https://play.google.com/store/apps/details?id=app.buurtbabbel.buurtbabbel"]}</script>
@@ -458,7 +489,7 @@
         <li>Alles in één keer wissen</li>
       </ul></div>
     </div>
-    <p class="all-more">Waar alles vandaan komt, staat bij <a class="bb-link" href="/bronnen">bronnen</a>. Wat we bewaren, staat in het <a class="bb-link" href="/privacy">privacybeleid</a>. Iets anders weten? Kijk bij <a class="bb-link" href="/vragen">vragen</a>.</p>
+    <p class="all-more">Waar alles vandaan komt, staat bij <a class="bb-link" href="/bronnen">bronnen</a>. Wat we bewaren, staat in het <a class="bb-link" href="/privacy">privacybeleid</a>. Iets anders weten? Kijk bij <a class="bb-link" href="/vragen">vragen</a>. Zoek je een app om met je buren te praten, dan past <a class="bb-link" href="/buurtapp">een andere buurtapp</a> beter.</p>
   </div>
 </section>
 

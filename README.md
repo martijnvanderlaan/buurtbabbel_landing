@@ -248,6 +248,7 @@ De definitieve huisstijl van BuurtBabbel (24 december 2026) staat in het merkboe
 | `tools/stijl/site.css` | Wat elke pagina deelt: de balk met het menu, de voet, het logo dat praat, tekstpagina's, uitklappers en het zoekveld |
 | `tools/stijl/iconen/`, `tools/stijl/logo/` | De iconen die de site gebruikt, en het logo als lijnen (`maak.py`) |
 | `places/vast/` | De HTML van de balk, het woordmerk en de voet: één keer voor alle pagina's. `assets/stijl/kop.js` sluit het menu en laat het logo één keer praten; het leest en verstuurt niets |
+| `tools/site/begin.js` | Wat een pagina doet voordat je iets ziet: het toestel, en welke foto meegroeit naar de volgende pagina. De bouwstap zet het in elke `<head>` en in `places/vast/begin.html`, want een pagina uit PHP laat alleen precies die tekst toe |
 | `assets/stijl/stijl.css` | Wat de browser krijgt. Gemaakt door `npm run build`, dus niet met de hand aanpassen |
 
 - **Vaste stukken in een pagina.** Tussen `<!-- vast:kop ... -->`, `<!-- vast:voet ... -->` of `<!-- vast:iconen naam naam -->` en de bijbehorende sluitregel zet de bouwstap de balk, de voet en de iconen. Verander ze in `places/vast` of `tools/stijl`, nooit in de pagina zelf.
@@ -257,6 +258,8 @@ De definitieve huisstijl van BuurtBabbel (24 december 2026) staat in het merkboe
 - **Elke pagina gebruikt hem.** Een pagina die meer nodig heeft, zet alleen haar indeling in een eigen bestand: `assets/home/home.css`, `assets/places/places.css`, `assets/places/kit.css` (delen en poster), `assets/share/share.css` (deelpagina), `assets/weekoverzicht/form.css` en `page.css`. Ook daar komen kleuren en maten uit de tokens.
 - **Groot lezen kan.** Elke pagina werkt met letters op 200% en op een scherm van 320 breed; `qa.mjs` meet het na.
 - **Er verspringt niets bij het laden**, ook niet op een trage verbinding; `qa.mjs` meet ook dat na.
+- **Van pagina naar pagina groeit de foto mee**: die bij de link waar je op tikt, wordt de foto bovenaan de volgende pagina, en gaat mee terug (`tools/site/begin.js`, `tools/stijl/site.css`). De vorige foto blijft staan tot de nieuwe geladen is. Een nieuwe pagina krijgt dit vanzelf als bovenaan een `.view` met een foto staat.
+- **De volgende pagina staat al klaar**: wijs je een link aan, dan haalt Chrome die pagina alvast op (`assets/site/alvast.json`, genoemd in `.htaccess` en `places/html.php`). Alleen de tekst komt binnen en er loopt niets, dus het telt niet als bezoek. De bouwstap zet elke pagina uit `pages` erin; de buurtpagina's niet, die vragen iets aan de backend.
   - Zolang onze letters onderweg zijn, staan er Roboto of Arial, even breed gemaakt (`standIns` in `build.mjs`). De maten komen uit de letterbreedtes, opgeteld over de tekst van de site.
   - Wat alleen met een script werkt, krijgt de klasse `with-script` in plaats van `hidden`. Dan staat het er al bij de eerste blik, en niet pas als het script binnen is.
   - Wat later uit de agenda komt, wordt meteen na het laden opgehaald, voordat iemand erbij is.

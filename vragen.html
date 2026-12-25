@@ -27,12 +27,43 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/stijl/stijl.css?v=f77c7fdccc">
+<link rel="stylesheet" href="/assets/stijl/stijl.css?v=e4ddf6bb59">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"BuurtBabbel","item":"https://buurtbabbel.app/"},{"@type":"ListItem","position":2,"name":"Vragen","item":"https://buurtbabbel.app/vragen"}]}</script>
 <script type="application/json" id="bb-data">{"page":"vragen","posthogKey":"phc_t4n24ihnpAisjjniwUQ6CgUPYaKo7XC8wq4tEny8yikF"}</script>
-<script>document.documentElement.dataset.os=/android/i.test(navigator.userAgent)?"android":/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1?"ios":"desktop"</script>
+<script>document.documentElement.dataset.os = /android/i.test(navigator.userAgent) ? "android" : /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) ? "ios" : "desktop";
+(() => {
+let named, followed;
+const photoIn = (view) => view?.querySelector("picture:not([hidden]) img");
+const forget = () => named?.style.removeProperty("view-transition-name");
+function grow(transition, other, ready = () => true) {
+forget();
+if (!transition || !other) return;
+const path = new URL(other).pathname, there = document.getElementById(location.hash.slice(1));
+const beside = [...document.querySelectorAll("main a")]
+.filter((link) => link.host === location.host && link.pathname === path)
+.map((link) => link.closest("article, section")?.querySelector(".view"));
+named = [there?.querySelector(".view"), ...beside, document.querySelector(".view")].find((view) => {
+const { top, bottom } = view?.getBoundingClientRect() ?? {};
+return bottom > 150 && top < innerHeight - 100 && ready(photoIn(view));
+});
+named?.style.setProperty("view-transition-name", "foto");
+transition.finished.then(forget, forget);
+}
+addEventListener("click", ({ target }) => { followed = target.closest?.("a")?.href; }, true);
+addEventListener("pageswap", ({ viewTransition, activation }) => grow(viewTransition, activation?.entry?.url ?? followed, (photo) => photo?.naturalWidth));
+addEventListener("pagereveal", ({ viewTransition }) => {
+if (performance.getEntriesByType("navigation")[0]?.type === "back_forward") return;
+grow(viewTransition, globalThis.navigation?.activation?.from?.url ?? document.referrer);
+const photo = photoIn(named);
+if (photo && !photo.complete) viewTransition.ready.then(() => {
+const fade = document.getAnimations().filter(({ effect }) => effect.pseudoElement === "::view-transition-new(foto)");
+for (const one of fade) one.pause();
+Promise.race([photo.decode(), new Promise((done) => setTimeout(done, 1200))]).catch(() => {}).then(() => { for (const one of fade) one.play(); });
+}, () => {});
+});
+})();</script>
 <!-- /vast:hoofd -->
-<link rel="stylesheet" href="/assets/site/site.css?v=ef383570b1">
+<link rel="stylesheet" href="/assets/site/site.css?v=25e7b06edc">
 <link rel="stylesheet" href="/assets/site/zoek.css?v=5a41c507d7">
 <script type="module" src="/assets/site/zoek.js?v=2561743c3f"></script>
 </head>
@@ -164,10 +195,17 @@
             <summary>Wat staat er bij Om de hoek?<svg class="bb-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
             <p>Plannen en besluiten van de gemeente, tot 1&nbsp;kilometer van je postcode. Denk aan een verbouwing, een terras, bomen die weg moeten of een straat die dichtgaat.</p>
             <p>Aanvraag betekent dat iemand iets wil en de gemeente nog moet beslissen. Bij Besluit heeft de gemeente dat gedaan. Kun je nog reageren, dan staat erbij tot wanneer. <a href="/bezwaar-maken">Zo maak je bezwaar</a>.</p>
+            <p>Andere woorden van de gemeente zoek je op bij <a href="/wat-betekent">Wat betekent dat bericht?</a></p>
           </details>
           <details id="van-de-gemeente" data-woorden="overheid officieel">
             <summary>Is BuurtBabbel van de gemeente?<svg class="bb-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
             <p>Nee. BuurtBabbel is van Thinkaholic, een klein bedrijf uit Rotterdam. We gebruiken wel wat gemeenten openbaar maken.</p>
+            <p>Wie we zijn, lees je bij <a href="/over">Over BuurtBabbel</a>.</p>
+          </details>
+          <details id="praten" data-woorden="chat chatten groep whatsapp nextdoor plaatsen bericht sturen contact buurtapp">
+            <summary>Kan ik er met mijn buren praten?<svg class="bb-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+            <p>Nee. Je leest er wat er speelt, en je kunt zelf niets plaatsen. Wel kun je een activiteit of bericht doorsturen naar wie je wilt.</p>
+            <p>Om te praten past een andere app beter. <a href="/buurtapp">Kijk welke bij jou past</a>.</p>
           </details>
         </div>
       </section>

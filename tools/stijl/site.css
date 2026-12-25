@@ -114,12 +114,21 @@ body { margin: 0; overflow-wrap: break-word; text-wrap: pretty; }
 }
 
 /* ---------- Van pagina naar pagina ---------- */
-/* De balk blijft staan, de rest vloeit over. Een foto die op de volgende pagina bovenaan staat, groeit daarheen (--foto). */
+/* De balk blijft staan. De nieuwe pagina komt over de oude heen, zodat er nooit een gat of een witte flits tussen zit. De foto bij de
+ * link die je volgt, groeit naar de foto bovenaan de volgende pagina; ga je terug, dan gaat hij ook terug. Welke foto dat is, kiest
+ * tools/site/begin.js. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
   .top { view-transition-name: balk; }
+  ::view-transition { pointer-events: none; } /* je kunt meteen verder tikken */
   ::view-transition-group(*) { animation-duration: .36s; animation-timing-function: cubic-bezier(.05, .7, .1, 1); }
-  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s; }
+  ::view-transition-old(*) { animation: none; }
+  ::view-transition-new(*) { mix-blend-mode: normal; animation: photo-in .2s linear both; }
+  ::view-transition-old(*):only-child { animation: photo-in .2s linear reverse both; }
+  ::view-transition-old(balk) { display: none; }
+  ::view-transition-new(balk) { animation: none; }
+  ::view-transition-group(foto) { overflow: clip; border-radius: 1.75rem; }
+  ::view-transition-old(foto), ::view-transition-new(foto) { height: 100%; object-fit: cover; }
 }
 
 /* ---------- Zoeken op stad, dorp, wijk of postcode (assets/places/places.js) ---------- */
