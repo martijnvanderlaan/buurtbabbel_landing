@@ -1,0 +1,51 @@
+/* /wat-betekent: een bericht waarin je de woorden aantikt, en de lijst met woorden. Zoeken in de lijst staat in assets/site/zoek.css,
+ * het formulier en de kaart in assets/site/site.css. */
+
+/* ---------- Het bericht op de foto ---------- */
+.reader { gap: 1.125rem; width: calc(100% - min(2rem, 10vw)); max-width: 28rem; }
+.reader p { margin: 0; }
+.reader form { display: grid; grid-template-columns: minmax(0, 1fr); }
+.reader form > * + * { margin-top: .75rem; }
+.reader form label { margin: 0; }
+.reader textarea { min-height: 9rem; max-height: 14rem; overflow: auto; }
+.reader-result { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.125rem; }
+/* Een lang bericht schuift in zijn eigen vak. Staat eronder nog meer, dan vervaagt de laatste regel. */
+.reader-text { position: relative; max-height: 16rem; margin: 0 -.375rem; padding: 0 .375rem; overflow: auto; line-height: 1.8; scrollbar-width: thin; }
+.reader-text p + p { margin-top: .5rem; }
+.reader-text p:first-child:not(:only-child) { color: var(--ink); font-weight: 600; }
+@supports (animation-timeline: scroll()) {
+  .reader-text { --more: 0rem; mask: linear-gradient(#000 calc(100% - var(--more)), transparent); animation: reader-more linear both; animation-timeline: scroll(self); }
+  @keyframes reader-more { 0%, 85% { --more: 3rem; } 100% { --more: 0rem; } }
+}
+@property --more { syntax: "<length>"; inherits: false; initial-value: 0px; }
+/* Een woord dat we uitleggen. Tik je erop, dan is het gekozen en staat eronder wat het betekent. */
+.said { margin: 0 -.1875rem; padding: .1875rem; border-radius: .375rem; background: linear-gradient(currentColor, currentColor) no-repeat .1875rem calc(100% - .25rem) / calc(100% - .375rem) .09375rem; color: var(--brand-deep); font-weight: 600; text-decoration: none; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.said:hover { background-color: var(--tint); }
+.said[aria-current] { background: var(--brand); color: var(--on-brand); }
+
+/* ---------- Wat het betekent ---------- */
+/* Elke uitleg ligt op dezelfde plek: zo blijft de kaart even hoog, welk woord je ook kiest. */
+.means { display: grid; grid-template-columns: minmax(0, 1fr); padding-top: 1.125rem; border-top: 1px solid var(--line); }
+.mean { position: relative; display: grid; grid-area: 1 / 1; grid-template-columns: minmax(0, 1fr); align-content: start; gap: .5rem; }
+.mean:not(.is-now) { visibility: hidden; }
+.mean .bb-heading { font-size: 1.5rem; }
+.mean .bb-meta { min-height: 1.25rem; }
+.mean .get { display: block; margin-top: .5rem; }
+.mean .bb-button { width: 100%; }
+.mean .mean-word { justify-self: start; max-width: calc(100% - 2.75rem); color: var(--brand-deep); font-size: .9375rem; font-weight: 700; transform-origin: 0 0; }
+.mean-close { position: absolute; top: -.75rem; right: -.75rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink-meta); cursor: pointer; }
+.mean-close .bb-icon { width: 1.25rem; height: 1.25rem; }
+@media (min-width: 48rem) { .reader { width: calc(100% - 3rem); padding: 1.5rem; } }
+
+/* ---------- De lijst: het woord, wat het betekent, en de uitleg als je tikt ---------- */
+.word { margin: 0; font: inherit; }
+.word .bb-meta { display: block; margin-top: .125rem; font-size: 1rem; }
+.words .asks summary { min-height: 4.5rem; }
+.words .asks details p { margin-top: -.125rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .said { transition: background-size .3s cubic-bezier(.3, 0, .1, 1), color .2s linear, background-color .12s linear; }
+  /* Eerst gewone tekst, en dan licht elk woord op dat we kennen, in de volgorde waarin je het leest. */
+  .js .reader-text:not(.is-read) .said { background-size: 0 .09375rem; color: inherit; }
+}
+@media (forced-colors: active) { .said { text-decoration: underline; } .said[aria-current] { outline: 2px solid; } }

@@ -8,8 +8,11 @@ import "/assets/site/toestel.js?v=1abe95b366";
 
 const card = $("[data-when]"), form = $("[data-write]"), letter = $("[data-letter]");
 const kinds = $$("[data-kind]"), dates = [$("#dag"), $("#dag-brief")];
-/** Wat er is gekozen en ingevuld. [kind] is besluit, ontwerp of aanvraag, [why] elke gekozen reden met wat iemand erbij schreef. */
-const now = { kind: "besluit", date: null, plan: "", gemeente: "", kenmerk: "", naam: "", adres: "", touch: "", later: false, why: new Map() };
+/**
+ * Wat er is gekozen en ingevuld. [kind] is besluit, ontwerp of aanvraag, [until] de laatste dag als het bericht die zelf noemt, en
+ * [why] elke gekozen reden met wat iemand erbij schreef.
+ */
+const now = { kind: "besluit", date: null, until: null, plan: "", gemeente: "", kenmerk: "", naam: "", adres: "", touch: "", later: false, why: new Map() };
 
 // ---------------------------------------------------------------- tot wanneer
 const answer = $(".when-answer", card), last = $("[data-last]", card), left = $("[data-left]", card), weeks = $("[data-weeks]", card), ics = $("[data-ics]", card);
@@ -32,7 +35,7 @@ function count() {
   const old = last.textContent;
   let days = 0;
   if (date) {
-    const { last: end, why } = lastDay(date, draft);
+    const { last: end, why } = now.until ? { last: now.until } : lastDay(date, draft);
     days = between(today(), end);
     $("[data-say]", card).textContent = draft ? "Reageren kan tot en met" : "Bezwaar maken kan tot en met";
     last.textContent = inWords(end);
@@ -177,6 +180,7 @@ function choose(kind) {
   draw();
 }
 for (const button of kinds) button.addEventListener("click", () => {
+  if (button.dataset.kind !== now.kind) now.until = null;
   choose(button.dataset.kind);
   send("web_demo_tapped", { demo: "termijn", kind: now.kind });
 });
@@ -184,6 +188,7 @@ for (const input of dates) input.addEventListener("input", () => {
   if (!input.validity.valid) return; // halverwege het typen staat er nog geen dag
   if (input.value && !now.date) send("web_demo_tapped", { demo: "termijn", kind: now.kind, dated: true });
   now.date = day(input.value);
+  now.until = null;
   for (const other of dates) if (other !== input) other.value = input.value;
   count();
   draw();
@@ -255,12 +260,22 @@ addEventListener("afterprint", () => { document.title = title; });
 ics.addEventListener("click", () => send("web_demo_tapped", { demo: "termijn_agenda", kind: now.kind }));
 
 // ---------------------------------------------------------------- beginnen
-// Wie van /wat-betekent komt, neemt de dag mee in het adres: #besluit=2026-10-14. Hij gaat er meteen weer uit.
-const [, kind = "besluit", date = ""] = location.hash.match(/^#(besluit|ontwerp)=(\d{4}-\d\d-\d\d)$/) ?? [];
-if (date) {
-  now.date = day(date);
-  for (const input of dates) input.value = date;
-  history.replaceState(null, "", location.pathname + location.search);
+// Wie van /wat-betekent komt, neemt in het adres mee wat er in het bericht stond: #brief&besluit=2026-10-14&gemeente=Breda. Wat
+// achter een # staat gaat niet mee over internet, en wij halen het er meteen weer uit.
+const known = new URLSearchParams(location.hash.slice(1)), kind = kinds.map((button) => button.dataset.kind).find((name) => known.has(name));
+if (kind) {
+  const date = day(known.get(kind));
+  if (date) {
+    now.date = date;
+    now.until = day(known.get("tot") ?? "");
+    for (const input of dates) input.value = iso(date);
+  }
+  for (const name of ["plan", "gemeente", "kenmerk"]) {
+    const field = form.elements[name];
+    now[name] = field.value = (known.get(name) ?? "").slice(0, field.maxLength);
+  }
+  history.replaceState(null, "", location.pathname + location.search + (known.has("brief") ? "#brief" : ""));
 }
 form.hidden = $("[data-letter-do]").hidden = $("[data-letter-note]").hidden = false;
-choose(kind);
+choose(kind ?? "besluit");
+if (kind && known.has("brief")) $("#brief").scrollIntoView();

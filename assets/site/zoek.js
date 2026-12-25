@@ -1,21 +1,23 @@
-// De vragen: zoeken terwijl je typt, het onderwerp waar je bent licht op, en elke vraag heeft een eigen adres (/vragen#gratis).
-// Wat je typt, blijft in je browser. Zonder dit script staan alle vragen en antwoorden er ook.
+// Zoeken in een lijst uitklappers (/vragen en /wat-betekent): je ziet wat past terwijl je typt, het onderwerp waar je bent licht
+// op, en elke regel heeft een eigen adres (/vragen#gratis). Op het formulier staat hoe een regel heet: data-one en data-many.
+// Wat je typt, blijft in je browser. Zonder dit script staat alles er ook.
 
 import { $, $$, glide, send } from "/assets/site/site.js?v=6134dcc7f6";
 
-const plain = (text) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’'‑-]/g, "");
+const plain = (text) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’'‑&-]/g, "");
 const asks = $$(".ask-body details").map((details) => ({
   details,
   words: ` ${plain(`${details.dataset.woorden} ${details.textContent}`).replace(/\s+/g, " ")}`,
 }));
-const groups = $$("[data-group]"), form = $("[data-search]"), field = $("#zoek"), found = $("[data-found]"), topics = $("[data-topics]");
+const groups = $$("[data-group]"), form = $("[data-search]"), { one, many } = form.dataset, field = $("#zoek"), found = $("[data-found]"), topics = $("[data-topics]");
 
 // ---------------------------------------------------------------- zoeken
-/** Woorden die in bijna elke vraag staan, zeggen niet waar je naar zoekt. */
+/** Woorden die bijna overal in staan, zeggen niet waar je naar zoekt. */
 const SMALL = new Set("de het een en ik je jij mijn is in op van met voor kan ook er dat dit te wat hoe waar niet of aan bij".split(" "));
 function wanted() {
   const all = plain(field.value).split(/[^a-z0-9]+/).filter(Boolean), some = all.filter((word) => !SMALL.has(word));
-  return some.length ? some : all;
+  // Van een lang woord telt het meervoud ook: "zienswijzen" vindt "zienswijze".
+  return (some.length ? some : all).map((word) => (word.length > 6 ? word.replace(/(en|n|s)$/, "") : word));
 }
 
 function search() {
@@ -31,7 +33,7 @@ function search() {
   $("[data-more]").hidden = hits === 0;
   $(".ask-clear", form).hidden = !field.value;
   topics.hidden = words.length > 0;
-  found.textContent = !words.length ? "" : hits === 1 ? "1 vraag gevonden" : hits ? `${hits} vragen gevonden` : "Niets gevonden";
+  found.textContent = !words.length ? "" : hits === 1 ? `1 ${one} gevonden` : hits ? `${hits} ${many} gevonden` : "Niets gevonden";
   // Blijft er één over, dan is dat hem: meteen open. Ga je weer terug, dan ook weer dicht.
   for (const { details } of asks) if (details.dataset.self) { details.open = false; delete details.dataset.self; }
   if (words.length && hits === 1) {
@@ -70,8 +72,8 @@ form.addEventListener("submit", (event) => {
   field.blur(); // op een telefoon gaat het toetsenbord dan weg en zie je de antwoorden
 });
 
-// ---------------------------------------------------------------- een eigen adres per vraag
-/** Laat de vraag uit het adres zien, open. */
+// ---------------------------------------------------------------- een eigen adres per regel
+/** Laat de regel uit het adres zien, open. */
 function fromAddress() {
   const id = location.hash.slice(1), target = asks.find(({ details }) => details.id === id)?.details;
   if (!target) return;
@@ -82,7 +84,7 @@ function fromAddress() {
 for (const { details } of asks) $("summary", details).addEventListener("click", () => {
   if (details.open) return;
   history.replaceState(null, "", `#${details.id}`);
-  send("web_demo_tapped", { demo: "vraag", vraag: details.id });
+  send("web_demo_tapped", { demo: one, [one]: details.id });
 });
 addEventListener("hashchange", fromAddress);
 fromAddress();

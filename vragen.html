@@ -33,8 +33,8 @@
 <script>document.documentElement.dataset.os=/android/i.test(navigator.userAgent)?"android":/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1?"ios":"desktop"</script>
 <!-- /vast:hoofd -->
 <link rel="stylesheet" href="/assets/site/site.css?v=c99b609c6c">
-<link rel="stylesheet" href="/assets/vragen/vragen.css?v=ad5b83d56f">
-<script type="module" src="/assets/vragen/vragen.js?v=783736d806"></script>
+<link rel="stylesheet" href="/assets/site/zoek.css?v=5a41c507d7">
+<script type="module" src="/assets/site/zoek.js?v=2561743c3f"></script>
 </head>
 <body class="bb">
 <!-- vast:iconen search x chevron-down mail smartphone newspaper bell calendar-days shield info -->
@@ -78,7 +78,7 @@
 <div class="wrap ask">
   <div class="ask-head">
     <h1 class="bb-section" id="titel">Waar gaat je vraag over?</h1>
-    <form class="ask-search" role="search" data-search>
+    <form class="ask-search" role="search" data-search data-one="vraag" data-many="vragen">
       <label class="bb-hidden" for="zoek">Zoek in de vragen</label>
       <div class="bb-field"><svg class="bb-icon" aria-hidden="true"><use href="#i-search"/></svg><input id="zoek" type="search" placeholder="Bijvoorbeeld: agenda" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"><button class="ask-clear" type="reset" aria-label="Wis wat je zocht" hidden><svg class="bb-icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
       <p class="bb-meta" role="status" data-found></p>

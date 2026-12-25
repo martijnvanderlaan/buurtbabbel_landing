@@ -31,6 +31,8 @@ jobs:
         run: npm run check
       - name: Wat er op een buurtpagina staat
         run: php tools/site/test-places.php
+      - name: Termijnen, en wat er in een bericht van de gemeente staat
+        run: node --test tools/site/test-termijn.mjs tools/site/test-lees.mjs
       - name: Adressen op een echte Apache
         run: |
           sudo apt-get update -qq && sudo apt-get install -yqq apache2 libapache2-mod-php > /dev/null
