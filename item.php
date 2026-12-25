@@ -132,7 +132,7 @@ $pageTitle = $found ? $title . ' · BuurtBabbel' : ($gone ? 'Niet meer beschikba
 <meta name="theme-color" content="#F8F3EB" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15110E" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="<?= bb_h($canonical) ?>">
-<link rel="icon" href="/assets/share/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/share/icon.svg?v=aa23aceadf" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/share/icon-180.png">
 <?php if (!$isOpenHost && $found): ?>
 <meta name="apple-itunes-app" content="app-id=<?= BB_APP_STORE_ID ?>, app-argument=<?= bb_h($bannerUrl) ?>">
@@ -151,7 +151,7 @@ $pageTitle = $found ? $title . ' · BuurtBabbel' : ($gone ? 'Niet meer beschikba
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/stijl/stijl.css?v=808b54b271">
+<link rel="stylesheet" href="/assets/stijl/stijl.css?v=19c36c1979">
 <link rel="stylesheet" href="/assets/share/share.css?v=fe30176afc">
 <script src="/assets/share/share.js?v=0933ff6daf" defer></script>
 </head>

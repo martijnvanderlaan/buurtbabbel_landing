@@ -253,11 +253,14 @@ function bb_part(string $name): string
     return trim((string) file_get_contents(__DIR__ . '/../places/vast/' . $name . '.html'));
 }
 
-/** De balk bovenin, met [$button] rechts en daaronder de iconen die een pagina met bb_icon() gebruikt. */
-function bb_header_html(string $button = ''): string
+/**
+ * De balk bovenin, met [$button] rechts en daaronder de iconen die een pagina met bb_icon() gebruikt. [$here] is het adres in het
+ * menu waar deze pagina bij hoort.
+ */
+function bb_header_html(string $button = '', string $here = ''): string
 {
-    return '<a class="skip" href="#inhoud">Naar de inhoud</a>' . "\n"
-        . str_replace(['{{woordmerk}}', '{{knop}}'], [bb_part('woordmerk'), $button], bb_part('kop')) . "\n" . bb_part('iconen') . "\n";
+    $bar = str_replace(['{{woordmerk}}', '{{knop}}', "href=\"{$here}\" data-nav"], [bb_part('woordmerk'), $button, "href=\"{$here}\" aria-current=\"true\" data-nav"], bb_part('kop'));
+    return '<a class="skip" href="#inhoud">Naar de inhoud</a>' . "\n" . $bar . "\n" . bb_part('iconen') . "\n";
 }
 
 function bb_foot_html(string $extra = ''): string

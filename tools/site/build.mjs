@@ -19,9 +19,12 @@ import { runInNewContext } from "node:vm";
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "../..");
 const check = process.argv.includes("--check");
+const POSTHOG = "phc_t4n24ihnpAisjjniwUQ6CgUPYaKo7XC8wq4tEny8yikF"; // de publieke projectsleutel, dezelfde als in de app
 
 const pages = [
   "index.html",
+  "app.html",
+  "vragen.html",
   "account-verwijderen.html",
   "agenda.html",
   "bronnen.html",
@@ -79,6 +82,7 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 // 2. Wat op elke vaste pagina hetzelfde is, staat één keer in places/vast en komt hier tussen <!-- vast:... --> en
 //    <!-- /vast:... -->. De pagina's uit PHP lezen dezelfde bestanden zelf (places/html.php).
 {
+  stamp("places/vast/kop.html", ["assets/stijl/kop.js"]);
   const part = (name) => readFileSync(join(root, `places/vast/${name}.html`), "utf8").trim();
   const wordmark = part("woordmerk");
   const sprite = (names) => `<svg hidden aria-hidden="true">${names.map((name) => {
@@ -86,9 +90,90 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     return `<symbol id="i-${name}" viewBox="0 0 24 24">${icon.match(/<svg[^>]*>([\s\S]*)<\/svg>/)[1].replace(/\s+/g, " ").replace(/ ?\/>/g, "/>").trim()}</symbol>`;
   }).join("")}</svg>`;
   const make = {
-    kop: (button) => part("kop").replace("{{woordmerk}}", wordmark).replace("{{knop}}", button),
+    kop: (button, _, path) => part("kop").replace("{{woordmerk}}", wordmark).replace("{{knop}}", button).replaceAll(`href="${path}" data-nav`, `href="${path}" aria-current="page" data-nav`),
     voet: (extra) => part("voet").replace(/\n\s*{{extra}}/, extra ? `\n      ${extra}` : ""),
     iconen: (names) => sprite(names.split(/\s+/)),
+    // Een telefoon die een scherm van de app of een filmpje laat zien (assets/site/toestel.js). In [frames] staat wat erin past:
+    // { scherm | film: bestand in assets/app, alt: wat je ziet, name: hoe het heet }. Het eerste is te zien. Licht en donker
+    // volgen het toestel, behalve als [thema] iets zegt.
+    toestel: (json) => {
+      const { frames, kind = "", eager = false, sizes = "(min-width: 60rem) 20rem, 17rem" } = JSON.parse(json);
+      const tablet = kind.includes("tablet"), load = (first) => first && eager ? ' fetchpriority="high"' : ' loading="lazy"';
+      const still = ({ scherm, alt }, first) => {
+        const file = (dark, width) => `/assets/app/scherm/${scherm}${dark}-${width}.webp`;
+        const set = (dark) => tablet ? file(dark, 1032) : scherm === "grote-letters" ? file(dark, 804) : `${file(dark, 402)} 402w, ${file(dark, 804)} 804w`;
+        const [width, height] = tablet ? [1032, 1376] : [804, 1748], srcset = set("").includes("w,") ? ` srcset="${set("")}" sizes="${sizes}"` : "";
+        return `<picture><source srcset="${set("-donker")}"${srcset ? ` sizes="${sizes}"` : ""} media="(prefers-color-scheme: dark)"><img src="${file("", width)}"${srcset} width="${width}" height="${height}" alt="${alt}"${load(first)} decoding="async"></picture>`;
+      };
+      const poster = ({ film, alt }, first) => `<picture><source srcset="/assets/app/film/${film}-donker.webp" media="(prefers-color-scheme: dark)"><img src="/assets/app/film/${film}.webp" width="720" height="1566" alt="${alt}"${load(first)} decoding="async"></picture>`;
+      const inside = frames.map((frame, i) => `<div class="frame" data-name="${frame.name}"${frame.film ? ` data-film="/assets/app/film/${frame.film}.mp4" data-film-dark="/assets/app/film/${frame.film}-donker.mp4"` : ""}${i ? " hidden" : ""}>${frame.film ? poster(frame, !i) : still(frame, !i)}</div>`);
+      return `<figure class="${["device", kind].filter(Boolean).join(" ")}"><div class="device-in">${inside.join("\n")}</div></figure>`;
+    },
+    // Het lijstje ernaast: icoon, wat je kiest en wat je dan ziet, met | ertussen en één per regel.
+    keuzes: (lines) => `<ul class="shots" data-shots>${lines.split("\n").map((line) => line.split("|").map((part) => part.trim())).map(([name, label, meta]) => `
+        <li><div class="bb-line"><svg class="bb-icon" aria-hidden="true"><use href="#i-${name}"/></svg><span class="bb-line-words"><span class="bb-line-label">${label}</span><span class="bb-meta">${meta}</span></span></div></li>`).join("")}
+      </ul>`,
+    // De inhoudsopgave van een pagina in kleine schermen: anker, scherm en naam, met | ertussen en één per regel.
+    rondleiding: (lines) => `<ul class="tour-list">${lines.split("\n").map((line) => line.split("|").map((part) => part.trim())).map(([id, screen, name]) => `
+      <li><a href="#${id}"><span class="tour-shot"><picture><source srcset="/assets/app/scherm/${screen}-donker-402.webp" media="(prefers-color-scheme: dark)"><img src="/assets/app/scherm/${screen}-402.webp" width="402" height="874" alt="" decoding="async"></picture></span>${name}</a></li>`).join("")}
+    </ul>`,
+    // De knoppen naar de winkels. [name] zegt op welke pagina en waar: zo zien we welke knop werkt.
+    winkels: (name) => {
+      const [page] = name.split("-"), play = encodeURIComponent(`utm_source=website&utm_medium=${page}&utm_campaign=${name}`);
+      return `<div class="get" data-ctas>
+        <a class="bb-button" data-store="ios" data-cta="${name.slice(page.length + 1)}" href="https://apps.apple.com/app/apple-store/id6785822711?pt=122156765&amp;ct=${name}&amp;mt=8">Download voor iPhone</a>
+        <a class="bb-button" data-store="android" data-cta="${name.slice(page.length + 1)}" href="https://play.google.com/store/apps/details?id=app.buurtbabbel.buurtbabbel&amp;referrer=${play}">Download voor Android</a>
+      </div>`;
+    },
+    // Het laatste deel van een pagina: de app downloaden, met een QR-code op een computer.
+    download: (page) => `<section class="part last" id="download" aria-labelledby="download-titel" data-scene="download">
+  <div class="wrap">
+    <div class="bb-plate last-plate">
+      <div>
+        <h2 class="bb-section" id="download-titel">Download de app</h2>
+        <p class="bb-lead">Gratis, voor iPhone en Android.</p>
+        ${make.winkels(`${page}-einde`)}
+      </div>
+      <a class="last-qr" href="/download?utm_source=website&amp;utm_medium=qr&amp;utm_campaign=${page}-qr" data-cta="einde_qr">
+        <img src="/assets/site/qr/${page}.svg" width="136" height="136" alt="" loading="lazy" decoding="async">
+        <span>Of scan met je telefoon</span>
+      </a>
+    </div>
+  </div>
+</section>`,
+    // Alles in de <head> dat op elke pagina hetzelfde is. [path] is het adres, [title] en [text] zijn voor Google en voor een gedeelde link.
+    hoofd: (json, _, path) => {
+      const { title, text, share = title, image = "/og-image.jpg?v=2", imageAlt = "Weet op tijd wat er speelt in je buurt. Ernaast een telefoon met het scherm Vandaag van BuurtBabbel.", crumb, page } = JSON.parse(json);
+      const url = `https://buurtbabbel.app${path}`;
+      return `<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${title}</title>
+<meta name="description" content="${text}">
+<link rel="canonical" href="${url}">
+<meta name="theme-color" content="#F8F3EB" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15110E" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-itunes-app" content="app-id=6785822711">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/app-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="nl_NL">
+<meta property="og:site_name" content="BuurtBabbel">
+<meta property="og:url" content="${url}">
+<meta property="og:title" content="${share}">
+<meta property="og:description" content="${text}">
+<meta property="og:image" content="https://buurtbabbel.app${image}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${imageAlt}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/stijl/stijl.css">
+<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "BuurtBabbel", item: "https://buurtbabbel.app/" }, { "@type": "ListItem", position: 2, name: crumb, item: url }] })}</script>
+<script type="application/json" id="bb-data">${JSON.stringify({ page, posthogKey: POSTHOG })}</script>`;
+    },
     // Wat er op deze pagina staat: elke kop met een anker, in de volgorde van de tekst.
     inhoud: (_, text) => `<nav class="text-nav" aria-label="Op deze pagina">\n        <ul>${[...text.matchAll(/<h2 id="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/g)].map(([, id, title]) => `\n          <li><a href="#${id}">${title}</a></li>`).join("")}\n        </ul>\n      </nav>`,
   };
@@ -96,7 +181,8 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const path = join(root, page);
     if (!existsSync(path)) continue;
     const text = readFileSync(path, "utf8");
-    const filled = text.replace(/(<!-- vast:(\w+) ?(.*?) -->)[\s\S]*?(<!-- \/vast:\2 -->)/g, (all, open, name, what, close) => `${open}\n${make[name](what.trim(), text)}\n${close}`);
+    const address = page === "index.html" ? "/" : `/${page.replace(/(\/index)?\.html$/, "")}`;
+    const filled = text.replace(/(<!-- vast:(\w+) ?([\s\S]*?) -->)[\s\S]*?(<!-- \/vast:\2 -->)/g, (all, open, name, what, close) => `${open}\n${make[name](what.trim(), text, address)}\n${close}`);
     if (filled !== text) write(page, filled);
   }
   // Een pagina uit PHP vraagt een icoon met bb_icon('naam'). Elk icoon waarvan de naam in zo'n pagina staat, gaat mee.
@@ -107,34 +193,41 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   if (before.get(icons) !== text) writeFileSync(join(root, icons), text);
 }
 
-// 3. QR-code op de homepage voor wie op een computer kijkt: hij opent /download op de telefoon.
-//    Gemaakt met dezelfde bibliotheek als de deelpagina's, als één pad zonder afronding.
+// 3. QR-codes voor wie op een computer kijkt: ze openen /download op de telefoon. Elke pagina heeft een eigen code, zodat we
+//    zien welke werkt. Gemaakt met dezelfde bibliotheek als de deelpagina's, als één pad zonder afronding.
 {
   const sandbox = {};
   runInNewContext(readFileSync(join(root, "assets/share/qrcode.min.js"), "utf8") + ";this.qrcode = qrcode;", sandbox);
-  const qr = sandbox.qrcode(0, "M");
-  qr.addData("https://buurtbabbel.app/download?utm_source=website&utm_medium=qr&utm_campaign=home-qr");
-  qr.make();
-  const n = qr.getModuleCount();
-  const quiet = 4;
-  let d = "";
-  for (let y = 0; y < n; y++) {
-    for (let x = 0; x < n; ) {
-      if (!qr.isDark(y, x)) { x++; continue; }
-      let run = 1;
-      while (x + run < n && qr.isDark(y, x + run)) run++;
-      d += `M${x + quiet} ${y + quiet}h${run}v1h-${run}z`;
-      x += run;
-    }
+  const wanted = new Map([["home", "assets/home/qr-download.svg"]]);
+  for (const page of [...pages, ...templates]) {
+    const path = join(root, page);
+    if (existsSync(path)) for (const [file, name] of readFileSync(path, "utf8").matchAll(/assets\/site\/qr\/([a-z-]+)\.svg/g)) wanted.set(name, file);
   }
-  const size = n + quiet * 2;
-  const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges">` +
-    `<rect width="${size}" height="${size}" fill="#fff"/><path fill="#1F1813" d="${d}"/></svg>\n`;
-  const file = "assets/home/qr-download.svg";
-  const path = join(root, file);
-  if (!existsSync(path) || readFileSync(path, "utf8") !== svg) write(file, svg);
-  else remember(file);
+  for (const [name, file] of wanted) {
+    const qr = sandbox.qrcode(0, "M");
+    qr.addData(`https://buurtbabbel.app/download?utm_source=website&utm_medium=qr&utm_campaign=${name}-qr`);
+    qr.make();
+    const n = qr.getModuleCount();
+    const quiet = 4;
+    let d = "";
+    for (let y = 0; y < n; y++) {
+      for (let x = 0; x < n; ) {
+        if (!qr.isDark(y, x)) { x++; continue; }
+        let run = 1;
+        while (x + run < n && qr.isDark(y, x + run)) run++;
+        d += `M${x + quiet} ${y + quiet}h${run}v1h-${run}z`;
+        x += run;
+      }
+    }
+    const size = n + quiet * 2;
+    const svg =
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges">` +
+      `<rect width="${size}" height="${size}" fill="#fff"/><path fill="#1F1813" d="${d}"/></svg>\n`;
+    const path = join(root, file);
+    mkdirSync(dirname(path), { recursive: true });
+    if (!existsSync(path) || readFileSync(path, "utf8") !== svg) write(file, svg);
+    else remember(file);
+  }
 }
 
 // 4. Versienummers: eerst wat scripts zelf laden, dan de scripts en de CSS (die de pagina's laden).
@@ -152,32 +245,14 @@ function stamp(file, assets) {
   if (text !== readFileSync(path, "utf8")) write(file, text);
 }
 
-stamp("assets/home/home.js", ["assets/places/plekken.json"]);
-for (const script of ["signup", "links"]) {
-  stamp(`assets/weekoverzicht/${script}.js`, ["assets/weekoverzicht/api.js"]);
-}
-stamp("assets/places/places.js", ["assets/places/plekken.json", "assets/places/postcodes.json", "assets/places/wijken.json"]);
-// De foto's: ook een nieuwe foto krijgt een nieuw adres.
-const pictures = ["assets/home/foto"].flatMap((folder) =>
-  readdirSync(join(root, folder)).filter((name) => name.endsWith(".webp")).sort().map((name) => `${folder}/${name}`));
-for (const page of [...pages, ...templates]) {
-  stamp(page, [
-    "assets/home/home.css",
-    "assets/home/home.js",
-    "assets/stijl/stijl.css",
-    "assets/places/kit.css",
-    "assets/places/places.css",
-    "assets/places/places.js",
-    "assets/share/share.css",
-    "assets/share/share.js",
-    "assets/weekoverzicht/api.js",
-    "assets/weekoverzicht/form.css",
-    "assets/weekoverzicht/page.css",
-    "assets/weekoverzicht/signup.js",
-    "assets/weekoverzicht/links.js",
-    ...pictures,
-  ]);
-}
+/** Alle bestanden in assets/ met een van deze uitgangen. De tekeningen van de plekken hebben hieronder een eigen versie. */
+const assets = (...ends) => readdirSync(join(root, "assets"), { recursive: true }).map((name) => `assets/${name.replaceAll("\\", "/")}`)
+  .filter((name) => ends.some((end) => name.endsWith(end)) && !name.startsWith("assets/places/vorm/")).sort();
+const scripts = assets(".js").filter((name) => !name.endsWith(".min.js"));
+const files = assets(".json", ".webp", ".mp4", ".svg");
+for (const shared of ["assets/site/site.js", "assets/weekoverzicht/api.js"]) stamp(shared, files);
+for (const script of scripts) stamp(script, ["assets/site/site.js", "assets/weekoverzicht/api.js", ...files]);
+for (const page of [...pages, ...templates]) stamp(page, [...assets(".css"), ...scripts, ...files]);
 
 // De tekeningen van de plekken hebben samen één versie: tools/places/maak.mjs maakt ze ook samen.
 {
