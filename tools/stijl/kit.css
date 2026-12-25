@@ -126,13 +126,13 @@ a.bb-item-title { display: block; }
 .bb-day[aria-pressed="true"] b, .bb-day.is-on b { background: var(--brand); color: var(--on-brand); }
 
 /* ---------- Schakelaar ---------- */
-.bb-switch { position: relative; flex: none; width: 3.25rem; height: 2rem; margin: 0; padding: 0; border: 0; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--card), var(--ink) 52%); cursor: pointer; transition: background-color .2s linear; }
+.bb-switch { position: relative; flex: none; width: 3.25rem; height: 2rem; margin: 0; padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--control); cursor: pointer; transition: background-color .2s linear; }
 .bb-switch::after { content: ""; position: absolute; top: .1875rem; left: .1875rem; width: 1.625rem; height: 1.625rem; border-radius: 50%; background: #fff; transition: transform .2s cubic-bezier(.3, 0, .1, 1); }
 .bb-switch[aria-checked="true"] { background: var(--brand); }
 .bb-switch[aria-checked="true"]::after { transform: translateX(1.25rem); }
 
 /* ---------- Velden ---------- */
-.bb-field { display: flex; align-items: center; gap: .625rem; min-height: 3.25rem; padding: 0 .375rem 0 1rem; border: 1.5px solid transparent; border-radius: var(--radius-md); background: var(--card); color: var(--ink-meta); transition: border-color .12s linear; }
+.bb-field { display: flex; align-items: center; gap: .625rem; min-height: 3.25rem; padding: 0 .375rem 0 1rem; border: 1px solid var(--control); border-radius: var(--radius-md); background: var(--card); color: var(--ink-meta); transition: border-color .12s linear; }
 .bb-field:focus-within { border-color: var(--brand-signal); }
 .bb-field:has(input:focus-visible) { box-shadow: 0 0 0 1.5px var(--brand-signal); }
 .bb .bb-field input:focus-visible { outline: 0; }
