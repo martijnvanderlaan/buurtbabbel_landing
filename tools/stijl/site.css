@@ -29,10 +29,6 @@ body { margin: 0; overflow-wrap: break-word; text-wrap: pretty; }
 .scan-code { flex: none; width: 9rem; height: 9rem; padding: .625rem; border-radius: var(--radius-md); background: #fff; }
 .scan-code svg { display: block; width: 100%; height: 100%; }
 
-/* Nederland in stippen: elke stip is een vergunning of besluit uit één week (tools/data/nederland.py). */
-.land-map { position: relative; aspect-ratio: 282 / 326; }
-.land-dots { position: absolute; inset: 0; background: var(--brand-signal); -webkit-mask: url("/assets/home/img/nederland.webp") center / 100% 100% no-repeat; mask: url("/assets/home/img/nederland.webp") center / 100% 100% no-repeat; }
-
 /* ---------- De balk bovenin ---------- */
 .top { position: sticky; z-index: 10; top: 0; background: var(--paper); border-bottom: 1px solid transparent; }
 .top-in { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .25rem; min-height: 4rem; }

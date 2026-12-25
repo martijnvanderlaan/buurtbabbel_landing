@@ -101,10 +101,10 @@ function bb_head(array $head): void
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/stijl/stijl.css?v=39f52e5bd9">
-<link rel="stylesheet" href="/assets/places/places.css?v=2cc94f1121">
+<link rel="stylesheet" href="/assets/stijl/stijl.css?v=808b54b271">
+<link rel="stylesheet" href="/assets/places/places.css?v=e65695c19a">
 <?php if ($head['kit'] ?? false): ?>
-<link rel="stylesheet" href="/assets/places/kit.css?v=8bac467b0f">
+<link rel="stylesheet" href="/assets/places/kit.css?v=e133cf539d">
 <?php endif; ?>
 <script src="/assets/share/share.js?v=0933ff6daf" defer></script>
 <script src="/assets/places/places.js?v=a6af6563d4" defer></script>
@@ -120,7 +120,7 @@ function bb_head(array $head): void
 <?= bb_json_block(['page' => $head['page'], 'posthogKey' => BB_POSTHOG_KEY] + ($head['data'] ?? [])) ?>
 
 <?php
-    echo bb_header_html($head['button'] ?? '');
+    echo bb_header_html($head['button'] ?? '<a class="bb-button bb-button-small" href="/#download" data-cta="bar">Download</a>');
 }
 
 function bb_breadcrumbs(array $crumbs): string
@@ -564,15 +564,12 @@ function bb_search_html(string $query = '', ?array $hits = null): void
 <?php
 }
 
-/** Er is niets te laten zien: één rustig beeld, wat er aan de hand is, en één stap verder. */
-function bb_empty_html(string $picture, string $heading, string $lead, callable $step): void
+/** Er is niets te laten zien: één icoon, wat er aan de hand is, en één stap verder. */
+function bb_empty_html(string $icon, string $heading, string $lead, callable $step): void
 {
     ?>
 <main class="wrap empty" id="inhoud">
-  <picture>
-    <source srcset="/assets/street/<?= $picture ?>-donker.webp" media="(prefers-color-scheme: dark)">
-    <img class="empty-picture" src="/assets/street/<?= $picture ?>.webp" width="1200" height="600" alt="">
-  </picture>
+  <span class="bb-thumb"><?= bb_icon($icon) ?></span>
   <h1 class="bb-section"><?= bb_h($heading) ?></h1>
   <p class="bb-lead"><?= bb_h($lead) ?></p>
 <?php $step(); ?>
@@ -587,7 +584,7 @@ function bb_empty_html(string $picture, string $heading, string $lead, callable 
 function bb_down_html(array $place): void
 {
     bb_head(bb_place_meta($place, false) + ['canonical' => '/' . $place['path'], 'index' => true, 'page' => 'plaats_storing', 'data' => ['place' => $place['path'], 'placeKind' => $place['kind']]]);
-    bb_empty_html('brug', 'Even geen lijst', 'We kunnen de agenda van ' . bb_spoken($place) . ' nu niet laden. Meestal is hij er binnen een minuut weer.', static function () use ($place): void {
+    bb_empty_html('cloud-off', 'Even geen lijst', 'We kunnen de agenda van ' . bb_spoken($place) . ' nu niet laden. Meestal is hij er binnen een minuut weer.', static function () use ($place): void {
         echo '  <p><a class="bb-button" href="/' . bb_h($place['path']) . "\">Probeer opnieuw</a></p>\n";
         echo "  <p class=\"bb-meta\" role=\"status\" data-again></p>\n";
     });

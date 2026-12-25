@@ -13,9 +13,9 @@ declare(strict_types=1);
 require_once __DIR__ . '/html.php';
 
 // De vraag op de poster, in mm op A4: zo breed mag een regel zijn, zo hoog alle regels samen, en deze letters zijn er.
-// Bij 22 zijn de hoofdletters 1,5 cm. Zonder plaatje en kleurvlak is er meer ruimte voor de vraag.
-const BB_POSTER_FULL = [184.0, 62.0, [30, 28, 26, 24, 22, 20, 18, 16]];
-const BB_POSTER_SPARING = [184.0, 120.0, [38, 34, 30, 28, 26, 24, 22, 20, 18]];
+// Bij 22 zijn de hoofdletters 1,5 cm. Zonder foto is er meer ruimte voor de vraag.
+const BB_POSTER_FULL = [184.0, 78.0, [38, 34, 30, 28, 26, 24, 22, 20, 18, 16]];
+const BB_POSTER_SPARING = [184.0, 112.0, [38, 34, 30, 28, 26, 24, 22, 20, 18]];
 
 // Breedte van de letters van Gabarito ExtraBold, in duizendsten van de lettergrootte.
 const BB_POSTER_LETTERS = [
@@ -153,7 +153,7 @@ function bb_delen_html(array $place): void
         <h2 id="poster">Op het raam of prikbord</h2>
         <p class="intro">Een poster met een QR-code. Er staan geen dagen op, dus hij kan maanden blijven hangen.</p>
         <a class="poster-frame poster-small" href="/<?= bb_h($place['path']) ?>/poster" data-cta="poster_open" tabindex="-1" aria-hidden="true">
-<?php bb_poster_html($place, 'a4', false, '-klein'); ?>
+<?php bb_poster_html($place, 'a4', false, true); ?>
         </a>
         <p class="get"><a class="bb-button" data-cta="poster_open" href="/<?= bb_h($place['path']) ?>/poster">Bekijk en print de poster</a></p>
         <p class="under bb-meta">Vraag altijd even of hij mag hangen. Op een lantaarnpaal, boom of stroomkast mag het bijna nergens.</p>
@@ -183,7 +183,7 @@ function bb_delen_html(array $place): void
     bb_close_html();
 }
 
-/** @param string $paper a4 of a5  @param bool $sparing zonder groot kleurvlak: dat scheelt inkt */
+/** @param string $paper a4 of a5  @param bool $sparing zonder foto: dat scheelt inkt */
 function bb_poster_page_html(array $place, string $paper, bool $sparing): void
 {
     bb_kit_head(
@@ -229,12 +229,12 @@ function bb_poster_page_html(array $place, string $paper, bool $sparing): void
 // ---------------------------------------------------------------- de poster zelf
 
 /**
- * Boven de vraag, zo groot dat je hem van een paar meter leest, en wat er te vinden is. Dan de straat, met de buren leunend
- * op het vlak dat zegt hoe je er komt. Alles blijft een centimeter van de rand, want daar print niet elke printer.
+ * Boven de vraag, zo groot dat je hem van een paar meter leest, met één zin eronder. Dan een foto van wat je ervoor
+ * terugkrijgt, met op een wit kaartje hoe je er komt. Alles blijft een centimeter van de rand, want daar print niet elke printer.
  *
- * @param string $picture '-klein' voor het voorbeeld op /delen: die print niemand
+ * @param bool $small voor het voorbeeld op /delen: die print niemand, dus daar volstaat een kleine foto
  */
-function bb_poster_html(array $place, string $paper, bool $sparing, string $picture = ''): void
+function bb_poster_html(array $place, string $paper, bool $sparing, bool $small = false): void
 {
     $question = bb_question($place);
     $short = bb_short_path($place);
@@ -244,21 +244,19 @@ function bb_poster_html(array $place, string $paper, bool $sparing, string $pict
     <div class="poster poster-<?= $paper ?><?= $sparing ? ' poster-sparing' : '' ?>">
       <p class="poster-brand" role="img" aria-label="BuurtBabbel"><?= bb_part('woordmerk') ?></p>
       <p class="poster-question poster-<?= bb_poster_size($question, $sparing) ?>"><?= bb_h($question) ?></p>
-      <ul class="poster-list">
-        <li><?= bb_icon('calendar-days') ?>Wat er te doen is, vandaag en dit weekend</li>
-        <li><?= bb_icon('newspaper') ?>Nieuws uit de buurt</li>
-        <li><?= bb_icon('landmark') ?>Wat de gemeente van plan is in je straat</li>
-      </ul>
+      <p class="poster-lead">Activiteiten, nieuws en plannen van de gemeente, bij jou om de hoek.</p>
+      <div class="poster-view">
 <?php if (!$sparing): ?>
-      <img class="poster-street" src="/assets/street/poster<?= $picture ?>.webp" alt="" width="2240" height="1240">
+        <img class="poster-photo" src="/assets/home/foto/tafel-<?= $small ? 'klein-760' : '2240' ?>.webp" alt="" width="2240" height="1493">
 <?php endif; ?>
-      <div class="poster-go">
-        <div class="poster-qr" data-qr="<?= bb_h($link) ?>" role="img" aria-label="QR-code naar buurtbabbel.app/<?= bb_h($short) ?>"></div>
-        <div>
-          <p class="poster-scan">Richt je camera hierop</p>
-          <p class="poster-or">of ga naar</p>
-          <p class="poster-address<?= max(array_map('strlen', explode('/', $short))) > 20 ? ' poster-address-long' : '' ?>">buurtbabbel.app/<br><?= str_replace('/', '/<wbr>', bb_h($short)) ?></p>
-          <p class="poster-free">Geen app nodig. Geen account.</p>
+        <div class="poster-go">
+          <div class="poster-qr" data-qr="<?= bb_h($link) ?>" role="img" aria-label="QR-code naar buurtbabbel.app/<?= bb_h($short) ?>"></div>
+          <div>
+            <p class="poster-scan">Richt je camera hierop</p>
+            <p class="poster-or">of ga naar</p>
+            <p class="poster-address<?= max(array_map('strlen', explode('/', $short))) > 20 ? ' poster-address-long' : '' ?>">buurtbabbel.app/<?= implode('/', array_map(static fn (string $part): string => '<wbr><span>' . bb_h($part) . '</span>', explode('/', $short))) ?></p>
+            <p class="poster-free">Geen app nodig. Geen account.</p>
+          </div>
         </div>
       </div>
       <p class="poster-tip">Staat jouw buurthuis, kerk of club er niet tussen? Geef een tip op de pagina.</p>
