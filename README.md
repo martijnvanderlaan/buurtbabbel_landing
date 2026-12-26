@@ -205,7 +205,7 @@ Je kiest per soort een dag en hoe vaak, en ziet het meteen in je maand. Er zit g
 ### Over
 
 - **De vier activiteiten bovenaan en de sites per plaats zijn echt.** `places/sites.php` haalt ze uit de bewaarde kopieën van de gemeenten die open zijn voor Google. Zijn die er niet, dan blijft dat deel weg.
-- **Wat er staat, moet waar blijven:** geen advertenties, geen account, 's nachts geen meldingen, en dat AI samenvat. Verandert een van die dingen, verander het dan ook hier, op `/bronnen` en op `/vragen`.
+- **Wat er staat, moet waar blijven:** geen advertenties, geen account, 's nachts geen meldingen, en dat AI een deel van de teksten samenvat (de rest is het begin van het bericht zelf). Verandert een van die dingen, verander het dan ook hier, op `/bronnen` en op `/vragen`. Wat we van een site overnemen staat ook op `/organisatoren` en `/crawler`.
 - **Tekst en beeld voor anderen** staan in `assets/over/pers/`: het logo (`tools/stijl/logo`), het app-icoon en drie schermen op ware grootte. Verandert de app van uiterlijk, vernieuw dan ook die drie.
 
 ### De schermen en de filmpjes
@@ -286,7 +286,7 @@ BB_API_BASE=http://127.0.0.1:8101 php -S 127.0.0.1:8123 -t . tools/site/router.p
 # open http://127.0.0.1:8123/, /schiedam of /e/<code>
 ```
 
-`BB_NOW="2027-03-05 17:30"` zet op die server de klok van de buurtpagina's, om te zien wat er op een ander moment staat. De controles:
+`BB_NOW="2027-03-05 17:30"` zet op die server de klok van de buurtpagina's, om te zien wat er op een ander moment staat. Zet er voor de controles `PHP_CLI_SERVER_WORKERS=4` voor: met één proces wacht elk bestand op de pagina die ervoor komt, en die kan de eerste keer tien seconden duren. De controles:
 
 | Wat | Hoe |
 |---|---|

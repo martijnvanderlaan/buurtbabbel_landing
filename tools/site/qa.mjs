@@ -84,6 +84,15 @@ async function audit(page, label, part = { exclude: [] }) {
   }
 }
 
+/** Links waar onze stijl niet bij komt, ook in een uitklapper die nog dicht is. Zo'n link heeft de kleur van de browser. */
+const unstyled = () => {
+  const gone = (node) => node instanceof Element && (getComputedStyle(node).display === "none" || gone(node.parentNode));
+  const own = (link) => [...link.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.data.trim());
+  return [...document.querySelectorAll("a[href]")]
+    .filter((link) => ["rgb(0, 0, 238)", "rgb(158, 158, 255)"].includes(getComputedStyle(link).color) && own(link) && !gone(link))
+    .map((link) => `${link.textContent.trim()} (${link.getAttribute("href")})`);
+};
+
 const closed = { "GET /email/signup": { open: false, reason: "off", nextMailOn: null } };
 const plain = pages.filter((path) => !["/weekoverzicht", "/in-de-buurt"].includes(path));
 for (const [name, options] of safari || plain.length === 0 ? [] : Object.entries(views)) {
@@ -119,6 +128,7 @@ for (const [name, options] of safari || plain.length === 0 ? [] : Object.entries
       const label = `${name}${reduced ? " (beweging uit)" : ""} ${path}`;
       if (page.url().startsWith(base)) {
         await audit(page, label);
+        for (const link of await page.evaluate(unstyled)) fail(`${label}: link in het blauw van de browser: ${link}`);
       }
       for (const error of errors) fail(`${label}: console: ${error}`);
       await page.close();

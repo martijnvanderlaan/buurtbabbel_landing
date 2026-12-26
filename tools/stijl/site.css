@@ -216,6 +216,8 @@ body { margin: 0; overflow-wrap: break-word; text-wrap: pretty; }
 .asks summary .bb-icon { width: 1.25rem; height: 1.25rem; color: var(--ink-meta); transition: transform .2s cubic-bezier(.3, 0, .1, 1); }
 .asks [open] summary .bb-icon { transform: rotate(180deg); }
 .asks details p { margin: -.25rem 0 0; padding: 0 1.25rem 1.25rem; }
+.asks details p a:not([class]) { color: var(--brand-deep); font-weight: 600; text-decoration: underline; text-decoration-thickness: .08em; text-underline-offset: .2em; }
+.asks details p a:not([class]):hover { text-decoration-thickness: .14em; }
 /* Het antwoord schuift open. Kan een browser dat niet, dan staat het er meteen. */
 @supports (interpolate-size: allow-keywords) {
   @media (prefers-reduced-motion: no-preference) {

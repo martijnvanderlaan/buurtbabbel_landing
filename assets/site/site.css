@@ -17,8 +17,9 @@
 }
 
 /* Een foto met een kaart erop die met zijn inhoud meegroeit: boven de kaart blijft altijd foto over. */
-.view-tall { min-height: 26rem; padding-top: 9rem; }
-@media (min-width: 60rem) { .view-tall { min-height: 38rem; } }
+/* Op een telefoon hangt de kaart van boven af: komt de rest ervan later binnen, dan blijft staan wat je al las. */
+.view-tall { align-items: start; min-height: 26rem; padding-top: 9rem; }
+@media (min-width: 60rem) { .view-tall { align-items: end; min-height: 38rem; } }
 
 /* Links een kop, rechts de woorden. */
 .split-in { align-items: start; }
