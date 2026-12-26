@@ -26,6 +26,8 @@ export const PAGES = {
     // De app om te proberen start echt. Escape sluit het venster: meteen, en ook als de app het toetsenbord al heeft.
     const box = page.locator("dialog.try[open]");
     for (const typing of [false, true]) {
+      // Zolang de telefoon nog teruggaat naar zijn plek, komt een tik niet aan.
+      await page.waitForFunction(() => !document.documentElement.classList.contains("is-gliding"));
       await page.locator("[data-proef]").first().click();
       await box.waitFor({ timeout: 3000 });
       if (typing) {
@@ -59,6 +61,10 @@ export const PAGES = {
     await page.locator("[data-kind-choice] button").nth(1).click();
     await page.locator('picture[data-kind="kinderen"]:visible').waitFor();
     await page.locator('picture[data-kind="muziek"]').waitFor({ state: "hidden" });
+    const free = page.waitForRequest((request) => request.url().includes("&soort=gratis"));
+    await page.locator("[data-kind-choice] button").last().click();
+    await free;
+    await page.locator('picture[data-kind="gratis"]:visible').waitFor();
     need(new URL(page.url()).pathname === "/activiteiten", "een plek kiezen brengt je weg van de pagina");
   },
   "/buurtnieuws": async (page, need) => {

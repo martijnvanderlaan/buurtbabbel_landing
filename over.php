@@ -23,7 +23,7 @@ $sites = bb_sites_per_town($towns);
 $four = bb_side_by_side($towns, $now);
 $away = $four === null ? 0 : bb_days_between($today, $four['day']);
 
-bb_places_headers(true, BB_PLACE_FRESH, false, bb_vast('begin'));
+bb_places_headers(true, BB_PLACE_FRESH);
 ?>
 <!doctype html>
 <html lang="nl">
@@ -66,6 +66,7 @@ bb_places_headers(true, BB_PLACE_FRESH, false, bb_vast('begin'));
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"BuurtBabbel","item":"https://buurtbabbel.app/"},{"@type":"ListItem","position":2,"name":"Over BuurtBabbel","item":"https://buurtbabbel.app/over"}]}</script>
 <script type="application/json" id="bb-data">{"page":"over","posthogKey":"phc_t4n24ihnpAisjjniwUQ6CgUPYaKo7XC8wq4tEny8yikF"}</script>
 <script>document.documentElement.dataset.os = /android/i.test(navigator.userAgent) ? "android" : /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) ? "ios" : "desktop";
+if (/^#[\w-]+$/.test(location.hash)) document.head.append(Object.assign(document.createElement("link"), { rel: "expect", href: location.hash, blocking: "render" }));
 (() => {
 let named, followed;
 const photoIn = (view) => view?.querySelector("picture:not([hidden]) img");

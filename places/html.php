@@ -47,14 +47,14 @@ function bb_vast(string $name): string
     return trim((string) file_get_contents(__DIR__ . "/vast/{$name}.html"));
 }
 
-/** Koppen die elke pagina van dit deel van de site stuurt. [$inline] is het enige script dat in de pagina zelf mag staan, met <script> eromheen. */
-function bb_places_headers(bool $index, int $seconds, bool $askLocation = false, string $inline = ''): void
+/** Koppen die elke pagina van dit deel van de site stuurt. In de pagina zelf mag maar één script staan: dat van begin.html. */
+function bb_places_headers(bool $index, int $seconds, bool $askLocation = false): void
 {
-    $own = $inline === '' ? '' : " 'sha256-" . base64_encode(hash('sha256', substr($inline, strlen('<script>'), -strlen('</script>')), true)) . "'";
+    $begin = base64_encode(hash('sha256', substr(bb_vast('begin'), strlen('<script>'), -strlen('</script>')), true));
     // Op een testserver praat het aanmeldblok van het weekoverzicht met de backend op deze computer.
     $api = BB_API . (PHP_SAPI === 'cli-server' ? ' http://127.0.0.1:5080' : '');
     header('Content-Type: text/html; charset=utf-8');
-    header("Content-Security-Policy: default-src 'none'; script-src 'self'{$own}; style-src 'self'; img-src 'self' data: " . BB_API . "; media-src 'self'; font-src 'self'; connect-src 'self' https://eu.i.posthog.com "
+    header("Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-{$begin}'; style-src 'self'; img-src 'self' data: " . BB_API . "; media-src 'self'; font-src 'self'; connect-src 'self' https://eu.i.posthog.com "
         . $api . "; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: strict-origin-when-cross-origin');
@@ -110,6 +110,8 @@ function bb_head(array $head): void
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/stijl/stijl.css?v=87400d0a00">
+<?= bb_vast('begin') ?>
+
 <link rel="stylesheet" href="/assets/places/places.css?v=8e409a3485">
 <?php if ($head['kit'] ?? false): ?>
 <link rel="stylesheet" href="/assets/places/kit.css?v=e16917bb10">
@@ -479,7 +481,7 @@ function bb_place_html(array $page): void
     if ($parent !== null) {
         $crumbs[] = ['name' => $parent['name'], 'path' => '/' . $parent['path']];
     }
-    $meta = bb_place_meta($place, $page['index']);
+    $meta = bb_place_meta($place, $page['index'], $page['feast'], $page['hasNews'], $page['hasPlans']);
     bb_head($meta + [
         // Een chat bewaart de titel bij de link voorgoed, dus die is altijd dezelfde vraag als op de kaart.
         'share' => bb_question($place), 'card' => $place,

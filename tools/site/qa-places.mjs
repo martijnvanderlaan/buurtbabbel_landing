@@ -72,7 +72,7 @@ export async function checkPlaces({ browser, views, openTab, audit, fail }) {
     }));
     await lookAt(afternoon, pages);
 
-    for (const part of [searching, nearby, withoutScript, inTheApp, sharing, poster, ourSites, measuring, mail]) {
+    for (const part of [searching, softly, nearby, withoutScript, inTheApp, sharing, poster, ourSites, measuring, mail]) {
       await part({ browser, base: afternoon, check }).catch((error) => fail(`buurtpagina's, ${part.name}: ${String(error).split("\n")[0]}`));
     }
 
@@ -255,6 +255,24 @@ async function searching({ browser, base, check }) {
     check("de homepage laat drie activiteiten zien", (await page.locator("[data-short] a.bb-item-title").count()) === 3);
     await page.locator("[data-short]").getByRole("link", { name: "Alles" }).click();
     await page.waitForURL("**/schiedam");
+  });
+}
+
+/** Kent Chrome de regel voor de overgang pas na <body>, dan lukt het de ene keer wel en de andere keer niet. Daarom vijf keer. */
+async function softly({ browser, base, check }) {
+  await visit(browser, {}, async (page) => {
+    await page.addInitScript(() => addEventListener("pagereveal", ({ viewTransition }) => { globalThis.soft = Boolean(viewTransition); }));
+    let soft = 0;
+    for (let i = 0; i < 5; i++) {
+      await page.goto(`${base}/in-de-buurt`);
+      await page.locator('main a[href="/schiedam"]').first().click();
+      await page.waitForURL("**/schiedam");
+      await page.waitForFunction(() => globalThis.soft !== undefined);
+      soft += await page.evaluate(() => globalThis.soft);
+    }
+    check(`naar een buurtpagina loopt de overgang ${soft} van de 5 keer`, soft === 5);
+    await page.goto(`${base}/rotterdam#nieuws`);
+    check("de browser wacht op het deel waar de link naar wijst", await page.locator('head link[rel="expect"][href="#nieuws"]').count() === 1);
   });
 }
 
