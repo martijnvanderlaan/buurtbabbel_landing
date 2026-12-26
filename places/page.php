@@ -222,9 +222,12 @@ function bb_activity_row(array $item, array $place, string $today, bool $withDay
     $last = $item['lastDay'] ?? null;
     $running = bb_is_running($item, $today);
 
-    $until = $last === null ? null : match (bb_days_between($today, $last)) {
-        0 => 'vandaag de laatste dag',
-        1 => 'tot en met morgen',
+    $until = match (true) {
+        $last === null => null,
+        $last === $today => 'vandaag de laatste dag',
+        // Onder "Morgen, zondag 27 december" is "tot en met morgen" dubbel.
+        $last === $day => 'laatste dag',
+        bb_days_between($today, $last) === 1 => 'tot en met morgen',
         default => 'tot en met ' . bb_day_name($last, $today),
     };
     $when = match (true) {
