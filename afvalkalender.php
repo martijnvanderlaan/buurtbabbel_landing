@@ -356,6 +356,7 @@ for ($each = $month; $each <= substr($until, 0, 7); $each = substr(bb_add_days("
           <li><a href="/buurtnieuws">Buurtnieuws</a></li>
           <li><a href="/bekendmakingen">Bekendmakingen</a></li>
           <li><a href="/afvalkalender">Afvalkalender</a></li>
+          <li><a href="/weekoverzicht">Overzicht per mail</a></li>
         </ul>
       </div>
       <div>

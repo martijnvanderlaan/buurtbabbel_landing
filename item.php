@@ -222,6 +222,9 @@ if ($isOpenHost): ?>
     </div>
 <?php $stores(); ?>
     <p class="bb-meta">BuurtBabbel is een gratis app met activiteiten, nieuws en plannen van de gemeente uit jouw buurt. Zonder account. <span id="bb-hint">Heb je de app al, dan opent hij meteen.</span></p>
+<?php if (!$fromMail): ?>
+    <p><a class="bb-more" data-cta="weekoverzicht" href="/weekoverzicht">Liever één mail per week? Meld je aan voor het weekoverzicht<?= bb_icon('chevron-right') ?></a></p>
+<?php endif; ?>
   </section>
 
 <?php if ($upcoming !== []): ?>

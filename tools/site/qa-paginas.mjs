@@ -3,6 +3,11 @@
 //
 // Een nieuwe pagina: zet haar in PAGES, en als er iets te tikken valt met een functie die dat naloopt.
 
+import { pretend } from "./qa-weekoverzicht.mjs";
+
+/** Aanmelden voor het weekoverzicht is open: dan staat dat blok er ook. */
+export const MAIL_OPEN = { "GET /email/signup": { open: true, reason: null, nextMailOn: "2030-01-04", atOnce: false } };
+
 const SCREENS = [
   { width: 320, height: 640, colorScheme: "dark" },
   { width: 390, height: 844, colorScheme: "light" },
@@ -63,6 +68,7 @@ export const PAGES = {
     await free;
     await page.locator('picture[data-kind="gratis"]:visible').waitFor();
     need(new URL(page.url()).pathname === "/activiteiten", "een plek kiezen brengt je weg van de pagina");
+    need(await page.locator("#weekoverzicht input").first().isVisible(), "het blok van het weekoverzicht staat er niet");
   },
   "/buurtnieuws": async (page, need) => {
     const long = page.locator(".turn-from"), short = page.locator(".turn-to");
@@ -249,6 +255,7 @@ export async function checkPages({ browser, base, openTab, wants, fail, safari =
     const context = await browser.newContext({ viewport: { width, height }, colorScheme, isMobile: touch, hasTouch: touch, javaScriptEnabled: screen !== "zonder JavaScript", reducedMotion: screen === "zonder beweging" ? "reduce" : "no-preference" });
     const { page, errors } = await openTab(context), said = [];
     page.setDefaultTimeout(6000);
+    await pretend(page, MAIL_OPEN);
     const need = (ok, text) => { if (!ok) said.push(text); };
     try {
       await page.goto(base + path, { waitUntil: "load", timeout: 30000 }); // de eerste keer vraagt PHP alles nog op bij de backend

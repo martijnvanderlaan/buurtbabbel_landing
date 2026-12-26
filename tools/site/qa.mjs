@@ -11,7 +11,8 @@
 // groeit de foto mee. Gebruikt de Chrome die al op de machine staat
 // (CHROME_PATH, anders het Chrome-kanaal van Playwright).
 //
-// ENGINE=webkit loopt de homepage en de grote pagina's na in de motor van Safari: een iPhone rekent en tekent soms anders.
+// ENGINE=webkit loopt de homepage, de grote pagina's en het weekoverzicht na in de motor van Safari: een iPhone rekent en
+// tekent soms anders.
 // Eerst één keer: npx playwright-core install --with-deps webkit
 //
 // Eén onderdeel: PAGES=/privacy,/bronnen, PAGES=/weekoverzicht of PAGES=/in-de-buurt.
@@ -19,7 +20,7 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { chromium, webkit } from "playwright-core";
-import { checkPages } from "./qa-paginas.mjs";
+import { checkPages, MAIL_OPEN } from "./qa-paginas.mjs";
 import { checkPlaces } from "./qa-places.mjs";
 import { pretend, scenes as weekoverzicht } from "./qa-weekoverzicht.mjs";
 
@@ -141,7 +142,7 @@ for (const [name, options] of safari || plain.length === 0 ? [] : Object.entries
 // staan waar het stond, ook terwijl je naar beneden veegt.
 async function still(path) {
   const context = await browser.newContext(views.telefoon), { page } = await openTab(context);
-  await pretend(page, closed);
+  await pretend(page, MAIL_OPEN); // het blok over de mail komt er pas bij als het antwoord er is, en duwt dan niets weg
   await page.route(/\/kort\.php/, async (route) => {
     await new Promise((later) => setTimeout(later, 300));
     await route.fulfill({ contentType: "text/html; charset=utf-8", body: short });
@@ -329,8 +330,9 @@ async function visit(context, name, { path, answers, only, steps }) {
   await page.close();
 }
 
-if (wants("/weekoverzicht") && !safari) {
-  const combinations = Object.entries(views).flatMap(([name, options]) => ["light", "dark"].map((scheme) => [name, options, scheme]));
+if (wants("/weekoverzicht")) {
+  const schemes = safari ? ["light"] : ["light", "dark"]; // de kleuren zijn in elke motor dezelfde
+  const combinations = Object.entries(views).flatMap(([name, options]) => schemes.map((scheme) => [name, options, scheme]));
   await Promise.all(combinations.map(async ([name, options, colorScheme]) => {
     const context = await browser.newContext({ ...options, colorScheme, reducedMotion: "reduce" });
     for (const scene of weekoverzicht) await visit(context, `${name} ${colorScheme === "dark" ? "donker" : "licht"}`, scene);

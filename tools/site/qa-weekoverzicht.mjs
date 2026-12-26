@@ -62,7 +62,9 @@ const inSight = async (page) => {
   await page.evaluate(() => { scrollTo(0, 0); document.activeElement.blur(); });
   for (let i = 0; i < 40; i++) {
     await page.keyboard.press("Tab");
-    const under = await page.evaluate(() => {
+    const under = await page.evaluate(async () => {
+      // Safari schuift de pagina pas bij het volgende beeld mee met de keuze.
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
       const at = document.activeElement;
       if (at === document.body || at.closest(".save")) return null;
       const [place, bar] = [at.getBoundingClientRect(), document.querySelector(".save").getBoundingClientRect()];

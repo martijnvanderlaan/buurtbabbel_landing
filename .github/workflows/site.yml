@@ -64,7 +64,7 @@ jobs:
       - name: Afhankelijkheden
         working-directory: tools/site
         run: npm ci && npx playwright-core install --with-deps webkit
-      - name: De homepage en de grote pagina's
+      - name: De homepage, de grote pagina's en het weekoverzicht
         run: |
           # Met één proces wacht een los bestand op de pagina die ervoor komt, en die vraagt de eerste keer alles op bij de backend.
           PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8123 -t . tools/site/router.php > /tmp/php.log 2>&1 &

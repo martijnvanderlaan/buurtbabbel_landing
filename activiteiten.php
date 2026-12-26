@@ -103,9 +103,11 @@ Promise.race([photo.decode(), new Promise((done) => setTimeout(done, 1200))]).ca
 })();</script>
 <!-- /vast:hoofd -->
 <link rel="stylesheet" href="/assets/site/site.css?v=6206e9aa50">
+<link rel="stylesheet" href="/assets/weekoverzicht/form.css?v=29910efbc2">
 <link rel="stylesheet" href="/assets/activiteiten/activiteiten.css?v=e72a9462cf">
 <script type="module" src="/assets/activiteiten/activiteiten.js?v=331c1bcdea"></script>
 <script src="/assets/places/places.js?v=e50588192d" defer></script>
+<script type="module" src="/assets/weekoverzicht/signup.js?v=550ef3d4bd"></script>
 </head>
 <body class="bb">
 <!-- vast:iconen search map-pin chevron-right chevron-down music baby shopping-bag utensils palette trophy trees calendar-days sun circle-check gift -->
@@ -269,6 +271,18 @@ Promise.race([photo.decode(), new Promise((done) => setTimeout(done, 1200))]).ca
   </div>
 </section>
 
+<!-- Per mail. Blijft weg zolang aanmelden uit staat (assets/weekoverzicht/signup.js) -->
+<section class="part" id="weekoverzicht" aria-labelledby="mail-titel" data-scene="weekoverzicht" data-bb-weekoverzicht-around hidden>
+  <div class="wrap duo split-in">
+    <div class="part-head">
+      <h2 class="bb-section" id="mail-titel">Elke week in je mail</h2>
+      <p class="bb-lead">Op vrijdagochtend krijg je de activiteiten voor het weekend bij jou in de buurt, met vergunningen om de hoek en soms nieuws uit je gemeente. Is er te weinig te melden, dan slaan we een week over.</p>
+      <p><a class="bb-link" href="/weekoverzicht" data-cta="weekoverzicht">Zo ziet de mail eruit</a></p>
+    </div>
+    <div data-bb-weekoverzicht data-bb-bare data-bb-from="activiteiten"></div>
+  </div>
+</section>
+
 <section class="part" id="weten" aria-labelledby="weten-titel" data-scene="weten">
   <div class="wrap duo split-in">
     <h2 class="bb-section" id="weten-titel">Goed om te weten</h2>
@@ -319,6 +333,7 @@ Promise.race([photo.decode(), new Promise((done) => setTimeout(done, 1200))]).ca
           <li><a href="/buurtnieuws">Buurtnieuws</a></li>
           <li><a href="/bekendmakingen">Bekendmakingen</a></li>
           <li><a href="/afvalkalender">Afvalkalender</a></li>
+          <li><a href="/weekoverzicht">Overzicht per mail</a></li>
         </ul>
       </div>
       <div>

@@ -1,4 +1,4 @@
-// Het aanmeldblok van het weekoverzicht: op /weekoverzicht, op de homepage en op de buurtpagina's.
+// Het aanmeldblok van het weekoverzicht: op /weekoverzicht, op de homepage, op /activiteiten en op de buurtpagina's.
 //
 // Zet een leeg element neer en laad form.css en dit script:
 //

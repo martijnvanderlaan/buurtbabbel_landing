@@ -119,7 +119,7 @@ Promise.race([photo.decode(), new Promise((done) => setTimeout(done, 1200))]).ca
       <ul class="shots topics" data-topics>
           <li><a class="bb-line" href="#beginnen"><svg class="bb-icon" aria-hidden="true"><use href="#i-smartphone"/></svg><span class="bb-line-label">Beginnen</span></a></li>
           <li><a class="bb-line" href="#wat-je-ziet"><svg class="bb-icon" aria-hidden="true"><use href="#i-newspaper"/></svg><span class="bb-line-label">Wat je ziet</span></a></li>
-          <li><a class="bb-line" href="#meldingen"><svg class="bb-icon" aria-hidden="true"><use href="#i-bell"/></svg><span class="bb-line-label">Meldingen</span></a></li>
+          <li><a class="bb-line" href="#meldingen"><svg class="bb-icon" aria-hidden="true"><use href="#i-bell"/></svg><span class="bb-line-label">Meldingen en mail</span></a></li>
           <li><a class="bb-line" href="#afval-en-agenda"><svg class="bb-icon" aria-hidden="true"><use href="#i-calendar-days"/></svg><span class="bb-line-label">Afval en agenda</span></a></li>
           <li><a class="bb-line" href="#privacy"><svg class="bb-icon" aria-hidden="true"><use href="#i-shield"/></svg><span class="bb-line-label">Privacy en account</span></a></li>
           <li><a class="bb-line" href="#klopt-niet"><svg class="bb-icon" aria-hidden="true"><use href="#i-info"/></svg><span class="bb-line-label">Als er iets niet klopt</span></a></li>
@@ -158,7 +158,7 @@ Promise.race([photo.decode(), new Promise((done) => setTimeout(done, 1200))]).ca
           </details>
           <details id="computer" data-woorden="website browser laptop pc windows mac">
             <summary>Kan het ook op een computer?<svg class="bb-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
-            <p>De app is er voor telefoon en tablet. Op deze site zie je wel per <a href="/in-de-buurt">stad, dorp en wijk</a> wat er te doen is.</p>
+            <p>De app is er voor telefoon en tablet. Op deze site zie je wel per <a href="/in-de-buurt">stad, dorp en wijk</a> wat er te doen is. Of krijg elke week een <a href="/weekoverzicht">overzicht per mail</a>.</p>
           </details>
           <details id="leeftijd" data-woorden="leeftijd kinderen jaar minderjarig">
             <summary>Voor wie is de app?<svg class="bb-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
@@ -212,7 +212,7 @@ Promise.race([photo.decode(), new Promise((done) => setTimeout(done, 1200))]).ca
       </section>
 
       <section id="meldingen" aria-labelledby="meldingen-titel" data-group>
-        <h2 class="bb-heading" id="meldingen-titel">Meldingen</h2>
+        <h2 class="bb-heading" id="meldingen-titel">Meldingen en mail</h2>
         <div class="asks">
           <details id="welke-meldingen" data-woorden="push notificatie bericht seintje">
             <summary>Welke meldingen krijg ik?<svg class="bb-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
@@ -229,6 +229,14 @@ Promise.race([photo.decode(), new Promise((done) => setTimeout(done, 1200))]).ca
           <details id="geen-meldingen" data-woorden="werkt niet komt niets aan">
             <summary>Ik krijg geen meldingen. Wat kan ik doen?<svg class="bb-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
             <p>Kijk eerst in de instellingen van je telefoon of meldingen voor BuurtBabbel aanstaan. Kijk daarna in de app, bij Jij onder Meldingen, of je er een soort hebt aangezet.</p>
+          </details>
+          <details id="per-mail" data-woorden="email e-mail nieuwsbrief weekoverzicht overzicht wekelijks aanmelden zonder app">
+            <summary>Kan ik het ook per mail krijgen?<svg class="bb-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+            <p>Ja. Met het weekoverzicht krijg je op vrijdagochtend één mail: activiteiten voor het weekend, vergunningen dicht bij huis en soms nieuws uit je gemeente. Je <a href="/weekoverzicht">meldt je aan</a> met je e&#8209;mailadres en je postcode. Je hebt er geen app voor nodig.</p>
+          </details>
+          <details id="mail-stoppen" data-woorden="email e-mail nieuwsbrief weekoverzicht afmelden uitschrijven opzeggen pauze wijzigen aanpassen">
+            <summary>Hoe verander of stop ik het weekoverzicht per mail?<svg class="bb-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+            <p>Met de links onder elke mail. Bij Aanpassen kies je een andere postcode, hoe ver we kijken en wat je wilt lezen. Bij Afmelden stop je, of kies je een pauze van vier weken of één mail in de twee weken. Heb je geen mail meer? <a href="mailto:contact@buurtbabbel.app">Mail ons</a> dan vanaf het adres waarop je hem kreeg.</p>
           </details>
         </div>
       </section>
@@ -261,7 +269,7 @@ Promise.race([photo.decode(), new Promise((done) => setTimeout(done, 1200))]).ca
         <div class="asks">
           <details id="wat-bewaren" data-woorden="gegevens data avg verkopen reclame">
             <summary>Wat bewaren jullie over mij?<svg class="bb-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
-            <p>Wat je zelf kiest en instelt: je buurten, je plannen, je meldingen en je afvalkalender. Zonder naam of e&#8209;mailadres. We verkopen niets door. Alles staat in het <a href="/privacy">privacybeleid</a>.</p>
+            <p>Wat je zelf kiest en instelt: je buurten, je plannen, je meldingen en je afvalkalender. Zonder naam of e&#8209;mailadres. Krijg je het weekoverzicht per mail, dan bewaren we daarvoor je e&#8209;mailadres en je postcode, los van de app en tot je je afmeldt. We verkopen niets door. Alles staat in het <a href="/privacy">privacybeleid</a>.</p>
           </details>
           <details id="locatie" data-woorden="gps locatie volgen tracking plek">
             <summary>Volgen jullie waar ik ben?<svg class="bb-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
@@ -361,6 +369,7 @@ Promise.race([photo.decode(), new Promise((done) => setTimeout(done, 1200))]).ca
           <li><a href="/buurtnieuws">Buurtnieuws</a></li>
           <li><a href="/bekendmakingen">Bekendmakingen</a></li>
           <li><a href="/afvalkalender">Afvalkalender</a></li>
+          <li><a href="/weekoverzicht">Overzicht per mail</a></li>
         </ul>
       </div>
       <div>

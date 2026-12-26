@@ -46,7 +46,7 @@ Een gedeeld item is `https://buurtbabbel.app/e/<code>` (event) of `/n/<code>` (n
 - Alle deelpagina's hebben `noindex`.
 - `item.php` leest soort en code uit het pad van de aanvraag, niet uit de querystring: een eigen `?c=` of `?k=` achter de link verandert dus niets.
 
-- **Uit het weekoverzicht** (`/e/<code>?via=mail`) staat de site van de organisator voorop, dan "Zet in je agenda" (het agendabestand van de backend, `.../event.ics`) en de app pas daarna: wie de mail leest, heeft de app vaak niet.
+- **Uit het weekoverzicht** (`/e/<code>?via=mail`) staat de site van de organisator voorop, dan "Zet in je agenda" (het agendabestand van de backend, `.../event.ics`) en de app pas daarna: wie de mail leest, heeft de app vaak niet. Andere bezoekers zien onder de knoppen een link naar het weekoverzicht.
 
 ## Buurtpagina's
 
@@ -101,7 +101,7 @@ Eén keer per week een mail met wat er speelt in je buurt. Wat erin komt, hoe hi
   <div data-bb-weekoverzicht data-bb-from="buurtpagina" data-bb-place="<22 tekens>" data-bb-name="Middelland"></div>
   ```
 
-  Met `data-bb-place` vraagt het geen postcode meer. Met `data-bb-bare` laat het zijn eigen kop en inleiding weg. Zet je het in een element met `data-bb-weekoverzicht-around` en `hidden`, dan verschijnt dat tegelijk (zo doet de homepage het). Heeft de pagina een Content-Security-Policy, geef dan `connect-src https://api.buurtbabbel.app` mee.
+  Met `data-bb-place` vraagt het geen postcode meer. Met `data-bb-bare` laat het zijn eigen kop en inleiding weg. Zet je het in een element met `data-bb-weekoverzicht-around` en `hidden`, dan verschijnt dat tegelijk (zo doen de homepage en `/activiteiten` het). Heeft de pagina een Content-Security-Policy, geef dan `connect-src https://api.buurtbabbel.app` mee.
 - **Uit de app** komt iemand binnen op `/weekoverzicht#van=app&buurt=<22 tekens>` (de buurt die hij daar volgt, als code zoals in een deellink): het formulier vraagt dan geen postcode en telt de aanmelding bij `app`. Het staat achter het `#` omdat een browser dat nergens heen stuurt, en de pagina haalt het meteen uit de adresbalk. Er gaat niets mee over het account in de app. Tikt iemand later nog eens op die regel, dan hergebruikt Safari het tabblad en verandert alleen het deel achter het `#`; de pagina laadt dan opnieuw, anders bleef de vorige buurt staan.
 - **De sleutel in een link** staat achter het `#` en gaat alleen naar de backend: nooit in een adres, een meting of een log. `links.js` haalt hem meteen uit de adresbalk. Laad op deze pagina's daarom geen andere scripts dan die van het weekoverzicht, dus ook niet `home.js` of `share.js`, en niets van een ander domein (de Content-Security-Policy in `.htaccess` houdt dat ook tegen).
 - **Openen verandert niets.** Virusscanners openen elke link in een mail. Bevestigen, afmelden en pauzeren gebeuren pas na een klik op een knop op de pagina.
@@ -110,7 +110,7 @@ Eén keer per week een mail met wat er speelt in je buurt. Wat erin komt, hoe hi
 - **Voor wie de pagina hoort in plaats van ziet:** na een klik komt er een ander deel in beeld en gaat de aandacht daarheen. Doe dat altijd met `turnTo` in `api.js`, nooit met een losse `hidden` en `focus()`: dan blijft een schermlezer stil. Nagelopen op 23 december 2026 met Orca (Firefox en Chrome) en VoiceOver (Safari). `qa.mjs` hoort dit niet, dus luister na een grote wijziging opnieuw.
 - **Eerlijk vooraf**: na de postcode zegt het blok wat er deze week is, hoeveel daarvan in de eigen plaats (`eventsInTown`), en of dat genoeg is voor een mail. In vier van de tien plaatsen weten we zelf niets te doen; dan staat dat er.
 - **Het voorbeeld** op `/weekoverzicht` is een echte mail, iets ingekort. Ververs het vlak voor de opening en daarna een paar keer per jaar, met de voorvertoning uit `docs/weekoverzicht-beheer.md`. Neem geen krantenkoppen over.
-- `/weekoverzicht` heeft `noindex` tot de mail voor iedereen opengaat.
+- `/weekoverzicht` staat in de sitemap sinds de mail voor iedereen openging (januari 2027). De drie pagina's achter de links in de mail houden `noindex`.
 
 ## Homepage
 
@@ -232,7 +232,7 @@ Een tik duurt 120 ms, iets kleins 200, een deel van het scherm 300, een pagina 3
 
 `assets/share/share.js` stuurt `$pageview` en `web_cta_clicked` (welke knop) naar PostHog (EU, project 213008), met `share_id`, `item_kind`, `platform` en `page` (`share_item`, `open_fallback`, `download`, `plaats`, `plaats_storing`, `delen`, `poster`, `in_de_buurt`, `niet_gevonden`). Zonder cookies en zonder local storage: elke paginaweergave krijgt een eigen willekeurig id en er ontstaat geen persoonsprofiel. Van het adres gaat alleen het pad mee en van de vorige site alleen de naam; dat belooft privacybeleid 2.7. De sleutel in de pagina is de publieke projectsleutel, dezelfde als in de app.
 
-Een link met `?via=<kanaal>` erachter telt mee als `via`: `deel` (de knop op de pagina), `buurtapp`, `facebook`, `mail`, `site`, `poster` en `flyer` (zie [Delen](#delen)). De buurtpagina's geven ook `place` (het pad) en `place_kind` (`gemeente`, `plaats`, `wijk`) mee, en `place_row_opened` als iemand een regel opent, met `block` (in welk blok) en `target_host` (naar welke site), dus niet wélke activiteit. Hun knoppen (`cta`): `open_app_top`, `follow_place`, `app_store`, `play_store`, `share_page`, `near_me`, `tip`, `correction`; op `/delen` en `/poster` `share_whatsapp`, `share_mail`, `copy_buurtapp`, `copy_facebook`, `copy_site`, `poster_open` en `poster_print`; op de deelpagina `place_page` en `place_search`.
+Een link met `?via=<kanaal>` erachter telt mee als `via`: `deel` (de knop op de pagina), `buurtapp`, `facebook`, `mail`, `site`, `poster` en `flyer` (zie [Delen](#delen)). De buurtpagina's geven ook `place` (het pad) en `place_kind` (`gemeente`, `plaats`, `wijk`) mee, en `place_row_opened` als iemand een regel opent, met `block` (in welk blok) en `target_host` (naar welke site), dus niet wélke activiteit. Hun knoppen (`cta`): `open_app_top`, `follow_place`, `app_store`, `play_store`, `share_page`, `near_me`, `tip`, `correction`; op `/delen` en `/poster` `share_whatsapp`, `share_mail`, `copy_buurtapp`, `copy_facebook`, `copy_site`, `poster_open` en `poster_print`; op de deelpagina `place_page`, `place_search` en `weekoverzicht`.
 
 De homepage (`assets/home/home.js`) meet op dezelfde manier, met `page: home`: `$pageview`, `web_cta_clicked` (`cta`: `bar`, `nav_buurt`, `hero`, `finale`, `finale_qr`, `buurt_alles`, `agenda_help`, `weekoverzicht`; `store`), `scene_viewed` (`hero`, `jouw_buurt`, `app_agenda` (waar heb je zin in), `app_weekend`, `app_om_de_hoek`, `app_nieuws`, `app_afval`, `beginnen`, `reviews`, `weekoverzicht`, `vragen`, `download`), `place_row_opened` bij een activiteit uit de lijst (`block: home`) en `web_demo_tapped` (`demo`: `ik_ga` en `plus` met `on`, `zin` met `mood`, `plek` met `place`, het pad van de gekozen plek). Er wordt alleen gemeten op buurtbabbel.app zelf, dus niet op een preview of lokaal. De storeknoppen hebben eigen campagnes (`ct=home-hero`, `home-bar`, `home-finale` en `utm_campaign` voor Play), en de QR-code op de computer gaat naar `/download?utm_source=website&utm_medium=qr&utm_campaign=home-qr`.
 
@@ -299,7 +299,7 @@ BB_API_BASE=http://127.0.0.1:8101 php -S 127.0.0.1:8123 -t . tools/site/router.p
 | Elk soort adres op een echte Apache: omleidingen, dichte mappen, headers, `www.` en `open.` | `tools/site/apache.sh 8124` en `BASE_URL=http://127.0.0.1:8124 node tools/site/qa-routes.mjs` |
 | Hetzelfde op de site zelf, na het live zetten | `BASE_URL=https://buurtbabbel.app node tools/site/qa-routes.mjs` |
 | Toegankelijkheid (axe, WCAG 2.2 AA) en fouten in de console, op elke pagina | `cd tools/site && CHROME_PATH=/usr/bin/google-chrome node qa.mjs`, met daarnaast de server hierboven |
-| De homepage en de grote pagina's in de motor van Safari | `cd tools/site && npx playwright-core install --with-deps webkit`, en dan `ENGINE=webkit node qa.mjs` |
+| De homepage, de grote pagina's en het weekoverzicht in de motor van Safari | `cd tools/site && npx playwright-core install --with-deps webkit`, en dan `ENGINE=webkit node qa.mjs` |
 
 `qa-paginas.mjs` hoort bij `qa.mjs` en loopt de grote pagina's na van 320 pixels tot een computer: past alles, ook met letters op 200%, is elke knop groot genoeg, doet elk onderdeel het, staat alles er zonder JavaScript, en is het stil als iemand geen beweging wil.
 

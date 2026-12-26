@@ -237,7 +237,7 @@ Promise.race([photo.decode(), new Promise((done) => setTimeout(done, 1200))]).ca
       <h2 class="bb-section" id="beloofd-titel">Dit mag je van ons verwachten</h2>
       <ul class="facts">
         <li><svg class="bb-icon" aria-hidden="true"><use href="#i-external-link"/></svg>Bij elk bericht staat van welke site het komt, met de link.</li>
-        <li><svg class="bb-icon" aria-hidden="true"><use href="#i-user"/></svg>We vragen je naam en e-mailadres niet. Je hoeft geen account te maken.</li>
+        <li><svg class="bb-icon" aria-hidden="true"><use href="#i-user"/></svg>In de app vragen we je naam en e-mailadres niet. Je hoeft geen account te maken.</li>
         <li><svg class="bb-icon" aria-hidden="true"><use href="#i-megaphone-off"/></svg>Er staan geen advertenties in, en niemand kan betalen om bovenaan te komen.</li>
         <li><svg class="bb-icon" aria-hidden="true"><use href="#i-bell"/></svg>Je kiest zelf welke meldingen je krijgt. ’s&nbsp;Nachts sturen we niets.</li>
         <li><svg class="bb-icon" aria-hidden="true"><use href="#i-trash-2"/></svg><p>Gaat een bericht over jou of je huis? <a class="bb-link" href="/vragen#over-mij">Mail ons</a>, dan halen we het binnen twee werkdagen weg.</p></li>
@@ -344,6 +344,7 @@ Promise.race([photo.decode(), new Promise((done) => setTimeout(done, 1200))]).ca
           <li><a href="/buurtnieuws">Buurtnieuws</a></li>
           <li><a href="/bekendmakingen">Bekendmakingen</a></li>
           <li><a href="/afvalkalender">Afvalkalender</a></li>
+          <li><a href="/weekoverzicht">Overzicht per mail</a></li>
         </ul>
       </div>
       <div>
