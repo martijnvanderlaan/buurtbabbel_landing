@@ -227,9 +227,11 @@ async function searching({ browser, base, check }) {
     check("een postcode geeft de wijk en de stad", (await hits.allTextContents()).join("|") === "Middelland Rotterdam|Rotterdam Zuid-Holland");
     await field.fill("3000");
     await page.getByText("Die postcode kennen we niet").waitFor();
-    await field.fill("leidsche rijn");
-    await page.getByRole("link", { name: "Leidsche Rijn wijk in Utrecht" }).click();
-    await page.waitForURL("**/utrecht");
+    await field.fill("kattenbroek");
+    await page.getByRole("link", { name: "Kattenbroek wijk in Amersfoort" }).waitFor();
+    await field.fill("oude pijp");
+    await page.getByRole("link", { name: "Oude Pijp buurt in De Pijp, Amsterdam" }).click();
+    await page.waitForURL("**/amsterdam/de-pijp");
   });
   await visit(browser, {}, async (page) => {
     await page.goto(`${base}/`);

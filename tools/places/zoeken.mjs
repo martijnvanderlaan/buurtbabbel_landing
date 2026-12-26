@@ -7,7 +7,7 @@
 //
 // Schrijft:
 //   assets/places/postcodes.json   vier cijfers met de plekken waar die adressen liggen, de meeste eerst
-//   assets/places/wijken.json      wijken zonder eigen pagina, met de pagina van hun plaats of gemeente
+//   assets/places/wijken.json      wijken zonder eigen pagina, met de pagina van hun wijk, plaats of gemeente
 //
 // Bron: CBS, CC BY 4.0. Elk jaar in september is er een nieuw bestand: pas dan ADRESSEN, JAAR en GRENZEN aan.
 
@@ -214,7 +214,9 @@ const districts = [...named.values()]
   .filter((towns) => towns.size <= MAX_TOWNS_WITH_NAME)
   .flatMap((towns) => [...towns.values()])
   .sort((a, b) => b.size - a.size || (a.name < b.name ? -1 : 1))
-  .map(({ name, code }) => [placeOfDistrict(code).path, name]);
+  // "Gerard Doubuurt" hoort bij De Pijp, en is dus geen wijk maar een buurt daarin.
+  .map(({ name, code }) => [placeOfDistrict(code), name])
+  .map(([place, name]) => [place.path, name, ...(place.kind === "wijk" ? ["buurt"] : [])]);
 writeFileSync(join(root, "assets/places/wijken.json"), `[\n${districts.map((row) => JSON.stringify(row)).join(",\n")}\n]\n`);
 
 console.log(`${postcodes.length} postcodes, ${districts.length} wijken zonder eigen pagina`);

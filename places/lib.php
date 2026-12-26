@@ -159,7 +159,7 @@ function bb_postcode(string $query): ?string
 /**
  * Plekken bij een zoekwoord: eerst wie precies zo heet, dan wie zo begint, dan waar het woord in zit.
  * Een dorp zonder eigen pagina wijst naar zijn gemeente. Bij een postcode de plekken waar die adressen
- * liggen, en bij de naam van een andere wijk ("De Pijp") de plaats of gemeente.
+ * liggen, en bij de naam van een andere wijk ("Kattenbroek") de plaats of gemeente.
  *
  * @return list<array{path: string, name: string, where: string, exact: bool}>
  */
@@ -200,10 +200,12 @@ function bb_search(string $query, int $max = 12): array
         [, $gemeente, , $province] = bb_catalogue()[$path];
         $add($path, $name, 'gemeente ' . $gemeente . ($twice[$gemeente] > 1 ? ', ' . $province : ''), 2);
     }
-    // Pas als geen enkele plek zo heet of zo begint: "De Pijp", "Leidsche Rijn". Zo'n wijk heeft geen eigen pagina.
+    // Pas als geen enkele plek zo heet of zo begint: "Kattenbroek", "Gerard Doubuurt". Die hebben geen eigen pagina.
     $districts = strlen($wanted) >= 4 && array_filter($hits, static fn (array $hit): bool => $hit[0] < 2) === [] ? bb_search_list('wijken') : [];
     foreach ($districts as $order => [$path, $name]) {
-        $add($path, $name, 'wijk in ' . bb_catalogue()[$path][1], 3 + $order);
+        $page = bb_place($path);
+        $where = $page['kind'] === 'wijk' ? 'buurt in ' . $page['name'] . ', ' . bb_parent($page)['name'] : 'wijk in ' . $page['name'];
+        $add($path, $name, $where, 3 + $order);
     }
     usort($hits, static fn (array $a, array $b): int => [$a[0], $a[1], $a[2]] <=> [$b[0], $b[1], $b[2]]);
     $found = [];

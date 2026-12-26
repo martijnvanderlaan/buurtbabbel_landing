@@ -108,11 +108,11 @@
         .then(shape)
         .catch(() => (list = null)));
   }
-  const load = once("/assets/places/plekken.json?v=c8f26aba8f", (rows) =>
+  const load = once("/assets/places/plekken.json?v=2f1c574e22", (rows) =>
     rows.map(([path, name, where, latitude, longitude]) => ({ path, name, where, latitude, longitude, key: searchKey(name) })),
   );
-  const loadPostcodes = once("/assets/places/postcodes.json?v=c68bb58d83", (table) => table);
-  const loadDistricts = once("/assets/places/wijken.json?v=6a09817300", (rows) => rows.map(([path, name]) => ({ path, name, key: searchKey(name) })));
+  const loadPostcodes = once("/assets/places/postcodes.json?v=53ffd10f44", (table) => table);
+  const loadDistricts = once("/assets/places/wijken.json?v=3bbe26b273", (rows) => rows.map(([path, name, kind = "wijk"]) => ({ path, name, kind, key: searchKey(name) })));
   /** De plek met een eigen pagina. In de lijst staan de plekken vóór de dorpen die naar hun gemeente wijzen. */
   const pageOf = (all, path) => all.find((place) => place.path === path);
 
@@ -153,6 +153,9 @@
     status.textContent = message;
   }
 
+  /** "wijk in Amersfoort", en van een buurt ook in welke stad die wijk ligt: "buurt in De Pijp, Amsterdam". */
+  const whereIs = (kind, page) => `${kind} in ${page?.name}${kind === "buurt" ? `, ${page?.where}` : ""}`;
+
   const ranked = (list, wanted) =>
     list
       .map((place, order) => ({ place, order, rank: rank(place.key, wanted) }))
@@ -168,7 +171,7 @@
     const all = await load();
     if (mine !== turn || !all) return;
     let hits = ranked(all, wanted);
-    // "De Pijp" en "Leidsche Rijn" hebben geen eigen pagina. Pas als niets zo heet of zo begint, komt die lijst erbij.
+    // "Kattenbroek" en "Gerard Doubuurt" hebben geen eigen pagina. Pas als niets zo heet of zo begint, komt die lijst erbij.
     if (wanted.length >= 4 && !hits.some((hit) => hit.rank < 2)) {
       const districts = (await loadDistricts()) ?? [];
       if (mine !== turn) return;
@@ -176,7 +179,7 @@
       const seen = new Set(hits.map((hit) => hit.place.path));
       const found = ranked(districts, wanted)
         .filter(({ place }) => !seen.has(place.path) && seen.add(place.path))
-        .map(({ place: { path, name }, rank }) => ({ rank, place: { path, name, where: `wijk in ${pageOf(all, path)?.name}` } }));
+        .map(({ place: { path, name, kind }, rank }) => ({ rank, place: { path, name, where: whereIs(kind, pageOf(all, path)) } }));
       hits = [...hits, ...found].sort((a, b) => a.rank - b.rank);
     }
     const shown = hits.slice(0, 8).map((hit) => hit.place);

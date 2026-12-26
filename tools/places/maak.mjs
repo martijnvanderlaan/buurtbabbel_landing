@@ -1,4 +1,4 @@
-// Maakt de lijst van plekken voor de buurtpagina's: 767 gemeenten, plaatsen en wijken.
+// Maakt de lijst van plekken voor de buurtpagina's: 907 gemeenten, plaatsen en wijken.
 //
 //   node tools/places/maak.mjs <map>     <map> is backend/src/BuurtBabbel.Application/Data in de app-repo
 //
@@ -35,7 +35,7 @@ const places = rows("public-places.tsv").map(([path, kind, name, inside, , latit
   inside,
   latitude: Number(latitude),
   longitude: Number(longitude),
-  codes: codes.split("+"),
+  codes,
 }));
 const borders = new Map(rows("public-place-borders.tsv"));
 
@@ -135,14 +135,12 @@ function clip(ring, size) {
   }, ring);
 }
 
+// Een plek van meer buurten samen ("BU03630001+BU03630002") heeft één grens, zonder de lijnen ertussen.
 const partsOf = new Map(
-  places.map((place) => [
-    place.path,
-    place.codes.flatMap((code) => {
-      if (!borders.has(code)) throw new Error(`geen grens voor ${code}`);
-      return borders.get(code).split(" ").map((part) => part.split(",").map(decode));
-    }),
-  ]),
+  places.map(({ path, codes }) => {
+    if (!borders.has(codes)) throw new Error(`geen grens voor ${path}`);
+    return [path, borders.get(codes).split(" ").map((part) => part.split(",").map(decode))];
+  }),
 );
 const boxOf = (path) => {
   const points = partsOf.get(path).flat(2);

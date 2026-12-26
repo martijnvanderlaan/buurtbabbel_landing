@@ -53,6 +53,7 @@
 
 /* Lange lijsten met namen, in zoveel kolommen als er passen */
 .index { columns: 11rem; column-gap: 1.5rem; margin: 0; padding: 0 1rem .75rem; list-style: none; }
+.index li { break-inside: avoid; }
 .index a { display: flex; align-items: center; min-height: 2.75rem; color: var(--ink); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
 .index a:hover { text-decoration: underline; text-underline-offset: .2em; }
 
