@@ -207,7 +207,8 @@ async function searching({ browser, base, check }) {
     await page.goto(`${base}/in-de-buurt`);
     await page.getByLabel("Stad, dorp, wijk of postcode").pressSequentially("hoofdd");
     await page.getByRole("link", { name: "Hoofddorp Haarlemmermeer" }).waitFor();
-    check("de lezer hoort hoeveel er gevonden is", (await page.locator(".search-status").textContent()) === "1 plek gevonden");
+    // De Hoofddorppleinbuurt in Amsterdam begint ook zo. De plaats staat voor de wijk.
+    check("de lezer hoort hoeveel er gevonden is", (await page.locator(".search-status").textContent()) === "2 plekken gevonden");
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("ArrowUp");
     check("met pijltje omhoog terug in het veld", await page.evaluate(() => document.activeElement.id === "q"));
@@ -227,8 +228,19 @@ async function searching({ browser, base, check }) {
     check("een postcode geeft de wijk en de stad", (await hits.allTextContents()).join("|") === "Middelland Rotterdam|Rotterdam Zuid-Holland");
     await field.fill("3000");
     await page.getByText("Die postcode kennen we niet").waitFor();
-    await field.fill("kattenbroek");
-    await page.getByRole("link", { name: "Kattenbroek wijk in Amersfoort" }).waitFor();
+    // Zoals mensen het typen. bb_search doet hetzelfde: meer voorbeelden staan in test-places.php.
+    const first = hits.first();
+    for (const [typed, answer] of [
+      ["kattenbroek", "Kattenbroek wijk in Amersfoort"],
+      ["de jordaan", "Jordaan Amsterdam"],
+      ["amsterdam noord", "Amsterdam Noord-Holland"],
+      ["den haag centrum", "Centrum Den Haag"],
+      ["rivierenbuurt", "Rivierenbuurt Amsterdam"],
+    ]) {
+      await field.fill(typed);
+      await first.filter({ hasText: answer }).waitFor();
+    }
+    check("een wijk die er in meer steden is, zie je van allemaal", (await hits.allTextContents()).includes("Rivierenbuurt wijk in Groningen"));
     await field.fill("oude pijp");
     await page.getByRole("link", { name: "Oude Pijp buurt in De Pijp, Amsterdam" }).click();
     await page.waitForURL("**/amsterdam/de-pijp");

@@ -108,12 +108,12 @@
         .then(shape)
         .catch(() => (list = null)));
   }
-  const load = once("/assets/places/plekken.json?v=2f1c574e22", (rows) =>
-    rows.map(([path, name, where, latitude, longitude]) => ({ path, name, where, latitude, longitude, key: searchKey(name) })),
+  const load = once("/assets/places/plekken.json?v=7f32b0dd28", (rows) =>
+    rows.map(([path, name, where, latitude, longitude, kind]) => ({ path, name, where, latitude, longitude, kind, key: searchKey(name) })),
   );
-  const loadPostcodes = once("/assets/places/postcodes.json?v=53ffd10f44", (table) => table);
-  const loadDistricts = once("/assets/places/wijken.json?v=3bbe26b273", (rows) => rows.map(([path, name, kind = "wijk"]) => ({ path, name, kind, key: searchKey(name) })));
-  /** De plek met een eigen pagina. In de lijst staan de plekken vóór de dorpen die naar hun gemeente wijzen. */
+  const loadPostcodes = once("/assets/places/postcodes.json?v=3a2e61b05f", (table) => table);
+  const loadDistricts = once("/assets/places/wijken.json?v=a3905301dc", (rows) => rows.map(([path, name, kind = "wijk"]) => ({ path, name, kind, key: searchKey(name) })));
+  /** De plek met een eigen pagina. In de lijst staan die vóór de namen die naar een andere plek wijzen. */
   const pageOf = (all, path) => all.find((place) => place.path === path);
 
   /** Zoals bb_search_key in places/lib.php: kleine letters zonder accenten, streepjes en leestekens. */
@@ -162,6 +162,34 @@
       .filter((hit) => hit.rank !== null)
       .sort((a, b) => a.rank - b.rank || a.order - b.order);
 
+  const withoutArticle = (name) => name.replace(/^(de|het|den|s) /, "");
+  const isGood = (hits) => hits.some((hit) => hit.rank < 2);
+  const byRank = (hits) => hits.sort((a, b) => a.rank - b.rank);
+
+  /** Wat bij een woord past, het beste eerst, in heel het land of in één plaats. */
+  async function matches(all, wanted, town = "") {
+    const here = ({ path }) => town === "" || path === town || path.startsWith(`${town}/`);
+    const hits = ranked(all.filter(here), wanted);
+    // "Kattenbroek" en "Gerard Doubuurt" hebben geen eigen pagina. Die lijst komt erbij als geen plaats zo heet of zo begint.
+    // Een wijk telt daarbij niet: de Rivierenbuurt van Amsterdam heeft er een, die van Groningen niet.
+    if (wanted.length < 4 || isGood(hits.filter(({ place }) => place.kind !== "wijk" && place.kind !== "deel"))) return hits;
+    const districts = ranked(((await loadDistricts()) ?? []).filter(here), wanted);
+    const found = districts.map(({ place: { path, name, kind }, rank }) => ({ rank, place: { path, name, where: whereIs(kind, pageOf(all, path)), other: true } }));
+    return byRank([...hits, ...found]);
+  }
+
+  /** "Amsterdam Noord" en "Lombok in Utrecht": wat in die plaats zo heet, dan de plaats zelf, dan wat erop lijkt. */
+  async function inTown(all, wanted) {
+    const [town] = all
+      .filter(({ key, kind }) => (kind === undefined || kind === "dorp") && (wanted.startsWith(`${key} `) || wanted.endsWith(` ${key}`)))
+      .sort((a, b) => (a.kind === "dorp") - (b.kind === "dorp") || b.key.length - a.key.length);
+    if (!town) return [];
+    const rest = wanted.startsWith(`${town.key} `) ? wanted.slice(town.key.length + 1) : wanted.slice(0, -town.key.length - 1).replace(/ in$/, "");
+    const word = withoutArticle(rest);
+    const inside = word.length < 2 ? [] : await matches(all, word, town.path);
+    return [...inside.filter((hit) => hit.rank === 0), { rank: 1, place: { ...town, other: true } }, ...inside.filter((hit) => hit.rank > 0)];
+  }
+
   let turn = 0;
   async function search() {
     const mine = ++turn;
@@ -170,18 +198,19 @@
     if (wanted.length < 2) return show([], "");
     const all = await load();
     if (mine !== turn || !all) return;
-    let hits = ranked(all, wanted);
-    // "Kattenbroek" en "Gerard Doubuurt" hebben geen eigen pagina. Pas als niets zo heet of zo begint, komt die lijst erbij.
-    if (wanted.length >= 4 && !hits.some((hit) => hit.rank < 2)) {
-      const districts = (await loadDistricts()) ?? [];
-      if (mine !== turn) return;
-      // "Oude Pijp" en "Nieuwe Pijp" geven dezelfde pagina: dan is één genoeg.
-      const seen = new Set(hits.map((hit) => hit.place.path));
-      const found = ranked(districts, wanted)
-        .filter(({ place }) => !seen.has(place.path) && seen.add(place.path))
-        .map(({ place: { path, name, kind }, rank }) => ({ rank, place: { path, name, where: whereIs(kind, pageOf(all, path)) } }));
-      hits = [...hits, ...found].sort((a, b) => a.rank - b.rank);
-    }
+    let hits = await matches(all, wanted);
+    // Wie "de Jordaan" typt, bedoelt Jordaan.
+    const word = withoutArticle(wanted);
+    if (word !== wanted && word.length > 1 && !isGood(hits)) hits = byRank([...(await matches(all, word)), ...hits]);
+    if (!isGood(hits.filter(({ place }) => !place.other))) hits = byRank([...(await inTown(all, wanted)), ...hits]);
+    if (mine !== turn) return;
+    // "Oude Pijp" en "Nieuwe Pijp" geven dezelfde pagina: dan is één genoeg.
+    const seen = new Set();
+    hits = hits.filter(({ place: { path, name, other } }) => {
+      const isNew = !seen.has(other ? path : `${path} ${name}`);
+      seen.add(path).add(`${path} ${name}`);
+      return isNew;
+    });
     const shown = hits.slice(0, 8).map((hit) => hit.place);
     show(shown, shown.length === 0 ? "Die plek kennen we niet. Probeer de naam van je gemeente of je postcode." : shown.length === 1 ? "1 plek gevonden" : `${shown.length} plekken gevonden`);
   }

@@ -222,7 +222,7 @@ return [
   'den-haag/rustenburg-en-oostbroek' => ['wijk', 'Rustenburg en Oostbroek', 'in Rustenburg en Oostbroek', 'Zuid-Holland', 52.06505, 4.28136],
   'den-haag/scheveningen' => ['wijk', 'Scheveningen', 'in Scheveningen', 'Zuid-Holland', 52.10471, 4.27485],
   'den-haag/scheveningse-bosjes' => ['wijk', 'Scheveningse Bosjes', 'in de Scheveningse Bosjes', 'Zuid-Holland', 52.09747, 4.29147],
-  'den-haag/schildersbuurt' => ['wijk', 'Schildersbuurt', 'in de Schildersbuurt', 'Zuid-Holland', 52.06776, 4.30485],
+  'den-haag/schilderswijk' => ['wijk', 'Schilderswijk', 'in de Schilderswijk', 'Zuid-Holland', 52.06776, 4.30485],
   'den-haag/spoorwijk' => ['wijk', 'Spoorwijk', 'in Spoorwijk', 'Zuid-Holland', 52.05282, 4.31168],
   'den-haag/statenkwartier' => ['wijk', 'Statenkwartier', 'in het Statenkwartier', 'Zuid-Holland', 52.09399, 4.27737],
   'den-haag/stationsbuurt' => ['wijk', 'Stationsbuurt', 'in de Stationsbuurt', 'Zuid-Holland', 52.07314, 4.32174],

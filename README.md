@@ -61,7 +61,7 @@ Eén pagina per gemeente (341), plaats (362) en wijk (204: 64 in Rotterdam, 59 i
 - **Bing**, en wat daaruit put (DuckDuckGo), hoort via [IndexNow](https://www.indexnow.org/documentation) dat een pagina veranderd is. Het bestand `574460670dfac5eaae266d522d46b589.txt` laat zien dat het adres van ons is; de sleutel is niet geheim. De wekelijkse ronde stuurt de open pagina's met `scripts/public-places/index_now.py` in de app-repo. Google doet hier niet aan mee en leest de sitemap.
 - **Noodstop:** `BB_PLACES_ON` in `places/lib.php` op `false` haalt alle buurtpagina's, `/in-de-buurt` en de regels in de sitemap weg.
 - **Bekendmakingen** staan er in gewone woorden, met alleen de straat. Ze komen niet in het stukje tekst dat een zoekmachine toont (`data-nosnippet`), niet in de gegevens voor zoekmachines en niet op een deelkaart.
-- **Zoeken** gaat op de naam van een plek, op een van de 1.913 dorpen zonder eigen pagina, op postcode en op 5.844 wijken en buurten zonder eigen pagina ("Kattenbroek", "Oude Pijp"). Die laatste komen pas als geen plek zo begint, en wijzen naar hun plaats of gemeente, of naar de wijk waar ze in liggen: "Oude Pijp, buurt in De Pijp, Amsterdam". `bb_search` doet het op de server, `places.js` terwijl je typt; ze gebruiken dezelfde lijsten in `assets/places/`. Van een postcode gaan alleen de cijfers naar de server.
+- **Zoeken** gaat op de naam van een plek, op een van de 1.913 dorpen zonder eigen pagina, op postcode en op 5.921 wijken en buurten zonder eigen pagina ("Kattenbroek", "Oude Pijp"). Die laatste komen pas als geen gemeente, plaats of dorp zo begint, en wijzen naar hun plaats of gemeente, of naar de wijk waar ze in liggen: "Oude Pijp, buurt in De Pijp, Amsterdam". Bij gelijke stand gaat een gemeente voor een plaats en een plaats voor een wijk: "hoofdd" is Hoofddorp. "De Jordaan", "Amsterdam Noord" en "Lombok in Utrecht" mogen ook; staat de naam er niet, dan krijg je de stad. Een naam die er in meer steden is (Rivierenbuurt) brengt je nergens vanzelf heen: dan kies je. Namen uit de volksmond, zoals "Nieuw-West" en "De Wallen", staan in `spoken` in `tools/places/maak.mjs`. `bb_search` doet het op de server, `places.js` terwijl je typt; ze gebruiken dezelfde lijsten in `assets/places/` en horen hetzelfde te geven. Van een postcode gaan alleen de cijfers naar de server.
 - **Vakanties** ("Kerstvakantie met kinderen") staan in `BB_HOLIDAYS` in `places/page.php`. Vul ze elk jaar aan met de weken waarin het hele land vrij is.
 
 ### Delen
@@ -85,7 +85,7 @@ node tools/places/zoeken.mjs <app-repo>/backend/src/BuurtBabbel.Application/Data
 cd tools/site && npm run build && php test-places.php
 ```
 
-Het eerste schrijft `places/catalogus.php`, `places/dorpen.php` (1.913 dorpen zonder eigen pagina, voor het zoeken), `assets/places/plekken.json` (voor het meezoeken) en een tekening per plek in `assets/places/vorm/`. Het tweede schrijft `assets/places/postcodes.json` en `assets/places/wijken.json`. Zet een opgeheven gemeente daarna in `places/omleidingen.php`.
+Het eerste schrijft `places/catalogus.php`, `assets/places/plekken.json` (waar je op zoekt: alle plekken, 1.913 dorpen zonder eigen pagina en een paar namen uit de volksmond) en een tekening per plek in `assets/places/vorm/`. Het tweede schrijft `assets/places/postcodes.json` en `assets/places/wijken.json`. Zet een opgeheven gemeente daarna in `places/omleidingen.php`.
 
 ## Weekoverzicht
 
@@ -317,6 +317,6 @@ De site staat sinds 25 december 2026 in de definitieve huisstijl. Terug naar een
 - `assets/home/foto/`, `assets/site/foto/`: foto's van Daria Nepriakhina, Luisa Brimble, Quilia, Taylor Heery, Didier Provost, Alex Dudar, Dmitrii E., M Polinder, Barney Goodman, Shyam, redcharlie, nika tchokhonelidze, Phil Hearing, Janis Ringli, Tom Sekula en Bart Ros op Unsplash. Hun licentie (https://unsplash.com/license) staat gebruik zonder kosten en zonder naamsvermelding toe, ook voor een bedrijf. Welke foto van wie is, staat in `tools/site/fotos.py`. Zet er geen nieuwe bij van Unsplash+: die zijn niet vrij.
 - `assets/places/vorm/`: de tekening van elke plek tussen zijn buren, uit de gemeenten van 2026 en de wijken en buurten van 2025 (CBS en Kadaster, via PDOK, CC BY 4.0), door ons vereenvoudigd. De vermelding staat onderaan elke buurtpagina en op `/bronnen`.
 - `assets/places/postcodes.json`, `assets/places/wijken.json`: alle adressen van Nederland met hun buurt, wijk en gemeente (CBS, 1 augustus 2026, CC BY 4.0), samengevat door `tools/places/zoeken.mjs`. De vermelding staat op `/bronnen`.
-- `places/catalogus.php`, `places/dorpen.php`, `assets/places/plekken.json`: namen en middelpunten uit CBS en BAG (via PDOK), gemaakt door `tools/places/maak.mjs`.
+- `places/catalogus.php`, `assets/places/plekken.json`: namen en middelpunten uit CBS en BAG (via PDOK), gemaakt door `tools/places/maak.mjs`.
 - `assets/app/`, `proef/`: de app van BuurtBabbel, met verzonnen activiteiten. `proef/` bevat ook Flutter (BSD) en Noto Color Emoji (SIL Open Font License), ingekort tot de emoji die erin voorkomen.
 - `tools/stijl/iconen/`: Lucide (ISC).

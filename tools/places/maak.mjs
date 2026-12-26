@@ -4,9 +4,8 @@
 //
 // Schrijft:
 //   places/catalogus.php         elk adres met naam, hoe je het zegt en waar het ligt
-//   places/dorpen.php            dorpen zonder eigen pagina, met de gemeente waar ze bij horen
 //   assets/places/vorm/          een tekening van elke plek tussen zijn buren (CBS, Kadaster, CC BY 4.0, vereenvoudigd)
-//   assets/places/plekken.json   plekken en dorpen samen, voor het zoekveld in de browser
+//   assets/places/plekken.json   waar je op zoekt: alle plekken, dorpen zonder eigen pagina en namen uit de volksmond
 //
 // De backend beslist welke plekken er zijn. Draai dit dus opnieuw als public-places.tsv daar verandert
 // (elk jaar in januari), en lees de diff: een adres dat verdwijnt, moet in places/omleidingen.php.
@@ -228,16 +227,30 @@ const villages = towns
     return { ...town, name: bare(town.name), path };
   })
   .filter((town) => !withPage.has(spelled(town.path, town.name)));
-writeFileSync(
-  join(root, "places/dorpen.php"),
-  `<?php\n\n${note}// [dorp zonder eigen pagina, adres van de gemeente]. Bron: BAG (Kadaster), via PDOK.\nreturn [\n${villages.map((v) => `  [${php(v.name)}, ${php(v.path)}],`).join("\n")}\n];\n`,
-);
-
-const list = [
-  ...places.map((p) => [p.path, p.name, p.kind === "gemeente" ? gemeenten.get(p.path) : names.get(p.path.split("/")[0]), p.latitude, p.longitude]),
-  ...villages.map((v) => [v.path, v.name, `gemeente ${names.get(v.path)}${twice.has(names.get(v.path)) ? `, ${gemeenten.get(v.path)}` : ""}`, v.latitude, v.longitude]),
+/** Zo noemen mensen een groot stuk van hun stad. Het CBS kent die naam niet, of alleen van een buurtje elders. */
+const spoken = [
+  ["amsterdam", "Nieuw-West", "stadsdeel in Amsterdam"],
+  ["amsterdam", "Zuidoost", "stadsdeel in Amsterdam"],
+  ["amsterdam", "Oud-Zuid", "deel van Amsterdam"],
+  ["amsterdam/centrum", "De Wallen", "buurt in Centrum, Amsterdam"],
+  ["den-haag", "Escamp", "stadsdeel in Den Haag"],
+  ["den-haag", "Haagse Hout", "stadsdeel in Den Haag"],
+  ["den-haag", "Segbroek", "stadsdeel in Den Haag"],
+  ["utrecht/binnenstad", "Centrum", "Binnenstad, Utrecht"],
 ];
+
 const round = (degrees) => Math.round(degrees * 1000) / 1000;
-writeFileSync(join(root, "assets/places/plekken.json"), `[\n${list.map(([path, name, where, latitude, longitude]) => JSON.stringify([path, name, where, round(latitude), round(longitude)])).join(",\n")}\n]\n`);
+const row = (path, name, where, { latitude, longitude }, ...kind) => [path, name, where, round(latitude), round(longitude), ...kind];
+const inside = (p) => names.get(p.path.split("/")[0]);
+// [adres, naam, waar, breedte, lengte, soort]. De soort staat er alleen als het geen gemeente of plaats is.
+// Bij gelijke stand telt deze volgorde: wie "hoofdd" typt, zoekt Hoofddorp en niet de Hoofddorppleinbuurt.
+const list = [
+  ...places.filter((p) => p.kind === "gemeente").map((p) => row(p.path, p.name, gemeenten.get(p.path), p)),
+  ...places.filter((p) => p.kind === "plaats").map((p) => row(p.path, p.name, inside(p), p)),
+  ...places.filter((p) => p.kind === "wijk").map((p) => row(p.path, p.name, inside(p), p, "wijk")),
+  ...spoken.map(([path, name, where]) => row(path, name, where, places.find((p) => p.path === path), "deel")),
+  ...villages.map((v) => row(v.path, v.name, `gemeente ${names.get(v.path)}${twice.has(names.get(v.path)) ? `, ${gemeenten.get(v.path)}` : ""}`, v, "dorp")),
+];
+writeFileSync(join(root, "assets/places/plekken.json"), `[\n${list.map((place) => JSON.stringify(place)).join(",\n")}\n]\n`);
 
 console.log(`${places.length} plekken en ${villages.length} dorpen zonder eigen pagina`);

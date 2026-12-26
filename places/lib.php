@@ -157,9 +157,8 @@ function bb_postcode(string $query): ?string
 }
 
 /**
- * Plekken bij een zoekwoord: eerst wie precies zo heet, dan wie zo begint, dan waar het woord in zit.
- * Een dorp zonder eigen pagina wijst naar zijn gemeente. Bij een postcode de plekken waar die adressen
- * liggen, en bij de naam van een andere wijk ("Kattenbroek") de plaats of gemeente.
+ * Plekken bij een zoekwoord, het beste eerst. "De Jordaan", "Amsterdam Noord" en "Lombok in Utrecht" mogen ook. Bij een
+ * postcode de plekken waar die adressen liggen. places.js doet hetzelfde terwijl je typt: verander ze samen.
  *
  * @return list<array{path: string, name: string, where: string, exact: bool}>
  */
@@ -176,56 +175,122 @@ function bb_search(string $query, int $max = 12): array
     if (strlen($wanted) < 2) {
         return [];
     }
-    $hits = [];
-    $add = static function (string $path, string $name, string $where, int $kind) use (&$hits, $wanted): void {
-        $key = bb_search_key($name);
-        $bare = preg_replace('/^(de|het|den|s) /', '', $key);
-        $rank = match (true) {
-            $key === $wanted, $bare === $wanted => 0,
-            str_starts_with($key, $wanted), str_starts_with((string) $bare, $wanted) => 1,
-            str_contains(' ' . $key, ' ' . $wanted) => 2,
-            strlen($wanted) >= 4 && str_contains($key, $wanted) => 3,
-            default => null,
-        };
-        if ($rank !== null) {
-            $hits[] = [$rank, $kind, $name, ['path' => $path, 'name' => $name, 'where' => $where, 'exact' => $rank === 0]];
-        }
-    };
-    foreach (bb_catalogue() as $path => $row) {
-        $gemeente = $row[0] === 'gemeente' ? null : bb_place(strstr($path, '/', true) ?: '');
-        $add($path, $row[1], $gemeente === null ? $row[3] : $gemeente['name'], $row[0] === 'gemeente' ? 0 : 1);
+    $hits = bb_search_matches($wanted);
+    // Wie "de Jordaan" typt, bedoelt Jordaan.
+    $word = bb_without_article($wanted);
+    if ($word !== $wanted && strlen($word) > 1 && !bb_search_good($hits)) {
+        $hits = bb_search_by_rank([...bb_search_matches($word), ...$hits]);
     }
-    $twice = array_count_values(array_column(array_filter(bb_catalogue(), static fn (array $row): bool => $row[0] === 'gemeente'), 1));
-    foreach (require __DIR__ . '/dorpen.php' as [$name, $path]) {
-        [, $gemeente, , $province] = bb_catalogue()[$path];
-        $add($path, $name, 'gemeente ' . $gemeente . ($twice[$gemeente] > 1 ? ', ' . $province : ''), 2);
+    if (!bb_search_good(array_filter($hits, static fn (array $hit): bool => !$hit['other']))) {
+        $hits = bb_search_by_rank([...bb_search_in_town($wanted), ...$hits]);
     }
-    // Pas als geen enkele plek zo heet of zo begint: "Kattenbroek", "Gerard Doubuurt". Die hebben geen eigen pagina.
-    $districts = strlen($wanted) >= 4 && array_filter($hits, static fn (array $hit): bool => $hit[0] < 2) === [] ? bb_search_list('wijken') : [];
-    foreach ($districts as $order => [$path, $name]) {
-        $page = bb_place($path);
-        $where = $page['kind'] === 'wijk' ? 'buurt in ' . $page['name'] . ', ' . bb_parent($page)['name'] : 'wijk in ' . $page['name'];
-        $add($path, $name, $where, 3 + $order);
-    }
-    usort($hits, static fn (array $a, array $b): int => [$a[0], $a[1], $a[2]] <=> [$b[0], $b[1], $b[2]]);
+    // Is er elders ook een Rivierenbuurt, dan kies je zelf.
+    $elsewhere = array_filter($hits, static fn (array $hit): bool => $hit['other'] && $hit['rank'] === 0) !== [];
     $found = [];
     $seen = [];
-    foreach ($hits as [, $kind, , $hit]) {
+    foreach ($hits as ['path' => $path, 'name' => $name, 'where' => $where, 'rank' => $rank, 'kind' => $kind, 'other' => $other]) {
         // "Oude Pijp" en "Nieuwe Pijp" geven dezelfde pagina: dan is één genoeg.
-        if ($kind < 3 || !isset($seen[$hit['path']])) {
-            // Wie op een wijk zonder eigen pagina zoekt, ziet eerst waar hij uitkomt.
-            $found[] = ['exact' => $hit['exact'] && $kind < 3] + $hit;
+        if (!isset($seen[$other ? $path : "{$path} {$name}"])) {
+            // Wie op een deel van een stad of op een wijk zonder eigen pagina zoekt, ziet eerst waar hij uitkomt.
+            $found[] = ['path' => $path, 'name' => $name, 'where' => $where, 'exact' => $rank === 0 && !$other && $kind !== 'deel' && !$elsewhere];
         }
-        $seen[$hit['path']] = true;
+        $seen[$path] = $seen["{$path} {$name}"] = true;
     }
     return array_slice($found, 0, $max);
 }
 
-/** De lijsten die ook places.js gebruikt (tools/places/zoeken.mjs maakt ze). */
+/** Hoe goed een naam past: 0 heet zo, 1 begint zo, 2 een woord begint zo, 3 het zit erin. Null: past niet. */
+function bb_search_rank(string $key, string $wanted): ?int
+{
+    $bare = bb_without_article($key);
+    return match (true) {
+        $key === $wanted, $bare === $wanted => 0,
+        str_starts_with($key, $wanted), str_starts_with($bare, $wanted) => 1,
+        str_contains(' ' . $key, ' ' . $wanted) => 2,
+        strlen($wanted) >= 4 && str_contains($key, $wanted) => 3,
+        default => null,
+    };
+}
+
+function bb_without_article(string $key): string
+{
+    return preg_replace('/^(de|het|den|s) /', '', $key) ?? $key;
+}
+
+/** Of iets zo heet of zo begint. */
+function bb_search_good(array $hits): bool
+{
+    return array_filter($hits, static fn (array $hit): bool => $hit['rank'] < 2) !== [];
+}
+
+function bb_search_by_rank(array $hits): array
+{
+    usort($hits, static fn (array $a, array $b): int => $a['rank'] <=> $b['rank']);
+    return $hits;
+}
+
+/**
+ * Wat bij een woord past, het beste eerst, in heel het land of in één plaats. Bij gelijke stand telt de volgorde van de
+ * lijst: gemeenten, plaatsen, wijken en dan de namen die naar een andere plek wijzen.
+ *
+ * @return list<array{path: string, name: string, where: string, rank: int, kind: string, other: bool}>
+ */
+function bb_search_matches(string $wanted, string $town = ''): array
+{
+    $look = static function (array $rows, callable $hit) use ($wanted, $town): array {
+        $hits = [];
+        foreach ($rows as $row) {
+            $rank = $town === '' || $row[0] === $town || str_starts_with($row[0], $town . '/') ? bb_search_rank(bb_search_key($row[1]), $wanted) : null;
+            if ($rank !== null) {
+                $hits[] = ['path' => $row[0], 'name' => $row[1], 'rank' => $rank] + $hit($row);
+            }
+        }
+        return $hits;
+    };
+    $hits = $look(bb_search_list('plekken'), static fn (array $row): array => ['where' => $row[2], 'kind' => $row[5] ?? 'plaats', 'other' => false]);
+    // "Kattenbroek" en "Gerard Doubuurt" hebben geen eigen pagina. Die lijst komt erbij als geen plaats zo heet of zo begint.
+    // Een wijk telt daarbij niet: de Rivierenbuurt van Amsterdam heeft er een, die van Groningen niet.
+    if (strlen($wanted) >= 4 && !bb_search_good(array_filter($hits, static fn (array $hit): bool => !in_array($hit['kind'], ['wijk', 'deel'], true)))) {
+        $hits = [...$hits, ...$look(bb_search_list('wijken'), static function (array $row): array {
+            $page = bb_place($row[0]);
+            $kind = $row[2] ?? 'wijk';
+            return ['where' => "{$kind} in {$page['name']}" . ($kind === 'buurt' ? ', ' . bb_parent($page)['name'] : ''), 'kind' => $kind, 'other' => true];
+        })];
+    }
+    return bb_search_by_rank($hits);
+}
+
+/** "Amsterdam Noord" en "Lombok in Utrecht": wat in die plaats zo heet, dan de plaats zelf, dan wat erop lijkt. */
+function bb_search_in_town(string $wanted): array
+{
+    $towns = [];
+    foreach (bb_search_list('plekken') as $row) {
+        $key = bb_search_key($row[1]);
+        $kind = $row[5] ?? 'plaats';
+        if (($kind === 'plaats' || $kind === 'dorp') && (str_starts_with($wanted, $key . ' ') || str_ends_with($wanted, ' ' . $key))) {
+            $towns[] = ['key' => $key, 'path' => $row[0], 'name' => $row[1], 'where' => $row[2], 'dorp' => $kind === 'dorp'];
+        }
+    }
+    if ($towns === []) {
+        return [];
+    }
+    usort($towns, static fn (array $a, array $b): int => [$a['dorp'], strlen($b['key'])] <=> [$b['dorp'], strlen($a['key'])]);
+    ['key' => $key, 'path' => $path, 'name' => $name, 'where' => $where] = $towns[0];
+    $rest = str_starts_with($wanted, $key . ' ') ? substr($wanted, strlen($key) + 1) : preg_replace('/ in$/', '', substr($wanted, 0, -strlen($key) - 1));
+    $word = bb_without_article((string) $rest);
+    $inside = strlen($word) < 2 ? [] : bb_search_matches($word, $path);
+    return [
+        ...array_filter($inside, static fn (array $hit): bool => $hit['rank'] === 0),
+        ['path' => $path, 'name' => $name, 'where' => $where, 'rank' => 1, 'kind' => 'plaats', 'other' => true],
+        ...array_filter($inside, static fn (array $hit): bool => $hit['rank'] > 0),
+    ];
+}
+
+/** De lijsten die ook places.js gebruikt (tools/places/maak.mjs en zoeken.mjs maken ze). */
 function bb_search_list(string $name): array
 {
-    $list = json_decode((string) @file_get_contents(__DIR__ . "/../assets/places/{$name}.json"), true);
-    return is_array($list) ? $list : [];
+    static $lists = [];
+    return $lists[$name] ??= json_decode((string) @file_get_contents(__DIR__ . "/../assets/places/{$name}.json"), true) ?: [];
 }
 
 // ---------------------------------------------------------------- wat de backend weet
