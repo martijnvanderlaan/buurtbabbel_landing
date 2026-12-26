@@ -56,7 +56,7 @@ const pages = [
 const apart = (page) => /^(weekoverzicht|download)/.test(page);
 const AHEAD = JSON.stringify({ prefetch: [{ where: { href_matches: pages.filter((page) => !apart(page)).map((page) => (page === "index.html" ? "/" : `/${page.replace(/\.(html|php)$/, "")}`)) }, eagerness: "moderate" }] });
 // Pagina's uit PHP: dezelfde versienummers en dezelfde controle van vaste verwijzingen.
-const templates = ["item.php", "places/html.php", "places/delen.php", "in-de-buurt.php", "niet-gevonden.php"];
+const templates = ["item.php", "kies.php", "places/html.php", "places/delen.php", "in-de-buurt.php", "niet-gevonden.php"];
 
 const before = new Map();
 function remember(file) {
@@ -363,7 +363,7 @@ const routes = {
   "/weekoverzicht/instellingen": "weekoverzicht-instellingen.html",
   "/weekoverzicht/afmelden": "weekoverzicht-afmelden.html",
 };
-const dynamic = /^\/(e|n)\/|^\/item\.php|^\/\.well-known\//;
+const dynamic = /^\/(e|n|k)\/|^\/item\.php|^\/\.well-known\//;
 const problems = [];
 for (const page of [...pages, ...templates]) {
   const path = join(root, page);
