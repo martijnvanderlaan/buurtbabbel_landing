@@ -70,6 +70,8 @@ export function open(from) {
   // In de telefoon is er bovenin plaats voor de klok en onderin voor de streep. Op een echte telefoon zijn die er al.
   frame.src = full ? "/proef/" : "/proef/?boven=54&onder=20";
   screen.prepend(frame);
+  // Zodra de app er is, krijgt hij het toetsenbord. Zonder dit deed Escape dan niets meer.
+  frame.addEventListener("load", ({ target }) => target.contentWindow.addEventListener("keydown", ({ key }) => { if (key === "Escape") close(); }, true));
   origin = full ? null : from;
   glide(from, $(".try-device", box), () => { box.showModal(); document.documentElement.classList.add("is-trying"); fit(); });
   addEventListener("resize", fit);
@@ -91,7 +93,7 @@ function close() {
   glide($(".try-device", box), origin, () => {
     document.documentElement.classList.remove("is-trying");
     box.close();
-    frame.remove(); // de app stopt, en begint de volgende keer weer vooraan
+    frame?.remove(); // de app stopt, en begint de volgende keer weer vooraan
     frame = null;
   });
 }

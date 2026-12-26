@@ -64,7 +64,7 @@ const pictures = {
   "assets/site/delen/bekendmakingen.jpg": ["Wat verandert er in je straat?", phone("hoek-staand-1200", "om-de-hoek"), "look", "/assets/site/site.css"],
   "assets/site/delen/afvalkalender.jpg": ["Maak je eigen afval&shy;kalender", phone("kliko-staand-1200", "afval"), "look", "/assets/site/site.css"],
   "assets/site/delen/bezwaar-maken.jpg": ["Bezwaar maken bij de gemeente", card("steiger-staand-1200",
-    '<div class="when-answer" style="margin:0"><p class="bb-meta">Reageren kan tot en met</p><p class="bb-heading">maandag 8 februari</p><div class="when-weeks" style="--gone:.34"></div><p class="bb-meta">Nog 4 weken</p></div>'), "look", ["/assets/site/site.css", "/assets/bezwaar-maken/bezwaar-maken.css"]],
+    '<div class="when-answer" style="margin:0"><p class="bb-meta">Bezwaar maken kan tot en met</p><p class="bb-heading">maandag 8 februari</p><div class="when-weeks" style="--gone:.34"></div><p class="bb-meta">Nog 4 weken</p></div>'), "look", ["/assets/site/site.css", "/assets/bezwaar-maken/bezwaar-maken.css"]],
   "assets/site/delen/wat-betekent.jpg": ["Wat betekent dat bericht van de gemeente?", card("brievenbus-staand-1200",
     '<div class="reader-text"><a class="said">Verleende</a> <a class="said">omgevingsvergunning</a>, het bouwen van een dakterras. Het <a class="said">besluit</a> ligt <a class="said">ter inzage</a>.</div><div class="means" style="margin-top:16px"><p class="bb-meta">In het kort</p><p class="bb-heading">Het mag</p></div>'), "look", ["/assets/site/site.css", "/assets/wat-betekent/wat-betekent.css"]],
   "assets/site/delen/organisatoren.jpg": ["Zet je activiteit op BuurtBabbel", phone("vlaggetjes-staand-1200", "activiteit"), "look", "/assets/site/site.css"],
