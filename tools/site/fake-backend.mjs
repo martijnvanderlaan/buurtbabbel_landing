@@ -16,6 +16,8 @@ const site = (venue) => `${venue.split(" ")[0].normalize("NFD").replace(/[^a-z]/
 
 /** Een deelcode zoals de backend ze maakt: 22 tekens. */
 export const CODE = "AAAAAAAAAAAAAAAAAAAAAA";
+/** Drie uitjes die samen zijn doorgestuurd (/k/<code>.<code>.<code>), en een dat voorbij is. */
+export const [CONCERT, WALK, QUIZ, OVER] = ["B", "C", "D", "E"].map((letter) => letter.repeat(22));
 
 // titel, tijd (of null), zaal, soort, labels, vanaf welke leeftijd
 const ACTIVITIES = [
@@ -115,6 +117,19 @@ export function answers(today) {
       code: CODE, kind: "event", title: "Jazz op zondag", when: "zo 7 mrt · 15:00", place: "Middelland", city: "Rotterdam", summary: "Elke zondag een andere band.", status: "upcoming",
       source: { name: "Café De Sluis", url: `https://${site("Café")}/jazz` }, upcoming: [],
     }],
+    ...[
+      [CONCERT, "Nieuwjaarsconcert", 3, "15:00", "muziek", "Cool", "Rotterdam", "Het stadsorkest speelt walsen en filmmuziek. Na afloop is er koffie met oliebollen in de foyer."],
+      [WALK, "Wandeling langs het water met de vogelwacht van de streek en een gids die alles weet van trekvogels", 4, "08:30", "buiten", "Hoogvliet", "Rotterdam", "Trek stevige schoenen aan."],
+      [QUIZ, "Pubquiz over de stad", 4, "20:00", null, "Rotterdam", null, ""],
+      [OVER, "Boekenmarkt op het plein", -3, "11:00", "markt", "Rotterdam", null, "Meer dan veertig kramen."],
+    ].map(([code, title, away, time, eventType, place, city, summary]) => {
+      const [, month, number] = day(away).split("-").map(Number), weekday = ["zo", "ma", "di", "wo", "do", "vr", "za"][new Date(`${day(away)}T12:00Z`).getUTCDay()];
+      const name = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"][month - 1];
+      return [`/public/items/${code}`, {
+        code, kind: "event", title, summary, status: away < 0 ? "past" : "upcoming", startsAt: moment(day(away), time), when: `${weekday} ${number} ${name} · ${time}`, place, city, eventType,
+        source: { name: "De Agenda", url: `https://agenda.example/${code}` }, upcoming: [],
+      }];
+    }),
   ]);
 }
 

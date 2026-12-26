@@ -42,9 +42,10 @@ RewriteRule ^ https://buurtbabbel.app%{REQUEST_URI} [R=301,L]
 RewriteCond %{HTTP_HOST} ^www\.buurtbabbel\.app$ [NC]
 RewriteRule ^ https://buurtbabbel.app%{REQUEST_URI} [R=301,L]
 
-# Gedeelde events (/e/<code>) en nieuws (/n/<code>): de deelpagina.
+# Gedeelde events (/e/<code>) en nieuws (/n/<code>): de deelpagina. Een paar uitjes om uit te kiezen: /k/<code>.<code>.<code>.
 RewriteRule ^(e|n)/([^/]*)/?$ item.php?k=$1&c=$2 [QSA,L]
-RewriteRule ^(e|n)/?$ / [R=302,L]
+RewriteRule ^k/([^/]+)/?$ kies.php [L]
+RewriteRule ^(e|n|k)/?$ / [R=302,L]
 # -----------------------------------------------------------------------------
 
 # De pagina's achter de links in het weekoverzicht (/weekoverzicht/bevestigen enzovoort). Het zijn

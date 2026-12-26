@@ -36,3 +36,39 @@
   .shared-app { grid-area: 1 / 2 / span 2; padding: 1.5rem; border-radius: var(--radius-lg); background: var(--card); }
   .shared-app .get { display: grid; }
 }
+
+/* ---------- Drie uitjes om uit te kiezen (kies.php) ---------- */
+.choice { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; padding-block: 1.25rem 1.5rem; }
+.choice-head { display: grid; gap: .5rem; }
+.choice-list { display: grid; gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.choice-card { display: grid; grid-template-columns: 4rem minmax(0, 1fr); gap: .875rem; padding: .875rem; border-radius: var(--radius-lg); background: var(--card); transition: box-shadow .12s linear; }
+.choice-card.is-mine { box-shadow: inset 0 0 0 2px var(--brand-signal); }
+.choice-card > * { margin: 0; }
+.choice-number { font: 800 1.875rem/1 var(--font-display); }
+/* De titel is van een ander en kan lang zijn. */
+.choice-words { align-self: center; overflow-wrap: anywhere; }
+.choice-words .bb-meta { margin-top: .25rem; font-size: .9375rem; }
+.choice-text, .choice-do, .choice-done { grid-column: 1 / -1; }
+.choice-do { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .5rem; }
+.choice-done:empty { display: none; }
+.choice-done { color: var(--ink); overflow-wrap: anywhere; }
+.is-over .choice-number, .is-over .bb-subheading, .is-over .bb-meta b, .is-over.choice-card { color: var(--ink-meta); }
+.is-over .choice-number { background: var(--quiet); }
+.choice-else { margin: 0; }
+.choice-else .bb-more { justify-content: flex-start; text-align: start; }
+.choice-app { display: grid; gap: .75rem; margin-top: .75rem; }
+.choice-app > * { margin: 0; }
+
+@media (min-width: 60rem) {
+  .choice { gap: 2rem; padding-block: 2.5rem 3rem; }
+  .choice-list { grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1rem; }
+  /* De knoppen staan op één lijn, hoe lang de tekst erboven ook is. */
+  .choice-card { position: relative; grid-template-rows: auto 1fr auto; padding: 1.25rem; }
+  .choice-words { align-self: start; }
+  .choice-do { grid-row: 3; }
+  .choice-card.is-over { align-self: start; grid-template-rows: auto; }
+  .is-over .choice-words { align-self: center; }
+  /* Onder de kaart, in de ruimte die er al is: zo verschuift er niets. */
+  .choice-done:not(.is-answer) { position: absolute; top: calc(100% + .375rem); left: 0; }
+  .choice-app { max-width: 40rem; }
+}
