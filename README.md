@@ -159,7 +159,7 @@ Naast de homepage en de buurtpagina's heeft de site pagina's die elk over één 
 - **Een nieuwe pagina** begint met de vaste stukken hieronder. Zet haar daarna in `pages` in `build.mjs`, in `$paths` in `sitemap.php`, in `PAGES` van `qa.mjs` en `qa-paginas.mjs`, in `qa-routes.mjs`, en in het menu of de voet (`places/vast/`). Staat er een zoekveld voor een plek op, zet haar dan ook bij `geolocation=(self)` in `.htaccess`. Kies een adres dat geen plek is: `places/catalogus.php` en `places/omleidingen.php` gaan voor.
 - **Een pagina die van de dag afhangt**, is een `.php` in dezelfde map: `bb_places_headers()` zet de koppen, daarna komt gewoon de HTML met dezelfde vaste stukken. Zet haar ook in `.htaccess` en in `tools/site/router.php`. In `/afvalkalender` staat `{jaar}` op elke plek waar het jaar hoort; PHP vult het in terwijl iemand kijkt.
 - **Echte gegevens op een vaste pagina:** alleen activiteiten, uit de gemeenten die open zijn voor Google, en uit de bewaarde kopieën (`bb_kept_copy`). Niemand wacht op de backend: na het antwoord werkt `bb_refresh_after` de oudste kopieën bij. Plannen van de gemeente horen alleen op de buurtpagina. Elk voorbeeld van een bericht of een plan is verzonnen, en dat staat erbij.
-- **Wat er op een pagina staat, moet de app in de winkel ook kunnen.** De schermen tonen het nieuwe uiterlijk (0.8.0). Dat staat sinds 25 december 2026 in Google Play. Zolang de App Store het nog niet heeft, zegt een regel bovenaan `/app` dat. Haal die weg zodra het er is.
+- **Wat er op een pagina staat, moet de app in de winkel ook kunnen.** De schermen tonen het nieuwe uiterlijk (0.8.0). Dat staat sinds 25 december 2026 in Google Play. Zolang de App Store het nog niet heeft, zegt een regel bovenaan `/app` dat. Haal die weg zodra het er is. Straten die dichtgaan (op de homepage, `/app`, `/bekendmakingen`, `/vragen` en `/bronnen`) horen bij de versie daarna.
 - **Elke zin beantwoordt een vraag**, net als op de homepage. Een pagina die alleen bestaat om gevonden te worden, komt er niet.
 
 De bouwstap (`build.mjs`) vult deze stukken in een pagina. Tussen `<!-- vast:naam ... -->` en `<!-- /vast:naam -->` staat de uitkomst; verander alleen de eerste regel.
@@ -210,7 +210,7 @@ Je kiest per soort een dag en hoe vaak, en ziet het meteen in je maand. Er zit g
 
 ### De schermen en de filmpjes
 
-`assets/app/scherm/` en `assets/app/film/` zijn getekend door de echte code van de app, met een verzonnen buurt en onze eigen foto's, in licht en donker. Geen toestel, wel precies wat de app doet. Een telefoon haalt alleen de maat die hij nodig heeft (240, 402 of 804 breed; een filmpje begint met een stil beeld van 480 of 720 breed). Hoe je ze opnieuw maakt, staat in de projectmap `grote-website/bron/` (`LEESMIJ.md`), niet in deze openbare repo.
+`assets/app/scherm/` en `assets/app/film/` zijn getekend door de echte code van de app, met een verzonnen buurt en onze eigen foto's, in licht en donker. Geen toestel, wel precies wat de app doet. Een telefoon haalt alleen de maat die hij nodig heeft (240, 402 of 804 breed; een filmpje begint met een stil beeld van 480 of 720 breed). Hoe je ze opnieuw maakt, staat in de projectmap `grote-website/bron/` (`LEESMIJ.md`), niet in deze openbare repo. Ook de straten die dichtgaan en hun kaartjes zijn verzonnen; ze hebben de kleuren en maten van de kaartjes die onze server tekent.
 
 ### De app in de browser
 
