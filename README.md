@@ -210,7 +210,7 @@ Je kiest per soort een dag en hoe vaak, en ziet het meteen in je maand. Er zit g
 
 ### De schermen en de filmpjes
 
-`assets/app/scherm/` en `assets/app/film/` zijn getekend door de echte code van de app, met een verzonnen buurt en onze eigen foto's, in licht en donker. Geen toestel, wel precies wat de app doet. Een telefoon haalt alleen de maat die hij nodig heeft (240, 402 of 804 breed; een filmpje begint met een stil beeld van 480 of 720 breed). Hoe je ze opnieuw maakt, staat in de projectmap `grote-website/bron/` (`LEESMIJ.md`), niet in deze openbare repo. Ook de straten die dichtgaan en hun kaartjes zijn verzonnen; ze hebben de kleuren en maten van de kaartjes die onze server tekent.
+`assets/app/scherm/` en `assets/app/film/` zijn getekend door de echte code van de app, met een verzonnen buurt en onze eigen foto's, in licht en donker. Geen toestel, wel precies wat de app doet. Een telefoon haalt alleen de maat die hij nodig heeft (240, 402 of 804 breed; een filmpje begint met een stil beeld van 480 of 720 breed). Eén opdracht tekent alles opnieuw: `alles.sh` in de projectmap `grote-website/bron/tekenen/` (`LEESMIJ.md` daar), niet in deze openbare repo. Ook de straten die dichtgaan en hun kaartjes zijn verzonnen; ze hebben de kleuren en maten van de kaartjes die onze server tekent.
 
 ### De app in de browser
 
@@ -219,7 +219,7 @@ Je kiest per soort een dag en hoe vaak, en ziet het meteen in je maand. Er zit g
 - Hij praat met de pagina via `postMessage`: `{bb: "klaar"}` als het eerste scherm er staat, en `link`, `delen` of `agenda` als iemand iets doet dat buiten de app hoort. De pagina zegt dan wat er zou gebeuren.
 - `/proef/?boven=54&onder=20` laat ruimte voor de klok en de streep van de telefoon waar hij in staat.
 - `proef/.htaccess` regelt de koppen: `noindex`, alleen in een venster van onze eigen site, en elke keer navragen of er iets nieuws is, want de bestanden hebben geen versienummer.
-- Opnieuw bouwen: `bouw.sh` en `snoei.py` in dezelfde projectmap. Dat hoort bij elke grote verandering in hoe de app eruitziet.
+- Opnieuw bouwen: dezelfde opdracht, stap `proef`. Dat hoort bij elke grote verandering in hoe de app eruitziet.
 
 ### Beweging
 

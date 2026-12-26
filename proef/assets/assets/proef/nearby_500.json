@@ -1,37 +1,38 @@
 {
  "radiusMeters": 500,
  "total": 15,
- "newThisWeek": 4,
+ "newThisWeek": 3,
  "counts": {
-  "bouwen": 9,
-  "bomen": 1,
-  "verkeer": 1,
   "horeca": 1,
+  "bomen": 1,
+  "bouwen": 9,
+  "verkeer": 1,
   "overig": 3
  },
  "items": [
   {
    "id": "6c7c3ef4-e35a-4c89-91aa-beec4a59b5d3",
    "kind": "horeca",
-   "status": "overig",
+   "status": "besluit",
    "plainTitle": "Vergunning voor een horecazaak",
    "title": "Vergunning, Parkweg",
    "address": "Parkweg",
    "gemeente": "Gemeente",
    "distanceMeters": 469,
    "publishedAt": "2027-09-02T23:00:00+00:00",
-   "deadlineAt": "2027-10-08T22:59:00+00:00",
+   "deadlineAt": "2027-10-11T21:59:00+00:00",
    "url": "https://www.officielebekendmakingen.nl/",
    "striking": false,
    "firstDay": null,
    "lastDay": null,
-   "startsAt": null
+   "startsAt": null,
+   "stage": "besluit"
   },
   {
    "id": "5e816e83-3039-40f4-96e3-deb7f6fcf2c3",
    "kind": "bomen",
    "status": "aanvraag",
-   "plainTitle": "Bomen kappen",
+   "plainTitle": "Plan om een of meer bomen te kappen",
    "title": "Aangevraagde omgevingsvergunning, Dorpsstraat",
    "address": "Dorpsstraat",
    "gemeente": "Gemeente",
@@ -42,7 +43,8 @@
    "striking": false,
    "firstDay": null,
    "lastDay": null,
-   "startsAt": null
+   "startsAt": null,
+   "stage": "aanvraag"
   },
   {
    "id": "24ee3a8c-2fe0-4cd4-9f78-71a0699c0a7f",
@@ -59,13 +61,14 @@
    "striking": false,
    "firstDay": null,
    "lastDay": null,
-   "startsAt": null
+   "startsAt": null,
+   "stage": "aanvraag"
   },
   {
    "id": "bb035421-2cde-490c-a77c-022f604274c2",
    "kind": "verkeer",
    "status": "besluit",
-   "plainTitle": "Verkeersbesluit",
+   "plainTitle": "Er komt een plek om te laden en lossen",
    "title": "Verkeersbesluit, Beukenlaan",
    "address": "Beukenlaan",
    "gemeente": "Gemeente",
@@ -76,7 +79,8 @@
    "striking": false,
    "firstDay": null,
    "lastDay": null,
-   "startsAt": null
+   "startsAt": null,
+   "stage": "verkeersbesluit"
   },
   {
    "id": "793ae396-1a1f-47bb-89c3-6e4bc7be3eb2",
@@ -93,7 +97,8 @@
    "striking": false,
    "firstDay": null,
    "lastDay": null,
-   "startsAt": null
+   "startsAt": null,
+   "stage": "besluit"
   },
   {
    "id": "1d27cc4c-a84d-4c40-996b-5c2bdd0c95b0",
@@ -110,7 +115,8 @@
    "striking": false,
    "firstDay": null,
    "lastDay": null,
-   "startsAt": null
+   "startsAt": null,
+   "stage": "besluit"
   },
   {
    "id": "25fa76b3-ddf2-47ac-a28b-999c425993aa",
@@ -127,7 +133,8 @@
    "striking": false,
    "firstDay": null,
    "lastDay": null,
-   "startsAt": null
+   "startsAt": null,
+   "stage": "aanvraag"
   },
   {
    "id": "b703201c-c5f6-4c1f-9171-4955e67c343f",
@@ -144,7 +151,8 @@
    "striking": false,
    "firstDay": null,
    "lastDay": null,
-   "startsAt": null
+   "startsAt": null,
+   "stage": "aanvraag"
   },
   {
    "id": "2877dc20-d7fa-491a-a69b-5587a6053154",
@@ -156,12 +164,13 @@
    "gemeente": "Gemeente",
    "distanceMeters": 404,
    "publishedAt": "2027-08-25T23:00:00+00:00",
-   "deadlineAt": "2027-10-07T22:59:00+00:00",
+   "deadlineAt": null,
    "url": "https://www.officielebekendmakingen.nl/",
    "striking": false,
    "firstDay": null,
    "lastDay": null,
-   "startsAt": null
+   "startsAt": null,
+   "stage": "melding"
   },
   {
    "id": "a1ddb50b-0b91-4d40-b3c1-bf6e58844fd8",
@@ -178,7 +187,8 @@
    "striking": false,
    "firstDay": null,
    "lastDay": null,
-   "startsAt": null
+   "startsAt": null,
+   "stage": "aanvraag"
   },
   {
    "id": "9556b909-930a-4450-a2ca-9fa65216f5f8",
@@ -195,7 +205,8 @@
    "striking": false,
    "firstDay": null,
    "lastDay": null,
-   "startsAt": null
+   "startsAt": null,
+   "stage": "besluit"
   },
   {
    "id": "2b36e43a-955b-466e-b6df-b3cecbb495fb",
@@ -212,7 +223,8 @@
    "striking": false,
    "firstDay": null,
    "lastDay": null,
-   "startsAt": null
+   "startsAt": null,
+   "stage": "besluit"
   },
   {
    "id": "97ce5fc0-2a37-4ac3-bdfd-05457ba009b2",
@@ -229,7 +241,8 @@
    "striking": false,
    "firstDay": null,
    "lastDay": null,
-   "startsAt": null
+   "startsAt": null,
+   "stage": "overig"
   },
   {
    "id": "07d6eecd-ecda-461d-b0e1-e3e0bb9441c3",
@@ -246,7 +259,8 @@
    "striking": false,
    "firstDay": null,
    "lastDay": null,
-   "startsAt": null
+   "startsAt": null,
+   "stage": "besluit"
   },
   {
    "id": "4e8966c8-9647-4091-8111-8bd57ab532a5",
@@ -263,7 +277,83 @@
    "striking": false,
    "firstDay": null,
    "lastDay": null,
-   "startsAt": null
+   "startsAt": null,
+   "stage": "aanvraag"
   }
- ]
+ ],
+ "closures": [
+  {
+   "id": "straat-kerkstraat",
+   "street": "Kerkstraat",
+   "place": "Rotterdam",
+   "gemeente": "Rotterdam",
+   "authority": "",
+   "closedFor": "verkeer",
+   "bothDirections": true,
+   "reason": "kabels",
+   "withSurroundings": false,
+   "hasDetour": true,
+   "startsAt": "2027-09-24T05:00:00+00:00",
+   "endsAt": "2027-09-24T14:00:00+00:00",
+   "periods": [
+    {
+     "startsAt": "2027-09-24T05:00:00+00:00",
+     "endsAt": "2027-09-24T14:00:00+00:00"
+    }
+   ],
+   "later": [],
+   "distanceMeters": 180,
+   "map": "/public/closures/kaart_kerkstraat.png",
+   "url": "https://melvin.ndw.nu/public"
+  },
+  {
+   "id": "straat-marktstraat",
+   "street": "Marktstraat",
+   "place": "Rotterdam",
+   "gemeente": "Rotterdam",
+   "authority": "",
+   "closedFor": "verkeer",
+   "bothDirections": true,
+   "reason": "braderie",
+   "withSurroundings": false,
+   "hasDetour": false,
+   "startsAt": "2027-09-25T06:00:00+00:00",
+   "endsAt": "2027-09-25T16:00:00+00:00",
+   "periods": [
+    {
+     "startsAt": "2027-09-25T06:00:00+00:00",
+     "endsAt": "2027-09-25T16:00:00+00:00"
+    }
+   ],
+   "later": [],
+   "distanceMeters": 420,
+   "map": "/public/closures/kaart_marktstraat.png",
+   "url": "https://melvin.ndw.nu/public"
+  },
+  {
+   "id": "straat-dorpsstraat",
+   "street": "Dorpsstraat",
+   "place": "Rotterdam",
+   "gemeente": "Rotterdam",
+   "authority": "",
+   "closedFor": "verkeer",
+   "bothDirections": true,
+   "reason": "riool",
+   "withSurroundings": false,
+   "hasDetour": true,
+   "startsAt": "2027-09-20T05:00:00+00:00",
+   "endsAt": "2027-10-08T14:00:00+00:00",
+   "periods": [
+    {
+     "startsAt": "2027-09-20T05:00:00+00:00",
+     "endsAt": "2027-10-08T14:00:00+00:00"
+    }
+   ],
+   "later": [],
+   "distanceMeters": 350,
+   "map": "/public/closures/kaart_dorpsstraat.png",
+   "url": "https://melvin.ndw.nu/public"
+  }
+ ],
+ "closuresReadAt": "2027-09-23T07:12:00+00:00"
 }
