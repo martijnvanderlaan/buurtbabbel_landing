@@ -26,6 +26,8 @@ export const PAGES = {
     // Escape sluit het venster: meteen, en ook als de app het toetsenbord al heeft.
     const box = page.locator("dialog.try[open]");
     for (const typing of [false, true]) {
+      // Zolang de telefoon nog teruggaat naar zijn plek, komt een tik niet aan.
+      await page.waitForFunction(() => !document.documentElement.classList.contains("is-gliding"));
       await page.locator("[data-proef]").first().click();
       await box.waitFor({ timeout: 3000 });
       if (typing) await page.waitForFunction(() => { const { contentDocument: app, contentWindow } = document.querySelector(".try iframe"); return app?.URL !== "about:blank" && app.readyState === "complete" && (contentWindow.focus(), true); });
