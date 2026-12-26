@@ -517,6 +517,59 @@ test('vanaf drie gratis dingen is er een eigen blok, om de beurt van elke dag he
     same(['De Zaal', 'ook op 5 andere dagen'], $rows[0]['meta']);
 });
 
+test('het feest dat eraan komt krijgt vanaf drie dingen een eigen blok', static function (): void {
+    $usual = array_map(static fn (int $i): array => act("Biljarten {$i}", '2026-12-31', '10:00'), range(1, 6));
+    $three = [act('Oliebollenactie', '2026-12-31', '09:00'), act('Discoavond', '2026-12-31', '21:00'), act('Nieuwjaarsduik', '2027-01-01', '12:00')];
+    $blocks = static fn (array $items, string $moment = '2026-12-28 09:00', string $path = 'schiedam', array $running = []): array
+        => blocks(page(doc([...$usual, ...$items], ['running' => $running]), $moment, $path));
+
+    same(false, isset($blocks(array_slice($three, 0, 2))['feest']), 'bij twee nog niet');
+    same('Oud en nieuw in Schiedam', $blocks($three)['feest']['heading']);
+    same(['Oliebollenactie', 'Discoavond', 'Nieuwjaarsduik'], titles($blocks($three)['feest']), 'op oudejaarsavond hoort alles erbij, overdag alleen wat het zegt');
+    same('Oud en nieuw in de buurt', $blocks($three, '2026-12-28 09:00', 'rotterdam/middelland')['feest']['heading']);
+
+    $full = act('Oudejaarsbal', '2026-12-31', '20:00', ['labels' => ['uitverkocht']]);
+    $weeks = act('Expositie nieuwjaarskoeken', '2026-12-01', null, ['lastDay' => '2027-01-31']);
+    $days = act('Oliebollenkraam', '2026-12-10', null, ['lastDay' => '2026-12-31']);
+    same(false, isset($blocks([...array_slice($three, 0, 2), $full])['feest']), 'wat vol is, helpt niemand');
+    same(false, isset($blocks(array_slice($three, 0, 2), '2026-12-28 09:00', 'schiedam', [$weeks])['feest']), 'wat nog weken duurt, is niet voor het feest');
+    same(true, isset($blocks(array_slice($three, 0, 2), '2026-12-28 09:00', 'schiedam', [$days])['feest']));
+
+    // Op maandag komt het voor het weekend, op de zaterdag ervoor is morgen gewoon morgen.
+    $order = array_keys($blocks([...$three, act('Markt', '2027-01-02', '10:00')]));
+    ok(array_search('feest', $order, true) < array_search('weekend', $order, true), 'donderdag komt voor zaterdag');
+    same(true, isset($blocks($three, '2026-12-31 09:00')['feest']), 'op de dag zelf staat het tussen de vaste dingen van overdag');
+    same(false, isset($blocks($three, '2026-12-31 18:00')['feest']), 's avonds is het gewoon vanavond en morgen');
+    same(false, isset($blocks($three, '2027-01-01 09:00')['feest']));
+});
+
+test('elk feest valt op zijn eigen dagen en herken je aan de titel', static function (): void {
+    $feasts = static fn (int $year): array => array_column(bb_feasts($year), null, 0);
+    same(['2027-01-31', '2027-02-09'], array_slice($feasts(2027)['Carnaval'], 2, 2));
+    same('2028-02-29', $feasts(2028)['Carnaval'][3], 'de dinsdag voor Aswoensdag');
+    same(['2027-03-20', '2027-03-29'], array_slice($feasts(2027)['Pasen'], 2, 2));
+    $days = array_column(bb_feasts(2027), 2);
+    $sorted = $days;
+    sort($sorted);
+    same($sorted, $days, 'op volgorde: het eerste feest gaat voor');
+
+    $names = static fn (string $title): array => array_values(array_map(static fn (array $feast): string => $feast[0],
+        array_filter(bb_feasts(2027), static fn (array $feast): bool => preg_match('/' . $feast[4] . '/iu', $title) === 1)));
+    foreach ([
+        'Carnaval' => ['Kindercarnaval', 'Pronkzitting De Uilen', 'Vastelaovend same viere'], 'Pasen' => ['Paaseieren zoeken', 'Paasvuur', 'Pasen in de kerk'],
+        'Koningsdag' => ['Koningsnacht', 'Vrijmarkt', 'Oranjefeest'], 'Bevrijdingsdag' => ['Bevrijdingsfestival', 'Dodenherdenking', 'Vrijheidsmaaltijd'],
+        'Sinterklaas' => ['Intocht Sinterklaas', 'Pakjesavond', 'Pietengym'], 'Kerst' => ['Kerstmarkt', 'Zingen met Kerst'],
+        'Oud en nieuw' => ['Oud & Nieuw', '(G)oud en nieuw', 'Oudejaarsconference', 'Oudjaarsdag', 'NYE 2027', 'New Year’s Eve', 'Sylvesterloop', 'Carbidschieten', 'Haags Aftelmoment', 'Âld en nij', 'Nieuwjaarsconcert'],
+    ] as $feast => $titles) {
+        foreach ($titles as $title) {
+            same([$feast], $names($title), $title);
+        }
+    }
+    foreach (['Kerstvakantie in het museum', 'Lezing van Jan Kersten', 'Wandelen op de Paasberg', 'Concert in de Sint-Jan', 'Kopje soep', 'Aanleg van een tuin'] as $title) {
+        same([], $names($title), $title);
+    }
+});
+
 test('een plek met minder dan vijf activiteiten begint met nieuws en straat', static function (): void {
     $news = [['title' => 'Nieuws', 'day' => '2027-03-02', 'area' => null, 'scope' => 'own', 'source' => ['name' => 'De Krant', 'url' => 'https://krant.example/1']]];
     $few = page(doc([act('Les', '2027-03-03', '20:00')], ['news' => $news]), '2027-03-03 09:00');
@@ -644,12 +697,14 @@ test('zolang een plek dicht is voor Google zegt de pagina dat, en andersom', sta
     ok(str_contains(html(page($doc, '2027-03-03 09:00')), '<meta name="robots" content="noindex, follow">'), 'dicht');
     ok(str_contains(html(page(['index' => true] + $doc, '2027-03-03 09:00')), '<meta name="robots" content="index, follow, max-image-preview:large">'), 'open');
     same('Wat te doen in Schiedam? Agenda vandaag en dit weekend', bb_place_meta(bb_place('schiedam'), true)['title']);
+    ok(str_starts_with(bb_place_meta(bb_place('schiedam'), true)['description'], 'Wat er te doen is in Schiedam, per dag op een rij. Plus lokaal nieuws'), 'gewoon');
+    ok(str_starts_with(bb_place_meta(bb_place('schiedam'), true, 'met carnaval')['description'], 'Wat er te doen is in Schiedam, per dag op een rij, ook met carnaval. Plus'), 'met een feest');
 });
 
 test('titel en omschrijving passen in een zoekresultaat, voor elke plek', static function (): void {
     foreach (array_keys(bb_catalogue()) as $path) {
         foreach ([true, false] as $index) {
-            $meta = bb_place_meta(bb_place($path), $index);
+            $meta = bb_place_meta(bb_place($path), $index, 'met Bevrijdingsdag');
             ok(mb_strlen($meta['title']) <= 90, "{$path}: titel van " . mb_strlen($meta['title']));
             ok(mb_strlen($meta['description']) <= 200, "{$path}: omschrijving van " . mb_strlen($meta['description']));
         }
