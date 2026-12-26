@@ -6,9 +6,13 @@ import { $, $$, calm, platform, send, storeUrl, data } from "/assets/site/site.j
 
 const WIDTH = 402, HEIGHT = 874; // het scherm waar de app op tekent
 const SAYS = {
-  link: "In de app opent nu de website waar dit vandaan komt.",
-  delen: "In de app kies je nu met wie je dit deelt.",
-  agenda: "In de app staat dit nu in je eigen agenda.",
+  link: (url) => `In de app opent nu ${
+    /^mailto:/.test(url) ? "je mail"
+    : /play\.google|apps\.apple/.test(url) ? (platform === "ios" ? "de App Store" : "Google Play")
+    : /^https:\/\/buurtbabbel\.app\/./.test(url) ? "onze website"
+    : "de website waar dit vandaan komt"}.`,
+  delen: () => "In de app kies je nu met wie je dit deelt.",
+  agenda: () => "In de app staat dit nu in je eigen agenda.",
 };
 const x = '<svg class="bb-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
 const top = '<div class="try-top" aria-hidden="true"><b>9:41</b><i></i><svg viewBox="0 0 44 14" fill="currentColor"><rect y="8.500" width="3" height="4" rx="1"/><rect x="4.500" y="6" width="3" height="6.500" rx="1"/><rect x="9" y="3.500" width="3" height="9" rx="1"/><rect x="13.500" y="1" width="3" height="11.500" rx="1"/><rect x="23.600" y="1.600" width="18.800" height="10.800" rx="3.200" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.200"/><rect x="25.400" y="3.400" width="13.200" height="7.200" rx="1.800"/></svg></div>';
@@ -40,7 +44,7 @@ function build() {
   addEventListener("message", ({ origin, source, data: said }) => {
     if (origin !== location.origin || source !== frame?.contentWindow || !said?.bb) return;
     if (said.bb === "klaar") { $(".try-screen", box).classList.add("is-ready"); send("web_demo_tapped", { demo: "proef", is: "klaar" }); }
-    else if (SAYS[said.bb]) say(SAYS[said.bb]);
+    else if (SAYS[said.bb]) say(SAYS[said.bb](said.waarde));
   });
 }
 
