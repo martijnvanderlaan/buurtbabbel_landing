@@ -16,13 +16,6 @@ const BB_POSTHOG_KEY = 'phc_t4n24ihnpAisjjniwUQ6CgUPYaKo7XC8wq4tEny8yikF';
 const BB_CONTACT = 'contact@buurtbabbel.app';
 const BB_DRAWINGS = 'db50609ebd';   // versie van alle tekeningen samen; npm run build houdt hem bij
 
-/**
- * Van de vorige pagina gaat het zacht over in deze. Dat staat ook in stijl.css, maar Chrome moet het weten voordat <body>
- * begint, en dat bestand is er dan vaak nog niet: dan springt de pagina. Een pagina met een script in <head> heeft dit niet
- * nodig, want een script wacht op de stijl die ervoor staat.
- */
-const BB_SOFTLY = '@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}';
-
 /** De tegel voor een activiteit: per soort dezelfde kleur en hetzelfde icoon als in de app (category_palette.dart). */
 const BB_TILES = [
     'muziek' => ['violet', 'music'],
@@ -54,21 +47,14 @@ function bb_vast(string $name): string
     return trim((string) file_get_contents(__DIR__ . "/vast/{$name}.html"));
 }
 
-/** Waaraan de browser ziet dat dit script of deze stijl van ons is, en in de pagina zelf mag staan. */
-function bb_ours(string $text): string
+/** Koppen die elke pagina van dit deel van de site stuurt. In de pagina zelf mag maar één script staan: dat van begin.html. */
+function bb_places_headers(bool $index, int $seconds, bool $askLocation = false): void
 {
-    return " 'sha256-" . base64_encode(hash('sha256', $text, true)) . "'";
-}
-
-/** Koppen die elke pagina van dit deel van de site stuurt. [$inline] is het enige script dat in de pagina zelf mag staan, met <script> eromheen. */
-function bb_places_headers(bool $index, int $seconds, bool $askLocation = false, string $inline = ''): void
-{
-    $script = $inline === '' ? '' : bb_ours(substr($inline, strlen('<script>'), -strlen('</script>')));
-    $style = bb_ours(BB_SOFTLY);
+    $begin = base64_encode(hash('sha256', substr(bb_vast('begin'), strlen('<script>'), -strlen('</script>')), true));
     // Op een testserver praat het aanmeldblok van het weekoverzicht met de backend op deze computer.
     $api = BB_API . (PHP_SAPI === 'cli-server' ? ' http://127.0.0.1:5080' : '');
     header('Content-Type: text/html; charset=utf-8');
-    header("Content-Security-Policy: default-src 'none'; script-src 'self'{$script}; style-src 'self'{$style}; img-src 'self' data: " . BB_API . "; media-src 'self'; font-src 'self'; connect-src 'self' https://eu.i.posthog.com "
+    header("Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-{$begin}'; style-src 'self'; img-src 'self' data: " . BB_API . "; media-src 'self'; font-src 'self'; connect-src 'self' https://eu.i.posthog.com "
         . $api . "; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: strict-origin-when-cross-origin');
@@ -123,8 +109,9 @@ function bb_head(array $head): void
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<style><?= BB_SOFTLY ?></style>
 <link rel="stylesheet" href="/assets/stijl/stijl.css?v=87400d0a00">
+<?= bb_vast('begin') ?>
+
 <link rel="stylesheet" href="/assets/places/places.css?v=8e409a3485">
 <?php if ($head['kit'] ?? false): ?>
 <link rel="stylesheet" href="/assets/places/kit.css?v=e16917bb10">

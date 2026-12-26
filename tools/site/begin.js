@@ -4,6 +4,10 @@
 // Het toestel. De juiste downloadknop staat er dan meteen, en wat alleen met een script werkt ook (.with-script in assets/site/site.css).
 document.documentElement.dataset.os = /android/i.test(navigator.userAgent) ? "android" : /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) ? "ios" : "desktop";
 
+// Wijst de link naar een deel verderop, dan tekent de browser pas als dat deel er is. Anders zie je eerst het begin van de pagina, en dan een
+// sprong. Op /afvalkalender staan je ophaaldagen achter het #, en daar is niets om op te wachten.
+if (/^#[\w-]+$/.test(location.hash)) document.head.append(Object.assign(document.createElement("link"), { rel: "expect", href: location.hash, blocking: "render" }));
+
 // De foto bij de link die je volgt, groeit naar de foto bovenaan de volgende pagina, of naar die van het deel waar de link heen gaat. Ga je
 // terug, dan gaat hij ook terug. De beweging staat in tools/stijl/site.css; hier kiezen we welke foto het is, en die moet in beeld zijn.
 (() => {

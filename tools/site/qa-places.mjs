@@ -258,7 +258,7 @@ async function searching({ browser, base, check }) {
   });
 }
 
-/** Kent Chrome de regel voor de overgang pas na <body>, dan lukt het de ene keer wel en de andere keer niet (BB_SOFTLY). Daarom vijf keer. */
+/** Kent Chrome de regel voor de overgang pas na <body>, dan lukt het de ene keer wel en de andere keer niet. Daarom vijf keer. */
 async function softly({ browser, base, check }) {
   await visit(browser, {}, async (page) => {
     await page.addInitScript(() => addEventListener("pagereveal", ({ viewTransition }) => { globalThis.soft = Boolean(viewTransition); }));
@@ -271,6 +271,8 @@ async function softly({ browser, base, check }) {
       soft += await page.evaluate(() => globalThis.soft);
     }
     check(`naar een buurtpagina loopt de overgang ${soft} van de 5 keer`, soft === 5);
+    await page.goto(`${base}/rotterdam#nieuws`);
+    check("de browser wacht op het deel waar de link naar wijst", await page.locator('head link[rel="expect"][href="#nieuws"]').count() === 1);
   });
 }
 

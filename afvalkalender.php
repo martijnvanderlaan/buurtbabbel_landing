@@ -58,7 +58,7 @@ $places = [
     ['Zwolle', 'rova.nl', 'https://www.rova.nl/mijn-rova/'],
 ];
 
-bb_places_headers(true, 900, false, bb_vast('begin'));
+bb_places_headers(true, 900);
 ob_start(static fn (string $html): string => str_replace('{jaar}', $year, $html));
 ?>
 <!doctype html>
@@ -102,6 +102,7 @@ ob_start(static fn (string $html): string => str_replace('{jaar}', $year, $html)
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"BuurtBabbel","item":"https://buurtbabbel.app/"},{"@type":"ListItem","position":2,"name":"Afvalkalender","item":"https://buurtbabbel.app/afvalkalender"}]}</script>
 <script type="application/json" id="bb-data">{"page":"afvalkalender","posthogKey":"phc_t4n24ihnpAisjjniwUQ6CgUPYaKo7XC8wq4tEny8yikF"}</script>
 <script>document.documentElement.dataset.os = /android/i.test(navigator.userAgent) ? "android" : /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) ? "ios" : "desktop";
+if (/^#[\w-]+$/.test(location.hash)) document.head.append(Object.assign(document.createElement("link"), { rel: "expect", href: location.hash, blocking: "render" }));
 (() => {
 let named, followed;
 const photoIn = (view) => view?.querySelector("picture:not([hidden]) img");
