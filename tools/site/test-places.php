@@ -806,6 +806,20 @@ test('kies je een soort, dan zie je alleen die, en twee weken vooruit', static f
     same([], $titles('sport'));
 });
 
+test('kies je Gratis, dan zie je wat niets kost, van elke soort', static function (): void {
+    $doc = doc([
+        act('Koor', '2027-03-04', '20:00', ['type' => 'muziek', 'labels' => ['gratis']]), act('Orkest', '2027-03-05', '20:00', ['type' => 'muziek']),
+        act('Buurtkoffie', '2027-03-08', '10:00', ['labels' => ['gratis']]), act('Proefles', '2027-03-09', '19:00', ['type' => 'sport', 'labels' => ['gratis', 'uitverkocht']]),
+    ]);
+    $rows = bb_short_rows($doc, bb_place('schiedam'), at('2027-03-03 09:00'), 'gratis');
+    same(['Koor', 'Buurtkoffie'], array_column($rows, 'title'), 'wat vol is, staat er niet bij');
+    same([[], []], array_map('array_values', array_column($rows, 'labels')), 'de kop zegt al dat het gratis is');
+    ob_start();
+    bb_short_html(bb_place('schiedam'), $rows, 'Gratis', '#gratis');
+    $html = (string) ob_get_clean();
+    same(true, str_contains($html, 'Gratis in Schiedam') && str_contains($html, 'href="/schiedam#gratis"'), 'Alles brengt je bij het blok op de buurtpagina');
+});
+
 // ---------------------------------------------------------------- /over
 
 /** Een activiteit van een andere site. */

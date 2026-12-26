@@ -15,7 +15,7 @@ require_once __DIR__ . '/kort.php';
 const BB_TOWNS_FIRST = 3;
 const BB_TOWNS_AFTER = 6;
 
-/** De soorten waar je op /activiteiten uit kiest: naam, en wat je er zoal onder vindt. Dezelfde volgorde als de tegels. */
+/** Waar je op /activiteiten uit kiest: naam, en wat je er zoal onder vindt. Dezelfde volgorde als de foto's op die pagina. Gratis is geen soort maar een label, en kan dus van alles zijn. */
 const BB_KINDS = [
     'muziek' => ['Muziek', 'Concerten, koren en optredens in het café'],
     'kinderen' => ['Voor kinderen', 'Knutselen, voorlezen en jeugdtheater'],
@@ -24,6 +24,7 @@ const BB_KINDS = [
     'cultuur' => ['Theater, film en museum', 'Voorstellingen, films en lezingen'],
     'sport' => ['Sport en bewegen', 'Wandelgroep, yoga en toernooien'],
     'buiten' => ['Buiten', 'Natuurwandeling, stadswandeling en moestuin'],
+    'gratis' => ['Gratis', 'Buurtkoffie, workshops en jamsessies'],
 ];
 
 /** De gemeenten die open zijn voor zoekmachines, die met de meeste activiteiten eerst. @return list<array<string, mixed>> */
