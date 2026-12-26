@@ -16,7 +16,7 @@ const SAYS = {
 };
 const x = '<svg class="bb-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
 const top = '<div class="try-top" aria-hidden="true"><b>9:41</b><i></i><svg viewBox="0 0 44 14" fill="currentColor"><rect y="8.500" width="3" height="4" rx="1"/><rect x="4.500" y="6" width="3" height="6.500" rx="1"/><rect x="9" y="3.500" width="3" height="9" rx="1"/><rect x="13.500" y="1" width="3" height="11.500" rx="1"/><rect x="23.600" y="1.600" width="18.800" height="10.800" rx="3.200" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.200"/><rect x="25.400" y="3.400" width="13.200" height="7.200" rx="1.800"/></svg></div>';
-let box, frame, origin, saying = 0;
+let box, frame, origin, moving, saying = 0;
 
 function build() {
   const name = `${data.page}-proef`;
@@ -88,8 +88,9 @@ function glide(from, to, change) {
   const root = document.documentElement;
   root.classList.add("is-gliding"); // de balk doet dan niet mee
   from.style.viewTransitionName = "proef";
-  document.startViewTransition(() => { from.style.viewTransitionName = ""; to.style.viewTransitionName = "proef"; change(); })
-    .finished.finally(() => { to.style.viewTransitionName = ""; root.classList.remove("is-gliding"); });
+  const own = moving = document.startViewTransition(() => { from.style.viewTransitionName = ""; to.style.viewTransitionName = "proef"; change(); });
+  // Sluit je hem terwijl hij nog opengaat, dan breekt dat de eerste beweging af. Die ruimt dan niets op wat de tweede nog nodig heeft.
+  own.finished.finally(() => { if (own === moving) { to.style.viewTransitionName = ""; root.classList.remove("is-gliding"); } });
 }
 
 function close() {
