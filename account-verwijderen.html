@@ -15,7 +15,10 @@
 <link rel="stylesheet" href="/assets/stijl/stijl.css?v=87400d0a00">
 <!-- vast:begin -->
 <script>document.documentElement.dataset.os = /android/i.test(navigator.userAgent) ? "android" : /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) ? "ios" : "desktop";
-if (/^#[\w-]+$/.test(location.hash)) document.head.append(Object.assign(document.createElement("link"), { rel: "expect", href: location.hash, blocking: "render" }));
+if (/^#[\w-]+$/.test(location.hash)) {
+document.head.append(Object.assign(document.createElement("link"), { rel: "expect", href: location.hash, blocking: "render" }));
+if (performance.getEntriesByType("navigation")[0]?.type === "navigate") addEventListener("pagereveal", () => document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" }), { once: true });
+}
 (() => {
 let named, followed;
 const photoIn = (view) => view?.querySelector("picture:not([hidden]) img");
