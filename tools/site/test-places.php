@@ -384,6 +384,14 @@ test('wat gisteren begon en nog duurt, staat ook in een kopie van gisteren', sta
     same(['Expositie', 'Kermis'], $shown);
 });
 
+test('een regel zegt tot wanneer iets duurt, en op de laatste dag alleen dat', static function (): void {
+    $row = static fn (string $day, string $last): array => bb_activity_row(act('Kermis', $day, '12:00', ['lastDay' => $last]), bb_place('schiedam'), '2027-03-03', true);
+    same('Tot en met morgen', $row('2027-03-01', '2027-03-04')['when']);
+    same('Vandaag de laatste dag', $row('2027-03-01', '2027-03-03')['when']);
+    same(['De Zaal', 'tot en met zaterdag 6 maart'], $row('2027-03-04', '2027-03-06')['meta']);
+    same(['De Zaal', 'laatste dag'], $row('2027-03-04', '2027-03-04')['meta'], 'niet "Morgen, 12:00, tot en met morgen"');
+});
+
 test('doordeweeks staat het weekend bij elkaar, op zaterdag is zondag gewoon morgen', static function (): void {
     $doc = doc([act('Markt', '2027-03-06', '10:00'), act('Loop', '2027-03-07', '11:00'), act('Les', '2027-03-03', '19:00'), act('Borrel', '2027-03-08', '17:00')]);
     $weekday = blocks(page($doc, '2027-03-03 10:00'));
