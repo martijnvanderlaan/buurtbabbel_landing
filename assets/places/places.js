@@ -190,6 +190,19 @@
     return [...inside.filter((hit) => hit.rank === 0), { rank: 1, place: { ...town, other: true } }, ...inside.filter((hit) => hit.rank > 0)];
   }
 
+  /** Halverwege "Lombok in Utrecht", en bij "jordaan amst": wat zo heet, in een plaats die zo begint. */
+  async function halfway(all, wanted) {
+    const words = wanted.split(" ");
+    for (let n = words.length - 1; n > 0; n--) {
+      const word = withoutArticle(words.slice(0, n).join(" ")).replace(/ in$/, "");
+      const town = words.slice(n).join(" ").replace(/^in?$/, "");
+      const isThere = ({ place: { path } }) => [path, path.split("/")[0]].some((page) => pageOf(all, page)?.key.startsWith(town));
+      const hits = word.length < 2 ? [] : (await matches(all, word)).filter(isThere);
+      if (hits.length > 0) return hits;
+    }
+    return [];
+  }
+
   let turn = 0;
   async function search() {
     const mine = ++turn;
@@ -203,6 +216,7 @@
     const word = withoutArticle(wanted);
     if (word !== wanted && word.length > 1 && !isGood(hits)) hits = byRank([...(await matches(all, word)), ...hits]);
     if (!isGood(hits.filter(({ place }) => !place.other))) hits = byRank([...(await inTown(all, wanted)), ...hits]);
+    if (hits.length === 0) hits = await halfway(all, wanted);
     if (mine !== turn) return;
     // "Oude Pijp" en "Nieuwe Pijp" geven dezelfde pagina: dan is één genoeg.
     const seen = new Set();

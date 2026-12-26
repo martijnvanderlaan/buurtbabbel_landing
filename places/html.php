@@ -115,7 +115,7 @@ function bb_head(array $head): void
 <link rel="stylesheet" href="/assets/places/kit.css?v=e16917bb10">
 <?php endif; ?>
 <script src="/assets/share/share.js?v=0933ff6daf" defer></script>
-<script src="/assets/places/places.js?v=941d4c3f28" defer></script>
+<script src="/assets/places/places.js?v=e50588192d" defer></script>
 <?php if ($head['mail'] ?? false): ?>
 <link rel="stylesheet" href="/assets/weekoverzicht/form.css?v=9cd43f9ba6">
 <script type="module" src="/assets/weekoverzicht/signup.js?v=e9c2747fc2"></script>

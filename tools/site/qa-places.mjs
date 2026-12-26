@@ -235,6 +235,7 @@ async function searching({ browser, base, check }) {
       ["de jordaan", "Jordaan Amsterdam"],
       ["amsterdam noord", "Amsterdam Noord-Holland"],
       ["den haag centrum", "Centrum Den Haag"],
+      ["lombok in u", "Lombok Utrecht"],
       ["rivierenbuurt", "Rivierenbuurt Amsterdam"],
     ]) {
       await field.fill(typed);

@@ -184,6 +184,7 @@ function bb_search(string $query, int $max = 12): array
     if (!bb_search_good(array_filter($hits, static fn (array $hit): bool => !$hit['other']))) {
         $hits = bb_search_by_rank([...bb_search_in_town($wanted), ...$hits]);
     }
+    $hits = $hits ?: bb_search_halfway($wanted);
     // Is er elders ook een Rivierenbuurt, dan kies je zelf.
     $elsewhere = array_filter($hits, static fn (array $hit): bool => $hit['other'] && $hit['rank'] === 0) !== [];
     $found = [];
@@ -284,6 +285,24 @@ function bb_search_in_town(string $wanted): array
         ['path' => $path, 'name' => $name, 'where' => $where, 'rank' => 1, 'kind' => 'plaats', 'other' => true],
         ...array_filter($inside, static fn (array $hit): bool => $hit['rank'] > 0),
     ];
+}
+
+/** Halverwege "Lombok in Utrecht", en bij "jordaan amst": wat zo heet, in een plaats die zo begint. */
+function bb_search_halfway(string $wanted): array
+{
+    $words = explode(' ', $wanted);
+    for ($n = count($words) - 1; $n > 0; $n--) {
+        $word = preg_replace('/ in$/', '', bb_without_article(implode(' ', array_slice($words, 0, $n))));
+        $town = preg_replace('/^in?$/', '', implode(' ', array_slice($words, $n)));
+        $hits = strlen($word) < 2 ? [] : array_filter(bb_search_matches($word), static fn (array $hit): bool => array_filter(
+            [$hit['path'], explode('/', $hit['path'])[0]],
+            static fn (string $page): bool => str_starts_with(bb_search_key(bb_place($page)['name'] ?? ''), $town),
+        ) !== []);
+        if ($hits !== []) {
+            return array_values($hits);
+        }
+    }
+    return [];
 }
 
 /** De lijsten die ook places.js gebruikt (tools/places/maak.mjs en zoeken.mjs maken ze). */

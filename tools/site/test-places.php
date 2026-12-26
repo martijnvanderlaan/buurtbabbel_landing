@@ -296,6 +296,13 @@ test('zoeken zoals mensen het typen', static function (): void {
     same(['bergen-op-zoom'], $paths('bergen op z'));
     same(['schiedam'], $paths('schiedam x'));
     same([], $paths('de x'));
+    // Halverwege: "die plek kennen we niet" hoort er dan niet te staan.
+    foreach (['lombok i', 'lombok in', 'lombok in u', 'lombok utr', 'de lombok in utrech'] as $query) {
+        same('utrecht/lombok', $paths($query)[0] ?? 'niets', $query);
+    }
+    same('amsterdam/centrum', $paths('centrum in ams')[0]);
+    same('den-haag/centrum', $paths('centrum den h')[0]);
+    same([], $paths('lombok in den h'));
 });
 
 test('een bericht vindt zijn buurtpagina, en liever geen dan de verkeerde', static function (): void {
