@@ -701,6 +701,23 @@ test('zolang een plek dicht is voor Google zegt de pagina dat, en andersom', sta
     ok(str_starts_with(bb_place_meta(bb_place('schiedam'), true, 'met carnaval')['description'], 'Wat er te doen is in Schiedam, per dag op een rij, ook met carnaval. Plus'), 'met een feest');
 });
 
+test('de omschrijving belooft alleen wat er op de pagina staat', static function (): void {
+    $said = static fn (string $path, bool $index, bool $news, bool $plans): string => bb_place_meta(bb_place($path), $index, null, $news, $plans)['description'];
+    same('Wat er te doen is in Schiedam, per dag op een rij. Plus lokaal nieuws. Altijd met bron, zonder account.', $said('schiedam', true, true, false));
+    same('Wat er te doen is in Schiedam, per dag op een rij. Plus plannen van de gemeente. Altijd met bron, zonder account.', $said('schiedam', true, false, true));
+    same('Wat er te doen is in Schiedam, per dag op een rij. Altijd met bron, zonder account.', $said('schiedam', true, false, false));
+    same('Wat er speelt in Schiedam: de agenda per dag en lokaal nieuws. Altijd met bron, zonder account.', $said('schiedam', false, true, false));
+    same('Wat er speelt in Zaandam: de agenda per dag, lokaal nieuws en plannen van de gemeente Zaanstad. Altijd met bron, zonder account.', $said('zaanstad/zaandam', false, true, true));
+    same('Wat er speelt in Zaandam: de agenda per dag. Altijd met bron, zonder account.', $said('zaanstad/zaandam', false, false, false));
+    same('De Pijp, Amsterdam: agenda en plannen voor de wijk', bb_place_meta(bb_place('amsterdam/de-pijp'), false, null, false, true)['title']);
+    same('Schiedam: agenda', bb_place_meta(bb_place('schiedam'), false, null, false, false)['title']);
+
+    $day = doc([act('Les', '2027-03-03', '20:00')]);
+    $news = ['title' => 'Nieuwe brug', 'day' => '2027-03-02', 'area' => null, 'scope' => 'own', 'source' => ['name' => 'Voorbeeldnieuws', 'url' => 'https://nieuws.example/brug']];
+    ok(!str_contains(html(page($day, '2027-03-03 09:00')), 'lokaal nieuws'), 'een pagina zonder nieuws belooft nieuws');
+    ok(str_contains(html(page(['news' => [$news]] + $day, '2027-03-03 09:00')), 'de agenda per dag en lokaal nieuws. Altijd'), 'een pagina met nieuws zegt het niet');
+});
+
 test('titel en omschrijving passen in een zoekresultaat, voor elke plek', static function (): void {
     foreach (array_keys(bb_catalogue()) as $path) {
         foreach ([true, false] as $index) {

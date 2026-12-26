@@ -518,6 +518,8 @@ function bb_place_page(array $doc, array $place, DateTimeImmutable $now): array
         'wijken' => bb_has_wijken($place),
         'nearby' => bb_links($doc['nearby'] ?? []),
         'feast' => $feast['said'] ?? null,
+        'hasNews' => $news !== null,
+        'hasPlans' => $street !== null || $announced !== null,
         'index' => ($doc['index'] ?? false) === true,
         'expires' => bb_expires((string) ($doc['validUntil'] ?? ''), $now),
     ];
@@ -1000,25 +1002,39 @@ function bb_expires(string $validUntil, DateTimeImmutable $now): int
 // ---------------------------------------------------------------- titel en omschrijving
 
 /**
+ * Belooft alleen wat er staat: lang niet elke plek heeft nieuws, en niet elke gemeente zet haar plannen online.
+ *
  * @param ?string $feast het feest waar de pagina een blok voor heeft: "met oud en nieuw"
  * @return array{title: string, description: string}
  */
-function bb_place_meta(array $place, bool $index, ?string $feast = null): array
+function bb_place_meta(array $place, bool $index, ?string $feast = null, bool $hasNews = true, bool $hasPlans = true): array
 {
     $name = $place['name'];
     $parent = bb_parent($place);
     if ($place['kind'] === 'wijk') {
         return [
-            'title' => $name . ', ' . $parent['name'] . ': agenda, nieuws en plannen in de wijk',
-            'description' => 'Wat er speelt ' . $place['in'] . ': agenda, nieuws uit de buurt en plannen van de gemeente. Met de bron erbij, zonder account.',
+            'title' => $name . ', ' . $parent['name'] . ': ' . bb_and(['agenda', $hasNews ? 'nieuws' : null, $hasPlans ? 'plannen' : null]) . ' voor de wijk',
+            'description' => 'Wat er speelt ' . $place['in'] . ': ' . bb_and(['agenda', $hasNews ? 'nieuws uit de buurt' : null, $hasPlans ? 'plannen van de gemeente' : null])
+                . '. Met de bron erbij, zonder account.',
         ];
     }
+    $also = [$hasNews ? 'lokaal nieuws' : null, $hasPlans ? 'plannen van de gemeente' : null];
+    $by = $hasPlans && $parent !== null ? ' ' . $parent['name'] : '';
+    $agenda = 'Wat er te doen is ' . $place['in'] . ', per dag op een rij' . ($feast === null ? '' : ', ook ' . $feast) . '.';
     return [
-        'title' => $index ? 'Wat te doen ' . $place['in'] . '? Agenda vandaag en dit weekend' : $name . ': agenda, lokaal nieuws en plannen van de gemeente',
-        'description' => ($index ? 'Wat er te doen is ' . $place['in'] . ', per dag op een rij' . ($feast === null ? '' : ', ook ' . $feast) . '. Plus'
-            : 'Wat er speelt ' . $place['in'] . ': de agenda per dag,')
-            . ' lokaal nieuws en plannen van de gemeente' . ($parent === null ? '' : ' ' . $parent['name']) . '. Altijd met bron, zonder account.',
+        'title' => $index ? 'Wat te doen ' . $place['in'] . '? Agenda vandaag en dit weekend' : $name . ': ' . bb_and(['agenda', ...$also]),
+        'description' => ($index ? $agenda . (bb_and($also) === '' ? '' : ' Plus ' . bb_and($also) . $by . '.')
+            : 'Wat er speelt ' . $place['in'] . ': ' . bb_and(['de agenda per dag', ...$also]) . $by . '.')
+            . ' Altijd met bron, zonder account.',
     ];
+}
+
+/** "agenda, nieuws en plannen". Wat null is telt niet mee. */
+function bb_and(array $words): string
+{
+    $words = array_values(array_filter($words));
+    $last = array_pop($words);
+    return $words === [] ? (string) $last : implode(', ', $words) . ' en ' . $last;
 }
 
 // ---------------------------------------------------------------- een bestand voor je agenda
