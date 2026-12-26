@@ -503,6 +503,9 @@ test('vanaf drie gratis dingen is er een eigen blok, om de beurt van elke dag he
     same('Gratis in de buurt', $block([...$paid, ...$three], 'rotterdam/middelland')['heading'], 'daar staat ook wat op loopafstand is');
     same([[], [], []], array_column($block([...$paid, ...$three])['groups'][0]['parts'][0]['rows'], 'labels'), 'de kop zegt al dat het gratis is');
 
+    same(['Gratis'], first_row(blocks(page(doc([$free('Lunchconcert', '2027-03-03', '12:30')]), '2027-03-03 09:00'))['vandaag'])['labels']);
+    same([], first_row(blocks(page(doc([$free('Gratis lunchconcert', '2027-03-03', '12:30')]), '2027-03-03 09:00'))['vandaag'])['labels'], 'dat staat al in de titel');
+
     $full = $free('Lezing', '2027-03-04', '19:00', ['labels' => ['gratis', 'uitverkocht']]);
     same(null, $block([...$paid, ...array_slice($three, 0, 2), $full]), 'wat vol is, helpt niemand');
     same(null, $block([act('Concert', '2027-03-03', '20:00'), act('Film', '2027-03-03', '21:00'), ...$three, $free('Koor', '2027-03-07', '15:00'), $free('Schaken', '2027-03-08', '19:00')]), 'is bijna alles gratis, dan zegt het label genoeg');

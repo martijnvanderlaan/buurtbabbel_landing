@@ -210,7 +210,8 @@ function bb_activity_row(array $item, array $place, string $today, bool $withDay
     if (in_array('uitverkocht', $labels, true)) {
         $said[] = 'Uitverkocht';
     }
-    if (in_array('gratis', $labels, true)) {
+    // "Gratis lunchconcert" zegt het zelf al.
+    if (in_array('gratis', $labels, true) && preg_match('/\bgratis\b/iu', (string) $item['title']) !== 1) {
         $said[] = 'Gratis';
     }
     if (is_int($item['fromAge'] ?? null)) {
