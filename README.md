@@ -8,7 +8,7 @@ De website van BuurtBabbel. Hostinger zet elke push naar `main` binnen ongeveer 
 |---|---|---|
 | `/` | `index.html` | Homepage (zie [Homepage](#homepage)) |
 | `/app` | `app.html` | De hele app: filmpjes, schermen, wat je zelf kunt proberen (zie [De grote pagina's](#de-grote-paginas)) |
-| `/activiteiten` | `activiteiten.php` | Kies je plek of een soort en zie wat er te doen is, met het beste van dit weekend in de gemeenten die open zijn voor Google (`places/weekend.php`) |
+| `/activiteiten` | `activiteiten.php` | Kies je plek, een soort of alleen wat gratis is, en zie wat er te doen is, met het beste van dit weekend in de gemeenten die open zijn voor Google (`places/weekend.php`) |
 | `/buurtnieuws` | `buurtnieuws.html` | Waar het nieuws vandaan komt, hoe kort je het leest en wanneer je een melding krijgt. Zoeken brengt je naar het nieuws op je buurtpagina |
 | `/bekendmakingen` | `bekendmakingen.html` | Wat een officiële tekst van de gemeente betekent, en wanneer je kunt reageren. Zoeken brengt je naar je straat op je buurtpagina |
 | `/afvalkalender` | `afvalkalender.php` | Je ophaaldagen kiezen, in je agenda zetten of printen (zie [De afvalkalender](#de-afvalkalender)) |

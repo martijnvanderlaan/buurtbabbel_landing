@@ -56,6 +56,10 @@ export const PAGES = {
     await page.locator("[data-kind-choice] button").nth(1).click();
     await page.locator('picture[data-kind="kinderen"]:visible').waitFor();
     await page.locator('picture[data-kind="muziek"]').waitFor({ state: "hidden" });
+    const free = page.waitForRequest((request) => request.url().includes("&soort=gratis"));
+    await page.locator("[data-kind-choice] button").last().click();
+    await free;
+    await page.locator('picture[data-kind="gratis"]:visible').waitFor();
     need(new URL(page.url()).pathname === "/activiteiten", "een plek kiezen brengt je weg van de pagina");
   },
   "/buurtnieuws": async (page, need) => {

@@ -58,6 +58,7 @@ const routes = [
   ["/rotterdam/middelland/delen", { body: "In de buurtapp", header: ["x-robots-tag", "noindex"] }],
   ["/schiedam/poster?formaat=a5", { body: "poster-a5", header: ["x-robots-tag", "noindex"] }],
   ["/kort.php?plek=schiedam", { body: "Te doen in Schiedam", header: ["x-robots-tag", "noindex"] }], // het lijstje op de homepage
+  ["/kort.php?plek=schiedam&soort=gratis", { body: 'href="/schiedam#gratis"' }], // op /activiteiten: Alles gaat naar het blok op de buurtpagina
   ["/kort.php?plek=bestaat-niet", { status: 404 }],
   ["/schiedam/", to("/schiedam")],
   ["/Den%20Haag?via=poster", to("/den-haag?via=poster")],
