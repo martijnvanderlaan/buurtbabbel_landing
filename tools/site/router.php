@@ -1,7 +1,7 @@
 <?php
 // Alleen om lokaal te testen met de ingebouwde server van PHP:
 //   php -S 127.0.0.1:8123 -t . tools/site/router.php   (vanuit de root van de repo)
-// Doet hetzelfde als .htaccess op Hostinger: /pagina -> pagina.html, /e/<code> en /n/<code> -> item.php,
+// Doet hetzelfde als .htaccess op Hostinger: /pagina -> pagina.html, /e/<code> en /n/<code> -> item.php, /k/<code>.<code> -> kies.php,
 // /schiedam, /rotterdam/middelland en /rotterdam/middelland/poster -> plaats.php, en /weekoverzicht/<pagina> ->
 // weekoverzicht-<pagina>.html (met dezelfde Content-Security-Policy, en daarin de lokale backend).
 $root = realpath(__DIR__ . '/../..');
@@ -10,6 +10,10 @@ if (preg_match('#^/(e|n)/([^/]*)/?$#', $uri, $m)) {
     $_GET['k'] = $m[1];
     $_GET['c'] = $m[2];
     require $root . '/item.php';
+    return true;
+}
+if (preg_match('#^/k/[^/]+/?$#', $uri)) {
+    require $root . '/kies.php';
     return true;
 }
 if (preg_match('#^/(tools|places|share|\.github|vercel\.json)(/|$)#', $uri) || $uri === '/README.md') {
