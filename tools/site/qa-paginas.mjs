@@ -211,17 +211,24 @@ const measure = async (touch) => {
   wide(" met grote letters"); cut(" met grote letters");
   root.style.fontSize = "";
   await tick();
-  if (touch) for (const el of document.querySelectorAll("main a, main button, main summary, main input")) {
-    // Wat in een dichte <details> zit, heeft wel een maat maar is er niet.
-    if (!el.offsetWidth || !el.checkVisibility({ visibilityProperty: true }) || el.matches("p a, li > a.bb-link, .skip") || el.disabled) continue;
+  const missed = (el) => {
     el.scrollIntoView({ block: "center", behavior: "instant" });
     // Bij een regel in een lijst is de hele regel de link, niet alleen de titel.
     const { left, top, width, height } = (el.matches(".bb-item-title, .bb-line-label") && el.closest(".bb-item, .bb-line") || el).getBoundingClientRect(), x = left + width / 2, y = top + height / 2;
-    const missed = [[0, -21], [0, 21], [-18, 0], [18, 0]].filter(([dx, dy]) => {
+    const all = [[0, -21], [0, 21], [-18, 0], [18, 0]].every(([dx, dy]) => {
       const hit = document.elementFromPoint(x + dx, y + dy);
-      return !el.contains(hit) && !(hit && el.labels && [...el.labels].some((label) => label.contains(hit)));
+      return el.contains(hit) || (hit && el.labels && [...el.labels].some((label) => label.contains(hit)));
     });
-    if (missed.length) said.push(`"${el.textContent.trim().slice(0, 40) || el.id}" is ${Math.round(width)} bij ${Math.round(height)}: te klein om te raken`);
+    return all ? null : `${Math.round(width)} bij ${Math.round(height)}`;
+  };
+  /** Wat nog schuift, ligt even over iets anders heen: op /over glijden vier rijen langs elkaar naar één lijst. */
+  const still = () => Promise.all(document.getAnimations().filter((one) => one.playState === "running" && one.effect.getComputedTiming().endTime < 2000).map((one) => one.finished.catch(() => {})));
+  if (touch) for (const el of document.querySelectorAll("main a, main button, main summary, main input")) {
+    // Wat in een dichte <details> zit, heeft wel een maat maar is er niet.
+    if (!el.offsetWidth || !el.checkVisibility({ visibilityProperty: true }) || el.matches("p a, li > a.bb-link, .skip") || el.disabled) continue;
+    let size = missed(el);
+    if (size) { await still(); size = missed(el); }
+    if (size) said.push(`"${el.textContent.trim().slice(0, 40) || el.id}" is ${size}: te klein om te raken`);
   }
   scrollTo(0, 0);
   return said;

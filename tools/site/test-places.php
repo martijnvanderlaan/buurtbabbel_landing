@@ -161,15 +161,31 @@ test('elke omleiding wijst naar een plek en is er zelf geen', static function ()
     }
 });
 
-test('elk dorp zonder eigen pagina wijst naar een gemeente', static function (): void {
-    foreach (require __DIR__ . '/../../places/dorpen.php' as [$name, $path]) {
-        same('gemeente', bb_place($path)['kind'] ?? null, $name);
+test('elke naam in de zoeklijst wijst naar een plek, een dorp zonder eigen pagina naar zijn gemeente', static function (): void {
+    $kinds = [];
+    foreach (bb_search_list('plekken') as [$path, $name, , , , ]) {
+        ok(bb_place($path) !== null, "{$name} wijst naar {$path}, en die pagina is er niet");
     }
+    foreach (bb_search_list('plekken') as $row) {
+        $kinds[$row[5] ?? bb_place($row[0])['kind']][] = $row[0];
+    }
+    // Bij gelijke stand telt de volgorde van de lijst.
+    same(['gemeente', 'plaats', 'wijk', 'deel', 'dorp'], array_keys($kinds));
+    foreach ($kinds['dorp'] as $path) {
+        ok(!str_contains($path, '/'), "een dorp wijst naar {$path}");
+    }
+    $listed = [...$kinds['gemeente'], ...$kinds['plaats'], ...$kinds['wijk']];
+    sort($listed);
+    $known = array_keys(bb_catalogue());
+    sort($known);
+    same($known, $listed, 'elke plek staat precies één keer in de zoeklijst');
 });
 
 test('een wijk vind je ook met alleen zijn naam, een naam die er twee keer is niet', static function (): void {
     same('rotterdam/middelland', bb_place_redirect('middelland'));
     same('haarlemmermeer/hoofddorp', bb_place_redirect('hoofddorp'));
+    same('amsterdam/jordaan', bb_place_redirect('jordaan'));
+    same(null, bb_place_redirect('centrum'), 'in Amsterdam of in Den Haag?');
     same(null, bb_place_redirect('bergen'));
     same(null, bb_place_redirect('rotterdam/bestaatniet'));
     same(null, bb_place_redirect(''));
@@ -223,17 +239,78 @@ test('elke postcode en elke wijk zonder eigen pagina wijst naar een plek, het gr
 });
 
 test('een wijk zonder eigen pagina wijst naar zijn plaats, en komt pas als geen plek zo begint', static function (): void {
-    $hit = bb_search('Leidsche Rijn')[0];
-    same(['utrecht', 'Leidsche Rijn', 'wijk in Utrecht', false], [$hit['path'], $hit['name'], $hit['where'], $hit['exact']]);
+    $hit = bb_search('Kattenbroek')[0];
+    same(['amersfoort', 'Kattenbroek', 'wijk in Amersfoort', false], [$hit['path'], $hit['name'], $hit['where'], $hit['exact']]);
+    // Wie een deel van een wijk noemt, komt op de pagina van die wijk uit.
+    $hit = bb_search('Oude Pijp')[0];
+    same(['amsterdam/de-pijp', 'Oude Pijp', 'buurt in De Pijp, Amsterdam', false], [$hit['path'], $hit['name'], $hit['where'], $hit['exact']]);
     ok(!array_filter(bb_search('Schiedam'), static fn (array $found): bool => str_starts_with($found['where'], 'wijk in')), 'Schiedam geeft ook wijken');
     $paths = array_column(bb_search('zuidas'), 'path');
     same(array_unique($paths), $paths, 'dezelfde pagina twee keer');
 });
 
+test('elke stad met wijken heeft ze in de zoekbalk en op /in-de-buurt', static function (): void {
+    same(['amsterdam', 'den-haag', 'rotterdam', 'utrecht'], array_keys(bb_wijken()));
+    foreach (bb_wijken() as $city => $wijken) {
+        ok(bb_has_wijken(bb_place($city)) && count($wijken) > 30, "{$city} heeft er maar " . count($wijken));
+        foreach ($wijken as $wijk) {
+            ok(in_array($wijk['path'], array_column(bb_search($wijk['name'], 3), 'path'), true), $wijk['name'] . ' vind je niet');
+        }
+    }
+    ok(!bb_has_wijken(bb_place('groningen')), 'Groningen heeft nog geen wijken');
+});
+
+test('is een wijk er in meer steden, dan kies je zelf', static function (): void {
+    $exact = static fn (string $query): array => array_column(array_filter(bb_search($query), static fn (array $hit): bool => $hit['exact']), 'path');
+    same(['utrecht/leidsche-rijn'], $exact('Leidsche Rijn'));
+    same(['amsterdam/de-pijp'], $exact('de pijp'));
+    // Die van Amsterdam heeft een eigen pagina, die van Groningen niet.
+    same([], $exact('Rivierenbuurt'));
+    $hits = array_column(bb_search('Rivierenbuurt', 8), 'where', 'path');
+    same(['Amsterdam', 'wijk in Groningen'], [$hits['amsterdam/rivierenbuurt'] ?? null, $hits['groningen'] ?? null]);
+    same('amsterdam/rivierenbuurt', array_key_first($hits));
+    same(['amsterdam/centrum', 'den-haag/centrum'], array_slice(array_column(bb_search('Centrum'), 'path'), 0, 2));
+    same([], $exact('Centrum'));
+    // Een stadsdeel heeft geen eigen pagina: eerst zien waar je uitkomt.
+    same([['path' => 'amsterdam', 'name' => 'Nieuw-West', 'where' => 'stadsdeel in Amsterdam', 'exact' => false]], array_slice(bb_search('nieuw west'), 0, 1));
+});
+
+test('zoeken zoals mensen het typen', static function (): void {
+    $paths = static fn (string $query): array => array_column(bb_search($query, 8), 'path');
+    foreach ([
+        'hoofdd' => 'haarlemmermeer/hoofddorp', // een plaats gaat voor de Hoofddorppleinbuurt
+        'de Jordaan' => 'amsterdam/jordaan', 'het Oude Westen' => 'rotterdam/oude-westen', 'de schilderswijk' => 'den-haag/schilderswijk', 'de wallen' => 'amsterdam/centrum',
+        'Amsterdam De Pijp' => 'amsterdam/de-pijp', 'den haag centrum' => 'den-haag/centrum', 'Lombok in Utrecht' => 'utrecht/lombok', 'jordaan amsterdam' => 'amsterdam/jordaan',
+        'Hoofddorp Toolenburg' => 'haarlemmermeer/hoofddorp', 'Amersfoort Kattenbroek' => 'amersfoort',
+    ] as $query => $path) {
+        same($path, $paths($query)[0] ?? 'niets', $query);
+    }
+    same(true, bb_search('den haag centrum')[0]['exact']);
+    // Wat we in die stad niet kennen, geeft de stad.
+    same(['schiedam'], $paths('Schiedam Zeeland'));
+    same('amsterdam', $paths('Amsterdam Noord')[0]);
+    ok(in_array('amsterdam/landelijk-noord', $paths('Amsterdam Noord'), true), 'Amsterdam Noord geeft Landelijk Noord niet');
+    same('Rotterdam', bb_search('Rotterdam Noord')[0]['name'], 'en niet Rotterdam-Noord-West, die daar ook heen wijst');
+    same(['schiedam'], $paths('Schiedam Nieuwland'), 'en niet het dorp Nieuwland');
+    same('utrecht/binnenstad', $paths('Utrecht Centrum')[0]);
+    same(['bergen-op-zoom'], $paths('bergen op z'));
+    same(['schiedam'], $paths('schiedam x'));
+    same([], $paths('de x'));
+    // Halverwege: "die plek kennen we niet" hoort er dan niet te staan.
+    foreach (['lombok i', 'lombok in', 'lombok in u', 'lombok utr', 'de lombok in utrech'] as $query) {
+        same('utrecht/lombok', $paths($query)[0] ?? 'niets', $query);
+    }
+    same('amsterdam/centrum', $paths('centrum in ams')[0]);
+    same('den-haag/centrum', $paths('centrum den h')[0]);
+    same([], $paths('lombok in den h'));
+});
+
 test('een bericht vindt zijn buurtpagina, en liever geen dan de verkeerde', static function (): void {
     same('rotterdam/oud-charlois', bb_place_named('Oud-Charlois', 'Rotterdam')['path']);
+    same('den-haag/willemspark', bb_place_named('Willemspark', 'Den Haag')['path']);
+    same('amsterdam/willemspark', bb_place_named('Willemspark', 'Amsterdam')['path']);
     same('haarlemmermeer/hoofddorp', bb_place_named('Hoofddorp', '')['path']);
-    same('utrecht', bb_place_named('Lombok', 'Utrecht')['path']);
+    same('amersfoort', bb_place_named('Kattenbroek', 'Amersfoort')['path']);
     same(null, bb_place_named('Bergen', ''));
     same(null, bb_place_named('', ''));
 });

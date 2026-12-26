@@ -23,7 +23,7 @@ De website van BuurtBabbel. Hostinger zet elke push naar `main` binnen ongeveer 
 | `/e/<code>`, `/n/<code>` | `item.php` | Deelpagina van een gedeeld event of nieuwsbericht (zie hieronder) |
 | `/<gemeente>`, `/<gemeente>/<plaats of wijk>` | `plaats.php` | Buurtpagina: wat er te doen is, het nieuws en de bekendmakingen van één plek (zie [Buurtpagina's](#buurtpaginas)) |
 | `/<plek>/delen`, `/<plek>/poster` | `plaats.php` | Een plek delen: teksten voor de buurtapp, een groep of een eigen site, en een poster om te printen (zie [Delen](#delen)) |
-| `/in-de-buurt` | `in-de-buurt.php` | Zoek je stad, dorp, wijk of postcode; alle gemeenten per provincie |
+| `/in-de-buurt` | `in-de-buurt.php` | Zoek je stad, dorp, wijk of postcode; de wijken per stad en alle gemeenten per provincie |
 | `/bronnen` | `bronnen.html` | Waar alles vandaan komt en onder welke licentie, wat we weglaten, en hoe je iets laat weghalen (`#weghalen`). De buurtpagina's, `/privacy` en `/crawler` verwijzen ernaar. Wat hier beloofd wordt (weg binnen twee werkdagen) doet de backend met `docs/removals.md` in de app-repo |
 | `/sitemap.xml` | `sitemap.php` | Wat zoekmachines mogen tonen: de vaste pagina's en de buurtpagina's die open zijn |
 | elk ander adres | `niet-gevonden.php` | 404 in het Nederlands, met zoeken op plek |
@@ -50,18 +50,18 @@ Een gedeeld item is `https://buurtbabbel.app/e/<code>` (event) of `/n/<code>` (n
 
 ## Buurtpagina's
 
-Eén pagina per gemeente (341), plaats (362) en wijk (64, alle in Rotterdam): `/schiedam`, `/haarlemmermeer/hoofddorp`, `/rotterdam/middelland`. Zonder app en zonder account te lezen, ook zonder JavaScript. De backend bepaalt wat er op staat: `GET https://api.buurtbabbel.app/public/places/<plek>`, beschreven in `docs/buurtpaginas.md` in de app-repo. De site bepaalt hoe het eruitziet, welke dagwoorden erbij horen en wat er intussen voorbij is.
+Eén pagina per gemeente (341), plaats (362) en wijk (204: 64 in Rotterdam, 59 in Amsterdam, 45 in Den Haag en 36 in Utrecht): `/schiedam`, `/haarlemmermeer/hoofddorp`, `/rotterdam/middelland`. Zonder app en zonder account te lezen, ook zonder JavaScript. De backend bepaalt wat er op staat: `GET https://api.buurtbabbel.app/public/places/<plek>`, beschreven in `docs/buurtpaginas.md` in de app-repo. De site bepaalt hoe het eruitziet, welke dagwoorden erbij horen en wat er intussen voorbij is.
 
 - **Bestanden:** `plaats.php` (het adres), `places/lib.php` (de lijst, het zoeken en de kopie van de backend), `places/page.php` (welke blokken, op welke volgorde; zonder HTML), `places/html.php` (de HTML) en `assets/places/` (stijl, script, tekeningen). De map `places/` is niet op te vragen.
 - **De volgorde** staat in `bb_place_page`. Heeft een plek een agenda, dan heet de pagina "Wat te doen in ..." en gaan alle dagen voor het nieuws, ook "Andere dagen". In een wijk gaat het eerst over de wijk zelf. Weten we weinig te doen, dan begint de pagina met het nieuws en de straat.
-- **Welke plekken er zijn** staat in `places/catalogus.php`; het adres van een bezoeker wordt daarin opgezocht en komt nooit zelf in de pagina. Een andere schrijfwijze (`/Den%20Haag`, `/middelland`) gaat met een 301 naar het vaste adres. Oude namen en opgeheven gemeenten staan met de hand in `places/omleidingen.php`.
+- **Welke plekken er zijn** staat in `places/catalogus.php`; het adres van een bezoeker wordt daarin opgezocht en komt nooit zelf in de pagina. Een andere schrijfwijze (`/Den%20Haag`, `/middelland`) gaat met een 301 naar het vaste adres; een naam die twee keer voorkomt (`/centrum`) niet. Oude namen en opgeheven gemeenten staan met de hand in `places/omleidingen.php`.
 - **Als de backend niet antwoordt:** elke pagina heeft een kopie in de tijdelijke map van PHP. Vijf minuten is die vers, tot 48 uur daarna tonen we hem met de regel "Deze lijst is van ...". Is er geen kopie, dan is het een 503 en nooit een 404 of `noindex`: anders vergeet Google de pagina. Dat gebeurt vooral in de minuut na een nieuwe versie van de backend; `places.js` vraagt het dan elke tien seconden na en laadt de pagina zodra hij er is. Na een storing vraagt niemand de backend tien seconden lang iets, en bij drukte vraagt één bezoeker het voor iedereen.
 - **Dicht of open voor Google** beslist de backend, per plek (`Data/public-places-open.tsv` in de app-repo). Dicht betekent `noindex` en niet in de sitemap; de pagina zelf werkt gewoon.
 - **Search Console** (wat Google met de pagina's doet): eigendom is bewezen met de regel `google-site-verification` in `index.html`. Gaat die weg, dan houden de cijfers op.
 - **Bing**, en wat daaruit put (DuckDuckGo), hoort via [IndexNow](https://www.indexnow.org/documentation) dat een pagina veranderd is. Het bestand `574460670dfac5eaae266d522d46b589.txt` laat zien dat het adres van ons is; de sleutel is niet geheim. De wekelijkse ronde stuurt de open pagina's met `scripts/public-places/index_now.py` in de app-repo. Google doet hier niet aan mee en leest de sitemap.
 - **Noodstop:** `BB_PLACES_ON` in `places/lib.php` op `false` haalt alle buurtpagina's, `/in-de-buurt` en de regels in de sitemap weg.
 - **Bekendmakingen** staan er in gewone woorden, met alleen de straat. Ze komen niet in het stukje tekst dat een zoekmachine toont (`data-nosnippet`), niet in de gegevens voor zoekmachines en niet op een deelkaart.
-- **Zoeken** gaat op de naam van een plek, op een van de 1.913 dorpen zonder eigen pagina, op postcode en op 5.958 wijken zonder eigen pagina ("De Pijp", "Leidsche Rijn"). Die laatste komen pas als geen plek zo begint, en wijzen naar hun plaats of gemeente. `bb_search` doet het op de server, `places.js` terwijl je typt; ze gebruiken dezelfde lijsten in `assets/places/`. Van een postcode gaan alleen de cijfers naar de server.
+- **Zoeken** gaat op de naam van een plek, op een van de 1.913 dorpen zonder eigen pagina, op postcode en op 5.921 wijken en buurten zonder eigen pagina ("Kattenbroek", "Oude Pijp"). Die laatste komen pas als geen gemeente, plaats of dorp zo begint, en wijzen naar hun plaats of gemeente, of naar de wijk waar ze in liggen: "Oude Pijp, buurt in De Pijp, Amsterdam". Bij gelijke stand gaat een gemeente voor een plaats en een plaats voor een wijk: "hoofdd" is Hoofddorp. "De Jordaan", "Amsterdam Noord" en "Lombok in Utrecht" mogen ook; staat de naam er niet, dan krijg je de stad. Halverwege ("lombok in u", "jordaan amst") telt een plaats die zo begint. Een naam die er in meer steden is (Rivierenbuurt) brengt je nergens vanzelf heen: dan kies je. Namen uit de volksmond, zoals "Nieuw-West" en "De Wallen", staan in `spoken` in `tools/places/maak.mjs`. `bb_search` doet het op de server, `places.js` terwijl je typt; ze gebruiken dezelfde lijsten in `assets/places/` en horen hetzelfde te geven. Van een postcode gaan alleen de cijfers naar de server.
 - **Vakanties** ("Kerstvakantie met kinderen") staan in `BB_HOLIDAYS` in `places/page.php`. Vul ze elk jaar aan met de weken waarin het hele land vrij is.
 
 ### Delen
@@ -77,7 +77,7 @@ Onder "Deel deze pagina" staat een link naar `/<plek>/delen` (`places/delen.php`
 
 ### De plekken vernieuwen
 
-Elk jaar in januari, als er gemeenten samengaan. Eerst de lijst in de app-repo (`backend/src/BuurtBabbel.Application/Data/public-places.tsv`), dan hier:
+Elk jaar in januari, als er gemeenten samengaan, en als een stad pagina's van zijn wijken krijgt. Eerst de lijst in de app-repo (`backend/src/BuurtBabbel.Application/Data/public-places.tsv`), en pas hier als die live staat: van een plek die de backend niet kent, is er geen pagina.
 
 ```sh
 node tools/places/maak.mjs <app-repo>/backend/src/BuurtBabbel.Application/Data
@@ -85,7 +85,7 @@ node tools/places/zoeken.mjs <app-repo>/backend/src/BuurtBabbel.Application/Data
 cd tools/site && npm run build && php test-places.php
 ```
 
-Het eerste schrijft `places/catalogus.php`, `places/dorpen.php` (1.913 dorpen zonder eigen pagina, voor het zoeken), `assets/places/plekken.json` (voor het meezoeken) en een tekening per plek in `assets/places/vorm/`. Het tweede schrijft `assets/places/postcodes.json` en `assets/places/wijken.json`. Zet een opgeheven gemeente daarna in `places/omleidingen.php`.
+Het eerste schrijft `places/catalogus.php`, `assets/places/plekken.json` (waar je op zoekt: alle plekken, 1.913 dorpen zonder eigen pagina en een paar namen uit de volksmond) en een tekening per plek in `assets/places/vorm/`. Het tweede schrijft `assets/places/postcodes.json` en `assets/places/wijken.json`. Zet een opgeheven gemeente daarna in `places/omleidingen.php`.
 
 ## Weekoverzicht
 
@@ -317,6 +317,6 @@ De site staat sinds 25 december 2026 in de definitieve huisstijl. Terug naar een
 - `assets/home/foto/`, `assets/site/foto/`: foto's van Daria Nepriakhina, Luisa Brimble, Quilia, Taylor Heery, Didier Provost, Alex Dudar, Dmitrii E., M Polinder, Barney Goodman, Shyam, redcharlie, nika tchokhonelidze, Phil Hearing, Janis Ringli, Tom Sekula en Bart Ros op Unsplash. Hun licentie (https://unsplash.com/license) staat gebruik zonder kosten en zonder naamsvermelding toe, ook voor een bedrijf. Welke foto van wie is, staat in `tools/site/fotos.py`. Zet er geen nieuwe bij van Unsplash+: die zijn niet vrij.
 - `assets/places/vorm/`: de tekening van elke plek tussen zijn buren, uit de gemeenten van 2026 en de wijken en buurten van 2025 (CBS en Kadaster, via PDOK, CC BY 4.0), door ons vereenvoudigd. De vermelding staat onderaan elke buurtpagina en op `/bronnen`.
 - `assets/places/postcodes.json`, `assets/places/wijken.json`: alle adressen van Nederland met hun buurt, wijk en gemeente (CBS, 1 augustus 2026, CC BY 4.0), samengevat door `tools/places/zoeken.mjs`. De vermelding staat op `/bronnen`.
-- `places/catalogus.php`, `places/dorpen.php`, `assets/places/plekken.json`: namen en middelpunten uit CBS en BAG (via PDOK), gemaakt door `tools/places/maak.mjs`.
+- `places/catalogus.php`, `assets/places/plekken.json`: namen en middelpunten uit CBS en BAG (via PDOK), gemaakt door `tools/places/maak.mjs`.
 - `assets/app/`, `proef/`: de app van BuurtBabbel, met verzonnen activiteiten. `proef/` bevat ook Flutter (BSD) en Noto Color Emoji (SIL Open Font License), ingekort tot de emoji die erin voorkomen.
 - `tools/stijl/iconen/`: Lucide (ISC).

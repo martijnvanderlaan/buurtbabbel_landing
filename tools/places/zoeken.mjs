@@ -7,7 +7,10 @@
 //
 // Schrijft:
 //   assets/places/postcodes.json   vier cijfers met de plekken waar die adressen liggen, de meeste eerst
-//   assets/places/wijken.json      wijken zonder eigen pagina, met de pagina van hun plaats of gemeente
+//   assets/places/wijken.json      wijken zonder eigen pagina, met de pagina van hun wijk, plaats of gemeente
+//
+// Een naam die in veel steden voorkomt ("Oost") helpt niemand en blijft weg. Behalve als er één een eigen pagina heeft:
+// wie in Groningen op "Rivierenbuurt" zoekt, moet niet alleen die van Amsterdam zien. Dan staan de grootste vijf erin.
 //
 // Bron: CBS, CC BY 4.0. Elk jaar in september is er een nieuw bestand: pas dan ADRESSEN, JAAR en GRENZEN aan.
 
@@ -190,13 +193,21 @@ const nothing = new RegExp(
   "\\b(centrum|binnenstad|stadscentrum|dorpskern|kern|buitengebied|verspreide|overige?|water|binnenwater|buitenwater|landelijk|gebied|bosgebied|bedrijven\\w*|industrie\\w*|kantoren\\w*|werk\\w*|glastuinbouw\\w*|recreatie\\w*|sportpark|begraafplaats|omgeving|zone)\\b"
   + `|^((oude|het|de) )?(dorp|stad|stadshart|wijk|buurt|polder|havens?|park)( ${says})?$|^${says}( ${says})*$|^$`,
 );
-const known = new Set(JSON.parse(readFileSync(join(root, "assets/places/plekken.json"), "utf8")).map(([, name]) => searchKey(name)));
+const known = new Set();
+/** Wijken met een eigen pagina: de naam, met de steden waar die is. */
+const ours = new Map();
+for (const [path, name, , , , kind] of JSON.parse(readFileSync(join(root, "assets/places/plekken.json"), "utf8"))) {
+  const key = searchKey(name);
+  if (kind === "wijk") ours.set(key, [...(ours.get(key) ?? []), path.split("/")[0]]);
+  else if (kind !== "deel") known.add(key);
+}
 const named = new Map();
 for (const [code, given] of [...csv(`wijk_${JAAR}.csv`), ...csv(`buurt_${JAAR}.csv`)]) {
   const name = given.trim().replace(/^(Wijk|Buurt) \d+[a-z]? ?[-:]? ?/i, "");
   const key = searchKey(name);
   const size = addresses.get(code) ?? 0;
-  if (size < MIN_ADDRESSES || known.has(key) || nothing.test(key)) continue;
+  if (size < MIN_ADDRESSES || known.has(key)) continue;
+  if (ours.has(key) ? ours.get(key).includes(byCode.get(`GM${code.slice(0, 4)}`).path) : nothing.test(key)) continue;
   if (!named.has(key)) named.set(key, new Map());
   // Een wijk en een buurt daarin heten vaak hetzelfde. De wijk staat vooraan en blijft.
   if (!named.get(key).has(code.slice(0, 4))) named.get(key).set(code.slice(0, 4), { name, code, size });
@@ -210,11 +221,13 @@ function placeOfDistrict(code) {
   // Een deel van de stad met meerdere wijken: dan de hele stad.
   return n * 2 > addresses.get(code) ? place : byCode.get(`GM${code.slice(0, 4)}`);
 }
-const districts = [...named.values()]
-  .filter((towns) => towns.size <= MAX_TOWNS_WITH_NAME)
-  .flatMap((towns) => [...towns.values()])
+const districts = [...named]
+  .filter(([key, towns]) => towns.size <= MAX_TOWNS_WITH_NAME || ours.has(key))
+  .flatMap(([, towns]) => [...towns.values()].sort((a, b) => b.size - a.size).slice(0, MAX_TOWNS_WITH_NAME))
   .sort((a, b) => b.size - a.size || (a.name < b.name ? -1 : 1))
-  .map(({ name, code }) => [placeOfDistrict(code).path, name]);
+  // "Gerard Doubuurt" hoort bij De Pijp, en is dus geen wijk maar een buurt daarin.
+  .map(({ name, code }) => [placeOfDistrict(code), name])
+  .map(([place, name]) => [place.path, name, ...(place.kind === "wijk" ? ["buurt"] : [])]);
 writeFileSync(join(root, "assets/places/wijken.json"), `[\n${districts.map((row) => JSON.stringify(row)).join(",\n")}\n]\n`);
 
 console.log(`${postcodes.length} postcodes, ${districts.length} wijken zonder eigen pagina`);
