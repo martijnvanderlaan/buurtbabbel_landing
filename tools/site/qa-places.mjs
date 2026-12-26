@@ -130,6 +130,7 @@ async function goodAnswers({ base, backend, check }) {
   check(`drie uitjes geven ${pick.status}`, pick.status === 200 && pick.headers.get("x-robots-tag") === "noindex");
   check("het voorbeeld in de chat noemt de drie", /og:description" content="1\. Nieuwjaarsconcert 2\. Wandeling [^"]+ 3\. Pubquiz over de stad"/.test(choices));
   check("het vaste adres heeft geen deel-id", choices.includes(`<link rel="canonical" href="${LIVE}${PICK}">`));
+  check("de link eronder gaat naar hun stad, ook als we een van de plekken niet kennen", choices.includes('data-cta="place_page" href="/rotterdam">'));
   const single = await get(`${base}/k/${CONCERT}?s=abcdefgh`);
   check(`één uitje gaat naar ${single.headers.get("location")}`, single.status === 302 && single.headers.get("location") === `/e/${CONCERT}?s=abcdefgh`);
   for (const path of ["/k/x.y", `/k/${"x".repeat(22)}.${"y".repeat(22)}`]) {

@@ -120,7 +120,7 @@ export function answers(today) {
     ...[
       [CONCERT, "Nieuwjaarsconcert", 3, "15:00", "muziek", "Cool", "Rotterdam", "Het stadsorkest speelt walsen en filmmuziek. Na afloop is er koffie met oliebollen in de foyer."],
       [WALK, "Wandeling langs het water met de vogelwacht van de streek en een gids die alles weet van trekvogels", 4, "08:30", "buiten", "Hoogvliet", "Rotterdam", "Trek stevige schoenen aan."],
-      [QUIZ, "Pubquiz over de stad", 4, "20:00", null, "Rotterdam", null, ""],
+      [QUIZ, "Pubquiz over de stad", 4, "20:00", null, "Rotterdam Centrum", null, ""],
       [OVER, "Boekenmarkt op het plein", -3, "11:00", "markt", "Rotterdam", null, "Meer dan veertig kramen."],
     ].map(([code, title, away, time, eventType, place, city, summary]) => {
       const [, month, number] = day(away).split("-").map(Number), weekday = ["zo", "ma", "di", "wo", "do", "vr", "za"][new Date(`${day(away)}T12:00Z`).getUTCDay()];

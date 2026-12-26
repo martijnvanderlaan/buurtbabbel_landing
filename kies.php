@@ -36,9 +36,9 @@ $shown = array_filter($choices, static fn (array $choice): bool => $choice['item
 $open = count(array_keys($states, 'open', true));
 $gone = $shown === [] && !in_array('unavailable', $states, true);
 
-// Zijn ze allemaal in dezelfde gemeente, dan staat daar de rest. Anders kiest de lezer zelf een plek.
-$towns = array_map(static fn (array $choice): string => explode('/', bb_place_named((string) ($choice['item']['place'] ?? ''), (string) ($choice['item']['city'] ?? ''))['path'] ?? '')[0], $shown);
-$town = BB_PLACES_ON && count(array_unique($towns)) === 1 ? bb_place((string) reset($towns)) : null;
+// Zijn ze in dezelfde gemeente, dan staat daar de rest. Een plek die wij niet kennen, telt daarvoor niet mee.
+$towns = array_unique(array_filter(array_map(static fn (array $choice): string => explode('/', bb_place_named((string) ($choice['item']['place'] ?? ''), (string) ($choice['item']['city'] ?? ''))['path'] ?? '')[0], $shown)));
+$town = BB_PLACES_ON && count($towns) === 1 ? bb_place((string) reset($towns)) : null;
 
 $canonical = BB_SITE . '/k/' . implode('.', array_filter($codes));
 $playUrl = bb_play_url('share', 'delen', '/download' . $tail);
