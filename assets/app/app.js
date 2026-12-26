@@ -3,7 +3,7 @@
 
 import { $, $$, calm, send, whenSeen } from "/assets/site/site.js?v=6134dcc7f6";
 import { deviceIn } from "/assets/site/toestel.js?v=1abe95b366";
-import "/assets/site/proef.js?v=09b8b95285";
+import "/assets/site/proef.js?v=c14388d70e";
 
 // ---------------------------------------------------------------- hoe ver je kijkt
 {

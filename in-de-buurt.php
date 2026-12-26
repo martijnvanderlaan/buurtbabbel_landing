@@ -63,10 +63,16 @@ bb_head([
 <?php bb_pills_html($busy); ?>
   </section>
 <?php endif; ?>
-  <section class="block" aria-labelledby="rotterdam-wijken">
-    <h2 id="rotterdam-wijken">Wijken van Rotterdam</h2>
-    <p class="intro">Per wijk zie je wat er op loopafstand is.</p>
-<?php bb_box(static fn () => bb_fold('Kies je wijk', null, static fn () => bb_index_html(bb_within(bb_place('rotterdam'))))); ?>
+  <section class="block" aria-labelledby="wijken">
+    <h2 id="wijken">Wijken</h2>
+    <p class="intro">In deze steden heeft elke wijk een eigen pagina, met wat er op loopafstand is.</p>
+<?php
+bb_box(static function (): void {
+    foreach (bb_wijken() as $city => $wijken) {
+        bb_fold(bb_place($city)['name'], null, static fn () => bb_index_html($wijken));
+    }
+});
+?>
   </section>
   <section class="block" aria-labelledby="gemeenten">
     <h2 id="gemeenten">Alle gemeenten</h2>

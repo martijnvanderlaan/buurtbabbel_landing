@@ -837,15 +837,25 @@ function bb_within(array $place): array
     return $within;
 }
 
-/** Wijken hebben we (nog) alleen van Rotterdam; elders zijn het dorpen en steden in de gemeente. */
+/** Wijken hebben we van een paar grote steden; elders zijn het dorpen en steden in de gemeente. */
 function bb_has_wijken(array $place): bool
 {
-    foreach (bb_catalogue() as $path => $row) {
-        if ($row[0] === 'wijk' && str_starts_with($path, $place['path'] . '/')) {
-            return true;
+    return isset(bb_wijken()[$place['path']]);
+}
+
+/** De steden met wijken en hun wijken, zoals de catalogus op naam. @return array<string, list<array{path: string, name: string}>> */
+function bb_wijken(): array
+{
+    static $cities = null;
+    if ($cities === null) {
+        $cities = [];
+        foreach (bb_catalogue() as $path => $row) {
+            if ($row[0] === 'wijk') {
+                $cities[strstr($path, '/', true)][] = ['path' => $path, 'name' => $row[1]];
+            }
         }
     }
-    return false;
+    return $cities;
 }
 
 /** Alleen plekken die in onze eigen lijst staan. @return list<array{path: string, name: string}> */

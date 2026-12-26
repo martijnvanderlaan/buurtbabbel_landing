@@ -14,7 +14,7 @@ require_once __DIR__ . '/page.php';
 
 const BB_POSTHOG_KEY = 'phc_t4n24ihnpAisjjniwUQ6CgUPYaKo7XC8wq4tEny8yikF';
 const BB_CONTACT = 'contact@buurtbabbel.app';
-const BB_DRAWINGS = 'c05a53e513';   // versie van alle tekeningen samen; npm run build houdt hem bij
+const BB_DRAWINGS = 'db50609ebd';   // versie van alle tekeningen samen; npm run build houdt hem bij
 
 /** De tegel voor een activiteit: per soort dezelfde kleur en hetzelfde icoon als in de app (category_palette.dart). */
 const BB_TILES = [
@@ -110,12 +110,12 @@ function bb_head(array $head): void
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/stijl/stijl.css?v=87400d0a00">
-<link rel="stylesheet" href="/assets/places/places.css?v=da1626143c">
+<link rel="stylesheet" href="/assets/places/places.css?v=8e409a3485">
 <?php if ($head['kit'] ?? false): ?>
 <link rel="stylesheet" href="/assets/places/kit.css?v=e16917bb10">
 <?php endif; ?>
 <script src="/assets/share/share.js?v=0933ff6daf" defer></script>
-<script src="/assets/places/places.js?v=95fe7611fa" defer></script>
+<script src="/assets/places/places.js?v=e50588192d" defer></script>
 <?php if ($head['mail'] ?? false): ?>
 <link rel="stylesheet" href="/assets/weekoverzicht/form.css?v=29910efbc2">
 <script type="module" src="/assets/weekoverzicht/signup.js?v=550ef3d4bd"></script>

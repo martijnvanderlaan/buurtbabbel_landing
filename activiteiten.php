@@ -106,8 +106,8 @@ Promise.race([photo.decode(), new Promise((done) => setTimeout(done, 1200))]).ca
 <link rel="stylesheet" href="/assets/weekoverzicht/form.css?v=29910efbc2">
 <link rel="stylesheet" href="/assets/activiteiten/activiteiten.css?v=e72a9462cf">
 <script type="module" src="/assets/activiteiten/activiteiten.js?v=331c1bcdea"></script>
+<script src="/assets/places/places.js?v=e50588192d" defer></script>
 <script type="module" src="/assets/weekoverzicht/signup.js?v=550ef3d4bd"></script>
-<script src="/assets/places/places.js?v=95fe7611fa" defer></script>
 </head>
 <body class="bb">
 <!-- vast:iconen search map-pin chevron-right chevron-down music baby shopping-bag utensils palette trophy trees calendar-days sun circle-check -->
