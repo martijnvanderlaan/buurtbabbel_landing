@@ -261,7 +261,10 @@ async function searching({ browser, base, check }) {
 /** Kent Chrome de regel voor de overgang pas na <body>, dan lukt het de ene keer wel en de andere keer niet. Daarom vijf keer. */
 async function softly({ browser, base, check }) {
   await visit(browser, {}, async (page) => {
-    await page.addInitScript(() => addEventListener("pagereveal", ({ viewTransition }) => { globalThis.soft = Boolean(viewTransition); }));
+    await page.addInitScript(() => addEventListener("pagereveal", ({ viewTransition }) => {
+      globalThis.soft = Boolean(viewTransition);
+      requestAnimationFrame(() => { globalThis.first = document.getElementById(location.hash.slice(1))?.getBoundingClientRect().top ?? NaN; });
+    }));
     let soft = 0;
     for (let i = 0; i < 5; i++) {
       await page.goto(`${base}/in-de-buurt`);
@@ -272,7 +275,9 @@ async function softly({ browser, base, check }) {
     }
     check(`naar een buurtpagina loopt de overgang ${soft} van de 5 keer`, soft === 5);
     await page.goto(`${base}/rotterdam#nieuws`);
-    check("de browser wacht op het deel waar de link naar wijst", await page.locator('head link[rel="expect"][href="#nieuws"]').count() === 1);
+    await page.waitForFunction(() => globalThis.first !== undefined);
+    const first = await page.evaluate(() => globalThis.first);
+    check(`het eerste beeld staat al bij het deel waar de link naar wijst (${Math.round(first)} px)`, first > 0 && first < 400);
   });
 }
 
