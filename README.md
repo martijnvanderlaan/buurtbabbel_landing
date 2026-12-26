@@ -162,7 +162,7 @@ Naast de homepage en de buurtpagina's heeft de site pagina's die elk over één 
 - **Een nieuwe pagina** begint met de vaste stukken hieronder. Zet haar daarna in `pages` in `build.mjs`, in `$paths` in `sitemap.php`, in `PAGES` van `qa.mjs` en `qa-paginas.mjs`, in `qa-routes.mjs`, en in het menu of de voet (`places/vast/`). Staat er een zoekveld voor een plek op, zet haar dan ook bij `geolocation=(self)` in `.htaccess`. Kies een adres dat geen plek is: `places/catalogus.php` en `places/omleidingen.php` gaan voor.
 - **Een pagina die van de dag afhangt**, is een `.php` in dezelfde map: `bb_places_headers()` zet de koppen, daarna komt gewoon de HTML met dezelfde vaste stukken. Zet haar ook in `.htaccess` en in `tools/site/router.php`. In `/afvalkalender` staat `{jaar}` op elke plek waar het jaar hoort; PHP vult het in terwijl iemand kijkt.
 - **Echte gegevens op een vaste pagina:** alleen activiteiten, uit de gemeenten die open zijn voor Google, en uit de bewaarde kopieën (`bb_kept_copy`). Niemand wacht op de backend: na het antwoord werkt `bb_refresh_after` de oudste kopieën bij. Plannen van de gemeente horen alleen op de buurtpagina. Elk voorbeeld van een bericht of een plan is verzonnen, en dat staat erbij.
-- **Wat er op een pagina staat, moet de app in de winkel ook kunnen.** De schermen tonen 0.8.0, sinds 26 december 2026 in allebei de winkels. Heeft de ene winkel een versie eerder dan de andere, dan zegt een regel bovenaan `/app` dat zolang.
+- **Wat er op een pagina staat, moet de app in de winkel ook kunnen.** De schermen tonen 0.9.0. Heeft de ene winkel een versie eerder dan de andere, dan zegt een regel bovenaan `/app` dat zolang.
 - **Elke zin beantwoordt een vraag**, net als op de homepage. Een pagina die alleen bestaat om gevonden te worden, komt er niet.
 
 De bouwstap (`build.mjs`) vult deze stukken in een pagina. Tussen `<!-- vast:naam ... -->` en `<!-- /vast:naam -->` staat de uitkomst; verander alleen de eerste regel.
@@ -213,7 +213,7 @@ Je kiest per soort een dag en hoe vaak, en ziet het meteen in je maand. Er zit g
 
 ### De schermen en de filmpjes
 
-`assets/app/scherm/` en `assets/app/film/` zijn getekend door de echte code van de app, met een verzonnen buurt en onze eigen foto's, in licht en donker. Geen toestel, wel precies wat de app doet. Een telefoon haalt alleen de maat die hij nodig heeft (240, 402 of 804 breed; een filmpje begint met een stil beeld van 480 of 720 breed). Hoe je ze opnieuw maakt, staat in de projectmap `grote-website/bron/` (`LEESMIJ.md`), niet in deze openbare repo.
+`assets/app/scherm/` en `assets/app/film/` zijn getekend door de echte code van de app, met een verzonnen buurt en onze eigen foto's, in licht en donker. Geen toestel, wel precies wat de app doet. Een telefoon haalt alleen de maat die hij nodig heeft (240, 402 of 804 breed; een filmpje begint met een stil beeld van 480 of 720 breed). Eén opdracht tekent alles opnieuw: `alles.sh` in de projectmap `grote-website/bron/tekenen/` (`LEESMIJ.md` daar), niet in deze openbare repo. Ook de straten die dichtgaan en hun kaartjes zijn verzonnen; ze hebben de kleuren en maten van de kaartjes die onze server tekent.
 
 ### De app in de browser
 
@@ -222,7 +222,7 @@ Je kiest per soort een dag en hoe vaak, en ziet het meteen in je maand. Er zit g
 - Hij praat met de pagina via `postMessage`: `{bb: "klaar"}` als het eerste scherm er staat, en `link`, `delen` of `agenda` als iemand iets doet dat buiten de app hoort. De pagina zegt dan wat er zou gebeuren.
 - `/proef/?boven=54&onder=20` laat ruimte voor de klok en de streep van de telefoon waar hij in staat.
 - `proef/.htaccess` regelt de koppen: `noindex`, alleen in een venster van onze eigen site, en elke keer navragen of er iets nieuws is, want de bestanden hebben geen versienummer.
-- Opnieuw bouwen: `bouw.sh` en `snoei.py` in dezelfde projectmap. Dat hoort bij elke grote verandering in hoe de app eruitziet.
+- Opnieuw bouwen: dezelfde opdracht, stap `proef`. Dat hoort bij elke grote verandering in hoe de app eruitziet.
 
 ### Beweging
 

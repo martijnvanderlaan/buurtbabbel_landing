@@ -23,14 +23,17 @@ export const PAGES = {
     for (const one of await page.locator("[data-switch]").all()) await one.click();
     await page.waitForTimeout(700);
     need(await page.locator(".push-none").isVisible(), "alle meldingen uit, en dat staat er niet");
-    // Escape sluit het venster: meteen, en ook als de app het toetsenbord al heeft.
+    // De app om te proberen start echt. Escape sluit het venster: meteen, en ook als de app het toetsenbord al heeft.
     const box = page.locator("dialog.try[open]");
     for (const typing of [false, true]) {
       // Zolang de telefoon nog teruggaat naar zijn plek, komt een tik niet aan.
       await page.waitForFunction(() => !document.documentElement.classList.contains("is-gliding"));
       await page.locator("[data-proef]").first().click();
       await box.waitFor({ timeout: 3000 });
-      if (typing) await page.waitForFunction(() => { const { contentDocument: app, contentWindow } = document.querySelector(".try iframe"); return app?.URL !== "about:blank" && app.readyState === "complete" && (contentWindow.focus(), true); });
+      if (typing) {
+        need(await box.locator(".try-screen.is-ready").waitFor({ timeout: 90000 }).then(() => true, () => false), "de app om te proberen start niet");
+        await page.evaluate(() => document.querySelector(".try iframe").contentWindow.focus());
+      }
       await page.keyboard.press("Escape");
       need(await box.waitFor({ state: "detached", timeout: 5000 }).then(() => true, () => false), `de app om te proberen gaat niet dicht met Escape${typing ? " als je in de app bezig bent" : ""}`);
     }
