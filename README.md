@@ -266,7 +266,7 @@ De definitieve huisstijl van BuurtBabbel (24 december 2026) staat in het merkboe
   - Wat later uit de agenda komt, wordt meteen na het laden opgehaald, voordat iemand erbij is.
 - **Van pagina naar pagina groeit de foto mee**: die bij de link waar je op tikt, wordt de foto bovenaan de volgende pagina, en gaat mee terug (`tools/site/begin.js`, `tools/stijl/site.css`). De vorige foto blijft staan tot de nieuwe geladen is. Een nieuwe pagina krijgt dit vanzelf als bovenaan een `.view` met een foto staat.
 - **Elke pagina gaat zacht over in de volgende**, ook zonder foto. Chrome moet de regel daarvoor (`@view-transition`) kennen voordat `<body>` begint. Het script in `<head>` (`begin.js`) wacht op `stijl.css`, dus dan is hij er. Een pagina zonder dat script springt, de ene keer wel en de andere keer niet.
-- **Wijst een link naar een deel verderop, dan zie je dat deel meteen.** De browser tekent de pagina pas als dat deel binnen is (`begin.js`). Anders zie je eerst het begin van de pagina, en dan een sprong.
+- **Wijst een link naar een deel verderop, dan zie je dat deel meteen.** De browser tekent de pagina pas als dat deel binnen is, en `begin.js` zet hem er bij het eerste beeld al op. Uit zichzelf komt de browser daar een paar beelden later, en dan zie je eerst het begin van de pagina, en dan een sprong.
 - **De volgende pagina staat al klaar**: wijs je een link aan, dan haalt Chrome die pagina alvast op (de regels staan onder de voet; een pagina uit PHP noemt `assets/site/alvast.json` in een kop). Alleen de tekst komt binnen en er loopt niets, dus het telt niet als bezoek. De bouwstap zet elke pagina uit `pages` erin; de buurtpagina's niet, die vragen iets aan de backend.
 
 ## Bouwen
