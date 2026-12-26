@@ -491,6 +491,29 @@ test('vanaf drie dingen voor kinderen is er een eigen blok, in de vakantie met d
     same('Met kinderen', $block($kids(3, '2027-05-04'), '2027-05-02 09:00')['heading'], 'op de laatste dag gaat het al over de week erna');
 });
 
+test('vanaf drie gratis dingen is er een eigen blok, om de beurt van elke dag het beste', static function (): void {
+    $free = static fn (string $title, string $day, string $time, array $more = []): array => act($title, $day, $time, $more + ['labels' => ['gratis']]);
+    $paid = array_map(static fn (int $i): array => act("Concert {$i}", '2027-03-03', '20:00'), range(1, 5));
+    $block = static fn (array $items, string $path = 'schiedam'): ?array => blocks(page(doc($items), '2027-03-03 09:00', $path))['gratis'] ?? null;
+    $three = [$free('Wandeling', '2027-03-04', '10:00'), $free('Orgelconcert', '2027-03-05', '12:30'), $free('Boekenruil', '2027-03-06', '11:00')];
+
+    same(null, $block([...$paid, ...array_slice($three, 0, 2)]), 'bij twee nog niet');
+    same(['Wandeling', 'Orgelconcert', 'Boekenruil'], titles($block([...$paid, ...$three])));
+    same('Gratis in Schiedam', $block([...$paid, ...$three])['heading']);
+    same('Gratis in de buurt', $block([...$paid, ...$three], 'rotterdam/middelland')['heading'], 'daar staat ook wat op loopafstand is');
+    same([[], [], []], array_column($block([...$paid, ...$three])['groups'][0]['parts'][0]['rows'], 'labels'), 'de kop zegt al dat het gratis is');
+
+    $full = $free('Lezing', '2027-03-04', '19:00', ['labels' => ['gratis', 'uitverkocht']]);
+    same(null, $block([...$paid, ...array_slice($three, 0, 2), $full]), 'wat vol is, helpt niemand');
+    same(null, $block([act('Concert', '2027-03-03', '20:00'), act('Film', '2027-03-03', '21:00'), ...$three, $free('Koor', '2027-03-07', '15:00'), $free('Schaken', '2027-03-08', '19:00')]), 'is bijna alles gratis, dan zegt het label genoeg');
+
+    // Een inloop die elke dag is, staat er één keer, met erbij wanneer nog meer.
+    $daily = array_map(static fn (int $i): array => $free('Inloop', sprintf('2027-03-%02d', $i), '09:00', ['source' => ['name' => 'De Zaal', 'url' => 'https://dezaal.example/inloop']]), range(4, 9));
+    $rows = $block([...$paid, ...$three, ...$daily])['groups'][0]['parts'][0]['rows'];
+    same(['Inloop', 'Wandeling', 'Orgelconcert', 'Boekenruil'], array_column($rows, 'title'));
+    same(['De Zaal', 'ook op 5 andere dagen'], $rows[0]['meta']);
+});
+
 test('een plek met minder dan vijf activiteiten begint met nieuws en straat', static function (): void {
     $news = [['title' => 'Nieuws', 'day' => '2027-03-02', 'area' => null, 'scope' => 'own', 'source' => ['name' => 'De Krant', 'url' => 'https://krant.example/1']]];
     $few = page(doc([act('Les', '2027-03-03', '20:00')], ['news' => $news]), '2027-03-03 09:00');

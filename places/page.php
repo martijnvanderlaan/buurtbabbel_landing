@@ -435,6 +435,7 @@ function bb_place_page(array $doc, array $place, DateTimeImmutable $now): array
     $count = array_sum(array_map(static fn (array $day): int => count($day['items']) + $day['left'], $days)) + count($running);
     $hasAgenda = $isWijk ? $days !== [] : $count >= BB_AGENDA_FROM;
     $children = bb_children_block($days, $running, $place, $today);
+    $free = bb_free_block($days, $running, $place, $today);
 
     // In de wijk zelf: eigen blok bovenaan. Elke activiteit staat één keer in de agenda, dus daarna alleen de rest.
     $own = null;
@@ -457,7 +458,7 @@ function bb_place_page(array $doc, array $place, DateTimeImmutable $now): array
     // agenda heet "Wat te doen in ...", dus daar gaan alle dagen voor het nieuws. In een wijk gaat het eerst over de
     // wijk zelf. Een plek zonder agenda begint met wat er wel is: het nieuws en de straat.
     if ($hasAgenda) {
-        $rows = [...$agenda['weekend'], $children, ...$agenda['later']];
+        $rows = [...$agenda['weekend'], $children, $free, ...$agenda['later']];
         $groups = [
             'now' => [$own, ...$agenda['now'], ...($isWijk ? [] : $rows)],
             'side' => [$news, $street, $follow],
@@ -652,6 +653,26 @@ function bb_children_block(array $days, array $running, array $place, string $to
         'id' => 'kinderen', 'jump' => $holiday ?? 'Met kinderen', 'type' => 'agenda',
         'heading' => $holiday === null ? 'Met kinderen' : $holiday . ' met kinderen', 'intro' => null,
         'groups' => [bb_mixed_group($first, $rest, 'Nog %d voor kinderen', $place, $today, 'Voor kinderen')],
+    ];
+}
+
+/**
+ * Vanaf drie gratis dingen ook daarvoor een blok, want daar zoeken mensen op. Weer een doorsnede. Is bijna alles
+ * gratis, dan zegt het label in de regel genoeg.
+ */
+function bb_free_block(array $days, array $running, array $place, string $today): ?array
+{
+    $all = bb_once_per_series(array_merge($running, ...array_values(array_column($days, 'items'))), $today);
+    $items = array_filter($all, static fn (array $item): bool => in_array('gratis', $item['labels'] ?? [], true)
+        && !in_array('uitverkocht', $item['labels'], true));
+    if (count($items) < 3 || count($items) * 3 > count($all) * 2) {
+        return null;
+    }
+    [$first, $rest] = bb_spread($items, BB_ROWS_OPEN, $today);
+    return [
+        'id' => 'gratis', 'jump' => 'Gratis', 'type' => 'agenda',
+        'heading' => 'Gratis ' . ($place['kind'] === 'wijk' ? 'in de buurt' : $place['in']), 'intro' => null,
+        'groups' => [bb_mixed_group($first, $rest, 'Nog %d gratis', $place, $today, 'Gratis')],
     ];
 }
 
