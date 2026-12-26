@@ -23,11 +23,15 @@ export const PAGES = {
     for (const one of await page.locator("[data-switch]").all()) await one.click();
     await page.waitForTimeout(700);
     need(await page.locator(".push-none").isVisible(), "alle meldingen uit, en dat staat er niet");
-    await page.locator("[data-proef]").first().click();
-    await page.locator("dialog.try[open]").waitFor({ timeout: 3000 });
-    await page.keyboard.press("Escape");
-    await page.waitForTimeout(700);
-    need(!await page.locator("dialog.try[open]").count(), "de app om te proberen gaat niet dicht met Escape");
+    // Escape sluit het venster: meteen, en ook als de app het toetsenbord al heeft.
+    const box = page.locator("dialog.try[open]");
+    for (const typing of [false, true]) {
+      await page.locator("[data-proef]").first().click();
+      await box.waitFor({ timeout: 3000 });
+      if (typing) await page.waitForFunction(() => { const { contentDocument: app, contentWindow } = document.querySelector(".try iframe"); return app?.URL !== "about:blank" && app.readyState === "complete" && (contentWindow.focus(), true); });
+      await page.keyboard.press("Escape");
+      need(await box.waitFor({ state: "detached", timeout: 5000 }).then(() => true, () => false), `de app om te proberen gaat niet dicht met Escape${typing ? " als je in de app bezig bent" : ""}`);
+    }
   },
   "/vragen": async (page, need) => {
     const open = page.locator(".ask-body details:visible"), found = page.locator("[data-found]"), all = await open.count();
