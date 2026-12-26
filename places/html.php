@@ -479,7 +479,7 @@ function bb_place_html(array $page): void
     if ($parent !== null) {
         $crumbs[] = ['name' => $parent['name'], 'path' => '/' . $parent['path']];
     }
-    $meta = bb_place_meta($place, $page['index']);
+    $meta = bb_place_meta($place, $page['index'], $page['feast'], $page['hasNews'], $page['hasPlans']);
     bb_head($meta + [
         // Een chat bewaart de titel bij de link voorgoed, dus die is altijd dezelfde vraag als op de kaart.
         'share' => bb_question($place), 'card' => $place,

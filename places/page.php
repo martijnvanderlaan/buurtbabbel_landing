@@ -139,6 +139,34 @@ function bb_easter(int $year): string
     return sprintf('%04d-%02d-%02d', $year, intdiv($sum, 31), $sum % 31 + 1);
 }
 
+/**
+ * Feesten waar mensen per plaats naar zoeken ("carnaval Breda", "oud en nieuw Tilburg"), op volgorde: hoe het heet, hoe je dat
+ * in een zin zegt, de eerste en laatste dag, en aan welke woorden in een titel je het herkent. Met een uur erbij hoort alles
+ * wat op die eerste dag vanaf dan begint er ook bij: op oudejaarsavond zegt lang niet elk feest dat het oud en nieuw is.
+ *
+ * @return list<array{0: string, 1: string, 2: string, 3: string, 4: string, 5: ?string}>
+ */
+function bb_feasts(int $year): array
+{
+    $easter = bb_easter($year);
+    return [
+        ['Carnaval', 'met carnaval', bb_add_days($easter, -56), bb_add_days($easter, -47),
+            '[ck]arnaval|vastel(?:ao|oa)vend|vastenavond|pronkzitting|prinsenbal|dweil(?:dag|orkest)', null],
+        ['Pasen', 'met Pasen', bb_add_days($easter, -8), bb_add_days($easter, 1),
+            '\bpasen\b|\bpaas(?!berg|heuvel|lo)|eieren ?zoeken|palmpas|goede vrijdag', null],
+        ['Koningsdag', 'met Koningsdag', $year . '-04-24', $year . '-04-27',
+            'konings(?:dag|nacht|markt|feest|bal|concert|loop|run|spelen)|vrijmarkt|\boranje(?:feest|markt|bal|concert|loop)', null],
+        ['Bevrijdingsdag', 'met Bevrijdingsdag', $year . '-05-04', $year . '-05-05',
+            'bevrijding|vrijheids|dodenherdenking|\b[45] (?:en 5 )?mei\b', null],
+        ['Sinterklaas', 'met Sinterklaas', $year . '-11-10', $year . '-12-05',
+            'sinterklaas|pakjesavond|\bsint(?:feest|viering|disco|intocht|bingo)|\bpieten', null],
+        ['Kerst', 'met Kerst', $year . '-12-06', $year . '-12-26', '\bkerst(?!en\b|vakantie)', null],
+        ['Oud en nieuw', 'met oud en nieuw', $year . '-12-31', ($year + 1) . '-01-01',
+            '\boud ?(?:en|&|\+) ?nieuw|oude?jaar|nieuw(?:e )?jaar|jaarwissel|s[iy]lvester|\bnye\b|new year|\bol+iebol|vuurwerk'
+            . '|carbid|\baftel|\btelt af\b|eindejaar|het jaar uit|\b[aâ]ld (?:en|&) nij|\b[aâ]ldjier', '17:00'],
+    ];
+}
+
 /** "Zaterdag 26 december, tweede kerstdag" */
 function bb_day_heading(string $date, string $today): string
 {
@@ -194,9 +222,12 @@ function bb_activity_row(array $item, array $place, string $today, bool $withDay
     $last = $item['lastDay'] ?? null;
     $running = bb_is_running($item, $today);
 
-    $until = $last === null ? null : match (bb_days_between($today, $last)) {
-        0 => 'vandaag de laatste dag',
-        1 => 'tot en met morgen',
+    $until = match (true) {
+        $last === null => null,
+        $last === $today => 'vandaag de laatste dag',
+        // Onder "Morgen, zondag 27 december" is "tot en met morgen" dubbel.
+        $last === $day => 'laatste dag',
+        bb_days_between($today, $last) === 1 => 'tot en met morgen',
         default => 'tot en met ' . bb_day_name($last, $today),
     };
     $when = match (true) {
@@ -210,7 +241,8 @@ function bb_activity_row(array $item, array $place, string $today, bool $withDay
     if (in_array('uitverkocht', $labels, true)) {
         $said[] = 'Uitverkocht';
     }
-    if (in_array('gratis', $labels, true)) {
+    // "Gratis lunchconcert" zegt het zelf al.
+    if (in_array('gratis', $labels, true) && preg_match('/\bgratis\b/iu', (string) $item['title']) !== 1) {
         $said[] = 'Gratis';
     }
     if (is_int($item['fromAge'] ?? null)) {
@@ -434,7 +466,9 @@ function bb_place_page(array $doc, array $place, DateTimeImmutable $now): array
 
     $count = array_sum(array_map(static fn (array $day): int => count($day['items']) + $day['left'], $days)) + count($running);
     $hasAgenda = $isWijk ? $days !== [] : $count >= BB_AGENDA_FROM;
+    $feast = bb_feast_block($days, $running, $place, $today, $evening);
     $children = bb_children_block($days, $running, $place, $today);
+    $free = bb_free_block($days, $running, $place, $today);
 
     // In de wijk zelf: eigen blok bovenaan. Elke activiteit staat één keer in de agenda, dus daarna alleen de rest.
     $own = null;
@@ -457,7 +491,9 @@ function bb_place_page(array $doc, array $place, DateTimeImmutable $now): array
     // agenda heet "Wat te doen in ...", dus daar gaan alle dagen voor het nieuws. In een wijk gaat het eerst over de
     // wijk zelf. Een plek zonder agenda begint met wat er wel is: het nieuws en de straat.
     if ($hasAgenda) {
-        $rows = [...$agenda['weekend'], $children, ...$agenda['later']];
+        // Oud en nieuw op donderdag komt voor het weekend, op zondag erna.
+        $feastFirst = $feast !== null && $feast['from'] <= bb_add_days($today, (6 - $weekday) % 7);
+        $rows = [$feastFirst ? $feast : null, ...$agenda['weekend'], $feastFirst ? null : $feast, $children, $free, ...$agenda['later']];
         $groups = [
             'now' => [$own, ...$agenda['now'], ...($isWijk ? [] : $rows)],
             'side' => [$news, $street, $follow],
@@ -484,6 +520,9 @@ function bb_place_page(array $doc, array $place, DateTimeImmutable $now): array
         'within' => $kind === 'gemeente' ? bb_within($place) : [],
         'wijken' => bb_has_wijken($place),
         'nearby' => bb_links($doc['nearby'] ?? []),
+        'feast' => $feast['said'] ?? null,
+        'hasNews' => $news !== null,
+        'hasPlans' => $street !== null || $announced !== null,
         'index' => ($doc['index'] ?? false) === true,
         'expires' => bb_expires((string) ($doc['validUntil'] ?? ''), $now),
     ];
@@ -633,6 +672,39 @@ function bb_own_block(array $days, array $running, array $place, string $today):
     return [$block, $days, $running];
 }
 
+/**
+ * Vanaf drie dingen ook een blok voor het feest dat eraan komt: "Oud en nieuw in Tilburg". Op 31 december staat dat anders
+ * tussen twintig vaste inloopuren. Weer een doorsnede, zonder wat vol is. Op de laatste dag, en de avond ervoor, is het gewoon
+ * wat er vandaag en morgen is.
+ */
+function bb_feast_block(array $days, array $running, array $place, string $today, bool $evening): ?array
+{
+    $all = array_merge($running, ...array_values(array_column($days, 'items')));
+    foreach (bb_feasts((int) substr($today, 0, 4)) as [$name, $said, $from, $to, $words, $eveningFrom]) {
+        if (bb_add_days($today, $evening ? 1 : 0) >= $to) {
+            continue;
+        }
+        // Een kerstmarkt tot 30 december hoort erbij, een expositie over nieuwjaarskoeken tot eind januari niet.
+        $until = bb_add_days($to, 14);
+        $items = bb_once_per_series(array_filter($all, static fn (array $item): bool => $item['day'] <= $to
+            && ($item['lastDay'] ?? $item['day']) >= $from
+            && ($item['lastDay'] ?? $item['day']) <= $until
+            && !in_array('uitverkocht', $item['labels'] ?? [], true)
+            && (preg_match('/' . $words . '/iu', $item['title']) === 1
+                || ($eveningFrom !== null && $item['day'] === $from && $item['time'] !== null && $item['time'] >= $eveningFrom))), $today);
+        if (count($items) < 3) {
+            continue;
+        }
+        [$first, $rest] = bb_spread($items, BB_ROWS_OPEN, $today);
+        return [
+            'id' => 'feest', 'jump' => $name, 'type' => 'agenda', 'from' => $from, 'said' => $said,
+            'heading' => $name . ' ' . ($place['kind'] === 'wijk' ? 'in de buurt' : $place['in']), 'intro' => null,
+            'groups' => [bb_mixed_group($first, $rest, 'Nog %d ' . $said, $place, $today)],
+        ];
+    }
+    return null;
+}
+
 /** Vanaf drie dingen voor kinderen een eigen blok. Het is een doorsnede: de regels staan ook op hun eigen dag. */
 function bb_children_block(array $days, array $running, array $place, string $today): ?array
 {
@@ -652,6 +724,26 @@ function bb_children_block(array $days, array $running, array $place, string $to
         'id' => 'kinderen', 'jump' => $holiday ?? 'Met kinderen', 'type' => 'agenda',
         'heading' => $holiday === null ? 'Met kinderen' : $holiday . ' met kinderen', 'intro' => null,
         'groups' => [bb_mixed_group($first, $rest, 'Nog %d voor kinderen', $place, $today, 'Voor kinderen')],
+    ];
+}
+
+/**
+ * Vanaf drie gratis dingen ook daarvoor een blok, want daar zoeken mensen op. Weer een doorsnede. Is bijna alles
+ * gratis, dan zegt het label in de regel genoeg.
+ */
+function bb_free_block(array $days, array $running, array $place, string $today): ?array
+{
+    $all = bb_once_per_series(array_merge($running, ...array_values(array_column($days, 'items'))), $today);
+    $items = array_filter($all, static fn (array $item): bool => in_array('gratis', $item['labels'] ?? [], true)
+        && !in_array('uitverkocht', $item['labels'], true));
+    if (count($items) < 3 || count($items) * 3 > count($all) * 2) {
+        return null;
+    }
+    [$first, $rest] = bb_spread($items, BB_ROWS_OPEN, $today);
+    return [
+        'id' => 'gratis', 'jump' => 'Gratis', 'type' => 'agenda',
+        'heading' => 'Gratis ' . ($place['kind'] === 'wijk' ? 'in de buurt' : $place['in']), 'intro' => null,
+        'groups' => [bb_mixed_group($first, $rest, 'Nog %d gratis', $place, $today, 'Gratis')],
     ];
 }
 
@@ -912,22 +1004,40 @@ function bb_expires(string $validUntil, DateTimeImmutable $now): int
 
 // ---------------------------------------------------------------- titel en omschrijving
 
-/** @return array{title: string, description: string} */
-function bb_place_meta(array $place, bool $index): array
+/**
+ * Belooft alleen wat er staat: lang niet elke plek heeft nieuws, en niet elke gemeente zet haar plannen online.
+ *
+ * @param ?string $feast het feest waar de pagina een blok voor heeft: "met oud en nieuw"
+ * @return array{title: string, description: string}
+ */
+function bb_place_meta(array $place, bool $index, ?string $feast = null, bool $hasNews = true, bool $hasPlans = true): array
 {
     $name = $place['name'];
     $parent = bb_parent($place);
     if ($place['kind'] === 'wijk') {
         return [
-            'title' => $name . ', ' . $parent['name'] . ': agenda, nieuws en plannen in de wijk',
-            'description' => 'Wat er speelt ' . $place['in'] . ': agenda, nieuws uit de buurt en plannen van de gemeente. Met de bron erbij, zonder account.',
+            'title' => $name . ', ' . $parent['name'] . ': ' . bb_and(['agenda', $hasNews ? 'nieuws' : null, $hasPlans ? 'plannen' : null]) . ' voor de wijk',
+            'description' => 'Wat er speelt ' . $place['in'] . ': ' . bb_and(['agenda', $hasNews ? 'nieuws uit de buurt' : null, $hasPlans ? 'plannen van de gemeente' : null])
+                . '. Met de bron erbij, zonder account.',
         ];
     }
+    $also = [$hasNews ? 'lokaal nieuws' : null, $hasPlans ? 'plannen van de gemeente' : null];
+    $by = $hasPlans && $parent !== null ? ' ' . $parent['name'] : '';
+    $agenda = 'Wat er te doen is ' . $place['in'] . ', per dag op een rij' . ($feast === null ? '' : ', ook ' . $feast) . '.';
     return [
-        'title' => $index ? 'Wat te doen ' . $place['in'] . '? Agenda vandaag en dit weekend' : $name . ': agenda, lokaal nieuws en plannen van de gemeente',
-        'description' => ($index ? 'Wat er te doen is ' . $place['in'] . ', per dag op een rij. Plus' : 'Wat er speelt ' . $place['in'] . ': de agenda per dag,')
-            . ' lokaal nieuws en plannen van de gemeente' . ($parent === null ? '' : ' ' . $parent['name']) . '. Altijd met bron, zonder account.',
+        'title' => $index ? 'Wat te doen ' . $place['in'] . '? Agenda vandaag en dit weekend' : $name . ': ' . bb_and(['agenda', ...$also]),
+        'description' => ($index ? $agenda . (bb_and($also) === '' ? '' : ' Plus ' . bb_and($also) . $by . '.')
+            : 'Wat er speelt ' . $place['in'] . ': ' . bb_and(['de agenda per dag', ...$also]) . $by . '.')
+            . ' Altijd met bron, zonder account.',
     ];
+}
+
+/** "agenda, nieuws en plannen". Wat null is telt niet mee. */
+function bb_and(array $words): string
+{
+    $words = array_values(array_filter($words));
+    $last = array_pop($words);
+    return $words === [] ? (string) $last : implode(', ', $words) . ' en ' . $last;
 }
 
 // ---------------------------------------------------------------- een bestand voor je agenda

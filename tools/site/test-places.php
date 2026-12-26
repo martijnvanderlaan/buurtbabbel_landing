@@ -384,6 +384,14 @@ test('wat gisteren begon en nog duurt, staat ook in een kopie van gisteren', sta
     same(['Expositie', 'Kermis'], $shown);
 });
 
+test('een regel zegt tot wanneer iets duurt, en op de laatste dag alleen dat', static function (): void {
+    $row = static fn (string $day, string $last): array => bb_activity_row(act('Kermis', $day, '12:00', ['lastDay' => $last]), bb_place('schiedam'), '2027-03-03', true);
+    same('Tot en met morgen', $row('2027-03-01', '2027-03-04')['when']);
+    same('Vandaag de laatste dag', $row('2027-03-01', '2027-03-03')['when']);
+    same(['De Zaal', 'tot en met zaterdag 6 maart'], $row('2027-03-04', '2027-03-06')['meta']);
+    same(['De Zaal', 'laatste dag'], $row('2027-03-04', '2027-03-04')['meta'], 'niet "Morgen, 12:00, tot en met morgen"');
+});
+
 test('doordeweeks staat het weekend bij elkaar, op zaterdag is zondag gewoon morgen', static function (): void {
     $doc = doc([act('Markt', '2027-03-06', '10:00'), act('Loop', '2027-03-07', '11:00'), act('Les', '2027-03-03', '19:00'), act('Borrel', '2027-03-08', '17:00')]);
     $weekday = blocks(page($doc, '2027-03-03 10:00'));
@@ -489,6 +497,85 @@ test('vanaf drie dingen voor kinderen is er een eigen blok, in de vakantie met d
     same('Met kinderen', $block($kids(3, '2027-03-04'), '2027-03-03 09:00')['heading']);
     same('Meivakantie met kinderen', $block($kids(3, '2027-04-29'), '2027-04-28 09:00')['heading']);
     same('Met kinderen', $block($kids(3, '2027-05-04'), '2027-05-02 09:00')['heading'], 'op de laatste dag gaat het al over de week erna');
+});
+
+test('vanaf drie gratis dingen is er een eigen blok, om de beurt van elke dag het beste', static function (): void {
+    $free = static fn (string $title, string $day, string $time, array $more = []): array => act($title, $day, $time, $more + ['labels' => ['gratis']]);
+    $paid = array_map(static fn (int $i): array => act("Concert {$i}", '2027-03-03', '20:00'), range(1, 5));
+    $block = static fn (array $items, string $path = 'schiedam'): ?array => blocks(page(doc($items), '2027-03-03 09:00', $path))['gratis'] ?? null;
+    $three = [$free('Wandeling', '2027-03-04', '10:00'), $free('Orgelconcert', '2027-03-05', '12:30'), $free('Boekenruil', '2027-03-06', '11:00')];
+
+    same(null, $block([...$paid, ...array_slice($three, 0, 2)]), 'bij twee nog niet');
+    same(['Wandeling', 'Orgelconcert', 'Boekenruil'], titles($block([...$paid, ...$three])));
+    same('Gratis in Schiedam', $block([...$paid, ...$three])['heading']);
+    same('Gratis in de buurt', $block([...$paid, ...$three], 'rotterdam/middelland')['heading'], 'daar staat ook wat op loopafstand is');
+    same([[], [], []], array_column($block([...$paid, ...$three])['groups'][0]['parts'][0]['rows'], 'labels'), 'de kop zegt al dat het gratis is');
+
+    same(['Gratis'], first_row(blocks(page(doc([$free('Lunchconcert', '2027-03-03', '12:30')]), '2027-03-03 09:00'))['vandaag'])['labels']);
+    same([], first_row(blocks(page(doc([$free('Gratis lunchconcert', '2027-03-03', '12:30')]), '2027-03-03 09:00'))['vandaag'])['labels'], 'dat staat al in de titel');
+
+    $full = $free('Lezing', '2027-03-04', '19:00', ['labels' => ['gratis', 'uitverkocht']]);
+    same(null, $block([...$paid, ...array_slice($three, 0, 2), $full]), 'wat vol is, helpt niemand');
+    same(null, $block([act('Concert', '2027-03-03', '20:00'), act('Film', '2027-03-03', '21:00'), ...$three, $free('Koor', '2027-03-07', '15:00'), $free('Schaken', '2027-03-08', '19:00')]), 'is bijna alles gratis, dan zegt het label genoeg');
+
+    // Een inloop die elke dag is, staat er één keer, met erbij wanneer nog meer.
+    $daily = array_map(static fn (int $i): array => $free('Inloop', sprintf('2027-03-%02d', $i), '09:00', ['source' => ['name' => 'De Zaal', 'url' => 'https://dezaal.example/inloop']]), range(4, 9));
+    $rows = $block([...$paid, ...$three, ...$daily])['groups'][0]['parts'][0]['rows'];
+    same(['Inloop', 'Wandeling', 'Orgelconcert', 'Boekenruil'], array_column($rows, 'title'));
+    same(['De Zaal', 'ook op 5 andere dagen'], $rows[0]['meta']);
+});
+
+test('het feest dat eraan komt krijgt vanaf drie dingen een eigen blok', static function (): void {
+    $usual = array_map(static fn (int $i): array => act("Biljarten {$i}", '2026-12-31', '10:00'), range(1, 6));
+    $three = [act('Oliebollenactie', '2026-12-31', '09:00'), act('Discoavond', '2026-12-31', '21:00'), act('Nieuwjaarsduik', '2027-01-01', '12:00')];
+    $blocks = static fn (array $items, string $moment = '2026-12-28 09:00', string $path = 'schiedam', array $running = []): array
+        => blocks(page(doc([...$usual, ...$items], ['running' => $running]), $moment, $path));
+
+    same(false, isset($blocks(array_slice($three, 0, 2))['feest']), 'bij twee nog niet');
+    same('Oud en nieuw in Schiedam', $blocks($three)['feest']['heading']);
+    same(['Oliebollenactie', 'Discoavond', 'Nieuwjaarsduik'], titles($blocks($three)['feest']), 'op oudejaarsavond hoort alles erbij, overdag alleen wat het zegt');
+    same('Oud en nieuw in de buurt', $blocks($three, '2026-12-28 09:00', 'rotterdam/middelland')['feest']['heading']);
+
+    $full = act('Oudejaarsbal', '2026-12-31', '20:00', ['labels' => ['uitverkocht']]);
+    $weeks = act('Expositie nieuwjaarskoeken', '2026-12-01', null, ['lastDay' => '2027-01-31']);
+    $days = act('Oliebollenkraam', '2026-12-10', null, ['lastDay' => '2026-12-31']);
+    same(false, isset($blocks([...array_slice($three, 0, 2), $full])['feest']), 'wat vol is, helpt niemand');
+    same(false, isset($blocks(array_slice($three, 0, 2), '2026-12-28 09:00', 'schiedam', [$weeks])['feest']), 'wat nog weken duurt, is niet voor het feest');
+    same(true, isset($blocks(array_slice($three, 0, 2), '2026-12-28 09:00', 'schiedam', [$days])['feest']));
+
+    // Op maandag komt het voor het weekend, op de zaterdag ervoor is morgen gewoon morgen.
+    $order = array_keys($blocks([...$three, act('Markt', '2027-01-02', '10:00')]));
+    ok(array_search('feest', $order, true) < array_search('weekend', $order, true), 'donderdag komt voor zaterdag');
+    same(true, isset($blocks($three, '2026-12-31 09:00')['feest']), 'op de dag zelf staat het tussen de vaste dingen van overdag');
+    same(false, isset($blocks($three, '2026-12-31 18:00')['feest']), 's avonds is het gewoon vanavond en morgen');
+    same(false, isset($blocks($three, '2027-01-01 09:00')['feest']));
+});
+
+test('elk feest valt op zijn eigen dagen en herken je aan de titel', static function (): void {
+    $feasts = static fn (int $year): array => array_column(bb_feasts($year), null, 0);
+    same(['2027-01-31', '2027-02-09'], array_slice($feasts(2027)['Carnaval'], 2, 2));
+    same('2028-02-29', $feasts(2028)['Carnaval'][3], 'de dinsdag voor Aswoensdag');
+    same(['2027-03-20', '2027-03-29'], array_slice($feasts(2027)['Pasen'], 2, 2));
+    $days = array_column(bb_feasts(2027), 2);
+    $sorted = $days;
+    sort($sorted);
+    same($sorted, $days, 'op volgorde: het eerste feest gaat voor');
+
+    $names = static fn (string $title): array => array_values(array_map(static fn (array $feast): string => $feast[0],
+        array_filter(bb_feasts(2027), static fn (array $feast): bool => preg_match('/' . $feast[4] . '/iu', $title) === 1)));
+    foreach ([
+        'Carnaval' => ['Kindercarnaval', 'Pronkzitting De Uilen', 'Vastelaovend same viere'], 'Pasen' => ['Paaseieren zoeken', 'Paasvuur', 'Pasen in de kerk'],
+        'Koningsdag' => ['Koningsnacht', 'Vrijmarkt', 'Oranjefeest'], 'Bevrijdingsdag' => ['Bevrijdingsfestival', 'Dodenherdenking', 'Vrijheidsmaaltijd'],
+        'Sinterklaas' => ['Intocht Sinterklaas', 'Pakjesavond', 'Pietengym'], 'Kerst' => ['Kerstmarkt', 'Zingen met Kerst'],
+        'Oud en nieuw' => ['Oud & Nieuw', '(G)oud en nieuw', 'Oudejaarsconference', 'Oudjaarsdag', 'NYE 2027', 'New Year’s Eve', 'Sylvesterloop', 'Carbidschieten', 'Haags Aftelmoment', 'Âld en nij', 'Nieuwjaarsconcert'],
+    ] as $feast => $titles) {
+        foreach ($titles as $title) {
+            same([$feast], $names($title), $title);
+        }
+    }
+    foreach (['Kerstvakantie in het museum', 'Lezing van Jan Kersten', 'Wandelen op de Paasberg', 'Concert in de Sint-Jan', 'Kopje soep', 'Aanleg van een tuin'] as $title) {
+        same([], $names($title), $title);
+    }
 });
 
 test('een plek met minder dan vijf activiteiten begint met nieuws en straat', static function (): void {
@@ -618,12 +705,31 @@ test('zolang een plek dicht is voor Google zegt de pagina dat, en andersom', sta
     ok(str_contains(html(page($doc, '2027-03-03 09:00')), '<meta name="robots" content="noindex, follow">'), 'dicht');
     ok(str_contains(html(page(['index' => true] + $doc, '2027-03-03 09:00')), '<meta name="robots" content="index, follow, max-image-preview:large">'), 'open');
     same('Wat te doen in Schiedam? Agenda vandaag en dit weekend', bb_place_meta(bb_place('schiedam'), true)['title']);
+    ok(str_starts_with(bb_place_meta(bb_place('schiedam'), true)['description'], 'Wat er te doen is in Schiedam, per dag op een rij. Plus lokaal nieuws'), 'gewoon');
+    ok(str_starts_with(bb_place_meta(bb_place('schiedam'), true, 'met carnaval')['description'], 'Wat er te doen is in Schiedam, per dag op een rij, ook met carnaval. Plus'), 'met een feest');
+});
+
+test('de omschrijving belooft alleen wat er op de pagina staat', static function (): void {
+    $said = static fn (string $path, bool $index, bool $news, bool $plans): string => bb_place_meta(bb_place($path), $index, null, $news, $plans)['description'];
+    same('Wat er te doen is in Schiedam, per dag op een rij. Plus lokaal nieuws. Altijd met bron, zonder account.', $said('schiedam', true, true, false));
+    same('Wat er te doen is in Schiedam, per dag op een rij. Plus plannen van de gemeente. Altijd met bron, zonder account.', $said('schiedam', true, false, true));
+    same('Wat er te doen is in Schiedam, per dag op een rij. Altijd met bron, zonder account.', $said('schiedam', true, false, false));
+    same('Wat er speelt in Schiedam: de agenda per dag en lokaal nieuws. Altijd met bron, zonder account.', $said('schiedam', false, true, false));
+    same('Wat er speelt in Zaandam: de agenda per dag, lokaal nieuws en plannen van de gemeente Zaanstad. Altijd met bron, zonder account.', $said('zaanstad/zaandam', false, true, true));
+    same('Wat er speelt in Zaandam: de agenda per dag. Altijd met bron, zonder account.', $said('zaanstad/zaandam', false, false, false));
+    same('De Pijp, Amsterdam: agenda en plannen voor de wijk', bb_place_meta(bb_place('amsterdam/de-pijp'), false, null, false, true)['title']);
+    same('Schiedam: agenda', bb_place_meta(bb_place('schiedam'), false, null, false, false)['title']);
+
+    $day = doc([act('Les', '2027-03-03', '20:00')]);
+    $news = ['title' => 'Nieuwe brug', 'day' => '2027-03-02', 'area' => null, 'scope' => 'own', 'source' => ['name' => 'Voorbeeldnieuws', 'url' => 'https://nieuws.example/brug']];
+    ok(!str_contains(html(page($day, '2027-03-03 09:00')), 'lokaal nieuws'), 'een pagina zonder nieuws belooft nieuws');
+    ok(str_contains(html(page(['news' => [$news]] + $day, '2027-03-03 09:00')), 'de agenda per dag en lokaal nieuws. Altijd'), 'een pagina met nieuws zegt het niet');
 });
 
 test('titel en omschrijving passen in een zoekresultaat, voor elke plek', static function (): void {
     foreach (array_keys(bb_catalogue()) as $path) {
         foreach ([true, false] as $index) {
-            $meta = bb_place_meta(bb_place($path), $index);
+            $meta = bb_place_meta(bb_place($path), $index, 'met Bevrijdingsdag');
             ok(mb_strlen($meta['title']) <= 90, "{$path}: titel van " . mb_strlen($meta['title']));
             ok(mb_strlen($meta['description']) <= 200, "{$path}: omschrijving van " . mb_strlen($meta['description']));
         }
@@ -706,6 +812,20 @@ test('kies je een soort, dan zie je alleen die, en twee weken vooruit', static f
     same(['Koor'], $titles('muziek'));
     same(['Knutselen'], $titles('kinderen'), 'een voorstelling voor kinderen is er ook een');
     same([], $titles('sport'));
+});
+
+test('kies je Gratis, dan zie je wat niets kost, van elke soort', static function (): void {
+    $doc = doc([
+        act('Koor', '2027-03-04', '20:00', ['type' => 'muziek', 'labels' => ['gratis']]), act('Orkest', '2027-03-05', '20:00', ['type' => 'muziek']),
+        act('Buurtkoffie', '2027-03-08', '10:00', ['labels' => ['gratis']]), act('Proefles', '2027-03-09', '19:00', ['type' => 'sport', 'labels' => ['gratis', 'uitverkocht']]),
+    ]);
+    $rows = bb_short_rows($doc, bb_place('schiedam'), at('2027-03-03 09:00'), 'gratis');
+    same(['Koor', 'Buurtkoffie'], array_column($rows, 'title'), 'wat vol is, staat er niet bij');
+    same([[], []], array_map('array_values', array_column($rows, 'labels')), 'de kop zegt al dat het gratis is');
+    ob_start();
+    bb_short_html(bb_place('schiedam'), $rows, 'Gratis', '#gratis');
+    $html = (string) ob_get_clean();
+    same(true, str_contains($html, 'Gratis in Schiedam') && str_contains($html, 'href="/schiedam#gratis"'), 'Alles brengt je bij het blok op de buurtpagina');
 });
 
 // ---------------------------------------------------------------- /over
