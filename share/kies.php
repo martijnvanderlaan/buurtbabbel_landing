@@ -25,13 +25,19 @@ function bb_choice_codes(string $path): array
     return array_combine(range(1, count($codes)), array_map(static fn (string $code): string => bb_valid_code($code) ? $code : '', $codes));
 }
 
-/** Wanneer het is, zoals in het bericht: "za 2 jan 17:00". Het jaar staat er alleen bij als het nog lang duurt. */
+/**
+ * Wanneer het is, zoals in het bericht: "za 2 jan 17:00", of "nog t/m zo 3 jan" voor wat al dagen loopt. Het jaar staat er
+ * alleen bij als het nog lang duurt.
+ */
 function bb_choice_when(array $item, DateTimeImmutable $now): string
 {
     $when = trim((string) ($item['when'] ?? ''));
     $start = strtotime((string) ($item['startsAt'] ?? ''));
     if ($start !== false && $start - $now->getTimestamp() < 180 * 86400) {
         $when = preg_replace('/(?<=[a-z]{3}) \d{4}\b/', '', $when) ?? $when;
+    }
+    if ($start !== false && $start < $now->setTime(0, 0)->getTimestamp() && ($item['status'] ?? '') !== 'past') {
+        $when = preg_replace('/^.+ (?=t\/m )/', 'nog ', $when) ?? $when;
     }
     return str_replace(' · ', ' ', $when);
 }

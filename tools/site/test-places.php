@@ -926,6 +926,9 @@ test('het antwoord zegt welk uitje en wanneer, en het jaar alleen als het nog la
     $answer = static fn (?string $when, ?string $start, string $title = 'Glinstertocht'): string => bb_choice_answer(2, ['title' => $title, 'when' => $when, 'startsAt' => $start], at('2026-12-26 23:00'));
     same('Ik kies 2: Glinstertocht, za 2 jan 17:00', $answer('za 2 jan 2027 · 17:00', '2027-01-02T16:00:00+00:00'));
     same('Ik kies 2: Glinstertocht, vr 1 jan t/m zo 3 jan', $answer('vr 1 jan 2027 t/m zo 3 jan 2027', '2026-12-31T23:00:00+00:00'));
+    same('Ik kies 2: Glinstertocht, nog t/m zo 3 jan', $answer('di 15 dec t/m zo 3 jan 2027', '2026-12-15T08:00:00+00:00'), 'wat al loopt');
+    same('Ik kies 2: Glinstertocht, za 26 dec t/m zo 3 jan', $answer('za 26 dec t/m zo 3 jan 2027', '2026-12-26T09:00:00+00:00'), 'wat vandaag begint');
+    same('di 15 dec t/m zo 20 dec', bb_choice_when(['when' => 'di 15 dec t/m zo 20 dec', 'startsAt' => '2026-12-15T08:00:00+00:00', 'status' => 'past'], at('2026-12-26 23:00')), 'wat voorbij is');
     same('Ik kies 2: Glinstertocht, za 4 sep 2027 17:00', $answer('za 4 sep 2027 · 17:00', '2027-09-04T15:00:00+00:00'));
     same('Ik kies 2: Glinstertocht', $answer(null, null));
     ok(mb_strlen($answer('za 2 jan 2027 · 17:00', '2027-01-02T16:00:00+00:00', str_repeat('Lang ', 60))) < 130, 'een lange titel wordt korter');
