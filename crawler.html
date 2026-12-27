@@ -133,7 +133,7 @@ Promise.race([photo.decode(), new Promise((done) => setTimeout(done, 1200))]).ca
           <li><strong>Alleen openbare pagina&rsquo;s:</strong> agenda&rsquo;s, nieuwsoverzichten en hun feeds (RSS, Atom, iCal), en de eigen pagina van een activiteit of bericht. We loggen nergens in en vullen geen formulieren in.</li>
           <li><strong>Van een activiteit laten we zien:</strong> de titel, de datum en tijd, de plek, de naam van je site en een link naar jouw pagina. Zo staat hij in de app, op onze openbare pagina&rsquo;s per stad, dorp en wijk, in ons weekoverzicht per mail en soms op een poster. In de app staan ook het begin van de tekst, of een korte samenvatting, en de voorbeeldafbeelding van de pagina. Achter een gedeelde link staat alleen een korte omschrijving.</li>
           <li><strong>Van nieuws laten we zien:</strong> op de website en in de mail alleen de kop, de naam van de bron, de dag en een link. In de app staan soms ook het begin van de tekst, of een korte samenvatting, en een foto. Hele artikelen nemen we niet over.</li>
-          <li><strong>Alleen waar het nodig is:</strong> we halen pagina&rsquo;s op voor buurten waar de app gebruikt wordt.</li>
+          <li><strong>Welke sites:</strong> een vaste lijst met openbare agenda&rsquo;s en nieuwssites in heel Nederland, en daarnaast sites in buurten waar de app gebruikt wordt.</li>
         </ul>
       </section>
 
@@ -147,7 +147,7 @@ Promise.race([photo.decode(), new Promise((done) => setTimeout(done, 1200))]).ca
           <li><strong>Niet dubbel:</strong> waar het kan vragen we eerst of een pagina veranderd is (<code>If-None-Match</code>, <code>If-Modified-Since</code>). Antwoordt je server met 304, dan halen we de pagina niet opnieuw op.</li>
         </ul>
         <p>
-          Hoe vaak we langskomen hangt af van de pagina: een agenda of nieuwsoverzicht meestal een paar keer per dag, met veel activiteiten vaker. De eigen pagina van een activiteit openen we een enkele keer, en nog eens kort voor hij begint. Zo staat bij ons de tijd die jij noemt.
+          Hoe vaak we langskomen hangt af van de pagina: een agenda of nieuwsoverzicht meestal een paar keer per dag, met veel activiteiten vaker. De eigen pagina van een activiteit openen we als hij nieuw is, in de week ervoor om de paar dagen, en op de dag zelf om de paar uur. Zo zien we het op tijd als de tijd verandert of als hij niet doorgaat.
         </p>
       </section>
 
