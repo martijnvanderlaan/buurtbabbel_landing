@@ -55,7 +55,7 @@ bb_head([
       <p class="bb-lead">Kies je plek. Je ziet meteen wat er te doen is, het nieuws en wat de gemeente van plan is.</p>
 <?php bb_search_html($query, $hits); ?>
     </div>
-    <div class="view"><img class="view-photo" src="/assets/home/foto/hoek-1200.webp?v=a20a7463b1" width="1200" height="1207" alt="" loading="lazy"></div>
+    <div class="view"><picture><img class="view-photo" src="/assets/home/foto/hoek-1200.webp?v=a20a7463b1" width="1200" height="1207" alt="" loading="lazy"></picture></div>
   </header>
 <?php if ($busy !== []): ?>
   <section class="block" aria-labelledby="druk">

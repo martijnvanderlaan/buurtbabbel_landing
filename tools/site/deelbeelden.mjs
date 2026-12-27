@@ -53,6 +53,8 @@ const page = (title, look, kind, css) => `<!doctype html><html lang="nl"><link r
   .look-card { display: grid; align-items: end; padding: 0; }
   .look-card .view-app { zoom: 1.35; margin: 20px; }
   .look-card .bb-heading { margin: 4px 0 0; }
+  .pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .pick .bb-thumb { width: auto; height: 96px; font: 800 52px/1 var(--font-display); }
 </style><body class="bb ${kind}"><div class="words"><h1>${title}</h1>${wordmark}</div>${look}`;
 
 const pictures = {
@@ -70,6 +72,8 @@ const pictures = {
   "assets/site/delen/organisatoren.jpg": ["Zet je activiteit op BuurtBabbel", phone("vlaggetjes-staand-1200", "activiteit"), "look", "/assets/site/site.css"],
   "assets/site/delen/buurtapp.jpg": ["Welke buurtapp past bij jou?", list("hofje-staand-1200",
     ["teal", "message-circle", "WhatsApp", "Praten met je straat"], ["teal", "calendar-days", "BuurtBabbel", "Zien wat er te doen is"], ["teal", "drill", "Peerby", "Iets lenen"]), "look", "/assets/site/site.css"],
+  "assets/site/delen/kies.jpg": ["Wat gaan we doen?", card("tafel-staand-1128",
+    `<div class="pick">${["violet", "green", "sun"].map((colour, i) => `<span class="bb-thumb bb-kind-${colour}">${i + 1}</span>`).join("")}</div>`), "look", "/assets/site/site.css"],
   "assets/site/delen/over.jpg": ["Over BuurtBabbel", list("gevels-staand-1200",
     ["teal", "calendar-days", "Koffieochtend", "Van de site van het buurthuis"], ["sun", "baby", "Voorlezen", "Van de bibliotheek"], ["violet", "music", "Koorconcert", "Van de kerk"]), "look", "/assets/site/site.css"],
 };

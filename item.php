@@ -152,7 +152,7 @@ $pageTitle = $found ? $title . ' · BuurtBabbel' : ($gone ? 'Niet meer beschikba
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/stijl/stijl.css?v=87400d0a00">
-<link rel="stylesheet" href="/assets/share/share.css?v=fe30176afc">
+<link rel="stylesheet" href="/assets/share/share.css?v=727a696b08">
 <script src="/assets/share/share.js?v=0933ff6daf" defer></script>
 </head>
 <body class="bb" data-page="<?= $isOpenHost ? 'open_fallback' : 'share_item' ?>">

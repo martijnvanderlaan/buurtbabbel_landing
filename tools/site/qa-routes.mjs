@@ -78,6 +78,10 @@ const routes = [
   [`/e/${CODE}`, { status: live ? 404 : 200, body: "BuurtBabbel" }],
   ["/n/te-kort", { status: 404, body: "BuurtBabbel" }],
   ["/e", to("/", 302)],
+  [`/k/${CODE}.${"B".repeat(22)}`, { status: live ? 404 : 200, header: ["x-robots-tag", "noindex"], body: live ? "Deze uitjes staan er niet meer" : "Wat gaan we doen?" }],
+  [`/k/${CODE}?s=abcdefgh`, to(`/e/${CODE}?s=abcdefgh`, 302)],
+  ["/k/te.kort", { status: 404, body: "Deze uitjes staan er niet meer" }],
+  ["/k/", to("/", 302)],
   ["/.well-known/assetlinks.json", { header: ["content-type", "application/json"], body: "app.buurtbabbel.buurtbabbel" }],
   ["/.well-known/apple-app-site-association", { header: ["content-type", "application/json"], body: "applinks" }],
 
@@ -89,6 +93,7 @@ const routes = [
   ["/schiedam", to(`${SITE}/schiedam`), "open"],
   ["/.well-known/apple-app-site-association", { header: ["content-type", "application/json"] }, "open"],
   [`/e/${CODE}`, { header: ["x-robots-tag", "noindex"] }, "open"],
+  [`/k/${CODE}.${CODE}`, to(`${SITE}/k/${CODE}.${CODE}`), "open"], // de keuze is altijd op de site zelf
 ];
 
 /** Lokaal spelen www. en open. mee door hun naam in de Host-kop te zetten; fetch laat dat niet toe. */

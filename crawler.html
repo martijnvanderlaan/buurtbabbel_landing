@@ -12,6 +12,45 @@
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/stijl/stijl.css?v=87400d0a00">
+<!-- vast:begin -->
+<script>document.documentElement.dataset.os = /android/i.test(navigator.userAgent) ? "android" : /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) ? "ios" : "desktop";
+if (/^#[\w-]+$/.test(location.hash)) {
+document.head.append(Object.assign(document.createElement("link"), { rel: "expect", href: location.hash, blocking: "render" }));
+if (performance.getEntriesByType("navigation")[0]?.type === "navigate") addEventListener("pagereveal", () => document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" }), { once: true });
+}
+(() => {
+let named, followed;
+const photoIn = (view) => view?.querySelector("picture:not([hidden]) img");
+const forget = () => named?.style.removeProperty("view-transition-name");
+function grow(transition, other, ready = () => true) {
+forget();
+transition?.ready.catch(() => {}); // slaat Safari een overgang over, dan meldt het dat als een fout
+if (!transition || !other) return;
+const path = new URL(other).pathname, there = document.getElementById(location.hash.slice(1));
+const beside = [...document.querySelectorAll("main a")]
+.filter((link) => link.host === location.host && link.pathname === path)
+.map((link) => link.closest("article, section")?.querySelector(".view"));
+named = [there?.querySelector(".view"), ...beside, document.querySelector(".view")].find((view) => {
+const { top, bottom } = view?.getBoundingClientRect() ?? {};
+return bottom > 150 && top < innerHeight - 100 && ready(photoIn(view));
+});
+named?.style.setProperty("view-transition-name", "foto");
+transition.finished.then(forget, forget);
+}
+addEventListener("click", ({ target }) => { followed = target.closest?.("a")?.href; }, true);
+addEventListener("pageswap", ({ viewTransition, activation }) => grow(viewTransition, activation?.entry?.url ?? followed, (photo) => photo?.naturalWidth));
+addEventListener("pagereveal", ({ viewTransition }) => {
+if (performance.getEntriesByType("navigation")[0]?.type === "back_forward") return;
+grow(viewTransition, globalThis.navigation?.activation?.from?.url ?? document.referrer);
+const photo = photoIn(named);
+if (photo && !photo.complete) viewTransition.ready.then(() => {
+const fade = document.getAnimations().filter(({ effect }) => effect.pseudoElement === "::view-transition-new(foto)");
+for (const one of fade) one.pause();
+Promise.race([photo.decode(), new Promise((done) => setTimeout(done, 1200))]).catch(() => {}).then(() => { for (const one of fade) one.play(); });
+}, () => {});
+});
+})();</script>
+<!-- /vast:begin -->
 </head>
 <body class="bb">
 <!-- vast:kop <a class="bb-button bb-button-small" href="/#download">Download</a> -->
@@ -94,7 +133,7 @@
           <li><strong>Alleen openbare pagina&rsquo;s:</strong> agenda&rsquo;s, nieuwsoverzichten en hun feeds (RSS, Atom, iCal), en de eigen pagina van een activiteit of bericht. We loggen nergens in en vullen geen formulieren in.</li>
           <li><strong>Van een activiteit laten we zien:</strong> de titel, de datum en tijd, de plek, de naam van je site en een link naar jouw pagina. Zo staat hij in de app, op onze openbare pagina&rsquo;s per stad, dorp en wijk, in ons weekoverzicht per mail en soms op een poster. In de app staan ook het begin van de tekst, of een korte samenvatting, en de voorbeeldafbeelding van de pagina. In het weekoverzicht en achter een gedeelde link staat alleen een korte omschrijving.</li>
           <li><strong>Van nieuws laten we zien:</strong> op de website en in de mail alleen de kop, de naam van de bron, de dag en een link. In de app staan soms ook het begin van de tekst, of een korte samenvatting, en een foto. Hele artikelen nemen we niet over.</li>
-          <li><strong>Alleen waar het nodig is:</strong> we halen pagina&rsquo;s op voor buurten waar de app gebruikt wordt.</li>
+          <li><strong>Welke sites:</strong> een vaste lijst met openbare agenda&rsquo;s en nieuwssites in heel Nederland, en daarnaast sites in buurten waar de app gebruikt wordt.</li>
         </ul>
       </section>
 
@@ -108,7 +147,7 @@
           <li><strong>Niet dubbel:</strong> waar het kan vragen we eerst of een pagina veranderd is (<code>If-None-Match</code>, <code>If-Modified-Since</code>). Antwoordt je server met 304, dan halen we de pagina niet opnieuw op.</li>
         </ul>
         <p>
-          Hoe vaak we langskomen hangt af van de pagina: een agenda of nieuwsoverzicht meestal een paar keer per dag, met veel activiteiten vaker. De eigen pagina van een activiteit openen we een enkele keer, en nog eens kort voor hij begint. Zo staat bij ons de tijd die jij noemt.
+          Hoe vaak we langskomen hangt af van de pagina: een agenda of nieuwsoverzicht meestal een paar keer per dag, met veel activiteiten vaker. De eigen pagina van een activiteit openen we als hij nieuw is, in de week ervoor om de paar dagen, en op de dag zelf om de paar uur. Zo zien we het op tijd als de tijd verandert of als hij niet doorgaat.
         </p>
       </section>
 
