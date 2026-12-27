@@ -73,24 +73,24 @@ export function open(from) {
   frame.title = "De BuurtBabbel-app om te proberen";
   // In de telefoon is er bovenin plaats voor de klok en onderin voor de streep. Op een echte telefoon zijn die er al.
   frame.src = full ? "/proef/" : "/proef/?boven=54&onder=20";
-  screen.prepend(frame);
   // Zodra de app er is, krijgt hij het toetsenbord. Zonder dit deed Escape dan niets meer.
   frame.addEventListener("load", ({ target }) => target.contentWindow.addEventListener("keydown", ({ key }) => { if (key === "Escape") close(); }, true));
   origin = full ? null : from;
-  glide(from, $(".try-device", box), () => { box.showModal(); document.documentElement.classList.add("is-trying"); fit(); });
+  // De app begint pas te laden als de telefoon stilstaat. Hij houdt de browser even flink bezig, en dan hapert de beweging.
+  glide(from, $(".try-device", box), () => { box.showModal(); document.documentElement.classList.add("is-trying"); fit(); }, () => screen.prepend(frame));
   addEventListener("resize", fit);
   send("web_demo_tapped", { demo: "proef", is: "open" });
 }
 
 /** De telefoon op de pagina groeit naar het midden van het scherm, en gaat bij sluiten weer terug naar zijn plek. */
-function glide(from, to, change) {
-  if (!origin || calm.matches || !document.startViewTransition) { change(); return; }
+function glide(from, to, change, then) {
+  if (!origin || calm.matches || !document.startViewTransition) { change(); then?.(); return; }
   const root = document.documentElement;
   root.classList.add("is-gliding"); // de balk doet dan niet mee
   from.style.viewTransitionName = "proef";
   const own = moving = document.startViewTransition(() => { from.style.viewTransitionName = ""; to.style.viewTransitionName = "proef"; change(); });
   // Sluit je hem terwijl hij nog opengaat, dan breekt dat de eerste beweging af. Die ruimt dan niets op wat de tweede nog nodig heeft.
-  own.finished.finally(() => { if (own === moving) { to.style.viewTransitionName = ""; root.classList.remove("is-gliding"); } });
+  own.finished.finally(() => { if (own === moving) { to.style.viewTransitionName = ""; root.classList.remove("is-gliding"); then?.(); } });
 }
 
 function close() {
