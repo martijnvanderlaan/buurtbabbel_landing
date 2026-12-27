@@ -44,8 +44,7 @@ export const PAGES = {
     await page.fill("#zoek", "xyzzy");
     need(await page.locator("[data-none]").isVisible(), "niets gevonden, en dat staat er niet");
     await page.locator(".ask-clear").click();
-    await page.waitForTimeout(80);
-    need(await open.count() === all, "wissen brengt niet alles terug");
+    need(await open.nth(all - 1).waitFor({ timeout: 3000 }).then(() => true, () => false), "wissen brengt niet alles terug");
     await page.locator("#gratis summary").click();
     need(new URL(page.url()).hash === "#gratis", "een open vraag staat niet in het adres");
   },
