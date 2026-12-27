@@ -1,4 +1,4 @@
-/* De app-pagina: het begin, de rondleiding, hoe ver je kijkt, meldingen en de losse voorbeelden. Wat andere pagina's ook hebben,
+/* De app-pagina: het begin, de rondleiding, hoe ver je kijkt en wat je ziet, meldingen en de losse voorbeelden. Wat andere pagina's ook hebben,
  * staat in assets/site/site.css. */
 
 /* ---------- Bovenaan ---------- */
@@ -34,6 +34,42 @@ html:not(.js) .reach-steps { display: none; }
 @container (max-width: 17rem) { .reach-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @container (max-width: 12rem) { .reach-steps { grid-template-columns: minmax(0, 1fr); } }
 @media (min-width: 60rem) { .pair-flat { align-items: center; } .pair-flat .pair-words { align-self: center; } .reach { grid-area: beeld; padding: 1.5rem; border-radius: 2rem; } .reach-count { margin: 1.25rem .5rem; font-size: 1.125rem; } }
+
+/* ---------- Welke soorten je ziet ---------- */
+/* Links de schakelaars, rechts wat je dan ziet: even veel regels, even hoog. Op een telefoon staat wat je ziet boven je vinger, iets dichter
+ * op elkaar, zodat alles samen in beeld past. */
+.kinds { --row: 2.75rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: 2rem; padding: 1rem; border-radius: 1.75rem; background: var(--tint); }
+.kinds-choice { grid-row: 2; }
+.kinds-head { margin: 0 .25rem .625rem; color: var(--ink); font: 700 1.0625rem/1.4 var(--font-text); }
+.kinds-head b { font-variant-numeric: tabular-nums; }
+.kinds .bb-line { min-height: var(--row); padding-block: .25rem; }
+.kinds-choice .bb-line { grid-template-columns: 1.375rem minmax(0, 1fr) auto; cursor: pointer; }
+.kinds-choice li + li .bb-line::before { content: ""; position: absolute; top: 0; right: 0; left: 3.25rem; height: 1px; background: var(--line); }
+.kinds-window { --row: 2.5rem; overflow: hidden; border-radius: var(--radius-lg); background: var(--card); }
+.js .kinds-window { height: var(--height, calc(7 * var(--row) - 1px)); }
+.kinds-window .bb-list { overflow: hidden; border-radius: 0; }
+.kinds-window li { display: grid; grid-template-rows: 1fr; }
+.kinds-window li > div { min-height: 0; overflow: hidden; }
+.kinds-window li:last-child { margin-bottom: -1px; }
+.kinds-window .bb-line { grid-template-columns: 1.75rem minmax(0, 1fr); gap: 0 .75rem; padding-left: .75rem; }
+.kinds-window .bb-line::after { content: ""; position: absolute; right: 0; bottom: 0; left: 3.25rem; height: 1px; background: var(--line); }
+.kinds .bb-thumb { width: 1.75rem; height: 1.75rem; border-radius: .5rem; }
+.kinds .bb-thumb .bb-icon { width: 1rem; height: 1rem; }
+.kinds-words { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 .75rem; min-width: 0; }
+@media (max-width: 29.99rem) { .kinds-day { display: none; } } /* Za 09:00 */
+.kinds-none { display: grid; place-content: center; height: 100%; margin: 0; padding: 0 1.25rem; text-align: center; }
+.kinds-none[hidden] { display: none; }
+html:not(.js) .kinds .bb-switch { display: none; }
+@media (min-width: 60rem) {
+  .kinds { --row: 3.5rem; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem; margin-top: 3rem; padding: 2rem; border-radius: 2rem; }
+  .kinds-choice { grid-row: auto; }
+  .kinds-window { --row: 3.5rem; }
+  .kinds-head { margin-bottom: 1rem; font-size: 1.125rem; }
+  .kinds-window .bb-line { grid-template-columns: 2.25rem minmax(0, 1fr); padding-left: .75rem; }
+  .kinds-window .bb-line::after { left: 3.75rem; }
+  .kinds .bb-thumb { width: 2.25rem; height: 2.25rem; border-radius: .625rem; }
+  .kinds .bb-thumb .bb-icon { width: 1.25rem; height: 1.25rem; }
+}
 
 /* ---------- Meldingen ---------- */
 .pushes { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: space-between; gap: 1.5rem; min-height: 44rem; margin-top: 2rem; padding: 1rem; }
@@ -112,8 +148,14 @@ html:not(.js) .reach-steps { display: none; }
   .reach-window .bb-list { transition: transform .48s cubic-bezier(.05, .7, .1, 1); }
   .wipe:not(.is-held) { transition: --at .9s cubic-bezier(.3, 0, .1, 1); }
   .js .wipe:not(.is-in) { --at: 100; }
+  /* Wat uitgaat, verdwijnt en maakt plaats. Wat terugkomt, krijgt eerst zijn plek. */
+  .kinds-window li { transition: grid-template-rows .3s cubic-bezier(.3, 0, .1, 1), opacity .2s linear .2s; }
+  .kinds-none { animation: kinds-none .2s linear .38s both; }
+  @keyframes kinds-none { from { opacity: 0; } }
+  .kinds-window li.is-off { transition: grid-template-rows .3s cubic-bezier(.3, 0, .1, 1) .08s, opacity .12s linear, visibility 0s .38s; }
   .push-list li { transition: grid-template-rows .3s cubic-bezier(.3, 0, .1, 1), opacity .2s linear, transform .48s cubic-bezier(.05, .7, .1, 1); }
   .js .push-list li:is(.is-off, .is-waiting) { opacity: 0; transform: translateY(-1.5rem) scale(.98); }
 }
+.kinds-window li.is-off { grid-template-rows: 0fr; opacity: 0; visibility: hidden; }
 .push-list li.is-off { grid-template-rows: 0fr; visibility: hidden; }
 .push-list li.is-off > div { overflow: hidden; margin: 0; padding-block: 0; }
