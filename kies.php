@@ -154,7 +154,7 @@ header('Content-Type: text/html; charset=utf-8');
 
   <section class="choice-app" aria-labelledby="app-titel">
     <h2 class="bb-subheading" id="app-titel">Waar komt dit vandaan?</h2>
-    <p>Uit BuurtBabbel, een gratis app met activiteiten, nieuws en plannen van de gemeente uit jouw buurt. Zonder account.</p>
+    <p>Uit BuurtBabbel, een gratis app zonder account. Daar staan elke dag drie uitjes bij jou in de buurt voor je klaar.</p>
     <div class="get">
       <a class="bb-button bb-button-quiet store" data-cta="app_store" data-platform="ios" href="<?= bb_h(bb_app_store_url('delen')) ?>">Download voor iPhone</a>
       <a class="bb-button bb-button-quiet store" data-cta="play_store" data-platform="android" href="<?= bb_h($playUrl) ?>">Download voor Android</a>

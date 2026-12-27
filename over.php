@@ -291,7 +291,7 @@ Promise.race([photo.decode(), new Promise((done) => setTimeout(done, 1200))]).ca
         </div>
         <div data-piece>
           <div class="press-kind"><h3 class="bb-subheading">Iets langer</h3><button class="bb-button bb-button-small bb-button-quiet" type="button" data-copy-text aria-label="Kopieer de langere tekst" hidden>Kopieer</button></div>
-          <p>Het buurthuis heeft een agenda, en de bibliotheek, de kerk en het theater ook. De gratis app BuurtBabbel zet ze in één lijst, met het nieuws uit de buurt en de plannen van de gemeente erbij.</p>
+          <p>Het buurthuis heeft een agenda, en de bibliotheek, de kerk en het theater ook. De gratis app BuurtBabbel zet ze in één lijst, met het nieuws uit de buurt en de plannen van de gemeente erbij. Bovenaan staan drie uitjes om uit te kiezen.</p>
           <p>Je vult je postcode in en kiest zelf hoe ver je kijkt. Bij elk bericht staat van welke site het komt, met een link. Een account is niet nodig.</p>
           <p>BuurtBabbel is er voor iPhone en Android en komt uit Rotterdam. Op buurtbabbel.app zie je ook zonder app wat er in je stad, dorp of wijk te doen is.</p>
         </div>
@@ -302,10 +302,10 @@ Promise.race([photo.decode(), new Promise((done) => setTimeout(done, 1200))]).ca
           <span class="press-name">Logo</span><span class="press-get"><a class="bb-link" href="/assets/over/pers/buurtbabbel-logo.svg?v=f69e28186f" download data-cta="pers_logo_svg" aria-label="Logo als svg"><svg class="bb-icon" aria-hidden="true"><use href="#i-download"/></svg>svg</a> <a class="bb-link" href="/assets/over/pers/buurtbabbel-logo.png" download data-cta="pers_logo_png" aria-label="Logo als png"><svg class="bb-icon" aria-hidden="true"><use href="#i-download"/></svg>png</a></span></li>
         <li><span class="press-shown"><img src="/app-icon.png" width="180" height="180" alt="" loading="lazy" decoding="async"></span>
           <span class="press-name">App-icoon</span><span class="press-get"><a class="bb-link press-all" href="/assets/over/pers/buurtbabbel-icoon.png" download data-cta="pers_icoon" aria-label="App-icoon als png"><svg class="bb-icon" aria-hidden="true"><use href="#i-download"/></svg></a></span></li>
-        <li><span class="press-shown press-screen"><img src="/assets/app/scherm/vandaag-402.webp?v=dff6bfd943" width="402" height="874" alt="" loading="lazy" decoding="async"></span>
-          <span class="press-name">Vandaag</span><span class="press-get"><a class="bb-link press-all" href="/assets/over/pers/buurtbabbel-vandaag.jpg?v=11fc74c8dd" download data-cta="pers_vandaag" aria-label="Het scherm Vandaag als jpg"><svg class="bb-icon" aria-hidden="true"><use href="#i-download"/></svg></a></span></li>
-        <li><span class="press-shown press-screen"><img src="/assets/app/scherm/agenda-402.webp?v=34598b0111" width="402" height="874" alt="" loading="lazy" decoding="async"></span>
-          <span class="press-name">Agenda</span><span class="press-get"><a class="bb-link press-all" href="/assets/over/pers/buurtbabbel-agenda.jpg?v=b03135220b" download data-cta="pers_agenda" aria-label="Het scherm Agenda als jpg"><svg class="bb-icon" aria-hidden="true"><use href="#i-download"/></svg></a></span></li>
+        <li><span class="press-shown press-screen"><img src="/assets/app/scherm/vandaag-402.webp?v=7d8864557e" width="402" height="874" alt="" loading="lazy" decoding="async"></span>
+          <span class="press-name">Vandaag</span><span class="press-get"><a class="bb-link press-all" href="/assets/over/pers/buurtbabbel-vandaag.jpg?v=297ccfe758" download data-cta="pers_vandaag" aria-label="Het scherm Vandaag als jpg"><svg class="bb-icon" aria-hidden="true"><use href="#i-download"/></svg></a></span></li>
+        <li><span class="press-shown press-screen"><img src="/assets/app/scherm/agenda-402.webp?v=03a40ed763" width="402" height="874" alt="" loading="lazy" decoding="async"></span>
+          <span class="press-name">Agenda</span><span class="press-get"><a class="bb-link press-all" href="/assets/over/pers/buurtbabbel-agenda.jpg?v=2c21979a4c" download data-cta="pers_agenda" aria-label="Het scherm Agenda als jpg"><svg class="bb-icon" aria-hidden="true"><use href="#i-download"/></svg></a></span></li>
         <li><span class="press-shown press-screen"><img src="/assets/app/scherm/om-de-hoek-402.webp?v=c5e909db46" width="402" height="874" alt="" loading="lazy" decoding="async"></span>
           <span class="press-name">Om de hoek</span><span class="press-get"><a class="bb-link press-all" href="/assets/over/pers/buurtbabbel-om-de-hoek.jpg?v=c958964bb4" download data-cta="pers_om_de_hoek" aria-label="Het scherm Om de hoek als jpg"><svg class="bb-icon" aria-hidden="true"><use href="#i-download"/></svg></a></span></li>
       </ul>

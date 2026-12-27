@@ -69,7 +69,7 @@ ob_start(static fn (string $html): string => str_replace('{jaar}', $year, $html)
   "crumb": "Afvalkalender",
   "title": "Afvalkalender {jaar}: zet je ophaaldagen in je agenda of print ze | BuurtBabbel",
   "share": "Maak je eigen afvalkalender",
-  "image": "/assets/site/delen/afvalkalender.jpg?v=8679558904",
+  "image": "/assets/site/delen/afvalkalender.jpg?v=3b4bdc80b5",
   "imageAlt": "Maak je eigen afvalkalender. Ernaast een telefoon met de ophaaldagen.",
   "text": "Kies op welke dagen je gft, papier, plastic en restafval worden opgehaald en zie meteen heel {jaar}. Zet het in je agenda of print het. Gratis en zonder adres."
 } -->
@@ -90,7 +90,7 @@ ob_start(static fn (string $html): string => str_replace('{jaar}', $year, $html)
 <meta property="og:url" content="https://buurtbabbel.app/afvalkalender">
 <meta property="og:title" content="Maak je eigen afvalkalender">
 <meta property="og:description" content="Kies op welke dagen je gft, papier, plastic en restafval worden opgehaald en zie meteen heel {jaar}. Zet het in je agenda of print het. Gratis en zonder adres.">
-<meta property="og:image" content="https://buurtbabbel.app/assets/site/delen/afvalkalender.jpg?v=8679558904">
+<meta property="og:image" content="https://buurtbabbel.app/assets/site/delen/afvalkalender.jpg?v=3b4bdc80b5">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -295,8 +295,8 @@ for ($each = $month; $each <= substr($until, 0, 7); $each = substr(bb_add_days("
         {"film":"afval","name":"Je ophaaldagen","alt":"De afvalkalender in de app: de komende ophaaldagen onder elkaar, met per dag wat er aan de straat moet."},
         {"scherm":"seintje","name":"Een seintje","alt":"De afvalkalender in de app: Krijg een seintje staat aan, de avond ervoor om 19:00. Eronder grof afval op afspraak."}
       ]} -->
-<figure class="device"><div class="device-in"><div class="frame" data-name="Je ophaaldagen" data-film="/assets/app/film/afval.mp4?v=fe592ed3bd" data-film-dark="/assets/app/film/afval-donker.mp4?v=2d2ab2f9a5"><picture><source srcset="/assets/app/film/afval-donker-480.webp?v=0c80b4a0ee 480w, /assets/app/film/afval-donker.webp?v=2c2b4f24d7 720w" sizes="(min-width: 60rem) 20rem, 17rem" media="(prefers-color-scheme: dark)"><img src="/assets/app/film/afval.webp?v=31c9e8c496" srcset="/assets/app/film/afval-480.webp?v=c0bfbf09e3 480w, /assets/app/film/afval.webp?v=31c9e8c496 720w" sizes="(min-width: 60rem) 20rem, 17rem" width="720" height="1566" alt="De afvalkalender in de app: de komende ophaaldagen onder elkaar, met per dag wat er aan de straat moet." loading="lazy" decoding="async"></picture></div>
-<div class="frame" data-name="Een seintje" hidden><picture><source srcset="/assets/app/scherm/seintje-donker-402.webp?v=80f7117f3f 402w, /assets/app/scherm/seintje-donker-804.webp?v=92349511a1 804w" sizes="(min-width: 60rem) 20rem, 17rem" media="(prefers-color-scheme: dark)"><img src="/assets/app/scherm/seintje-804.webp?v=73c8178b10" srcset="/assets/app/scherm/seintje-402.webp?v=3ed2d169e5 402w, /assets/app/scherm/seintje-804.webp?v=73c8178b10 804w" sizes="(min-width: 60rem) 20rem, 17rem" width="804" height="1748" alt="De afvalkalender in de app: Krijg een seintje staat aan, de avond ervoor om 19:00. Eronder grof afval op afspraak." loading="lazy" decoding="async"></picture></div></div></figure>
+<figure class="device"><div class="device-in"><div class="frame" data-name="Je ophaaldagen" data-film="/assets/app/film/afval.mp4?v=fb7cb90d3f" data-film-dark="/assets/app/film/afval-donker.mp4?v=13450480f8"><picture><source srcset="/assets/app/film/afval-donker-480.webp?v=0c80b4a0ee 480w, /assets/app/film/afval-donker.webp?v=2c2b4f24d7 720w" sizes="(min-width: 60rem) 20rem, 17rem" media="(prefers-color-scheme: dark)"><img src="/assets/app/film/afval.webp?v=31c9e8c496" srcset="/assets/app/film/afval-480.webp?v=c0bfbf09e3 480w, /assets/app/film/afval.webp?v=31c9e8c496 720w" sizes="(min-width: 60rem) 20rem, 17rem" width="720" height="1566" alt="De afvalkalender in de app: de komende ophaaldagen onder elkaar, met per dag wat er aan de straat moet." loading="lazy" decoding="async"></picture></div>
+<div class="frame" data-name="Een seintje" hidden><picture><source srcset="/assets/app/scherm/seintje-donker-402.webp?v=f3871cf83c 402w, /assets/app/scherm/seintje-donker-804.webp?v=f54043224a 804w" sizes="(min-width: 60rem) 20rem, 17rem" media="(prefers-color-scheme: dark)"><img src="/assets/app/scherm/seintje-804.webp?v=94df517776" srcset="/assets/app/scherm/seintje-402.webp?v=67427937f9 402w, /assets/app/scherm/seintje-804.webp?v=94df517776 804w" sizes="(min-width: 60rem) 20rem, 17rem" width="804" height="1748" alt="De afvalkalender in de app: Krijg een seintje staat aan, de avond ervoor om 19:00. Eronder grof afval op afspraak." loading="lazy" decoding="async"></picture></div></div></figure>
 <!-- /vast:toestel -->
     </div>
     <!-- vast:keuzes

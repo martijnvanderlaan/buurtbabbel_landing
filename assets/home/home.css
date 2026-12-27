@@ -13,10 +13,11 @@
 .hero .bb-lead { margin-top: .875rem; }
 .hero .get { margin-top: 1.375rem; }
 /* De telefoon is een plaatje dat je kunt aanraken: wat erin staat schaalt mee met zijn breedte (--s), niet met de letters eromheen.
-   In vaste stappen, want met tan(atan2()) uit de breedte berekend tekent Safari tot en met 26 de app 1,6 keer te groot (WebKit-bug 313300). */
+   In vaste stappen, want met tan(atan2()) uit de breedte berekend tekent Safari tot en met 26 de app 1,6 keer te groot (WebKit-bug 313300).
+   Een knop is ook op het smalste scherm 44 pixels hoog voor je vinger (--reach), al zie je hem kleiner. */
 .hero-view { --round: clamp(36px, 12vw, 52px); aspect-ratio: 3 / 4; margin-top: 1.75rem; }
 .hero-view .view-photo { object-position: 36% 50%; }
-.phone { --s: 1; position: absolute; inset: 7% 0 0; width: calc(20.25rem * var(--s) + 20px); margin: 0 auto; border: solid #0F0B09; border-width: 10px 10px 0; border-radius: var(--round) var(--round) 0 0; background: #0F0B09; box-shadow: 0 1.5rem 4rem rgba(31, 24, 19, .45); overflow: hidden; }
+.phone { --s: 1; --reach: calc(50% - 22px / var(--s)); position: absolute; inset: 7% 0 0; width: calc(20.25rem * var(--s) + 20px); margin: 0 auto; border: solid #0F0B09; border-width: 10px 10px 0; border-radius: var(--round) var(--round) 0 0; background: #0F0B09; box-shadow: 0 1.5rem 4rem rgba(31, 24, 19, .45); overflow: hidden; }
 .screen { height: 100%; overflow: hidden; border-radius: calc(var(--round) - 10px) calc(var(--round) - 10px) 0 0; background: var(--paper); }
 @media (max-width: 27.4375rem) { .phone { --s: .93; } }
 @media (max-width: 25.8125rem) { .phone { --s: .87; } }
@@ -31,24 +32,32 @@
 .screen-top .bb-pill:hover { background: var(--card); }
 .screen .bb-screen { font-size: 1.75rem; }
 .screen [data-today] { min-height: 1.3125rem; font-size: .9375rem; }
-.screen .bb-feature { margin-top: .875rem; }
-.screen .bb-feature-photo { height: 9.5rem; }
-.screen .bb-feature-words { padding: 1rem; }
-.screen .bb-feature-words .bb-feature-kicker { margin-bottom: .25rem; }
-.screen .bb-feature-words .bb-heading { font-size: 1.375rem; }
-.screen .bb-feature-words .bb-meta { margin-top: .375rem; }
-.screen .bb-feature-do { margin-top: 1rem; }
-.screen .bb-button { min-height: 3rem; }
-.screen .bb-button-square { width: 3rem; cursor: default; }
+/* De keuzes lopen door tot de rand van het scherm, zoals in de app: wat er niet bij past, schuif je opzij. */
+.screen-picks { position: relative; z-index: 1; flex-wrap: nowrap; gap: .375rem; margin: -.25rem -1rem -.375rem; padding: 1rem; overflow-x: auto; scrollbar-width: none; }
+.screen-picks .bb-pill { padding-inline: .75rem; font-size: .8125rem; white-space: nowrap; }
+.screen-picks .bb-pill::after { inset-block: var(--reach); }
+.screen .bb-item { grid-template-columns: 4rem minmax(0, 1fr) auto; column-gap: .75rem; padding: .75rem; min-height: 5.5rem; }
+.screen .bb-item[hidden] { display: none; }
+.screen .bb-item:not(:first-child)::before { left: 5.5rem; }
+.screen .bb-item-title { margin-bottom: .125rem; }
+.screen .bb-thumb { border-radius: var(--radius-md); }
+.screen .bb-item .bb-meta { font-size: .8125rem; }
+.screen .bb-round { width: 2.25rem; margin-right: 0; }
+.screen .bb-round::after { content: ""; position: absolute; inset: var(--reach); }
+.screen-more { position: relative; display: flex; justify-content: space-between; padding: 0 .75rem; }
+.screen-more::before { content: ""; position: absolute; top: 0; right: 0; left: 0; height: 1px; background: var(--line); }
+.screen-more .bb-more { position: relative; margin: 0; padding: 0; border: 0; background: none; font: 700 .875rem/1.5 var(--font-text); cursor: pointer; }
+.screen-more .bb-more[hidden] { display: none; }
+.screen-more .bb-more::after { content: ""; position: absolute; inset: var(--reach) -.25rem; }
+@media (hover: none) { .screen-more .bb-more:hover { text-decoration: none; } }
+/* Wat eronder staat, past pas op een groter scherm in beeld. */
+.screen-next { display: none; }
 .screen .bb-title { margin-top: .75rem; }
-[data-ik-ga] { position: relative; }
-[data-ik-ga]::after { content: ""; position: absolute; inset: -.5rem -.25rem; }
-[data-ik-ga] .bb-icon + .bb-icon, [data-ik-ga][aria-pressed="true"] .bb-icon { display: none; }
-[data-ik-ga][aria-pressed="true"] .bb-icon + .bb-icon { display: block; }
-.phone-push { position: absolute; z-index: 1; top: .75rem; right: .625rem; left: .625rem; visibility: hidden; transform: translateY(-130%); }
+.phone-push { position: absolute; z-index: 2; top: .5rem; right: .625rem; left: .625rem; visibility: hidden; transform: translateY(-130%); }
 .phone-push.is-in { visibility: visible; transform: none; }
 .phone-push img { border-radius: .625rem; }
-.phone-push p { margin: 0; }
+.phone-push p { margin: -.125rem 0; }
+.phone-push small { display: block; color: var(--ink-meta); font-size: .8125rem; font-weight: 500; line-height: 1.35; }
 @media (min-width: 30rem) { .hero-view { aspect-ratio: auto; height: 34rem; } }
 @media (min-width: 60rem) {
   .hero { padding-top: .75rem; }
@@ -57,7 +66,10 @@
   .hero .get { margin-top: 2rem; }
   .hero-view { height: clamp(33rem, 100svh - 7.5rem, 44rem); margin-top: 0; }
   .phone { --s: 1.05; inset: 3rem 0 0; }
+  .screen-next { display: block; }
 }
+/* Op een lage laptop passen de drie er ook helemaal op. */
+@media (min-width: 60rem) and (max-height: 45rem) { .phone { --s: .93; inset: 2rem 0 0; } }
 
 /* ---------- Je eigen plek ---------- */
 .look-words .search { margin-top: 1.25rem; }
