@@ -29,7 +29,7 @@ export const PAGES = {
       // Zolang de telefoon nog teruggaat naar zijn plek, komt een tik niet aan.
       await page.waitForFunction(() => !document.documentElement.classList.contains("is-gliding"));
       await page.locator("[data-proef]").first().click();
-      await box.waitFor({ timeout: 3000 });
+      await box.waitFor();
       if (typing) {
         need(await box.locator(".try-screen.is-ready").waitFor({ timeout: 90000 }).then(() => true, () => false), "de app om te proberen start niet");
         await page.evaluate(() => document.querySelector(".try iframe").contentWindow.focus());
@@ -278,6 +278,9 @@ export async function checkPages({ browser, base, openTab, wants, fail, safari =
     for (const text of [...new Set(said), ...errors.map((error) => `console: ${error}`)]) fail(`${special ? screen : `${width}x${height}${colorScheme === "dark" ? " donker" : ""}`} ${path}: ${text}`);
     await context.close();
   };
-  // Drie tegelijk: meer maakt een kleine machine trager, en dan duurt een beweging langer dan de controle wacht.
-  await Promise.all(Array.from({ length: 3 }, async () => { while (jobs.length) await one(jobs.shift()); }));
+  // Drie tegelijk: meer maakt een kleine machine trager, en dan duurt een beweging langer dan de controle wacht. Op /app start de app
+  // om te proberen. Zonder videokaart kost die alles wat zo'n machine heeft, dus /app komt daarna, één scherm tegelijk.
+  const heavy = jobs.filter(([path, screen]) => path === "/app" && screen.width), light = jobs.filter((job) => !heavy.includes(job));
+  await Promise.all(Array.from({ length: 3 }, async () => { while (light.length) await one(light.shift()); }));
+  for (const job of heavy) await one(job);
 }

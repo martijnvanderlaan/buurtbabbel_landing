@@ -3,7 +3,7 @@
 
 import { $, $$, calm, send, whenSeen } from "/assets/site/site.js?v=6134dcc7f6";
 import { deviceIn } from "/assets/site/toestel.js?v=1abe95b366";
-import "/assets/site/proef.js?v=ec22c8eb84";
+import "/assets/site/proef.js?v=2abc689104";
 
 const running = new WeakMap();
 /** Laat het getal in [number] oplopen of teruglopen naar [to]. */
