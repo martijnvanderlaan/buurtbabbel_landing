@@ -53,7 +53,7 @@
 /* Wat eronder staat, past pas op een groter scherm in beeld. */
 .screen-next { display: none; }
 .screen .bb-title { margin-top: .75rem; }
-.phone-push { position: absolute; z-index: 2; top: .5rem; right: .625rem; left: .625rem; visibility: hidden; transform: translateY(-130%); }
+.phone-push { position: absolute; z-index: 2; top: .5rem; right: .625rem; left: .625rem; min-height: 4.5625rem; visibility: hidden; transform: translateY(-130%); }
 .phone-push.is-in { visibility: visible; transform: none; }
 .phone-push img { border-radius: .625rem; }
 .phone-push p { margin: -.125rem 0; }
