@@ -40,6 +40,7 @@ html:not(.js) .reach-steps { display: none; }
  * op elkaar, zodat alles samen in beeld past. */
 .kinds { --row: 2.75rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: 2rem; padding: 1rem; border-radius: 1.75rem; background: var(--tint); }
 .kinds-choice { grid-row: 2; }
+.kinds-found { container-type: inline-size; min-width: 0; }
 .kinds-head { margin: 0 .25rem .625rem; color: var(--ink); font: 700 1.0625rem/1.4 var(--font-text); }
 .kinds-head b { font-variant-numeric: tabular-nums; }
 .kinds .bb-line { min-height: var(--row); padding-block: .25rem; }
@@ -55,21 +56,23 @@ html:not(.js) .reach-steps { display: none; }
 .kinds-window .bb-line::after { content: ""; position: absolute; right: 0; bottom: 0; left: 3.25rem; height: 1px; background: var(--line); }
 .kinds .bb-thumb { width: 1.75rem; height: 1.75rem; border-radius: .5rem; }
 .kinds .bb-thumb .bb-icon { width: 1rem; height: 1rem; }
-.kinds-words { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 .75rem; min-width: 0; }
-@media (max-width: 29.99rem) { .kinds-day { display: none; } } /* Za 09:00 */
+.kinds-words { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 .5rem; min-width: 0; }
 .kinds-none { display: grid; place-content: center; height: 100%; margin: 0; padding: 0 1.25rem; text-align: center; }
 .kinds-none[hidden] { display: none; }
 html:not(.js) .kinds .bb-switch { display: none; }
-@media (min-width: 60rem) {
-  .kinds { --row: 3.5rem; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem; margin-top: 3rem; padding: 2rem; border-radius: 2rem; }
+/* Zaterdag 09:00, Za 09:00 of Za: elke regel blijft er één, dus de lijst blijft even hoog wat je ook kiest. */
+@container (max-width: 24rem) { .kinds-day { display: none; } }
+@container (max-width: 17rem) { .kinds-time { display: none; } }
+@media (min-width: 45rem) {
+  .kinds { --row: 3.5rem; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 1.5rem; }
   .kinds-choice { grid-row: auto; }
   .kinds-window { --row: 3.5rem; }
-  .kinds-head { margin-bottom: 1rem; font-size: 1.125rem; }
   .kinds-window .bb-line { grid-template-columns: 2.25rem minmax(0, 1fr); padding-left: .75rem; }
   .kinds-window .bb-line::after { left: 3.75rem; }
   .kinds .bb-thumb { width: 2.25rem; height: 2.25rem; border-radius: .625rem; }
   .kinds .bb-thumb .bb-icon { width: 1.25rem; height: 1.25rem; }
 }
+@media (min-width: 60rem) { .kinds { gap: 2.5rem; margin-top: 3rem; padding: 2rem; border-radius: 2rem; } .kinds-head { margin-bottom: 1rem; font-size: 1.125rem; } }
 
 /* ---------- Meldingen ---------- */
 .pushes { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: space-between; gap: 1.5rem; min-height: 44rem; margin-top: 2rem; padding: 1rem; }
