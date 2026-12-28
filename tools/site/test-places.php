@@ -552,6 +552,53 @@ test('het feest dat eraan komt krijgt vanaf drie dingen een eigen blok', static 
     same(false, isset($blocks($three, '2027-01-01 09:00')['feest']));
 });
 
+test('wat met een vergunning is aangekondigd hoort bij het feest, en een vuurwerkshow staat er altijd open', static function (): void {
+    $permit = static fn (string $title, string $day, ?string $time = null, ?string $status = 'besluit', ?string $lastDay = null): array => [
+        'title' => $title, 'day' => $day, 'lastDay' => $lastDay, 'time' => $time, 'street' => 'Voorbeeldplein', 'area' => null, 'status' => $status,
+        'source' => ['name' => 'overheid.nl', 'url' => 'https://voorbeeld.example/gmb'],
+    ];
+    $usual = array_map(static fn (int $i): array => act("Biljarten {$i}", '2026-12-31', '10:00'), range(1, 6));
+    $two = [act('Discoavond', '2026-12-31', '21:00'), act('Nieuwjaarsduik', '2027-01-01', '12:00')];
+    $show = $permit('Vuurwerkshow om middernacht', '2026-12-31');
+    $page = static fn (array $permits, string $moment = '2026-12-28 09:00', ?array $items = null, string $path = 'schiedam'): array
+        => page(doc([...$usual, ...($items ?? $two)], ['announced' => $permits]), $moment, $path);
+    $feast = static fn (array $permits, string $moment = '2026-12-28 09:00', ?array $items = null): ?array => blocks($page($permits, $moment, $items))['feest'] ?? null;
+
+    same(['Discoavond', 'Vuurwerkshow om middernacht', 'Nieuwjaarsduik'], titles($feast([$show])), 'op zijn eigen dag');
+    same(['Discoavond', 'Oudejaarsborrel', 'Nieuwjaarsduik'], titles($feast([$permit('Oudejaarsborrel', '2026-12-31')])), 'telt mee voor de drie');
+    same(['Vuurwerkshow om middernacht'], titles($feast([$show], items: [])), 'een show is er een blok waard, ook alleen');
+    same(null, $feast([$permit('Oudejaarsborrel', '2026-12-31')], items: []));
+    same(null, $feast([$permit('Braderie', '2026-12-31')]), 'zonder uur weten we niet of het bij het feest hoort');
+    same(null, $feast([$permit('Vuurwerkshow', '2027-01-02')]));
+    same(['Discoavond', 'Dorpsfeest', 'Nieuwjaarsduik'], titles($feast([$permit('Dorpsfeest', '2026-12-31', '22:00')])));
+    same(['Vuurwerkshow om middernacht'], array_column(blocks($page([$show]))['aangekondigd']['rows'], 'title'), 'het blok is een doorsnede');
+
+    // Je ziet dat het van een vergunning komt, en of die er al is. Met een tegel, zoals de regels eromheen.
+    $rows = array_column($feast([$show, $permit('Vuurwerk op het water', '2026-12-31', null, 'aanvraag'), $permit('Aftelfeest', '2026-12-31', null, 'melding')])['groups'][0]['parts'][0]['rows'], null, 'title');
+    same(['Donderdag 31 december', null, ['Voorbeeldplein'], ['Vergunning gegeven'], 'overheid.nl'], array_map(static fn (string $key): mixed => $rows['Vuurwerkshow om middernacht'][$key], ['when', 'kind', 'meta', 'labels', 'source']));
+    same(['Aangevraagd, nog niet zeker'], $rows['Vuurwerk op het water']['labels']);
+    same([], $rows['Aftelfeest']['labels']);
+    ok(str_contains(html($page([$show])), 'bb-thumb'), 'met een tegel');
+
+    // Tien feesten die een agenda beter vindt, en toch zie je de show meteen. Wat geen vuurwerk is, komt na de agenda.
+    $parties = array_map(static fn (int $i): array => act("Oudejaarsfeest {$i}", '2026-12-31', '20:00'), range(1, 10));
+    $block = $feast([$show, $permit('Oudejaarsborrel', '2026-12-31')], '2026-12-28 09:00', [...$parties, $two[1]]);
+    $open = array_column($block['groups'][0]['parts'][0]['rows'], 'title');
+    same(5, count($open));
+    ok(in_array('Vuurwerkshow om middernacht', $open, true) && !in_array('Oudejaarsborrel', $open, true), implode(', ', $open));
+    same('Nog 8 met oud en nieuw', $block['groups'][0]['more']['label']);
+
+    // Op oudejaarsdag staat het blok bovenaan. 's Avonds blijft het, want een vergunning staat niet onder "Vanavond".
+    same('feest', array_key_first(blocks($page([$show], '2026-12-31 09:00'))));
+    same('feest', array_key_first(blocks($page([$show], '2026-12-31 18:00', $parties))));
+    ok(array_key_first(blocks($page([$show], '2026-12-30 09:00'))) !== 'feest', 'de dag ervoor nog niet');
+    same(null, $feast([$show], '2027-01-01 00:30'));
+
+    $description = static fn (array $permits): string => bb_place_meta(bb_place('schiedam'), true, $page($permits)['feast'])['description'];
+    ok(str_contains($description([$show]), 'ook met oud en nieuw en waar er vuurwerk is.'), $description([$show]));
+    ok(str_contains($description([$permit('Aftelfeest', '2026-12-31')]), 'ook met oud en nieuw.'), $description([$permit('Aftelfeest', '2026-12-31')]));
+});
+
 test('elk feest valt op zijn eigen dagen en herken je aan de titel', static function (): void {
     $feasts = static fn (int $year): array => array_column(bb_feasts($year), null, 0);
     same(['2027-01-31', '2027-02-09'], array_slice($feasts(2027)['Carnaval'], 2, 2));
