@@ -15,9 +15,9 @@
 <link rel="modulepreload" href="/assets/weekoverzicht/api.js?v=c4d17c3bad">
 <link rel="stylesheet" href="/assets/stijl/stijl.css?v=87400d0a00">
 <link rel="stylesheet" href="/assets/weekoverzicht/form.css?v=9cd43f9ba6">
-<link rel="stylesheet" href="/assets/weekoverzicht/page.css?v=7d8b6e76b7">
+<link rel="stylesheet" href="/assets/weekoverzicht/page.css?v=de52ee358b">
 <script type="application/json" id="bb-data">{"page":"weekoverzicht_settings","posthogKey":"phc_t4n24ihnpAisjjniwUQ6CgUPYaKo7XC8wq4tEny8yikF"}</script>
-<script type="module" src="/assets/weekoverzicht/links.js?v=2ad03ce67f"></script>
+<script type="module" src="/assets/weekoverzicht/links.js?v=6ed15377b6"></script>
 </head>
 <body class="bb" data-page="settings">
 <!-- vast:kop -->
@@ -90,9 +90,10 @@
         <legend>Wat je wilt zien</legend>
         <div class="wo-card">
           <label class="wo-check"><input type="checkbox" name="events"><span>Activiteiten<small>Dit weekend en volgende week</small></span></label>
+          <label class="wo-check" data-with-events><input type="checkbox" name="everyWeek"><span>Elke week in je buurt<small>Hoogstens twee vaste activiteiten</small></span></label>
           <label class="wo-check"><input type="checkbox" name="notices"><span>Vergunningen<small>Aanvragen en besluiten dicht bij huis</small></span></label>
           <label class="wo-check"><input type="checkbox" name="news"><span>Nieuws<small>Hoogstens twee koppen uit je gemeente</small></span></label>
-          <details class="more" data-types>
+          <details class="more" data-with-events>
             <summary>Welke soorten activiteiten</summary>
             <div class="two" role="group" aria-label="Welke soorten activiteiten" data-event-types></div>
           </details>

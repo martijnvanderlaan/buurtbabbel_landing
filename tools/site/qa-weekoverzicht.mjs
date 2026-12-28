@@ -29,6 +29,7 @@ const SETTINGS = {
     reachMeters: null,
     reachSteps: [1000, 3000, 10000, 20000],
     events: true,
+    everyWeek: true,
     notices: true,
     news: true,
     hiddenEventTypes: ["sport"],
@@ -41,6 +42,7 @@ const CONFIRMED = { status: "confirmed", name: PLACE.name, town: PLACE.town, atO
 /** Een antwoord dat geen 200 is, zoals de backend het geeft. */
 const refuse = (status, code) => ({ status, body: { error: code, code } });
 const click = (name) => (page) => page.getByRole("button", { name, exact: true }).click();
+const box = (page, name) => page.locator(`input[type="checkbox"][name="${name}"]`);
 /** Het formulier komt pas na een antwoord van de backend, en mag dan de rest van de pagina niet wegschuiven. */
 const stays = async (page) => {
   const moved = await page.evaluate(() => new Promise((done) => {
@@ -263,7 +265,12 @@ export const scenes = [
 
   {
     path: `/weekoverzicht/instellingen${TOKEN}`,
-    answers: { "GET /email/settings": SETTINGS, "PUT /email/settings": SETTINGS, "POST /email/place": refuse(404, "place"), "POST /email/data": { status: 202 } },
+    answers: {
+      "GET /email/settings": SETTINGS,
+      "PUT /email/settings": (body) => ({ ...SETTINGS, choices: { ...SETTINGS.choices, ...body } }),
+      "POST /email/place": refuse(404, "place"),
+      "POST /email/data": { status: 202 },
+    },
     steps: [
       { see: "Je weekoverzicht", also: "Middelland, Rotterdam" },
       { do: (page) => page.getByText("Welke soorten activiteiten").first().click(), also: "Kunst en cultuur" },
@@ -277,7 +284,23 @@ export const scenes = [
         also: "Deze postcode kennen we niet",
       },
       { do: click("Stuur mij mijn gegevens"), also: "Je krijgt zo een mail met alles" },
-      { do: click("Bewaar"), also: "Bewaard. Je volgende mail komt vrijdag 4 januari." },
+      {
+        do: async (page) => {
+          await box(page, "events").uncheck();
+          if (await box(page, "everyWeek").isVisible()) throw new Error("zonder activiteiten staat er ook niet wat er elke week is");
+          await box(page, "events").check();
+          await box(page, "everyWeek").uncheck();
+          await click("Bewaar")(page);
+        },
+        also: "Bewaard. Je volgende mail komt vrijdag 4 januari.",
+      },
+      {
+        do: async (page) => {
+          const kept = { events: await box(page, "events").isChecked(), everyWeek: await box(page, "everyWeek").isChecked() };
+          if (!kept.events || kept.everyWeek) throw new Error(`niet bewaard zoals gekozen: ${JSON.stringify(kept)}`);
+        },
+        also: "Elke week in je buurt",
+      },
     ],
   },
   {
