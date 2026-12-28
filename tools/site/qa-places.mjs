@@ -88,7 +88,12 @@ export async function checkPlaces({ browser, views, openTab, audit, fail }) {
   }
 }
 
-const get = (url, options) => fetch(url, { redirect: "manual", ...options });
+/** Leest het antwoord ook uit, zoals een bezoeker doet: Node valt om als de testserver ophangt terwijl niemand leest. */
+async function get(url, options) {
+  const answer = await fetch(url, { redirect: "manual", ...options });
+  await answer.clone().arrayBuffer();
+  return answer;
+}
 
 async function goodAnswers({ base, backend, check }) {
   // Twintig bezoekers tegelijk op een pagina die we nog niet hebben: één vraag aan de backend.
