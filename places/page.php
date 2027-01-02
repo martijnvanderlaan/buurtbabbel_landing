@@ -342,7 +342,7 @@ function bb_day_group(string $date, array $day, int $open, array $place, string 
 function bb_mixed_group(array $first, array $rest, string $moreLabel, array $place, string $today, ?string $said = null): array
 {
     $row = static function (array $item) use ($place, $today, $said): array {
-        $row = bb_activity_row($item, $place, $today, true);
+        $row = isset($item['permit']) ? bb_permit_row($item, $place, $today) : bb_activity_row($item, $place, $today, true);
         $row['labels'] = array_values(array_diff($row['labels'], [$said]));
         return $row;
     };
@@ -466,7 +466,8 @@ function bb_place_page(array $doc, array $place, DateTimeImmutable $now): array
 
     $count = array_sum(array_map(static fn (array $day): int => count($day['items']) + $day['left'], $days)) + count($running);
     $hasAgenda = $isWijk ? $days !== [] : $count >= BB_AGENDA_FROM;
-    $feast = bb_feast_block($days, $running, $place, $today, $evening);
+    $events = bb_announced($doc['announced'] ?? [], $today);
+    $feast = bb_feast_block($days, $running, $events, $place, $today, $evening);
     $children = bb_children_block($days, $running, $place, $today);
     $free = bb_free_block($days, $running, $place, $today);
 
@@ -482,7 +483,7 @@ function bb_place_page(array $doc, array $place, DateTimeImmutable $now): array
     }
     $news = bb_news_block($doc['news'] ?? [], $place, $today);
     $street = bb_street_block($doc['street'] ?? null, $place, $today);
-    $announced = bb_announced_block($doc['announced'] ?? [], $place, $today);
+    $announced = bb_announced_block($events, $place, $today);
     $rest = bb_elsewhere_block($elsewhere, $place, $today);
     $follow = ['id' => 'volg', 'type' => 'follow', 'heading' => bb_ucfirst(bb_spoken($place)) . ' volgen?'];
     $quiet = $count === 0 && !$isWijk ? bb_quiet_block($place, $announced !== null) : null;
@@ -491,11 +492,12 @@ function bb_place_page(array $doc, array $place, DateTimeImmutable $now): array
     // agenda heet "Wat te doen in ...", dus daar gaan alle dagen voor het nieuws. In een wijk gaat het eerst over de
     // wijk zelf. Een plek zonder agenda begint met wat er wel is: het nieuws en de straat.
     if ($hasAgenda) {
-        // Oud en nieuw op donderdag komt voor het weekend, op zondag erna.
+        // Oud en nieuw op donderdag komt voor het weekend, op zondag erna. Op oudejaarsdag zelf gaat het voor alles.
+        $feastNow = $feast !== null && $feast['now'] && !$isWijk;
         $feastFirst = $feast !== null && $feast['from'] <= bb_add_days($today, (6 - $weekday) % 7);
-        $rows = [$feastFirst ? $feast : null, ...$agenda['weekend'], $feastFirst ? null : $feast, $children, $free, ...$agenda['later']];
+        $rows = [$feastFirst && !$feastNow ? $feast : null, ...$agenda['weekend'], $feastFirst ? null : $feast, $children, $free, ...$agenda['later']];
         $groups = [
-            'now' => [$own, ...$agenda['now'], ...($isWijk ? [] : $rows)],
+            'now' => [$own, $feastNow ? $feast : null, ...$agenda['now'], ...($isWijk ? [] : $rows)],
             'side' => [$news, $street, $follow],
             'later' => [...($isWijk ? $rows : []), $announced, $rest],
         ];
@@ -673,31 +675,41 @@ function bb_own_block(array $days, array $running, array $place, string $today):
 }
 
 /**
- * Vanaf drie dingen ook een blok voor het feest dat eraan komt: "Oud en nieuw in Tilburg". Op 31 december staat dat anders
- * tussen twintig vaste inloopuren. Weer een doorsnede, zonder wat vol is. Op de laatste dag, en de avond ervoor, is het gewoon
- * wat er vandaag en morgen is.
+ * Vanaf drie dingen, of bij een vuurwerkshow, ook een blok voor het feest dat eraan komt: "Oud en nieuw in Tilburg". Op 31
+ * december staat dat anders tussen twintig vaste inloopuren. Weer een doorsnede, zonder wat vol is, en met wat er met een
+ * vergunning is aangekondigd. Op de laatste dag, en de avond ervoor, is het gewoon wat er vandaag en morgen is.
  */
-function bb_feast_block(array $days, array $running, array $place, string $today, bool $evening): ?array
+function bb_feast_block(array $days, array $running, array $events, array $place, string $today, bool $evening): ?array
 {
     $all = array_merge($running, ...array_values(array_column($days, 'items')));
     foreach (bb_feasts((int) substr($today, 0, 4)) as [$name, $said, $from, $to, $words, $eveningFrom]) {
-        if (bb_add_days($today, $evening ? 1 : 0) >= $to) {
-            continue;
-        }
         // Een kerstmarkt tot 30 december hoort erbij, een expositie over nieuwjaarskoeken tot eind januari niet.
         $until = bb_add_days($to, 14);
-        $items = bb_once_per_series(array_filter($all, static fn (array $item): bool => $item['day'] <= $to
+        $ofFeast = static fn (array $item): bool => $item['day'] <= $to
             && ($item['lastDay'] ?? $item['day']) >= $from
             && ($item['lastDay'] ?? $item['day']) <= $until
             && !in_array('uitverkocht', $item['labels'] ?? [], true)
             && (preg_match('/' . $words . '/iu', $item['title']) === 1
-                || ($eveningFrom !== null && $item['day'] === $from && $item['time'] !== null && $item['time'] >= $eveningFrom))), $today);
-        if (count($items) < 3) {
+                || ($eveningFrom !== null && $item['day'] === $from && $item['time'] !== null && $item['time'] >= $eveningFrom));
+        $permits = array_filter($events, $ofFeast);
+        // Een vergunning staat niet onder "Vanavond". Zijn die er, dan blijft het blok er de laatste avond nog.
+        if (bb_add_days($today, $evening && $permits === [] ? 1 : 0) >= $to) {
             continue;
         }
-        [$first, $rest] = bb_spread($items, BB_ROWS_OPEN, $today);
+        $items = [...bb_once_per_series(array_filter($all, $ofFeast), $today), ...array_map('bb_permit_item', array_values($permits))];
+        // Zelf vuurwerk afsteken mag niet meer, dus mensen zoeken een show. Die staat altijd open, de rest vult aan.
+        $isShow = static fn (array $item): bool => preg_match('/vuurwerk/iu', $item['title']) === 1;
+        $shows = array_filter($items, $isShow);
+        if (count($items) < 3 && $shows === []) {
+            continue;
+        }
+        $others = array_filter($items, static fn (array $item): bool => !$isShow($item));
+        [$first, $rest] = bb_spread($others, max(BB_ROWS_OPEN - count($shows), 2), $today);
+        $first = bb_by_day([...$shows, ...$first], $today);
         return [
-            'id' => 'feest', 'jump' => $name, 'type' => 'agenda', 'from' => $from, 'said' => $said,
+            'id' => 'feest', 'jump' => $name, 'type' => 'agenda', 'from' => $from,
+            'now' => $eveningFrom !== null && $from === $today,
+            'said' => $said . ($shows === [] ? '' : ' en waar er vuurwerk is'),
             'heading' => $name . ' ' . ($place['kind'] === 'wijk' ? 'in de buurt' : $place['in']), 'intro' => null,
             'groups' => [bb_mixed_group($first, $rest, 'Nog %d ' . $said, $place, $today)],
         ];
@@ -849,35 +861,56 @@ function bb_street_block(?array $street, array $place, string $today): ?array
     ];
 }
 
-function bb_announced_block(array $announced, array $place, string $today): ?array
+/** Wat er met een vergunning is aangekondigd en nog niet voorbij is, op dag en tijd. */
+function bb_announced(array $events, string $today): array
 {
-    $announced = array_values(array_filter($announced, static fn (array $item): bool => ($item['lastDay'] ?? $item['day']) >= $today));
-    if ($announced === []) {
+    $events = array_values(array_filter($events, static fn (array $event): bool => ($event['lastDay'] ?? $event['day']) >= $today));
+    usort($events, static fn (array $a, array $b): int => [$a['day'], $a['time'] ?? ''] <=> [$b['day'], $b['time'] ?? '']);
+    return $events;
+}
+
+function bb_announced_row(array $event, array $place, string $today): array
+{
+    $last = $event['lastDay'] ?? null;
+    $time = $event['time'] ?? null;
+    $day = max($event['day'], $today);
+    return [
+        'when' => bb_ucfirst(match (true) {
+            $last !== null && $last > $day => bb_days_words($day, $last, $today),
+            $time !== null => bb_day_words($day, $today) . ', ' . $time,
+            default => bb_day_words($day, $today),
+        }),
+        'time' => null, 'datetime' => $event['day'], 'title' => (string) $event['title'], 'lang' => null,
+        'url' => bb_web_url($event['source']['url'] ?? null),
+        'meta' => array_values(array_filter([bb_where($event['street'] ?? null, $event['area'] ?? null, $place)])),
+        'source' => (string) ($event['source']['name'] ?? '') ?: null, 'due' => null,
+        // Alleen zeggen dat het nog niet zeker is als we dat weten: null is 'de gemeente zegt het niet'.
+        'labels' => in_array($event['status'] ?? null, ['aanvraag', 'ontwerp'], true) ? ['Aangevraagd, nog niet zeker'] : [],
+    ];
+}
+
+/** Een aangekondigd evenement in een lijst met activiteiten: de backend geeft er geen rank bij, dus het komt na wat een agenda zelf noemt. */
+function bb_permit_item(array $event): array
+{
+    return ['permit' => true, 'rank' => PHP_INT_MAX, 'lastDay' => $event['lastDay'] ?? null, 'time' => $event['time'] ?? null] + $event;
+}
+
+/** Dezelfde regel als onder "Aangekondigd", met een tegel, en met erbij waar we het van weten: dat zegt daar de inleiding. */
+function bb_permit_row(array $item, array $place, string $today): array
+{
+    $row = bb_announced_row($item, $place, $today);
+    return ['kind' => null, 'labels' => ($item['status'] ?? null) === 'besluit' ? ['Vergunning gegeven'] : $row['labels']] + $row;
+}
+
+function bb_announced_block(array $events, array $place, string $today): ?array
+{
+    if ($events === []) {
         return null;
     }
-    usort($announced, static fn (array $a, array $b): int => [$a['day'], $a['time'] ?? ''] <=> [$b['day'], $b['time'] ?? '']);
-    $rows = array_map(static function (array $item) use ($place, $today): array {
-        $url = bb_web_url($item['source']['url'] ?? null);
-        $last = $item['lastDay'] ?? null;
-        $time = $item['time'] ?? null;
-        $day = max($item['day'], $today);
-        return [
-            'when' => bb_ucfirst(match (true) {
-                $last !== null && $last > $day => bb_days_words($day, $last, $today),
-                $time !== null => bb_day_words($day, $today) . ', ' . $time,
-                default => bb_day_words($day, $today),
-            }),
-            'time' => null, 'datetime' => $item['day'], 'title' => (string) $item['title'], 'lang' => null, 'url' => $url,
-            'meta' => array_values(array_filter([bb_where($item['street'] ?? null, $item['area'] ?? null, $place)])),
-            'source' => (string) ($item['source']['name'] ?? '') ?: null, 'due' => null,
-            // Alleen zeggen dat het nog niet zeker is als we dat weten: null is 'de gemeente zegt het niet'.
-            'labels' => in_array($item['status'] ?? null, ['aanvraag', 'ontwerp'], true) ? ['Aangevraagd, nog niet zeker'] : [],
-        ];
-    }, $announced);
-    [$first, $rest] = bb_first($rows, BB_ROWS_OPEN);
+    [$first, $rest] = bb_first(array_map(static fn (array $event): array => bb_announced_row($event, $place, $today), $events), BB_ROWS_OPEN);
     return [
         'id' => 'aangekondigd', 'jump' => 'Aangekondigd', 'type' => 'announced', 'heading' => 'Aangekondigd ' . $place['in'],
-        'intro' => 'Hiervoor is bij de gemeente een vergunning aangevraagd of gegeven.',
+        'intro' => 'Hiervoor is een vergunning aangevraagd of gegeven. Kijk vooraf even of het doorgaat.',
         'rows' => $first,
         'more' => $rest === [] ? null : ['label' => 'Nog ' . count($rest) . ' aangekondigd', 'rows' => $rest],
     ];
@@ -889,7 +922,7 @@ function bb_quiet_block(array $place, bool $hasAnnounced): array
     return [
         'id' => 'geen-agenda', 'jump' => null, 'type' => 'tip',
         'heading' => 'We kennen nog geen agenda van ' . bb_spoken($place),
-        'intro' => ($hasAnnounced ? 'We zien nu alleen wat er bij de gemeente is aangekondigd. ' : '')
+        'intro' => ($hasAnnounced ? 'We zien nu alleen wat er met een vergunning is aangekondigd. ' : '')
             . 'Ken jij de agenda van het dorpshuis, de kerk of een club? Geef een tip, dan kijken wij of hij erbij kan.',
     ];
 }
