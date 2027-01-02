@@ -660,6 +660,71 @@ test('een aangekondigd evenement zegt dat het nog niet zeker is als we dat weten
     same([$uncertain, $uncertain, [], [], []], array_column($rows, 'labels'));
 });
 
+/** Een kop uit het nieuws, zoals de backend hem bij een evenement zet. */
+function headline(string $title, string $moment, bool $goesOn = false, string $url = 'https://streekbode.example/wind'): array
+{
+    return ['title' => $title, 'publishedAt' => at($moment)->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z'), 'source' => ['name' => 'De Streekbode', 'url' => $url], 'goesOn' => $goesOn];
+}
+
+test('wat het nieuws over een evenement schrijft staat erbij, met van wie en wanneer', static function (): void {
+    $off = act('Lichtjesoptocht', '2027-03-03', '19:00', ['inTheNews' => headline('Lichtjesoptocht afgelast vanwege harde wind', '2027-03-03 08:15')]);
+    $news = static fn (array $item, string $moment = '2027-03-03 09:00'): ?array => first_row(blocks(page(doc([$item]), $moment))['vandaag'])['news'];
+
+    same(['Lichtjesoptocht afgelast vanwege harde wind', 'https://streekbode.example/wind', 'De Streekbode', 'vandaag om 08:15', '2027-03-03T08:15:00+01:00'],
+        array_map(static fn (string $key): string => $news($off)[$key], ['title', 'url', 'site', 'said', 'datetime']));
+    same(null, $news(act('Lichtjesoptocht', '2027-03-03', '19:00')));
+    same('gisteren om 22:40', $news(['inTheNews' => headline('Optocht afgelast', '2027-03-02 22:40')] + $off)['said']);
+    same('27 februari', $news(['inTheNews' => headline('Optocht afgelast', '2027-02-27 00:00')] + $off)['said'], 'middernacht is van een site die alleen de dag zegt');
+    same(null, $news(['inTheNews' => headline('Optocht afgelast', '2027-03-02 22:40', false, 'javascript:alert(1)')] + $off));
+
+    $permit = ['title' => 'Optocht', 'day' => '2027-03-06', 'lastDay' => null, 'time' => '14:00', 'street' => 'Voorbeeldplein', 'area' => null, 'status' => 'besluit',
+        'source' => ['name' => 'overheid.nl', 'url' => 'https://voorbeeld.example/gmb'], 'inTheNews' => headline('Optocht een week later', '2027-03-02 12:00')];
+    same('Optocht een week later', blocks(page(doc([], ['announced' => [$permit]]), '2027-03-03 09:00'))['aangekondigd']['rows'][0]['news']['title']);
+
+    // Op de pagina: een link van zichzelf onder de regel, en wat de site schreef wordt nooit HTML.
+    ob_start();
+    bb_row_html(bb_activity_row(['inTheNews' => headline('<b>Optocht</b> afgelast', '2027-03-03 08:15')] + $off, bb_place('schiedam'), '2027-03-03', false), 'vandaag');
+    $html = (string) ob_get_clean();
+    ok(str_contains($html, '<b>In het nieuws:</b> <a class="bb-link" href="https://streekbode.example/wind" rel="noopener" data-row="in-het-nieuws">&lt;b&gt;Optocht&lt;/b&gt; afgelast</a>'), $html);
+    ok(str_contains($html, 'De Streekbode, <time datetime="2027-03-03T08:15:00+01:00">vandaag om 08:15</time>'), $html);
+});
+
+test('wat misschien niet doorgaat houdt zijn regel, maar is nergens een tip', static function (): void {
+    $storm = headline('Alles in het park afgelast', '2027-03-03 08:15');
+    $on = headline('Concert in het park gaat door', '2027-03-03 08:15', true);
+    $off = act('Parkconcert', '2027-03-06', '14:00', ['labels' => ['gratis'], 'type' => 'muziek', 'inTheNews' => $storm]);
+    $sure = act('Lunchconcert', '2027-03-06', '12:00', ['labels' => ['gratis'], 'type' => 'muziek', 'inTheNews' => $on]);
+
+    same([true, false, false], array_map('bb_may_be_off', [$off, $sure, act('Koor', '2027-03-06', '20:00')]));
+    same([['Lunchconcert', null]], array_map(static fn (array $row): array => [$row['title'], $row['news']], bb_short_rows(doc([$off, $sure]), bb_place('schiedam'), at('2027-03-03 09:00'))), 'de homepage, en daar is geen ruimte voor de kop');
+    same(['Lunchconcert'], array_column(bb_best(doc([$off, $sure]), at('2027-03-03 09:00'), '2027-03-06', '2027-03-07', 3), 'title'), '/activiteiten');
+
+    $paid = array_map(static fn (int $i): array => act("Concert {$i}", '2027-03-03', '20:00'), range(1, 6));
+    $free = array_map(static fn (int $i): array => act("Inloop {$i}", '2027-03-04', '10:00', ['labels' => ['gratis']]), range(1, 2));
+    $blocks = blocks(page(doc([...$paid, ...$free, $off]), '2027-03-03 09:00'));
+    same(false, isset($blocks['gratis']), 'met twee zekere dingen is er geen blok Gratis');
+    ok(in_array('Parkconcert', titles($blocks['weekend']), true), 'op zijn eigen dag staat hij gewoon');
+});
+
+test('gaat van een reeks alleen de zaterdag niet door, dan is dat een regel van zichzelf', static function (): void {
+    $fair = static fn (string $day, array $more = []): array => act('Kermis', $day, '13:00', $more + ['source' => ['name' => 'De Zaal', 'url' => 'https://dezaal.example/kermis']]);
+    $rows = bb_once_per_series([$fair('2027-03-05'), $fair('2027-03-06', ['inTheNews' => headline('Kermis zaterdag dicht', '2027-03-05 20:00')]), $fair('2027-03-07')], '2027-03-03');
+    same([['2027-03-05', 'ook op zondag 7 maart'], ['2027-03-06', null]], array_map(static fn (array $row): array => [$row['day'], $row['also']], $rows));
+});
+
+test('bij een feest blijft de show staan waar iedereen naar zoekt, met de kop erbij', static function (): void {
+    $show = static fn (?array $news): array => ['title' => 'Vuurwerkshow', 'day' => '2026-12-31', 'lastDay' => null, 'time' => '19:00', 'street' => 'Voorbeeldplein', 'area' => null, 'status' => 'besluit',
+        'source' => ['name' => 'overheid.nl', 'url' => 'https://voorbeeld.example/gmb'], 'inTheNews' => $news];
+    $usual = array_map(static fn (int $i): array => act("Biljarten {$i}", '2026-12-31', '10:00'), range(1, 6));
+    $feast = static fn (?array $news): array => blocks(page(doc($usual, ['announced' => [$show($news)]]), '2026-12-31 09:00'))['feest'];
+
+    $moved = $feast(headline('Vuurwerkshow verplaatst naar 1 januari', '2026-12-31 08:30'));
+    same(['Vuurwerkshow', 'Vuurwerkshow verplaatst naar 1 januari'], [first_row($moved)['title'], first_row($moved)['news']['title']]);
+    ok(!str_contains($moved['said'], 'vuurwerk'), 'de omschrijving voor Google belooft dan geen vuurwerk');
+    ok(str_contains($feast(null)['said'], 'vuurwerk'), 'anders wel');
+    ok(str_contains($feast(headline('Vuurwerkshow gaat door', '2026-12-31 08:30', true))['said'], 'vuurwerk'), 'ook als het nieuws zegt dat hij doorgaat');
+});
+
 test('van een aangekondigd evenement van meer dagen staat de maand er een keer', static function (): void {
     $item = static fn (string $day, ?string $lastDay, ?string $time = null): array => ['title' => 'Kermis', 'day' => $day, 'lastDay' => $lastDay, 'time' => $time, 'street' => 'Voorbeeldplein', 'area' => null, 'status' => 'besluit', 'source' => ['name' => 'overheid.nl', 'url' => 'https://voorbeeld.example/gmb']];
     $rows = blocks(page(doc([], ['announced' => [

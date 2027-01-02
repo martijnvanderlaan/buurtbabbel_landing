@@ -65,7 +65,7 @@ function bb_best(array $doc, DateTimeImmutable $now, string $from, string $to, i
     $items = [];
     foreach ($doc['days'] ?? [] as $day) {
         foreach ($day['date'] >= $from && $day['date'] <= $to ? $day['items'] ?? [] : [] as $item) {
-            if ($item['time'] !== null && strtotime((string) $item['goneAt']) > $now->getTimestamp() && !in_array('uitverkocht', $item['labels'] ?? [], true)) {
+            if ($item['time'] !== null && strtotime((string) $item['goneAt']) > $now->getTimestamp() && bb_can_go($item)) {
                 $items[] = $item;
             }
         }
