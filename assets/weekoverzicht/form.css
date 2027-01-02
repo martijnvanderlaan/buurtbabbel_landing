@@ -1,5 +1,5 @@
 /* Het aanmeldblok van het weekoverzicht, en de velden en knoppen van de pagina's onder
-   /weekoverzicht. Het blok staat ook op de homepage en op de buurtpagina's: alles begint met wo-.
+   /weekoverzicht. Het blok staat ook op de homepage, /activiteiten en de buurtpagina's: alles begint met wo-.
    Kleuren, hoeken en letters komen uit assets/stijl/stijl.css; de maten zijn die van de kit. */
 
 .wo { color: var(--ink-body); font: 400 1.0625rem/1.5 var(--font-text); text-align: left; scroll-margin: 6rem 0 1.5rem; }

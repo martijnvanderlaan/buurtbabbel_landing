@@ -129,6 +129,8 @@ async function goodAnswers({ base, backend, check }) {
   check("de sitemap heeft geen dichte plek", !map.includes("/rotterdam") && !map.includes("/texel"));
   const shared = await (await get(`${base}/e/${CODE}`)).text();
   check("de deelpagina wijst naar de buurtpagina", shared.includes('href="/rotterdam/middelland"'));
+  const fromMail = await (await get(`${base}/e/${CODE}?via=mail`)).text();
+  check("de deelpagina noemt de mail, behalve bij wie daaruit komt", shared.includes("Liever één mail per week?") && !fromMail.includes("Liever één mail per week?"));
 
   const pick = await get(`${base}${PICK}?s=abcdefgh`);
   const choices = await pick.text();

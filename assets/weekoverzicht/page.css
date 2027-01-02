@@ -50,6 +50,7 @@ main { flex: 1; }
 .letter li + li::before { content: ""; position: absolute; top: 0; right: 0; left: 4.75rem; height: 1px; background: var(--line); }
 .letter li p { margin: 0; color: var(--ink-meta); font-size: .9375rem; line-height: 1.4; }
 .letter li strong { display: block; margin-bottom: .125rem; color: var(--brand-deep); font-size: 1rem; font-weight: 700; line-height: 1.3; }
+.letter-note { margin: .75rem .25rem 0; color: var(--ink-meta); font-size: .875rem; line-height: 1.45; }
 
 /* Een getal met een woord eronder: de dag, of hoe ver het is. */
 .tile { display: grid; align-content: center; justify-items: center; gap: .1875rem; width: 3rem; height: 3rem; border-radius: .75rem; background: var(--tint); color: var(--ink); font: 800 1.1875rem/1 var(--font-display); }
