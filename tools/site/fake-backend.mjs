@@ -61,6 +61,8 @@ export function answers(today) {
     const half = item.time === null || item.lastDay !== null ? null : new Date(Date.parse(moment(date, item.time)) + 18e5).toISOString();
     return { ...item, goneAt: half ?? moment(item.lastDay ?? date, "23:59:59"), source: { name: venue, url: `https://${site(venue)}/${link}` } };
   }
+  /** Wat het nieuws over een evenement schrijft. */
+  const headline = (title, moment, goesOn = false) => ({ title, publishedAt: moment, source: { name: "De Streekbode", url: `https://streekbode.example/${++link}` }, goesOn });
   const onDay = (n, count, from, more) => ({ date: day(n), items: Array.from({ length: count }, (_, i) => activity(from + i, day(n), more?.(i))), left: 0 });
   const news = (count, more = () => ({})) =>
     HEADLINES.slice(0, count).map((title, i) => ({ title, day: day(-i), area: null, scope: "own", source: { name: "De Streekbode", url: `https://streekbode.example/${i}` }, ...more(i) }));
@@ -79,6 +81,7 @@ export function answers(today) {
   const announced = [
     ["Kermis", 17, 21, "Voorbeeldplein", "aanvraag"], ["Avondvierdaagse", 30, null, null, "besluit"], ["Rommelmarkt van de voetbalclub", 45, null, "Voorbeeldlaan", "melding"],
   ].map(([title, from, to, where, status]) => ({ title, day: day(from), lastDay: to === null ? null : day(to), time: null, street: where, area: null, status, source: { name: "overheid.nl", url: `https://bekendmakingen.example/${++link}` } }));
+  announced[0].inTheNews = headline("Kermis gaat door, met een paar attracties minder", moment(day(-3), "00:00:00"), true);
   const running = [["Expositie: licht op het water", 25], ["IJsbaan op het plein", 4], ["Kunst in de wachtkamer", 60]].map(([title, until], i) =>
     activity(2, day(-10 - i), { title, time: null, lastDay: day(until), labels: [] }));
 
@@ -90,7 +93,8 @@ export function answers(today) {
     },
   ];
   const near = (i) => (i % 3 === 0 ? {} : { scope: "near", area: i % 3 === 1 ? "Cool" : "Oude Westen" });
-  const busy = Array.from({ length: 14 }, (_, n) => onDay(n, n === 0 ? 12 : n % 7 === 0 ? 1 : 4 + (n % 4), n * 3));
+  const windy = { inTheNews: headline("Hardlopen in Sportpark West en de training voor de jeugd gaan vanavond niet door vanwege harde wind", moment(today, "08:15:00")) };
+  const busy = Array.from({ length: 14 }, (_, n) => onDay(n, n === 0 ? 12 : n % 7 === 0 ? 1 : 4 + (n % 4), n * 3, (i) => (n === 0 && i === 9 ? windy : {})));
 
   const row = (path, kind, name, activities, index = false) => ({
     path, kind, name, in: `in ${name}`, latitude: 52, longitude: 5, activities, sources: activities === 0 ? 0 : 6, largestShare: 0.3, news: 5, notices: 8, index,
@@ -115,7 +119,7 @@ export function answers(today) {
     }],
     [`/public/items/${CODE}`, {
       code: CODE, kind: "event", title: "Jazz op zondag", when: "zo 7 mrt · 15:00", place: "Middelland", city: "Rotterdam", summary: "Elke zondag een andere band.", status: "upcoming",
-      source: { name: "Café De Sluis", url: `https://${site("Café")}/jazz` }, upcoming: [],
+      source: { name: "Café De Sluis", url: `https://${site("Café")}/jazz` }, upcoming: [], inTheNews: headline("Jazz op zondag verhuist naar de Grote Kerk", moment(day(-1), "17:20:00")),
     }],
     ...[
       [CONCERT, "Nieuwjaarsconcert", 3, "15:00", "muziek", "Cool", "Rotterdam", "Het stadsorkest speelt walsen en filmmuziek. Na afloop is er koffie met oliebollen in de foyer."],
@@ -127,7 +131,7 @@ export function answers(today) {
       const name = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"][month - 1];
       return [`/public/items/${code}`, {
         code, kind: "event", title, summary, status: away < 0 ? "past" : "upcoming", startsAt: moment(day(away), time), when: `${weekday} ${number} ${name} · ${time}`, place, city, eventType,
-        source: { name: "De Agenda", url: `https://agenda.example/${code}` }, upcoming: [],
+        source: { name: "De Agenda", url: `https://agenda.example/${code}` }, upcoming: [], inTheNews: code === WALK ? headline("Wandeling met de vogelwacht een week later", moment(today, "08:15:00")) : null,
       }];
     }),
   ]);

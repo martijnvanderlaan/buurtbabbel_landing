@@ -48,6 +48,8 @@
 /* De titel is van een ander en kan lang zijn. */
 .choice-words { align-self: center; overflow-wrap: anywhere; }
 .choice-words .bb-meta { margin-top: .25rem; font-size: .9375rem; }
+.said span { display: block; }
+.said time { white-space: nowrap; }
 .choice-text, .choice-do, .choice-done { grid-column: 1 / -1; }
 .choice-do { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .5rem; }
 .choice-done:empty { display: none; }

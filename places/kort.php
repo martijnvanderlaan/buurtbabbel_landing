@@ -33,7 +33,7 @@ function bb_short_rows(array $doc, array $place, DateTimeImmutable $now, ?string
     foreach ($doc['days'] as $day) {
         $items = array_filter($day['items'], static fn (array $item): bool => new DateTimeImmutable($item['goneAt']) > $now
             && $item['time'] !== null && $item['day'] >= $today && bb_days_between($today, $item['day']) < $ahead
-            && $fits($item) && !in_array('uitverkocht', $item['labels'] ?? [], true));
+            && $fits($item) && bb_can_go($item));
         usort($items, static fn (array $a, array $b): int => $a['rank'] <=> $b['rank']);
         $days[] = $items;
     }
@@ -58,7 +58,7 @@ function bb_short_rows(array $doc, array $place, DateTimeImmutable $now, ?string
         $away = bb_days_between($today, $item['day']);
         $day = $away < 2 || $away > 6 ? bb_day_words($item['day'], $today) : BB_DAYS[(int) bb_day($item['day'])->format('w')];
         $row = bb_activity_row(['lastDay' => null] + $item, $place, $today, true);
-        return ['when' => bb_ucfirst($day) . ', ' . $item['time'], 'labels' => array_intersect($row['labels'], $say), 'source' => null] + $row;
+        return ['when' => bb_ucfirst($day) . ', ' . $item['time'], 'labels' => array_intersect($row['labels'], $say), 'source' => null, 'news' => null] + $row;
     }, $chosen);
 }
 

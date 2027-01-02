@@ -79,7 +79,7 @@ header('Content-Type: text/html; charset=utf-8');
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/stijl/stijl.css?v=87400d0a00">
-<link rel="stylesheet" href="/assets/share/share.css?v=727a696b08">
+<link rel="stylesheet" href="/assets/share/share.css?v=bf0cc22962">
 <script src="/assets/share/share.js?v=0933ff6daf" defer></script>
 <script src="/assets/share/kies.js?v=c1c1537aca" defer></script>
 </head>
@@ -122,6 +122,7 @@ header('Content-Type: text/html; charset=utf-8');
     $when = bb_ucfirst(preg_replace('/ (?=\d\d:\d\d\b)/', ', ', bb_choice_when($item, $now), 1) ?? '');
     $where = bb_place_line($item);
     $summary = trim((string) ($item['summary'] ?? ''));
+    $headline = $state === 'open' ? bb_headline($item, $now->format('Y-m-d')) : null;
     $colour = BB_TILES[$item['eventType'] ?? ''][0] ?? BB_TILES[''][0];
 ?>
     <li class="choice-card<?= $state === 'past' ? ' is-over' : '' ?>">
@@ -133,6 +134,9 @@ header('Content-Type: text/html; charset=utf-8');
 <?php endif; ?>
 <?php if ($where !== ''): ?>
         <p class="bb-meta"><?= bb_h($where) ?></p>
+<?php endif; ?>
+<?php if ($headline !== null): ?>
+        <p class="bb-meta said"><?= bb_headline_html($headline) ?></p>
 <?php endif; ?>
       </div>
 <?php if ($summary !== '' && $state === 'open'): ?>

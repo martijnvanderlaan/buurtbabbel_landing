@@ -74,6 +74,7 @@ Eén pagina per gemeente (341), plaats (362) en wijk (204: 64 in Rotterdam, 59 i
   - **Wat met een vergunning is aangekondigd** ("Aangekondigd in ...") staat er ook in, met "Vergunning gegeven" of "Aangevraagd, nog niet zeker" erbij en overheid.nl als bron. Omdat zoiets niet onder "Vanavond" staat, blijft het blok er dan ook de laatste avond.
   - **Een vuurwerkshow** is er een blok waard, ook als er verder niets is, en staat altijd open. Sinds de jaarwisseling van 2026 mag je zelf geen vuurwerk meer afsteken, dus mensen zoeken er een in hun eigen stad. De shows komen uit de vergunningen van gemeenten en provincies (`docs/buurtpaginas.md` in de app-repo).
   - **Op oudejaarsdag** staat het blok bovenaan de pagina van een gemeente of plaats, voor "Vandaag".
+- **Wat het lokale nieuws over een evenement schrijft** staat eronder: "In het nieuws: Lichtjesoptocht afgelast vanwege harde wind", met van wie en van wanneer (`inTheNews` van de backend, `bb_headline` in `places/page.php`). Zelf zeggen we nooit dat iets niet doorgaat. Het evenement houdt zijn regel, ook in het blok van een feest: iemand zoekt juist die show. Alleen waar wij kiezen (Gratis, `/activiteiten`, de homepage en `/over`) valt het af, tenzij de kop zegt dat het doorgaat (`bb_can_go`). Dezelfde kop staat op `/e/` en `/k/`, niet in het voorbeeld in een chat: dat bewaart een chat voorgoed.
 - **Vakanties** ("Kerstvakantie met kinderen") staan in `BB_HOLIDAYS` in `places/page.php`. Vul ze elk jaar aan met de weken waarin het hele land vrij is.
 
 ### Delen
