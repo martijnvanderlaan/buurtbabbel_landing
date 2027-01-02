@@ -110,6 +110,8 @@ main { flex: 1; }
 /* Wat er staat tot het script er is. Dat duurt meestal een tel: de kaart wacht even, de uitleg langer. */
 .narrow [data-state="loading"], .narrow [data-state="loading"] > .wo-text { animation: late 1ms .4s backwards; }
 .narrow [data-state="loading"] > .wo-text { animation-delay: 3s; }
+/* De voet wacht mee, anders staat hij eerst bijna bovenaan en springt hij weg zodra het antwoord er is. */
+main:has(> [data-state="loading"]:not([hidden])) ~ .foot { animation: late 1ms 3s backwards; }
 @keyframes late { from { visibility: hidden; } }
 .stack { display: grid; gap: .625rem; }
 .stack .wo-button { margin: 0; }
