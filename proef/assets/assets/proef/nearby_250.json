@@ -22,7 +22,8 @@
    "striking": false,
    "firstDay": null,
    "lastDay": null,
-   "startsAt": null
+   "startsAt": null,
+   "stage": "aanvraag"
   },
   {
    "id": "1d27cc4c-a84d-4c40-996b-5c2bdd0c95b0",
@@ -39,7 +40,8 @@
    "striking": false,
    "firstDay": null,
    "lastDay": null,
-   "startsAt": null
+   "startsAt": null,
+   "stage": "besluit"
   },
   {
    "id": "793ae396-1a1f-47bb-89c3-6e4bc7be3eb2",
@@ -56,7 +58,8 @@
    "striking": false,
    "firstDay": null,
    "lastDay": null,
-   "startsAt": null
+   "startsAt": null,
+   "stage": "besluit"
   },
   {
    "id": "25fa76b3-ddf2-47ac-a28b-999c425993aa",
@@ -73,7 +76,8 @@
    "striking": false,
    "firstDay": null,
    "lastDay": null,
-   "startsAt": null
+   "startsAt": null,
+   "stage": "aanvraag"
   },
   {
    "id": "9556b909-930a-4450-a2ca-9fa65216f5f8",
@@ -90,7 +94,8 @@
    "striking": false,
    "firstDay": null,
    "lastDay": null,
-   "startsAt": null
+   "startsAt": null,
+   "stage": "besluit"
   },
   {
    "id": "2b36e43a-955b-466e-b6df-b3cecbb495fb",
@@ -107,7 +112,8 @@
    "striking": false,
    "firstDay": null,
    "lastDay": null,
-   "startsAt": null
+   "startsAt": null,
+   "stage": "besluit"
   },
   {
    "id": "97ce5fc0-2a37-4ac3-bdfd-05457ba009b2",
@@ -124,7 +130,35 @@
    "striking": false,
    "firstDay": null,
    "lastDay": null,
-   "startsAt": null
+   "startsAt": null,
+   "stage": "overig"
   }
- ]
+ ],
+ "closures": [
+  {
+   "id": "straat-kerkstraat",
+   "street": "Kerkstraat",
+   "place": "Rotterdam",
+   "gemeente": "Rotterdam",
+   "authority": "",
+   "closedFor": "verkeer",
+   "bothDirections": true,
+   "reason": "kabels",
+   "withSurroundings": false,
+   "hasDetour": true,
+   "startsAt": "2027-09-24T05:00:00+00:00",
+   "endsAt": "2027-09-24T14:00:00+00:00",
+   "periods": [
+    {
+     "startsAt": "2027-09-24T05:00:00+00:00",
+     "endsAt": "2027-09-24T14:00:00+00:00"
+    }
+   ],
+   "later": [],
+   "distanceMeters": 180,
+   "map": "/public/closures/kaart_kerkstraat.png",
+   "url": "https://melvin.ndw.nu/public"
+  }
+ ],
+ "closuresReadAt": "2027-09-23T07:12:00+00:00"
 }
