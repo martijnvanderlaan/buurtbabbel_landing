@@ -170,6 +170,7 @@ async function still(path) {
   await context.close();
 }
 const queue = safari ? [] : plain.filter((path) => path !== "/download"); // die stuurt een telefoon door naar de winkel
+if (wants("/weekoverzicht") && !safari) queue.push("/weekoverzicht/bevestigen", "/weekoverzicht/instellingen", "/weekoverzicht/afmelden");
 await Promise.all([1, 2, 3].map(async () => { for (let path; (path = queue.shift());) await still(path); }));
 
 // ---------------------------------------------------------------- van pagina naar pagina

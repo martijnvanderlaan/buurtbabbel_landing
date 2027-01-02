@@ -88,12 +88,12 @@ export async function checkPlaces({ browser, views, openTab, audit, fail }) {
   }
 }
 
-/** Leest het antwoord meteen helemaal: Node stopt met een fout als php een lang antwoord sluit dat niemand las. */
-const get = async (url, options) => {
+/** Leest het antwoord ook uit, zoals een bezoeker doet: Node valt om als de testserver ophangt terwijl niemand leest. */
+async function get(url, options) {
   const answer = await fetch(url, { redirect: "manual", ...options });
-  const body = await answer.text();
-  return { status: answer.status, headers: answer.headers, text: () => body };
-};
+  await answer.clone().arrayBuffer();
+  return answer;
+}
 
 async function goodAnswers({ base, backend, check }) {
   // Twintig bezoekers tegelijk op een pagina die we nog niet hebben: één vraag aan de backend.

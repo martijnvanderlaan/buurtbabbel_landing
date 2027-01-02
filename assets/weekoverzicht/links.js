@@ -171,12 +171,12 @@ function settingsPage() {
     drawReach(choices.reachSteps);
     drawEventTypes(choices.eventTypes);
     for (const step of $$('[name="reach"]')) step.checked = step.value === `${choices.reachMeters ?? ""}`;
-    for (const kind of ["events", "notices", "news"]) form.elements[kind].checked = choices[kind];
+    for (const kind of ["events", "everyWeek", "notices", "news"]) form.elements[kind].checked = choices[kind];
     for (const box of $$('[name="eventType"]')) box.checked = !choices.hiddenEventTypes.includes(box.value);
     form.elements.frequency.value = frequency;
     form.elements.moment.value = choices.moment;
     form.elements.paused.checked = paused;
-    hideTypesWithoutEvents();
+    hideWithoutEvents();
   }
 
   function drawReach(steps) {
@@ -205,8 +205,9 @@ function settingsPage() {
     return label;
   }
 
-  const hideTypesWithoutEvents = () => { $("[data-types]").hidden = !form.elements.events.checked; };
-  form.elements.events.addEventListener("change", hideTypesWithoutEvents);
+  // Wat bij de activiteiten hoort, is er niet zonder activiteiten.
+  const hideWithoutEvents = () => { for (const part of $$("[data-with-events]")) part.hidden = !form.elements.events.checked; };
+  form.elements.events.addEventListener("change", hideWithoutEvents);
 
   function say(text) {
     $("[data-saved]").textContent = text;
@@ -261,7 +262,7 @@ function settingsPage() {
     const answer = await ask("PUT", "/email/settings", {
       place,
       reachMeters: chosen.get("reach") ? Number(chosen.get("reach")) : null,
-      ...Object.fromEntries(kinds.map((kind) => [kind, chosen.has(kind)])),
+      ...Object.fromEntries([...kinds, "everyWeek"].map((kind) => [kind, chosen.has(kind)])),
       hiddenEventTypes: types.filter((box) => !box.checked).map((box) => box.value),
       frequency: chosen.get("frequency"),
       moment: chosen.get("moment"),

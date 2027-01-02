@@ -71,6 +71,9 @@ Eén pagina per gemeente (341), plaats (362) en wijk (204: 64 in Rotterdam, 59 i
 - **Titel en omschrijving** voor Google beloven alleen wat er staat (`bb_place_meta`): "Plus lokaal nieuws" komt erbij als de pagina nieuws heeft, "plannen van de gemeente" als er plannen zijn.
 - **Gratis** ("Gratis in Hilversum") is een blok zodra de organisator het bij drie activiteiten zelf zegt: mensen zoeken daar in Google op. Het is een doorsnede, net als "Met kinderen": elke regel staat ook op zijn eigen dag. Wat vol is telt niet mee, en is meer dan twee derde van alles gratis, dan zegt het label in de regel genoeg.
 - **Feesten** ("Oud en nieuw in Tilburg", "Carnaval in Breda") krijgen vanaf drie activiteiten een blok zolang ze eraan komen, en een paar woorden in de omschrijving voor Google. Welke, wanneer en aan welke woorden in een titel je ze herkent, staat in `bb_feasts` in `places/page.php`; de dagen rekent hij zelf uit. Met oud en nieuw hoort alles wat op oudejaarsavond begint erbij, want lang niet elk feest zegt het. Op de laatste dag zelf valt het blok weg: dan is het gewoon "Vandaag".
+  - **Wat met een vergunning is aangekondigd** ("Aangekondigd in ...") staat er ook in, met "Vergunning gegeven" of "Aangevraagd, nog niet zeker" erbij en overheid.nl als bron. Omdat zoiets niet onder "Vanavond" staat, blijft het blok er dan ook de laatste avond.
+  - **Een vuurwerkshow** is er een blok waard, ook als er verder niets is, en staat altijd open. Sinds de jaarwisseling van 2026 mag je zelf geen vuurwerk meer afsteken, dus mensen zoeken er een in hun eigen stad. De shows komen uit de vergunningen van gemeenten en provincies (`docs/buurtpaginas.md` in de app-repo).
+  - **Op oudejaarsdag** staat het blok bovenaan de pagina van een gemeente of plaats, voor "Vandaag".
 - **Vakanties** ("Kerstvakantie met kinderen") staan in `BB_HOLIDAYS` in `places/page.php`. Vul ze elk jaar aan met de weken waarin het hele land vrij is.
 
 ### Delen
