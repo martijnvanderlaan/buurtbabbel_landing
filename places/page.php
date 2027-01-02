@@ -211,6 +211,42 @@ function bb_where(?string $venue, ?string $area, array $place): ?string
 }
 
 /**
+ * Wat een lokale site over een evenement schrijft: het gaat niet door, het is verplaatst, of het gaat juist wel door. Zelf
+ * zeggen we daar niets over. De lezer ziet de kop, van wie hij is en van wanneer.
+ *
+ * @return ?array{title: string, url: string, site: string, said: string, datetime: string}
+ */
+function bb_headline(array $item, string $today): ?array
+{
+    $news = $item['inTheNews'] ?? null;
+    $url = bb_web_url($news['source']['url'] ?? null);
+    $at = strtotime((string) ($news['publishedAt'] ?? ''));
+    if ($url === null || $at === false) {
+        return null;
+    }
+    $moment = bb_day($today)->setTimestamp($at);
+    $day = bb_past_day($moment->format('Y-m-d'), $today);
+    // Middernacht is van een site die alleen de dag zegt.
+    $said = $moment->format('H:i') === '00:00' ? $day : $day . ' om ' . $moment->format('H:i');
+    return [
+        'title' => (string) $news['title'], 'url' => $url, 'site' => (string) ($news['source']['name'] ?? '') ?: bb_host($url),
+        'said' => $said, 'datetime' => $moment->format(DATE_ATOM),
+    ];
+}
+
+/** Het kan zijn dat dit niet doorgaat, of ergens anders is of op een ander moment: de kop die erbij staat, zegt meer dan "het gaat door". */
+function bb_may_be_off(array $item): bool
+{
+    return isset($item['inTheNews']) && ($item['inTheNews']['goesOn'] ?? false) !== true;
+}
+
+/** Niet vol, en voor zover we weten gaat het door. Alleen dan hoort het in een lijstje met het beste. */
+function bb_can_go(array $item): bool
+{
+    return !in_array('uitverkocht', $item['labels'] ?? [], true) && !bb_may_be_off($item);
+}
+
+/**
  * Een activiteit als regel.
  *
  * @param bool $withDay staan er in de lijst verschillende dagen door elkaar, dan zegt elke regel zijn dag
@@ -280,6 +316,7 @@ function bb_activity_row(array $item, array $place, string $today, bool $withDay
         'source' => $url === null ? null : bb_host($url),
         'labels' => $said,
         'due' => null,
+        'news' => bb_headline($item, $today),
     ];
 }
 
@@ -362,7 +399,9 @@ function bb_once_per_series(array $items, string $today): array
 {
     $series = [];
     foreach ($items as $item) {
-        $key = mb_strtolower($item['title']) . '|' . mb_strtolower($item['venue'] ?? '') . '|' . bb_host((string) ($item['source']['url'] ?? ''));
+        // Gaat alleen de zaterdag niet door, dan is dat een regel van zichzelf.
+        $key = mb_strtolower($item['title']) . '|' . mb_strtolower($item['venue'] ?? '') . '|' . bb_host((string) ($item['source']['url'] ?? ''))
+            . '|' . ($item['inTheNews']['source']['url'] ?? '');
         $series[$key][] = $item;
     }
     return array_map(static function (array $same) use ($today): array {
@@ -678,6 +717,9 @@ function bb_own_block(array $days, array $running, array $place, string $today):
  * Vanaf drie dingen, of bij een vuurwerkshow, ook een blok voor het feest dat eraan komt: "Oud en nieuw in Tilburg". Op 31
  * december staat dat anders tussen twintig vaste inloopuren. Weer een doorsnede, zonder wat vol is, en met wat er met een
  * vergunning is aangekondigd. Op de laatste dag, en de avond ervoor, is het gewoon wat er vandaag en morgen is.
+ *
+ * Wat volgens het nieuws misschien niet doorgaat, blijft hier wel staan: naar dit vuurwerk zoekt iemand, en dan is de kop
+ * erbij het antwoord.
  */
 function bb_feast_block(array $days, array $running, array $events, array $place, string $today, bool $evening): ?array
 {
@@ -709,7 +751,7 @@ function bb_feast_block(array $days, array $running, array $events, array $place
         return [
             'id' => 'feest', 'jump' => $name, 'type' => 'agenda', 'from' => $from,
             'now' => $eveningFrom !== null && $from === $today,
-            'said' => $said . ($shows === [] ? '' : ' en waar er vuurwerk is'),
+            'said' => $said . (array_filter($shows, 'bb_can_go') === [] ? '' : ' en waar er vuurwerk is'),
             'heading' => $name . ' ' . ($place['kind'] === 'wijk' ? 'in de buurt' : $place['in']), 'intro' => null,
             'groups' => [bb_mixed_group($first, $rest, 'Nog %d ' . $said, $place, $today)],
         ];
@@ -746,8 +788,7 @@ function bb_children_block(array $days, array $running, array $place, string $to
 function bb_free_block(array $days, array $running, array $place, string $today): ?array
 {
     $all = bb_once_per_series(array_merge($running, ...array_values(array_column($days, 'items'))), $today);
-    $items = array_filter($all, static fn (array $item): bool => in_array('gratis', $item['labels'] ?? [], true)
-        && !in_array('uitverkocht', $item['labels'], true));
+    $items = array_filter($all, static fn (array $item): bool => in_array('gratis', $item['labels'] ?? [], true) && bb_can_go($item));
     if (count($items) < 3 || count($items) * 3 > count($all) * 2) {
         return null;
     }
@@ -886,6 +927,7 @@ function bb_announced_row(array $event, array $place, string $today): array
         'source' => (string) ($event['source']['name'] ?? '') ?: null, 'due' => null,
         // Alleen zeggen dat het nog niet zeker is als we dat weten: null is 'de gemeente zegt het niet'.
         'labels' => in_array($event['status'] ?? null, ['aanvraag', 'ontwerp'], true) ? ['Aangevraagd, nog niet zeker'] : [],
+        'news' => bb_headline($event, $today),
     ];
 }
 

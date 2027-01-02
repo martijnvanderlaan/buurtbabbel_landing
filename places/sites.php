@@ -76,7 +76,7 @@ function bb_from_different_sites(array $items, DateTimeImmutable $now, bool $oth
         $kind = $item['type'] ?? '';
         if (count($chosen) < BB_SIDES && $site !== '' && !isset($chosen[$site]) && $item['time'] !== null
             && strtotime((string) $item['goneAt']) > $now->getTimestamp()
-            && !in_array('uitverkocht', $item['labels'] ?? [], true)
+            && bb_can_go($item)
             && in_array($item['lang'] ?? null, [null, 'nl'], true)
             && mb_strlen((string) $item['title']) <= 40 && strlen($site) <= 22
             && !($otherKinds && ($kind === '' || in_array($kind, array_column($chosen, 'type'), true)))) {

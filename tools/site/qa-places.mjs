@@ -73,7 +73,7 @@ export async function checkPlaces({ browser, views, openTab, audit, fail }) {
     }));
     await lookAt(afternoon, pages);
 
-    for (const part of [searching, softly, nearby, withoutScript, inTheApp, sharing, choosing, poster, ourSites, measuring, mail]) {
+    for (const part of [searching, softly, nearby, withoutScript, inTheNews, inTheApp, sharing, choosing, poster, ourSites, measuring, mail]) {
       await part({ browser, base: afternoon, check }).catch((error) => fail(`buurtpagina's, ${part.name}: ${String(error).split("\n")[0]}`));
     }
 
@@ -346,6 +346,27 @@ async function withoutScript({ browser, base, check }) {
     const top = await page.locator("#nieuws").evaluate((heading) => heading.getBoundingClientRect().top);
     check(`de snelkoppeling zet de kop in beeld (${Math.round(top)} px)`, top >= 0 && top < 400);
     check("de grote knop gaat naar de app", (await page.locator("#bb-open").getAttribute("href")).startsWith(`/download?b=${CODE}`));
+  });
+}
+
+/** De kop uit het nieuws gaat naar de site die hem schreef. Overal elders op de regel tik je op de activiteit. */
+async function inTheNews({ browser, base, check }) {
+  await visit(browser, { viewport: { width: 375, height: 800 } }, async (page) => {
+    const tapped = (part) => part.evaluate((node) => {
+      node.scrollIntoView({ block: "center" });
+      const { left, top, width, height } = node.getClientRects()[0];
+      return document.elementFromPoint(left + width / 2, top + height / 2)?.closest("a")?.host;
+    });
+    await page.goto(`${base}/schiedam`);
+    await page.locator("main details").evaluateAll((folds) => folds.forEach((fold) => { fold.open = true; }));
+    const row = page.locator(".bb-item:has(.said)").first();
+    const hosts = [];
+    for (const part of [".said a", ".said b", ".said time", ".facts", ".bb-item-title"]) hosts.push(await tapped(row.locator(part)));
+    check(`de kop gaat naar het nieuws, de rest van de regel naar de activiteit (${hosts.join(", ")})`, hosts.join() === ["streekbode", ...Array(4).fill("sportpark")].map((name) => `${name}.example`).join());
+
+    await page.goto(`${base}/e/${CODE}`);
+    check("achter een gedeelde link staat de kop bovenaan", (await page.locator(".shared-words .bb-line").first().textContent()).includes("Jazz op zondag verhuist naar de Grote Kerk"));
+    check("een chat bewaart zijn voorbeeld, dus daar staat hij niet in", !(await page.locator('meta[property="og:description"]').getAttribute("content")).includes("verhuist"));
   });
 }
 

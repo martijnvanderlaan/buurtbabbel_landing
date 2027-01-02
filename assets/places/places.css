@@ -35,6 +35,11 @@
 .untimed { padding: 1rem 1rem .125rem; font-weight: 600; }
 .bb-item-title, .bb-line-label { overflow-wrap: anywhere; }
 .due { margin-top: .125rem; }
+/* De kop uit het nieuws: alleen de kop zelf ligt boven het raakvlak van de regel. */
+.said { position: relative; margin-top: .375rem; pointer-events: none; overflow-wrap: anywhere; }
+.said a { pointer-events: auto; }
+.said span { display: block; }
+.said time { white-space: nowrap; }
 
 .fold { position: relative; }
 .box > * + .fold::before { content: ""; position: absolute; top: 0; right: 0; left: 1rem; height: 1px; background: var(--line); }

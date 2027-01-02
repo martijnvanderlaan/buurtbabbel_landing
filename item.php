@@ -9,7 +9,7 @@ declare(strict_types=1);
  * er waarschijnlijk niet op en gaat de bezoeker door naar de store.
  */
 
-require __DIR__ . '/places/lib.php';
+require __DIR__ . '/places/page.php';
 
 // Soort en code komen uit het pad (/e/<code> of /n/<code>), niet uit de querystring:
 // die hangt .htaccess erachter (QSA), dus een eigen ?c= of ?k= zou anders voorgaan.
@@ -73,6 +73,8 @@ if ($sourceUrl !== '' && preg_match('#^https?://#i', $sourceUrl) !== 1) {
     $sourceUrl = '';
 }
 $upcoming = $found && is_array($item['upcoming'] ?? null) ? $item['upcoming'] : [];
+// Gaat het niet door, dan staat de kop uit het nieuws bovenaan. Niet in het voorbeeld hieronder: een chat bewaart dat voorgoed.
+$headline = $found ? bb_headline($item, bb_now()->format('Y-m-d')) : null;
 $isPast = $found && $kind === 'event' && $status === 'past';
 // Uit het weekoverzicht per mail. Wie dat leest, heeft de app vaak niet en wil naar de activiteit
 // zelf: de site van de organisator staat voorop, dan de agenda, en de app pas daarna.
@@ -152,7 +154,7 @@ $pageTitle = $found ? $title . ' · BuurtBabbel' : ($gone ? 'Niet meer beschikba
 <link rel="preload" href="/assets/fonts/Gabarito-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/stijl/stijl.css?v=87400d0a00">
-<link rel="stylesheet" href="/assets/share/share.css?v=727a696b08">
+<link rel="stylesheet" href="/assets/share/share.css?v=bf0cc22962">
 <script src="/assets/share/share.js?v=0933ff6daf" defer></script>
 </head>
 <body class="bb" data-page="<?= $isOpenHost ? 'open_fallback' : 'share_item' ?>">
@@ -186,8 +188,11 @@ if ($isOpenHost): ?>
         $when === '' ? null : [$kind === 'news' ? 'newspaper' : 'clock', bb_when_html(bb_ucfirst($when))],
         $placeLine === '' ? null : ['map-pin', bb_h($placeLine)],
     ]);
-    if ($facts !== [] || ($sourceUrl !== '' && !$fromMail)): ?>
+    if ($facts !== [] || $headline !== null || ($sourceUrl !== '' && !$fromMail)): ?>
     <ul class="bb-list">
+<?php if ($headline !== null): ?>
+      <li class="bb-line bb-line-do"><?= bb_icon('newspaper') ?><span class="bb-line-words"><a class="bb-line-label" data-cta="in-het-nieuws" href="<?= bb_h($headline['url']) ?>" rel="noopener"><?= bb_h($headline['title']) ?></a><span class="bb-meta">In het nieuws bij <?= bb_h($headline['site']) ?>, <time datetime="<?= bb_h($headline['datetime']) ?>"><?= bb_h($headline['said']) ?></time></span></span></li>
+<?php endif; ?>
 <?php foreach ($facts as [$icon, $line]): ?>
       <li class="bb-line"><?= bb_icon($icon) ?><span class="bb-line-label"><?= $line ?></span></li>
 <?php endforeach; ?>

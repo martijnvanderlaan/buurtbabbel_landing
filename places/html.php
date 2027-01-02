@@ -112,7 +112,7 @@ function bb_head(array $head): void
 <link rel="stylesheet" href="/assets/stijl/stijl.css?v=87400d0a00">
 <?= bb_vast('begin') ?>
 
-<link rel="stylesheet" href="/assets/places/places.css?v=8e409a3485">
+<link rel="stylesheet" href="/assets/places/places.css?v=7df18bcaba">
 <?php if ($head['kit'] ?? false): ?>
 <link rel="stylesheet" href="/assets/places/kit.css?v=e16917bb10">
 <?php endif; ?>
@@ -193,6 +193,13 @@ function bb_facts_html(array $row): string
     return implode(' ', array_filter([...$facts, $said]));
 }
 
+/** De kop uit het nieuws is een link van zichzelf, naar de site die hem schreef. De rest van de regel blijft van de activiteit. */
+function bb_headline_html(array $news): string
+{
+    return '<b>In het nieuws:</b> <a class="bb-link" href="' . bb_h($news['url']) . '" rel="noopener" data-row="in-het-nieuws">' . bb_h($news['title']) . '</a> '
+        . '<span>' . bb_h($news['site']) . ', <time datetime="' . bb_h($news['datetime']) . '">' . bb_h($news['said']) . '</time></span>';
+}
+
 /** De titel is de link, en de hele regel is het raakvlak. */
 function bb_row_title(array $row, string $block, string $class): string
 {
@@ -222,6 +229,9 @@ function bb_row_html(array $row, string $block): void
 <?php endif; ?>
 <?php if ($row['due'] !== null): ?>
               <p class="bb-meta due"><b><?= bb_h($row['due']) ?></b></p>
+<?php endif; ?>
+<?php if (($row['news'] ?? null) !== null): ?>
+              <p class="bb-meta said"><?= bb_headline_html($row['news']) ?></p>
 <?php endif; ?>
             </div>
           </li>
