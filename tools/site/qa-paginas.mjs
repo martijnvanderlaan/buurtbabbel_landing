@@ -19,8 +19,22 @@ export const PAGES = {
     need(await second.getAttribute("aria-pressed") === "true", "een ander scherm kiezen doet niets");
     await page.locator('[data-km="20"]').click();
     await page.waitForTimeout(900);
-    need(await page.locator("[data-number]").innerText() === "97", "20 kilometer laat niet meer zien");
-    for (const one of await page.locator("[data-switch]").all()) await one.click();
+    need(await page.locator("[data-reach] [data-number]").innerText() === "97", "20 kilometer laat niet meer zien");
+    // Een soort uit: weg zijn die activiteiten, en de lijst blijft even hoog. Alles uit: dat staat er. Weer aan: alles is terug.
+    const kinds = page.locator("[data-kinds]"), found = kinds.locator('li[aria-hidden="false"]'), all = await found.allInnerTexts();
+    const tall = () => kinds.evaluate((node) => Math.round(node.getBoundingClientRect().height)), before = await tall();
+    await kinds.locator('[data-switch="muziek"]').click();
+    await page.waitForTimeout(700);
+    need(await kinds.locator('li[data-kind="muziek"][aria-hidden="false"]').count() === 0, "muziek uit, en het staat er nog");
+    need(await kinds.locator("[data-number]").innerText() === "12", "muziek uit, en het aantal klopt niet");
+    need(await tall() === before, "een soort uitzetten verschuift wat eronder staat");
+    for (const one of await kinds.locator('[aria-checked="true"]').all().then((left) => left.reverse())) await one.click();
+    need(await kinds.locator(".kinds-none").isVisible(), "alle soorten uit, en dat staat er niet");
+    // Naast de schakelaar tikken, op het woord, telt ook.
+    for (const label of await kinds.locator(".kinds-choice .bb-line-label").all()) await label.click();
+    await page.waitForTimeout(700);
+    need(String(await found.allInnerTexts()) === String(all), "alle soorten weer aan, en de lijst is anders");
+    for (const one of await page.locator("[data-pushes] [data-switch]").all()) await one.click();
     await page.waitForTimeout(700);
     need(await page.locator(".push-none").isVisible(), "alle meldingen uit, en dat staat er niet");
     // De app om te proberen start echt. Escape sluit het venster: meteen, en ook als de app het toetsenbord al heeft.

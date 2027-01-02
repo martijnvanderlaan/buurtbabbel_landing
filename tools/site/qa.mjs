@@ -227,8 +227,8 @@ if (wants("/") && !safari) {
 
 // ---------------------------------------------------------------- de homepage onder je duim
 // Alles past in de breedte, ook met letters op 200%, het eerste scherm heeft een knop, elke knop is groot genoeg voor een
-// vinger, wat bij het scrollen verschijnt staat er daarna ook echt, en de voorbeelden doen het: "Ik ga" met zijn melding,
-// waar je zin in hebt, de plus, en wat er te doen is als je een plek kiest.
+// vinger, wat bij het scrollen verschijnt staat er daarna ook echt, en de voorbeelden doen het: de drie uitjes met hun keuzes
+// en hun melding, waar je zin in hebt, de plus, en wat er te doen is als je een plek kiest.
 async function thumb([width, height, colorScheme = "light"]) {
   const context = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true, colorScheme }), { page, errors } = await openTab(context);
   page.setDefaultTimeout(5000);
@@ -241,7 +241,7 @@ async function thumb([width, height, colorScheme = "light"]) {
     const said = [], root = document.documentElement, tick = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     const box = (selector) => document.querySelector(selector).getBoundingClientRect();
     if (innerHeight >= 600 && box(".hero .get").bottom > innerHeight) said.push("de downloadknop staat niet op het eerste scherm");
-    if (box("[data-ik-ga]").bottom > box(".hero-view").bottom) said.push("de knop Ik ga valt buiten beeld");
+    if (box("[data-ik-ga]").bottom > box(".hero-view").bottom) said.push("het eerste uitje valt buiten beeld");
     const spare = box(".screen").width - box(".screen-in").width;
     if (Math.abs(spare) > 1) said.push(`wat er in de telefoon staat, is ${Math.round(Math.abs(spare))} px te ${spare < 0 ? "breed" : "smal"} voor zijn scherm`);
 
@@ -273,9 +273,22 @@ async function thumb([width, height, colorScheme = "light"]) {
     return said;
   }));
 
-  await page.locator("[data-ik-ga]").tap();
-  if (await page.locator("[data-ik-ga]").innerText() !== "Je gaat") said.push("Ik ga doet niets");
-  await page.locator("[data-reminder].is-in").waitFor({ timeout: 3000 }).catch(() => said.push("na Ik ga komt er geen melding"));
+  // De telefoon bovenaan: elke keuze laat drie andere uitjes zien, op volgorde van tijd, en op welke dag je ook kijkt.
+  const rows = page.locator("[data-three] [data-in]:visible"), three = async () => (await rows.locator(".bb-item-title").allInnerTexts()).join(", ");
+  const start = await three(), chosen = new Set([start]), press = async (what) => { await page.locator(what).tap(); await page.waitForTimeout(500); return three(); };
+  for (const pick of await page.locator("[data-pick]:visible").all()) {
+    const name = await pick.innerText(), seen = await press(`[data-pick="${await pick.getAttribute("data-pick")}"]`), when = await rows.evaluateAll((all) => all.map((row) => row.at));
+    chosen.add(seen);
+    if (await rows.count() !== 3 || await pick.getAttribute("aria-pressed") !== "true") said.push(`kies je ${name}, dan staat er: ${seen}`);
+    if (when.join() !== when.toSorted().join()) said.push(`${name} staat niet op volgorde van tijd: ${seen}`);
+  }
+  if (chosen.size !== await page.locator("[data-pick]:visible").count() + 1) said.push(`twee keuzes laten dezelfde uitjes zien: ${[...chosen].join(" | ")}`);
+  if (await press('[data-pick][aria-pressed="true"]') !== start) said.push("de keuze weer uit brengt de eerste drie niet terug");
+  if (await press("[data-other]") === start || await press("[data-other]") !== start) said.push("Andere drie laat geen andere zien, of niet terug naar de eerste");
+  const going = page.locator("[data-ik-ga]:visible").first();
+  await going.tap();
+  if (await going.getAttribute("aria-pressed") !== "true") said.push("de plus in de telefoon doet niets");
+  await page.locator("[data-reminder].is-in").waitFor({ timeout: 3000 }).catch(() => said.push("na de plus in de telefoon komt er geen melding"));
   for (const mood of ["eten", "muziek", "buiten", "kinderen"]) {
     await page.locator(`[data-mood="${mood}"]`).tap();
     await page.waitForTimeout(500);

@@ -218,7 +218,7 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 </section>`,
     // Alles in de <head> dat op elke pagina hetzelfde is. [path] is het adres, [title] en [text] zijn voor Google en voor een gedeelde link.
     hoofd: (json, _, path) => {
-      const { title, text, share = title, image = "/og-image.jpg?v=2", imageAlt = "Weet op tijd wat er speelt in je buurt. Ernaast een telefoon met het scherm Vandaag van BuurtBabbel.", crumb, page } = JSON.parse(json);
+      const { title, text, share = title, image = "/og-image.jpg?v=3", imageAlt = "Weet op tijd wat er speelt in je buurt. Ernaast een telefoon met het scherm Vandaag van BuurtBabbel.", crumb, page } = JSON.parse(json);
       const url = `https://buurtbabbel.app${path}`;
       return `<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

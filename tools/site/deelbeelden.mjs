@@ -23,8 +23,8 @@ const wordmark = readFileSync(join(root, "places/vast/woordmerk.html"), "utf8");
 
 const home = readFileSync(join(root, "index.html"), "utf8");
 const icons = home.match(/<!-- vast:iconen [\s\S]*?<!-- \/vast:iconen -->/)[0];
-// Een lange tafel buiten is iets voor een zaterdag in juni.
-const view = icons + home.match(/<div class="view hero-view">[\s\S]*?<\/figure>\s*<\/div>/)[0].replace("data-today></p>", "data-today>Zaterdag 19 juni</p>");
+// Een donderdag in juni: dan klopt het derde uitje, dat op zaterdag is.
+const view = icons + home.match(/<div class="view hero-view">[\s\S]*?<\/figure>\s*<\/div>/)[0].replace("data-today></p>", "data-today>Donderdag 17 juni</p>");
 const mail = readFileSync(join(root, "weekoverzicht.html"), "utf8").match(/<div class="sample-mail">[\s\S]*?(?=\s*<figcaption)/)[0];
 
 /** Een foto met de telefoon erop, met een scherm uit assets/app/scherm. */
